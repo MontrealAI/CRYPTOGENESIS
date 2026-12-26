@@ -37,6 +37,23 @@ a nonce or request TEST again to resolve a missing reply. For an unfunded
 account with no hold, the wallet now explains that the same local code must
 be re-entered. Never send that code to an operator.
 
+The seat uses the expiry in the authenticated checkpoint statement. The
+retained anchor omits that field. The expiry must extend strictly beyond
+STOP. Both the retained and renewed witness approvals remain mandatory.
+
+The browser prepares the proof before writing the grant hold. It checks
+the current page, certified state and local storage inside one Web Lock,
+then writes and reads back the hold **before** dispatch. A failed proof
+creates no hold. A lost response never authorizes a second request.
+The public relay returns the validated result of its single exchange.
+Neither a controller reply nor a balance is accepted as a grant receipt.
+
+A returning visitor can open the same wallet and refresh certified blocks
+without requesting TEST. After native replay the registration shows the
+block, transaction ID and settlement digest for that wallet’s 25 TEST grant.
+The two original 100 TEST registrations are excluded. Payment verification
+updates the balance and block from the same verified history.
+
 ## Français
 
 ### Modifications
@@ -69,23 +86,40 @@ Conservez les données locales et vérifiez l’historique certifié. Ne relance
 pas une demande incertaine. Si le portefeuille est admissible, l’interface
 explique comment ressaisir le même code local. Gardez ce code privé.
 
+Le validateur utilise l’échéance de l’attestation authentifiée. Le point
+de référence conservé ne contient pas ce champ. L’échéance doit dépasser
+strictement l’heure d’arrêt. Les deux attestations doivent être valides.
+
+Le navigateur prépare la preuve avant de réserver la demande. Sous le même
+verrou, il contrôle la page, l’état certifié et le stockage, puis inscrit
+et relit la réservation **avant** l’envoi. Si la preuve échoue, il ne crée
+aucune réservation. Une réponse perdue ne permet jamais un deuxième envoi.
+Le relais public retourne la réponse validée de son unique échange.
+
+Pour retrouver un reçu, ouvrez le même portefeuille et actualisez les blocs
+certifiés sans refaire la demande. Après relecture native, le portefeuille
+affiche le bloc, l’identifiant de transaction et l’empreinte du règlement
+pour le versement de 25 TEST. Les deux inscriptions initiales de 100 TEST
+sont exclues. Un solde ou une réponse du relais ne suffit pas. La vérification
+d’un paiement actualise le bloc et le solde à partir du même historique.
+
 ## Reproduction / Reproduction locale
 
 Use a clean checkout, Linux, Python 3.12, OpenSSL 3.5 with its shared library
 and Node.js 24. Use the original public source tree at
 `2fff632ab8285651b07803c7ee37fee37e22c1f8` for the 37 historical inputs.
-The current checkout supplies the five pinned revisions. Both source trees
+The current checkout supplies the eight pinned revisions. Both source trees
 are read-only inputs. Use absolute paths and a new private output location.
 
 Utilisez une copie propre, les versions indiquées et les 37 fichiers de
-l’arborescence historique. La version courante fournit les cinq correctifs.
+l’arborescence historique. La version courante fournit les huit correctifs.
 Conservez les deux sources intactes. Utilisez des chemins absolus et un
 nouveau dossier privé.
 
 ```sh
 cd research/genesis_test/browser_visitor_service
 python3 -B test_public_tls_identity.py
-python3 -B -m unittest -v test_ipv4_handoff test_edge_handoff renewal_review.test_saved_floor
+python3 -B -m unittest -v test_ipv4_handoff test_edge_handoff test_relay_response renewal_review.test_saved_floor
 umask 077
 work=$(mktemp -d)
 old="$HISTORICAL_CHECKOUT/research/genesis_test"
@@ -98,7 +132,7 @@ python3 -ISB renewal_review/build_candidate.py "$work/original" "$work/build"
 ```
 
 Expected SHA-256 of `candidate.json` / Empreinte attendue  
-`caf4853bbe9ea9d236f42c28f2bef7b98d0b5ddfdf4477e946537e1cfa829f49`
+`fbdfa97a29781e2c099a9127dfbea730852b1ba498b9f23fc4c5bfc58e706b1a`
 
 The build checks all inputs and outputs and refuses overwrites. It writes
 the inactive manifest last. It preserves the original release pins. The
@@ -128,24 +162,70 @@ antérieur. Ils ne qualifient ni le modèle privé ni le site public définitif.
 ```sh
 python3 -IB renewal_review/check_publication.py "$work/build" "$SITE"
 python3 -IB renewal_review/check_wallet.py "$work/build" "$SITE"
+python3 -ISB renewal_review/check_cold.py "$work/build" "$SITE"
 CHROMIUM="$BROWSER_PATH" python3 -IB renewal_review/browser_lab.py "$work/build" "$SITE"
 ```
 
 The first test reproduces the original refusal and verifies the refreshed
 proof against the native reader. The second uses the pinned JavaScript
 wallet in Node.js, native Python replay and both language paths for H5
-and H7 receipts. The last test requires independent WebAssembly replay
-in Chromium. It has no native-host fallback. The local Chromium renderer
-exited before completing this test. Browser qualification remains open.
-All three use local transport, disposable accounts and a four-seat fixture.
+and H7 receipts. The third closes the producer before a new interpreter
+replays public history and checks H5–H7 receipt digests, the 25 TEST grant,
+the 7 TEST payment and all 10,000 TEST. It restores no signing state.
+
+The last test runs the wallet and WebAssembly reader in Chromium, without
+a native-host fallback. It compares the French and English registration
+receipt to the native H6 record and checks 9 TEST immediately after H7
+verification and after reopening. All tests use disposable accounts and
+four local validator identities. The browser makes HTTPS requests to the
+loopback adapter. The reader retrieves the feed and content-addressed objects,
+checks their IDs and replays them. Both operations pass through the measured
+HTTP and relay handlers. The controller exchange, four acceptance files and
+internal frame transport are simulated. The pinned production origin and the
+operator’s archive are never used. The final check refuses reads after STOP.
 
 Le premier essai reproduit le refus et valide la nouvelle preuve avec le
 lecteur natif. Le deuxième emploie le portefeuille JavaScript sous Node.js
 et la relecture Python pour vérifier les reçus des blocs 5 et 7 dans les
-deux langues. Le dernier exige la vérification WebAssembly dans Chromium.
-Le navigateur local s’est arrêté avant la fin. Cette qualification reste
-ouverte. Les essais utilisent des comptes jetables et quatre validateurs
-de test sur une seule machine.
+deux langues. Le troisième ferme le processus d’origine avant de reconstituer
+l’historique public dans un nouveau processus. Il vérifie les trois reçus
+et les 10 000 TEST. Il ne restaure aucune autorité de signature.
+
+Le dernier essai exécute le portefeuille et le lecteur WebAssembly dans
+Chromium. Il compare les reçus du versement dans les deux langues au bloc 6
+et vérifie le solde de 9 TEST dès la vérification du bloc 7 et à la réouverture.
+Le navigateur récupère le flux et les objets par HTTPS sur la boucle locale,
+vérifie leurs identifiants et les rejoue. Les deux opérations utilisent les
+gestionnaires HTTP et le relais mesurés. Les quatre fichiers d’acceptation,
+les échanges avec le contrôleur et le transport interne sont simulés. Les
+comptes et les validateurs sont jetables. L’essai confirme que l’arrêt
+interdit toute lecture ultérieure.
+
+### Chromium on a small host / Chromium avec mémoire limitée
+
+Earlier renderer exits coincided with host memory pressure. The following
+local wrapper limits compilation concurrency and memory. The worker and
+TLS checks stay enabled. Use an isolated browser executable you trust.
+The executable used here was Chromium 152.0.7977.0, SHA-256
+`0144b4a0f456005a8185bb6a4629e909c8dd1f162b557364aaf5f1b12d4c1dc6`.
+
+Des arrêts du moteur de rendu ont coïncidé avec une pression sur la mémoire.
+Le lanceur ci-dessous limite la mémoire et la compilation en parallèle.
+Il conserve les contrôles TLS et la vérification WebAssembly. Utilisez un
+exécutable Chromium isolé de confiance.
+
+```sh
+export TEST_CHROMIUM="$BROWSER_PATH"
+export MALLOC_ARENA_MAX=2 MALLOC_TRIM_THRESHOLD_=32768
+export NODE_OPTIONS='--max-old-space-size=96 --max-semi-space-size=2'
+cat > "$work/chromium-light" <<'SH'
+#!/bin/sh
+set -eu
+exec "$TEST_CHROMIUM" "$@" --js-flags="--wasm-num-compilation-tasks=1 --optimize-for-size --max-semi-space-size=2 --max-old-space-size=160" --disk-cache-size=1048576 --media-cache-size=1048576
+SH
+chmod 700 "$work/chromium-light"
+CHROMIUM="$work/chromium-light" python3 -IB renewal_review/browser_lab.py "$work/build" "$SITE"
+```
 
 ### Release boundary / Conditions de diffusion
 

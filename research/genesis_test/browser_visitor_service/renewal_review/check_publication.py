@@ -1,4 +1,5 @@
 """Offline regression for native H5 proof renewal. Only disposable TEST identities."""
+import ast
 from copy import deepcopy
 import json
 import os
@@ -28,7 +29,54 @@ def corrupt(signatures):
     signatures[suite] = ("A" if value[0] != "A" else "B") + value[1:]
 
 
-def check_renewal(f, pub, lab):
+def check_restore_floor(f, lab, old, new, sources):
+    # Run the measured function without importing device or mount adapters.
+    # Keep the candidate's policy checks in a private namespace. Only the
+    # identity commitments are replaced with those of the disposable H5.
+    namespace = {"history": f.history}
+    policy = "community_h5_policy.py"
+    exec(compile(sources[policy], policy, "exec"), namespace)
+    head, profile = lab.head, lab._profile
+    pin = namespace["pin"]
+    namespace.update(CHAIN=pin(head.chain_id), TIP=pin(head.tip),
+                     ROOT=pin(head.state_commitment()), WITNESS=pin(profile["pin"]),
+                     SPONSOR=pin(head.state["accounts"]["sponsor"]["policy"]))
+    seat = "community_public_seat.py"
+    tree = ast.parse(sources[seat], filename=seat)
+    floor, = [node for node in tree.body
+              if isinstance(node, ast.FunctionDef) and node.name == "verify_floor"]
+    exec(compile(ast.Module(body=[floor], type_ignores=[]), seat, "exec"), namespace)
+
+    issued, expiry = new["statement"]["issued_at"], new["statement"]["valid_until"]
+
+    def verify(retained=old, renewed=new, now=issued, stop=expiry - 1):
+        return namespace["verify_floor"](head, retained, renewed, profile, f.c, now, stop)
+
+    anchor, keys = verify()
+    need(anchor == f.history.retained_anchor(new["statement"]) and "valid_until" not in anchor,
+         "restore must return the native anchor without expiry")
+    need(keys == f.history.validate_policy(profile["policy"], profile["pin"], f.c),
+         "restore witness keys")
+    refused("unchanged issuance", lambda: verify(retained=new))
+    refused("stop at expiry", lambda: verify(stop=expiry))
+    refused("stop after expiry", lambda: verify(stop=expiry + 1))
+    refused("stop reached", lambda: verify(stop=issued))
+    refused("expired checkpoint", lambda: verify(now=expiry, stop=expiry + 1),
+            reason="checkpoint is expired or issued in the future")
+    for field, cp in (("retained", old), ("renewed", new)):
+        bad = deepcopy(cp)
+        corrupt(next(iter(bad["approvals"].values())))
+        refused(f"restore {field} witness", lambda: verify(**{field: bad}),
+                reason="checkpoint witness signature verification failed")
+    altered = deepcopy(new)
+    altered["statement"]["valid_until"] += 1
+    refused("unsigned extension of expiry", lambda: verify(renewed=altered, stop=expiry),
+            reason="checkpoint witness signature verification failed")
+    print("PASS native H5 restore floor, anchor without expiry, signed expiry and STOP bounds,"
+          " invalid retained and renewed witnesses refused", flush=True)
+
+
+def check_renewal(f, pub, lab, sources):
     port = f.port
     before = lab.history()["payload"]
     start = lab.reader_pins()
@@ -45,6 +93,7 @@ def check_renewal(f, pub, lab):
     now = int(time.time())
     need(pins["head"] != start["head"] and pins["tip"] == start["tip"] and
          new["statement"]["issued_at"] > old["statement"]["issued_at"], "same-tip renewal")
+    check_restore_floor(f, lab, old, new, sources)
     # This is the original publication failure. The checkpoint changes but
     # the stored settlement still embeds the previous checkpoint.
     stale = dict(before, checkpoints=[*before["checkpoints"][:-1], f.wire(new)])
@@ -152,13 +201,16 @@ def main(build, site):
     manifest = json.loads(read(build / "candidate.json", EXPECTED))
     need(manifest["live"] is False and manifest["signing"] is False and
          names(overlay) == set(manifest["files"]), "inactive build scope")
+    sources = {}
     for name, digest in manifest["files"].items():
-        read(overlay / name, digest)
+        data = read(overlay / name, digest)
+        if name in ("community_public_seat.py", "community_h5_policy.py"):
+            sources[name] = data
     sys.path.insert(0, str(overlay))
     import community_publication as pub
     need(Path(pub.__file__) == overlay / "community_publication.py", "wrong publication source")
     lab = f.Lab()
-    pins, original = check_renewal(f, pub, lab)
+    pins, original = check_renewal(f, pub, lab, sources)
     check_journey(f, lab, pins, original)
 
 

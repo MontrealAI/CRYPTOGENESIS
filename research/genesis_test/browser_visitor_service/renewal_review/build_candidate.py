@@ -13,7 +13,10 @@ CHANGES = {
     "community_https.py": "06bddd9a99d624f47a60739b189a904bc221e8adab06d1f1702bbe3b56663302",
     "community_window.py": "f778453fb71a98c86bbe7295e10a6eb6ea7d79f4c4bb7f15b42a0128cad7fc60",
     "community_edge_service.py": "3689a94f22d243c9fc9d112cd241fefd13a09ca3b68e7304a58b6d4ad12abd1c",
-    "renewal_review/review.py": "948f3a6e5f586edda0cd1642b575ebe3071275a8a1572e37fe71537fdb28e943",
+    "community_public_seat.py": "4bc89ca2728893ba3e341acec3e1285bb03fc9e48a2d3aea50a7313e5785861e",
+    "community_public_relay.py": "2a1d3acd2a05dac063604d4c1025ff04155457c7d6ea423ee38dd879436894f7",
+    "public_visitor_application.py": "949d1f5c32db3b00c344332982a0d8de12b610ed96f12f05ce92bd8b05333426",
+    "renewal_review/review.py": "3ee50fc0d753c1298a0b01ac5e6edee53949fed6d279e25ab428154b4c90961c",
 }
 
 

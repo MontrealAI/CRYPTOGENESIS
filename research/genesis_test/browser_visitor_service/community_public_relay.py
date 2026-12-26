@@ -36,7 +36,8 @@ class VisitorRelay:
         finally:
             self._lock.release()
 
-    def _submit(self, kind, wire):
+    def submit(self, kind, wire):
+        """Return the validated controller reply from this one exchange."""
         check(type(wire) is bytes and 0<len(wire)<=131072)
         value=loads(wire)
         check(type(value) is dict and canonical(value)==wire)
@@ -52,7 +53,10 @@ class VisitorRelay:
         reply=self._call(kind,wire)
         if kind=="pay":
             check(reply["id"]==transaction_id(value))
-        return reply["id"]
+        return reply
+
+    def _submit(self, kind, wire):
+        return self.submit(kind,wire)["id"]
 
     def grant(self,wire):
         return self._submit("grant",wire)

@@ -139,12 +139,21 @@ def revise_entrance(ui):
         "},{singleGateway})",
     ]:
         indent = ui[ui.rfind("\n", 0, ui.index(point))+1:ui.index(point)]
+        if point.startswith("await navigator.locks.request("):
+            indent += "  "
         edit(point, point + "\n" + indent + "requireThat(current())")
     edit("    await refresh()", "    requireThat(current())\n    await refresh()")
-    edit("        localStorage.setItem(key,'hold')", """        requireThat(current())
-        certifiedState(history,profile.pins,identity.account)
-        localStorage.setItem(key,'hold')""")
-    edit("        await bindings.grant(proof)", """        requireThat(current() && localStorage.getItem(key)==='hold')
+    # A local proof can fail without ever reaching the sponsor. Write the
+    # permanent marker only after proof generation, still inside the same
+    # Web Lock. Never remove a marker, even after an ambiguous write or reply.
+    edit("""        localStorage.setItem(key,'hold')
+        requireThat(localStorage.getItem(key)==='hold')""", """        requireThat(current() && localStorage.getItem(key)===null)
+        certifiedState(history,profile.pins,identity.account)""")
+    edit("        await bindings.grant(proof)", """        requireThat(current() && localStorage.getItem(key)===null)
+        const fresh=certifiedState(history,profile.pins,identity.account)
+        requireThat(!fresh.owner && fresh.sponsorNonce===s.sponsorNonce)
+        localStorage.setItem(key,'hold')
+        requireThat(localStorage.getItem(key)==='hold' && current())
         certifiedState(history,profile.pins,identity.account)
         await bindings.grant(proof)""")
     # signOnce retains the original nonce journaling, secret cleanup and worker.
@@ -162,8 +171,49 @@ def revise_entrance(ui):
     certifiedState(history,profile.pins,intent.from,intent.to)
     await bindings.submit(signed.wire)""")
 
+    # Keep registration separate from the payment verifier. The rows and
+    # seals below come from the same native replay as the certified balance.
+    edit("  const account=add(get,'p')", """  const account=add(get,'p')
+  const grantReceipt=add(get,'p')
+  grantReceipt.setAttribute('data-proof','registration')
+  grantReceipt.style.overflowWrap='anywhere'
+  function registration(h) {
+    let found=''
+    for(let i=5;i<h.rows.length;i++){
+      const row=h.rows[i]
+      const txs=JSON.parse(h.payload.seals[i]).native_block.body.transactions
+      for(const [pos,{body}] of txs.entries()){
+        if(body.kind!=='sponsor_account' || body.payload.account!==identity.account) continue
+        const txid=row.ids[pos], digest=row.settlements[pos]
+        requireThat(!found && body.chain_id===chain && body.actor==='sponsor' &&
+          Number.isSafeInteger(body.nonce) && body.nonce>=2 && body.nonce<102 &&
+          body.payload.amount===25 && body.payload.fee===14 &&
+          samePolicy(body.payload.policy,identity.policy) &&
+          row.validators.length===4 && row.certificate.length>=3 &&
+          row.receipt.block_hash && validId(txid) && validId(digest))
+        found=t('Verified grant · 25 TEST · block ','Versement vérifié · 25 TEST · bloc ')+(i+1)+
+          t(' · Transaction ID ',' · Identifiant de transaction ')+txid+
+          t(' · Settlement digest ',' · Empreinte du règlement ')+digest
+      }
+    }
+    return found
+  }""")
+    edit("  function display(s) {", "  function display(s,h=history) {")
     edit("    account.textContent=identity.account",
-         "    registered=!!s.owner\n    account.textContent=identity.account")
+         """    grantReceipt.textContent=s.owner ? registration(h) : ''
+    registered=!!s.owner
+    account.textContent=identity.account""")
+    edit("[backup,account,review,result]","[backup,account,grantReceipt,review,result]")
+    # Publish only after verifyReturn accepts the whole receipt set.
+    edit("    const v=await verifyReturn(", """    let verifiedHistory=null
+    const v=await verifyReturn(""")
+    edit("      return proof", """      verifiedHistory=h
+      return proof""")
+    edit("    result.textContent=v.proofs.map", """    requireThat(verifiedHistory && verifiedHistory.origin===v.origin)
+    if(identity) display(certifiedState(verifiedHistory,profile.pins,identity.account),verifiedHistory)
+    history=verifiedHistory
+    block.textContent=words.found+history.rows.length+' · '+new URL(v.origin).host
+    result.textContent=v.proofs.map""")
     edit("add(get,'p',words.grant)", "const grantHelp=add(get,'p',words.grant)")
     edit("grant.disabled=prepare.disabled=!identity || uncertain", """prepare.disabled=!history || !identity || uncertain
     let held=true

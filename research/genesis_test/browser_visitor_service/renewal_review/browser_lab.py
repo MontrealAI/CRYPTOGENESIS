@@ -16,7 +16,7 @@ import time
 from playwright.sync_api import sync_playwright
 
 HERE = Path(__file__).resolve().parent
-MANIFEST = "caf4853bbe9ea9d236f42c28f2bef7b98d0b5ddfdf4477e946537e1cfa829f49"
+MANIFEST = "fbdfa97a29781e2c099a9127dfbea730852b1ba498b9f23fc4c5bfc58e706b1a"
 COMPAT = "cbe7f9f46f4f5d1060e971c5b3e07770a73a2bc58754cd63344af3032d59e7f3"
 RUNTIME = "28127a09e839495dc194dc3f56b635df5aae52c7eeab5077d8125891ec00aa72"
 
@@ -83,11 +83,10 @@ def files(build, site):
     assets["entrance.mjs"]=render.revise_entrance(assets["entrance.mjs"].decode()).encode()
     js=render.revise_reader(reader.decode())
     assets["verify.js"]=js.encode()
-    # Use the pinned earlier reader's exact file import, checkpoint, proof and
-    # worker code. Replace only UI scaffolding and network bindings in this lab.
-    compat = (js[:js.index("async function bounded(")] +
-              js[js.index("  const C=/^bafkrei"):js.index("  function sealIndex(")] +
-              js[js.index("  const MAX_HISTORY="):js.index("  // Private TEST build only.")])
+    # Include the exact fetch limits, CID traversal, anchors, native worker,
+    # receipt and storage checks. Replace only the private page composition.
+    compat = (js[:js.index("async function verifyWorker(")] +
+              js[js.index("  const C=/^bafkrei"):js.index("  // Private TEST build only.")])
     assets["lab.mjs"]=compat.encode()+(HERE/"lab.mjs").read_bytes()
     return assets
 
@@ -105,13 +104,44 @@ def pins(history):
     return dict(pins=start,floor=point(4))
 
 
-def serve(assets,ctx):
+def serve(assets,ctx,channel):
     class Handler(BaseHTTPRequestHandler):
         def log_message(self,*args):
             pass
+        def valid_host(self):
+            return self.headers.get("Host")=="127.0.0.1:"+str(self.server.server_port)
+
+        def forward(self,**kwargs):
+            # Loopback TLS is checked before mapping this fixed test origin to
+            # the application fixture. No upstream connection or live route.
+            api=channel.api
+            code,headers,data=api.handle(self.command,self.path,host=api.host,**kwargs)
+            self.send_response(code)
+            for name,value in headers.items():
+                self.send_header(name,value)
+            self.send_header("Content-Length",str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+
+        def do_POST(self):
+            size=self.headers.get("Content-Length","")
+            if (not self.valid_host() or self.headers.get("Origin")!="https://"+self.headers.get("Host")
+                or self.path not in ("/operations/grant","/operations/pay") or not channel.publisher.ready
+                or not size.isdecimal() or not 0<int(size)<=131072):
+                self.send_error(400)
+                return
+            self.forward(origin=channel.api.origin,media_type=self.headers.get("Content-Type"),
+                         body=self.rfile.read(int(size)))
+
         def do_GET(self):
             name=self.path[1:]
-            if name not in assets or self.headers.get("Host")!="127.0.0.1:"+str(self.server.server_port):
+            if not self.valid_host():
+                self.send_error(400)
+                return
+            if name.startswith(("feed/","ipfs/")):
+                self.forward()
+                return
+            if name not in assets:
                 self.send_error(404)
                 return
             data=assets[name]
@@ -139,14 +169,7 @@ def browser(p,home):
              "XDG_DATA_HOME":str(home/".local/share"),"XDG_CACHE_HOME":str(home/".cache")})
 
 
-def journey(page,base,lab):
-    calls={"grant":0,"pay":0}
-    def dispatch(kind,body):
-        need(kind in calls and calls[kind]==0)
-        calls[kind]+=1
-        (lab.grant if kind=="grant" else lab.pay)(body)
-        return True
-    page.expose_function("dispatchFixture",dispatch)
+def journey(page,base,lab,channel):
     page.on("worker",lambda w:print("worker",w.url.split("/")[-1],flush=True))
     page.on("pageerror",lambda e:print("page error",e.name,flush=True))
     def visit(lang):
@@ -183,6 +206,7 @@ def journey(page,base,lab):
     while int(time.time())<=old["issued"]:
         time.sleep(.1)
     lab.renew()
+    channel.publish()
     visit("fr")
     need(act(0).endswith(" 5"))
     new=floor()
@@ -193,6 +217,12 @@ def journey(page,base,lab):
     code()
     need(act(4).endswith(" 6"))
     need(owner.text_content()==account+" · 25 TEST")
+    row=lab.history()["rows"][5]
+    need(len(row["ids"])==len(row["settlements"])==1)
+    def check_grant(prefix):
+        text=page.locator('[data-proof="registration"]').text_content()
+        need(text.startswith(prefix) and row["ids"][0] in text and row["settlements"][0] in text)
+    check_grant("Versement vérifié · 25 TEST · bloc 6 · ")
     code()
     need(page.locator("button").nth(4).is_disabled())
     page.locator("input").nth(1).fill(lab.recipient)
@@ -201,20 +231,26 @@ def journey(page,base,lab):
     code()
     act(6)
     ref=page.locator("input").nth(4).input_value()
-    need(len(ref)==64 and calls=={"grant":1,"pay":1})
+    need(len(ref)==64 and [kind for kind,_ in channel.exchanges]==["grant","pay"])
     need(act(7)=="Paiement vérifié sur cet appareil au bloc 7")
+    need(owner.text_content()==account+" · 9 TEST")
+    need("bloc 7 · " in page.locator("section section").nth(1).locator("p").text_content())
+    check_grant("Versement vérifié · 25 TEST · bloc 6 · ")
     visit("en")
     need(act(0).endswith(" 7"))
     code()
     act(3)
     need(owner.text_content()==account+" · 9 TEST")
+    check_grant("Verified grant · 25 TEST · block 6 · ")
     need(page.locator("input").nth(4).input_value()==ref)
     need(page.locator("button").nth(4).is_disabled())
     need(act(7)=="Verified on this device at block 7")
     proof=lab.payment(ref)
     need(proof["amount"]==7 and proof["sender"]==account and proof["height"]==7)
-    need(calls=={"grant":1,"pay":1} and floor()["height"]==7)
-    print("PASS disposable Chromium EN/FR renewal H5, one H6 registration, one H7 payment, restored receipt")
+    need([kind for kind,_ in channel.exchanges]==["grant","pay"] and floor()["height"]==7)
+    channel.close()
+    print("PASS disposable Chromium TLS EN/FR through feed, CID fetch, relay and STOP,"
+          " renewal H5, one H6 registration, one H7 payment, restored receipt")
 
 
 def main(build,site):
@@ -228,13 +264,16 @@ def main(build,site):
         ctx=tls(home)
         os.environ["FIXTURE_RUNTIME"]=str(site/"runtime")
         from lab_ledger import Lab
+        from feed_lab import Channel
+        import community_publication as pub
+        need(Path(pub.__file__)==build/"overlay"/"community_publication.py")
         lab=Lab()
-        assets["profile.json"]=dump(pins(lab.history()))
-        assets["history.json"]=lambda:dump(lab.payload())
+        channel=Channel(pub,lab,lab.payload(),home)
+        assets["profile.json"]=dump(dict(pins(lab.history()),room=channel.api.room))
         for lang in ("en","fr"):
             assets[lang+".html"]=(f'<!doctype html><html lang="{lang}"><meta charset="utf-8">'
                 '<main></main><script type="module" src="lab.mjs"></script></html>').encode()
-        server=serve(assets,ctx)
+        server=serve(assets,ctx,channel)
         try:
             with sync_playwright() as p:
                 app=browser(p,home)
@@ -242,7 +281,7 @@ def main(build,site):
                     page=app.new_page()
                     origin="https://127.0.0.1:"+str(server.server_port)
                     page.route("**/*",lambda r:r.continue_() if r.request.url.startswith(origin+"/") else r.abort())
-                    journey(page,origin,lab)
+                    journey(page,origin,lab,channel)
                 finally:
                     app.close()
         finally:

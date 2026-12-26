@@ -48,7 +48,7 @@ def verify_floor(head, retained, renewed, profile, backend, now, stop):
         check(row["height"]==head.height and row["block_id"]==head.tip
               and row["state_root"]==head.state_commitment())
         if previous is not None:
-            check(row["issued_at"]>previous["issued_at"] and row["valid_until"]>stop)
+            check(row["issued_at"]>previous["issued_at"] and cp["statement"]["valid_until"]>stop)
         previous = row
     return row,keys
 

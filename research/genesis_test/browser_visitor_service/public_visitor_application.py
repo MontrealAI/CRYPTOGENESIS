@@ -104,6 +104,10 @@ class PublicVisitorApplication:
                 and statement["issued_at"]<=int(time())<statement["valid_until"])
         return raw,objects
 
+    def _submit(self, kind, wire):
+        txid=self.admission.grant(wire) if kind=="grant" else self.admission.payment(wire)
+        return self.admission.status(txid)
+
     def handle(self, method, target, *, host, origin=None, media_type=None, body=b""):
         def response(code, raw=b"", mime="application/json", cache="no-store", csp=None):
             headers={"Content-Type":mime,"Cache-Control":cache,"X-Content-Type-Options":"nosniff",
@@ -128,9 +132,9 @@ class PublicVisitorApplication:
                 except (ValueError,KeyError,TypeError,OverflowError,RecursionError,OSError):
                     return response(503)
                 try:
-                    txid=(self.admission.grant(canonical(json_input(body))) if name.endswith("/grant")
-                          else self.admission.payment(body))
-                    return response(200,canonical(self.admission.status(txid)))
+                    kind="grant" if name.endswith("/grant") else "pay"
+                    wire=canonical(json_input(body)) if kind=="grant" else body
+                    return response(200,canonical(self._submit(kind,wire)))
                 except (ValueError,KeyError,TypeError,OverflowError,RecursionError):
                     return response(409)
                 except (OSError,TimeoutError):
@@ -181,6 +185,11 @@ class CommunityVisitorApplication(PublicVisitorApplication):
                 all(re.fullmatch(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?",s)
                     for s in url.hostname.split(".")))
         require(url.hostname.split(".")[-1].isalpha() and not url.hostname.endswith((".local",".localhost")))
+
+    def _submit(self, kind, wire):
+        # The public relay has already validated this exact response. A second
+        # status call can be refused after dispatch. Clients still verify proof.
+        return self.admission.submit(kind,wire)
 
     def handle(self, method, target, **kwargs):
         try:
