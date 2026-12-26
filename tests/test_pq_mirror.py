@@ -40,6 +40,17 @@ class PQMirrorTests(unittest.TestCase):
         self.faest = fetch_pq.load_lock()[0]
         self.candidate = {**self.faest, "sha256": hashlib.sha256(self.expected).hexdigest()}
 
+    def test_sqisign_fresh_archive_uses_bounded_download(self):
+        from qualification import sqisign
+
+        with TemporaryDirectory() as folder, patch.object(sqisign, "source_lock", return_value=self.candidate), \
+                patch.object(fetch_pq, "monotonic", return_value=10), \
+                patch.object(fetch_pq, "urlopen", return_value=Download(self.candidate["url"], self.expected)) as get:
+            path = Path(folder) / "submission.zip"
+            self.assertEqual(sqisign.fetch_archive(path), path)
+            self.assertEqual(path.read_bytes(), self.expected)
+            get.assert_called_once_with(self.candidate["url"], timeout=fetch_pq.TIMEOUT_SECONDS)
+
     def test_publisher_form_fallback_is_still_bound_to_original_digest(self):
         mirror = self.candidate["publisher_mirror"]["url"]
         calls = []

@@ -77,7 +77,10 @@ def _copy_download(response, output, deadline):
             destination.write(chunk)
 
 
-def _download(source, output, deadline):
+def _download(source, output, deadline=None):
+    # Direct callers (SQIsign) get one budget. Retrying callers pass their shared deadline.
+    if deadline is None:
+        deadline = monotonic() + TIMEOUT_SECONDS
     remaining = deadline - monotonic()
     if remaining <= 0:
         raise TimeoutError("submission download exceeded its time limit")
