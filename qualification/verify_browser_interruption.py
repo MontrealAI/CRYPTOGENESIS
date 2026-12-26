@@ -3,6 +3,10 @@ from argparse import ArgumentParser
 import json
 from pathlib import Path
 from time import time
+from tempfile import TemporaryDirectory
+import os
+
+from cryptogenesis.wallet_storage import regular_fd
 
 from cryptogenesis import history, ledger, submission, wallet_network
 from cryptogenesis.codec import canonical, loads
@@ -15,22 +19,31 @@ def require(ok, message):
 
 
 def verify(directory, commitment, transaction_id, at_unix):
+    def snapshot(name, limit=2*1024*1024):
+        with os.fdopen(regular_fd(directory / name), "rb") as stream:
+            data = stream.read(limit+1)
+        require(len(data) <= limit, "oversized public fixture file")
+        return data
+
     def read(name):
-        return loads((directory / name).read_bytes())
+        return loads(snapshot(name))
 
     profile = read("profile.json")
     require(wallet_network.inspect_profile(profile, commitment) == "research", "expected a research profile")
     proof = read("settlement.json")
     receipt = read("receipt.json")
     registration = read("registration.json")
-    archive = directory / "blocks.jsonl"
-    require(archive.stat().st_size <= 8 * 1024 * 1024, "out of scope for four-block rehearsal")
+    data = snapshot("blocks.jsonl", 8*1024*1024)
     checkpoint = proof["checkpoint"]
-    chain, anchor = history.verify_history(
-        archive, profile["witness_policy"], profile["witness_pin"], checkpoint, at_unix=at_unix,
-        minimum_height=profile["minimum_height"], backend=StandardCrypto())
+    # Use the exact same archive bytes for native validation and receipt reconstruction.
+    with TemporaryDirectory() as temp:
+        archive = Path(temp)/"history.jsonl"
+        archive.write_bytes(data)
+        chain, anchor = history.verify_history(
+            archive, profile["witness_policy"], profile["witness_pin"], checkpoint, at_unix=at_unix,
+            minimum_height=profile["minimum_height"], backend=StandardCrypto())
     require(chain.height == 4 and profile["chain_id"] == chain.chain_id, "wrong chain or fixture height")
-    lines = archive.read_bytes().splitlines()
+    lines = data.splitlines()
     bodies = [loads(line)["body"] for line in lines[1:-1]]
     require(len(bodies) == 4, "wrong archive length")
     expected = submission.browser_settlement(

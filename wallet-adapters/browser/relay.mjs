@@ -1,4 +1,4 @@
-import { dispatchRecord } from "./dispatch.mjs";
+import { DispatchGuard, dispatchRecord, replacementProof } from "./dispatch.mjs";
 import { en, fr, phrase } from "./copy.mjs";
 import { verifyBundledNetwork, verifyProfile, verifyCheckpoint } from "./checkpoint.mjs";
 import { formatAmount } from "./wallet.mjs";
@@ -49,6 +49,9 @@ let copy = words[locale];
 let statusKey = "";
 let network, previous, checkpoint, reviewed, enrollment, operation = 0, profileOperation = 0;
 
+const dispatch = new DispatchGuard();
+const currentProof = () => replacementProof(network, checkpoint, previous, now());
+
 function showStatus(key, error = false) {
   statusKey = key;
   get("status").textContent = phrase(copy, key, network);
@@ -59,6 +62,7 @@ function bind(id, action) {
   const element = get(id);
   element.addEventListener(element.tagName === "FORM" ? "submit" : "click", async (event) => {
     event.preventDefault();
+    if (dispatch.pending) return;
     const selected = ++operation;
     try {
       await action(selected);
@@ -155,6 +159,7 @@ function render() {
 }
 
 function clearReview() {
+  if (dispatch.pending) return;
   operation++;
   reviewed = undefined;
   get("review").hidden = true;
@@ -180,11 +185,13 @@ if (window.top === window.self) {
     render();
   });
   get("gateway").addEventListener("input", () => {
+    if (dispatch.pending) return;
     clearReview();
     clearEnrollment();
   });
   get("envelope").addEventListener("change", clearReview);
   get("enrollment-offer").addEventListener("change", () => {
+    if (dispatch.pending) return;
     operation++;
     clearEnrollment();
     get("receipt-id").hidden = true;
@@ -202,6 +209,7 @@ if (window.top === window.self) {
     }
   }
   get("network").addEventListener("input", () => {
+    if (dispatch.pending) return;
     profileOperation++;
     network = previous = checkpoint = undefined;
     get("actions").hidden = true;
@@ -286,7 +294,7 @@ if (window.top === window.self) {
       check(matches(body.actor, accountPattern));
       integer(body.nonce);
       integer(body.valid_until, 1n);
-      const prior = await dispatchRecord(body, checkpoint);
+      const prior = await dispatchRecord(body, currentProof);
       if (selected !== operation) return;
       if (prior) {
         reviewed = undefined;
@@ -316,8 +324,10 @@ if (window.top === window.self) {
     }
     get("review").hidden = true;
     reviewed = undefined;
-    const prior = await dispatchRecord(item.body, checkpoint, id);
-    if (selected !== operation) return;
+    const prior = await dispatch.reserve(document.querySelectorAll("main input, main button"),
+      () => dispatchRecord(item.body, currentProof, id));
+    // A successful new reservation belongs to this confirmed host and item.
+    // Start its POST before yielding again. Later UI actions affect display only.
     if (prior) return track(prior, "existing");
     track(id, "dispatching");
     try {
@@ -329,7 +339,7 @@ if (window.top === window.self) {
     }
     showStatus("reported");
   });
-  get("settlement").addEventListener("input", () => { operation++; });
+  get("settlement").addEventListener("input", () => { if (!dispatch.pending) operation++; });
   bind("settlement", async (selected) => {
     const id = get("settlement-id").value.trim();
     check(matches(id, transactionPattern), "proof");
