@@ -1,10 +1,12 @@
 """Post-reboot custody preflight. No write, key access or authority to sign."""
+import json
 import os
+import re
 import sqlite3
 import stat
 from contextlib import closing
 from hashlib import sha256
-from retained_reconciliation import START, STOP, SCOPE, need, pin
+from retained_reconciliation import LAST, START, STOP, SCOPE, need, pin
 from schedule_audit import audit_schedule
 
 DEPLOYMENT = "e497afe841a766917bc0fcd34b15902213d2d6cdaea49893c967a6a5ba36de30"
@@ -28,27 +30,56 @@ def snapshot(root):
         need(stat.S_ISREG(st.st_mode) and st.st_nlink == 1 and st.st_uid == os.getuid())
         result[p.name] = (st.st_dev, st.st_ino, st.st_size, st.st_ctime_ns)
     need(len(result) == 43)
+    # Count alone misses a spent claim replacing a different retained file.
+    need(not any(name.startswith(("sponsor-", "block-")) or
+                 re.fullmatch(r"public-.*-[0-9]+-advanced[.]json", name)
+                 for name in result))
     return result
 
 
-def empty_grant_state(root):
-    for name, tables in (("public.sqlite", ("journal", "grant_nonce")),
+def empty_grant_state(root, scope):
+    """Read the two quiescent owner stores under their existing exclusive lock."""
+    need(pin(scope) == SCOPE)
+    chain = scope["chain"]
+    tranche = pin(dict(chain=chain, **scope["tranche"]))
+    fields = {
+        "journal": ("chain", "slot", "intent", "txid", "signed"),
+        "grant_nonce": ("chain", "sponsor", "nonce", "txid"),
+        "reservations": ("nonce", "account", "request", "accepted"),
+        "public_scope": ("chain", "pin"),
+        "starter_tranche": ("chain", "pin"),
+    }
+    expected = {"public_scope": [(chain, SCOPE)], "starter_tranche": [(chain, tranche)]}
+    for name, tables in (("public.sqlite", ("journal", "grant_nonce", "public_scope", "starter_tranche")),
                          ("public-00001.sqlite", ("reservations",))):
-        with closing(sqlite3.connect((root/name).as_uri()+"?mode=ro", uri=True, timeout=1)) as db:
+        path = root / name
+        st = path.lstat()
+        need(stat.S_ISREG(st.st_mode) and st.st_nlink == 1 and st.st_uid == os.getuid())
+        # A WAL reader can create -shm even in mode=ro. Never replay, strip
+        # or ignore sidecars on the original. Hold for a fenced snapshot.
+        need(not any(os.path.lexists(root / (name + ext)) for ext in ("-wal", "-shm", "-journal")))
+        with path.open("rb") as f:
+            header = f.read(20)
+        need(header[:16] == b"SQLite format 3\x00" and header[18:20] == b"\x01\x01")
+        with closing(sqlite3.connect(path.as_uri()+"?mode=ro", uri=True, timeout=1)) as db:
             db.execute("PRAGMA query_only=ON")
             db.execute("PRAGMA trusted_schema=OFF")
+            db.execute("BEGIN")
             need(db.execute("PRAGMA integrity_check").fetchall() == [("ok",)])
             for table in tables:
                 need(db.execute("SELECT type FROM sqlite_master WHERE name=?", (table,)).fetchall() == [("table",)])
-                need(db.execute("SELECT 1 FROM "+table+" LIMIT 1").fetchone() is None)
+                need(tuple(row[1] for row in db.execute("PRAGMA table_info("+table+")")) == fields[table])
+                if table in expected:
+                    need(db.execute("SELECT chain,pin FROM "+table+" LIMIT 2").fetchall() == expected[table])
+                else:
+                    need(db.execute("SELECT 1 FROM "+table+" LIMIT 1").fetchone() is None)
 
 
-def inspect_locked(root, descriptor, scope, clock):
-    """Run under the existing exclusive journal lock after historical authentication."""
-    import json
+def retained_locked(root, descriptor, scope):
+    """Historical inputs only, independent of the availability of a live slot."""
     before = snapshot(root)
-    need(pin(descriptor) == DEPLOYMENT)
-    claimed = []
+    need(pin(descriptor) == DEPLOYMENT and pin(scope) == SCOPE)
+    claimed, checkpoints = [], []
     for i, digest in enumerate(REPORTS):
         end = START + i*3200 + 3300
         run = pin(["community-00001-local-lease/1", descriptor["protection_pin"], START, i, end])
@@ -61,7 +92,22 @@ def inspect_locked(root, descriptor, scope, clock):
             need(sha256((root/name).read_bytes()).hexdigest() ==
                  pin(dict(scope=SCOPE, kind=kind, slot=run, ref=ref)))
         claimed.append(run)
-    empty_grant_state(root)
+        checkpoints.append(doc["checkpoint"])
+    need(pin(checkpoints[-1]) == LAST)
+    for kind in ("renew", "window"):
+        need({name for name in before if name.startswith(kind + "-") and name.endswith(".claim")} ==
+             {kind + "-" + run + ".claim" for run in claimed})
+    need({name for name in before if name.startswith("public-") and name.endswith("-renewed.json")} ==
+         {"public-" + run + "-5-renewed.json" for run in claimed})
+    empty_grant_state(root, scope)
+    need(snapshot(root) == before)
+    return claimed, checkpoints
+
+
+def inspect_locked(root, descriptor, scope, clock):
+    """Run under the existing exclusive journal lock after historical authentication."""
+    before = snapshot(root)
+    claimed, _ = retained_locked(root, descriptor, scope)
     result = audit_schedule(descriptor, DEPLOYMENT, scope, claimed, int(clock()))
     need(result["stop"] == STOP and snapshot(root) == before)
     return result

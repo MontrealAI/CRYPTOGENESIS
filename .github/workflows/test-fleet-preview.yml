@@ -1,0 +1,31 @@
+name: TEST operator · locked Compose recovery
+on:
+  pull_request:
+    paths:
+      - 'qualification/test_fleet/**'
+      - '.github/workflows/test-fleet-preview.yml'
+permissions:
+  contents: read
+jobs:
+  locked-preview:
+    if: >-
+      github.repository == 'MontrealAI/CRYPTOGENESIS' &&
+      github.event.repository.private == false &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: qualification/test_fleet
+    steps:
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          persist-credentials: false
+      - name: Exercise disposable source signatures and deterministic packaging
+        run: |
+          set -euo pipefail
+          TEST_DISPOSABLE_GPG=1 python3 -B -m unittest -v
+          node --check app.js
+          node test_console.mjs
+      - name: Recreate both non-signing consoles and read back independent STOP state
+        run: python3 -ISB fleet.py smoke

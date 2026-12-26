@@ -1,8 +1,6 @@
 """Read-only incident reconciliation for Community TEST 00001. Never authorizes signing."""
 import hashlib
 import json
-import time
-from pathlib import Path
 
 STOP = 1798565100
 START = 1798219500
@@ -25,16 +23,24 @@ def need(ok):
 
 def reconcile(checkpoint, acks, completed, publication, now, stop):
     need(type(stop) is int and stop == STOP and type(now) is int and START <= now < stop)
+    return historical_match(checkpoint, acks, completed, publication, now)
+
+
+def historical_match(checkpoint, acks, completed, publication, now):
+    """Authenticate an expired record, even after STOP. No lease selection."""
+    need(type(now) is int and START <= now)
     need(pin(checkpoint) == LAST and publication["checkpoint"] == LAST)
+    need(type(acks) is dict and type(completed) is dict)
     stmt = checkpoint["statement"]
     need(stmt["height"] == 5 and stmt["valid_until"] <= now)
-    need(set(acks) == {"seat-a", "seat-b", "seat-c", "seat-d"} and acks == completed)
+    need(set(acks) == {"seat-a", "seat-b", "seat-c", "seat-d"} and pin(acks) == pin(completed))
     need(len({r["identity"] for r in acks.values()}) == 4)
     run = acks["seat-a"]["run"]
     rows = {}
     for seat, r in acks.items():
         need(r["seat"] == seat and r["run"] == run and r["stop"] == START + 5*3200 + 3300)
-        need(r["checkpoint"] == LAST and r["height"] == 5)
+        need(r["checkpoint"] == LAST and type(r["height"]) is int and r["height"] == 5)
+        need(r.get("pending", []) == [] and r.get("active_round", False) is False)
         need(r["tip"] == stmt["block_id"] and r["state"] == stmt["state_root"])
         rows[seat] = dict(seat=seat, identity=r["identity"], height=5, pending=[],
             tip=r["tip"], state=r["state"],
@@ -46,4 +52,4 @@ def reconcile(checkpoint, acks, completed, publication, now, stop):
               pin(dict(scope=SCOPE, kind="window", slot=run, ref=SCOPE)),
               pin(dict(scope=SCOPE, kind="renew", slot=run, ref=pin(stmt))))
     need(hashes == OWNER)
-    return dict(historical_match=True, height=5, expired=True, stop=stop, signing=False)
+    return dict(historical_match=True, height=5, expired=True, stop=STOP, signing=False)
