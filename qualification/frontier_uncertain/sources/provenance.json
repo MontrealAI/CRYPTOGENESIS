@@ -1,0 +1,95 @@
+{
+  "exclusions": {
+    "ids": 3304,
+    "offers_sha256": "d9a76aef0f2d3932bf3842067a0ac45f51c5b9b7c1230abdd332cd68124f6bf1",
+    "transfer_input_sha256": "e468753c14c79494d31ba5b172514b9545dc1fe9eb6d5a47e61b4a66572235d9"
+  },
+  "files": {
+    "history.csv": {
+      "bytes": 146727,
+      "rows": 3600,
+      "sha256": "4e6e59016062e039de56f5696ab260f4d9d6d6e0516cb18f4d8f1a0cb2024b98"
+    },
+    "homeh.csv": {
+      "bytes": 276679,
+      "rows": 13104,
+      "sha256": "2b38a7c10f6d5871ff404b827571d36db71ec01e304ede8843d832ed92fc0da6"
+    },
+    "offers.csv": {
+      "bytes": 78187,
+      "rows": 2967,
+      "sha256": "b1a5fb31786cdd0dee5ce649965a0971033b9db50c32a56d77b903f806b5c54c"
+    },
+    "outcomes.csv": {
+      "bytes": 63304,
+      "rows": 2967,
+      "sha256": "dd59c353940d2df88f004e8c117dcb48a685d1c3634ad37eb40a5fd1a012151c"
+    }
+  },
+  "homeh": {
+    "archive": "https://lass.cs.umass.edu/smarttraces/2017/HomeH-electrical.tar.gz",
+    "archive_bytes": 9277123,
+    "archive_sha256": "bef5b5e327a2c947523fcd783c2460fe159806d4546cbd3720e5d7b141feddda",
+    "channel": "Usage [kW]",
+    "credit": "UMass Smart* 2017 release. Home H, meter 2. Barker et al. (2012).",
+    "days": 91,
+    "first_date": "2016-08-05",
+    "first_line": 81227,
+    "interval_minutes": 10,
+    "last_date": "2016-11-03",
+    "last_line": 212266,
+    "licence": "https://creativecommons.org/licenses/by/4.0/",
+    "member": "HomeH/2016/HomeH-meter2_2016.csv",
+    "member_bytes": 31611654,
+    "member_sha256": "b171759db2bde9f644fac944b9bc48b23af95cf6f453d4edf4f1e8394d0f587c",
+    "source": "https://traces.cs.umass.edu/docs/traces/smartstar/",
+    "source_interval_minutes": 1,
+    "unit": "kW"
+  },
+  "mirror": {
+    "author": "nhan2892005",
+    "bytes": 21274086,
+    "columns": 19,
+    "commit": "20a727cdaf8219cc0ef9f3fa85f528fa58dd28eb",
+    "converter": {
+      "bytes": 2977,
+      "git_blob": "989757ae4b2364b4133954e1b2f55c29356c2cbd",
+      "path": "data/extractPM100.py",
+      "sha256": "87592e3856e4eb2942571367a4c81509c6dea00f9d4b570f6a438ec11c26835d"
+    },
+    "git_blob": "509e10ba8bd48c5183ac8db2cacf827d20555762",
+    "header_lines": 8,
+    "path": "data/PM100.swf",
+    "repo": "https://github.com/nhan2892005/DOGES-BERT",
+    "rows": 231238,
+    "sha256": "a20be6950328598a6ff27bc7d06acff403b17c97fddb4b8b53f6da175019253d"
+  },
+  "pm100": {
+    "creators": [
+      "Francesco Antici",
+      "Mohsen Seyedkazemi Ardebili",
+      "Andrea Bartolini",
+      "Zeynep Kiziltan"
+    ],
+    "description_jobs": 231116,
+    "licence": "CC-BY-4.0",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+    "mirror_citation_doi": "10.5281/zenodo.10127767",
+    "mirror_citation_version": "v3",
+    "parquet_equivalence_verified": false,
+    "publisher": "Zenodo",
+    "requested_doi": "10.5281/zenodo.8129258",
+    "requested_version": "1.0",
+    "title": "PM100: A Job Power Consumption Dataset of a Large-Scale HPC System"
+  },
+  "schema": "frontier.uncertain.sources.v1",
+  "training": {
+    "eligible": 22810,
+    "nonpositive_seconds": 3,
+    "nonpositive_watts": 0,
+    "selected": 3600,
+    "unfinished": 0,
+    "usable": 22807,
+    "watts_above_100000": 0
+  }
+}
