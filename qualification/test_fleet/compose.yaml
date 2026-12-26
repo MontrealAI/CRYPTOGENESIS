@@ -1,0 +1,47 @@
+services:
+  community-00001:
+    build:
+      context: .
+      args:
+        BASE: "${BASE:?pin Python 3.12 slim by digest}"
+    restart: unless-stopped
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    ports: ["127.0.0.1:8781:8080"]
+    networks: [light]
+    volumes:
+      - light-state:/state
+      - ./runtime/community-00001/release:/release:ro
+      - ./runtime/community-00001/operator:/run/secrets/operator:ro
+    environment:
+      NETWORK: community-00001
+      ORIGIN: http://127.0.0.1:8781
+      MANIFEST_SHA256: "${LIGHT_SHA256:-}"
+  constitutional-v333:
+    build:
+      context: .
+      args:
+        BASE: "${BASE:?pin Python 3.12 slim by digest}"
+    restart: unless-stopped
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    ports: ["127.0.0.1:8782:8080"]
+    networks: [constitutional]
+    volumes:
+      - constitutional-state:/state
+      - ./runtime/constitutional-v333/release:/release:ro
+      - ./runtime/constitutional-v333/operator:/run/secrets/operator:ro
+    environment:
+      NETWORK: constitutional-v333
+      ORIGIN: http://127.0.0.1:8782
+      MANIFEST_SHA256: "${CONSTITUTIONAL_SHA256:-}"
+volumes:
+  light-state: {}
+  constitutional-state: {}
+networks:
+  light: {}
+  constitutional: {}
