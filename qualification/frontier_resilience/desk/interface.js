@@ -48,6 +48,7 @@
   function stale(why='dirty') {
     version++; current=null; error=why; $('result').replaceChildren();
     $('print').disabled=$('export').disabled=true;
+    $('meterSave').disabled=$('saveJobs').disabled=unresolved.size>0;
     showMessage();
   }
   function updateSource() {
@@ -189,7 +190,7 @@
     const input=$('file'); input.accept=kind==='export'?'.json':'.csv'; input.value='';
     input.onchange=async()=>{
       const file=input.files[0]; if(!file) return;
-      stale('reading'); unresolved.add(kind); selection=-1; $('samples').value='-1';
+      unresolved.add(kind); stale('reading'); selection=-1; $('samples').value='-1';
       const token=version, cadence=+$('step').value;
       try {
         if(file.size>(kind==='export'?1048576:131072)) throw new Error('size');

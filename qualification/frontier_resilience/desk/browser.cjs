@@ -183,6 +183,7 @@ async function test(html, decisions, output) {
     await click('#close');
     await upload('#meterFile','partial.csv','date,time,watts\n2024-02-29,00:00,100\n');
     await stale(/row count/i);
+    assert(await by('#meterSave').isDisabled() && await by('#saveJobs').isDisabled());
     await click('#run');
     await stale(/valid file/i);
     await click('#edit');
@@ -191,10 +192,12 @@ async function test(html, decisions, output) {
     await stale(/job CSV/i);
     await upload('#loadJobs','one.csv',header+'one,00:00,24:00,10,10,8\n');
     await stale(/same kind/i);
+    assert(await by('#meterSave').isDisabled() && await by('#saveJobs').isDisabled());
     await click('#solve');
     await stale(/same kind/i);
     await upload('#meterFile','complete.csv',original.csv);
     await stale(/changed/i);
+    assert(await by('#meterSave').isEnabled() && await by('#saveJobs').isEnabled());
     await click('#solve');
     await ready();
     const single = JSON.parse(await download('#export'));
@@ -202,6 +205,7 @@ async function test(html, decisions, output) {
     assert.equal(single.result.recommended.score,8);
     await upload('#import','noncanonical.json',JSON.stringify(original,null,2));
     await stale(/verification failed/i);
+    assert(await by('#meterSave').isDisabled() && await by('#saveJobs').isDisabled());
     await upload('#import','invalid.json','{');
     await stale(/format/i);
     const {sha256,...modified} = original;
@@ -213,6 +217,7 @@ async function test(html, decisions, output) {
     await stale(/verification failed/i);
     await upload('#import','decision.json',exported);
     await ready();
+    assert(await by('#meterSave').isEnabled() && await by('#saveJobs').isEnabled());
     assert.deepEqual(await download('#export'),exported);
 
     assert.match(await by('#meterSave').innerText(),/Save meter CSV/i);
@@ -253,6 +258,7 @@ async function test(html, decisions, output) {
       viewports_px:[1440,390],languages:['en','fr'],default_export_sha256:hash(exported),
       checks:['visible schedule','canonical JSON exports','language switch','print media and PDF','edit invalidation',
         'invalid job','invalid reserve','incomplete day','empty queue file','cross-kind failed import','same-kind recovery',
+        'stale meter and job CSV export lock',
         'no applicable jobs','noncanonical JSON','malformed JSON','checksum mismatch',
         'incorrect result with fresh checksum','reopen and recompute','hourly CSV with blocked blanks'],
       timing:'Host monotonic microseconds, one observation per case in file order. From Playwright sample selection through visible recommendation, export ready and two animation frames. Downloaded includes JSON download and local readback. Opening includes file navigation after browser launch.',
