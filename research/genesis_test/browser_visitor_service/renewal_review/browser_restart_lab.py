@@ -170,7 +170,12 @@ def browser(p,home):
              "XDG_DATA_HOME":str(home/".local/share"),"XDG_CACHE_HOME":str(home/".cache")})
 
 
-def journey(page,base,lab,channel,reopen):
+def journey(page,base,lab,channel,reopen,first):
+    second={"en":"fr","fr":"en"}[first]
+    found={"en":"Verified through block ", "fr":"Historique vérifié jusqu’au bloc "}
+    paid={"en":"Verified on this device at block 7", "fr":"Paiement vérifié sur cet appareil au bloc 7"}
+    grants={"en":"Verified grant · 25 TEST · block 6 · ", "fr":"Versement vérifié · 25 TEST · bloc 6 · "}
+    print("TEST start / transact / recover",first,second,first,flush=True)
     page.on("worker",lambda w:print("worker",w.url.split("/")[-1],flush=True))
     page.on("pageerror",lambda e:print("page error",e.name,flush=True))
     def visit(lang):
@@ -190,8 +195,8 @@ def journey(page,base,lab,channel,reopen):
         return status
     def code():
         page.locator("input").first.fill(secret)
-    visit("en")
-    need(act(0).endswith(" 5"))
+    visit(first)
+    need(act(0)==found[first]+"5")
     act(2)
     secret=page.locator("code").text_content()
     need(len(secret)==64)
@@ -216,33 +221,49 @@ def journey(page,base,lab,channel,reopen):
         time.sleep(.1)
     lab.renew()
     channel.publish()
-    visit("fr")
-    need(act(0).endswith(" 5"))
+    visit(second)
+    need(act(0)==found[second]+"5")
     new=floor()
     need(old["tip"]==new["tip"] and old["link"]!=new["link"] and old["issued"]<new["issued"])
     code()
     act(3)
     need(owner.text_content().startswith(account))
+    # Check eligibility before dispatch and distinguish a durable hold
+    # from the disabled state caused by a blank field or busy wallet.
+    chain=json.loads(lab.history()["payload"]["profile"])["chain"]
+    def marker():
+        key="test-grant-v1:"+chain+":"+account
+        return page.evaluate("key => localStorage.getItem(key)",key)
+    def blocked_with_code():
+        need(marker()=="hold")
+        code()
+        need(page.locator("input").first.input_value()==secret)
+        need(page.locator("button").nth(4).is_disabled())
+        need(page.locator("button").nth(5).is_enabled())
+        page.locator("input").first.fill("")
+    need(page.locator("input").first.input_value()=="" and marker() is None)
+    need(page.locator("button").nth(4).is_disabled() and not channel.exchanges)
     code()
-    need(act(4).endswith(" 6"))
+    need(act(4)==found[second]+"6")
+    need(marker()=="hold" and [kind for kind,_ in channel.exchanges]==["grant"])
     need(owner.text_content()==account+" · 25 TEST")
     row=lab.history()["rows"][5]
     need(len(row["ids"])==len(row["settlements"])==1)
     def check_grant(prefix):
         text=page.locator('[data-proof="registration"]').text_content()
         need(text.startswith(prefix) and row["ids"][0] in text and row["settlements"][0] in text)
-    check_grant("Versement vérifié · 25 TEST · bloc 6 · ")
+    check_grant(grants[second])
     prior=floor()
     report=renew_fixture(lab,channel)
     need(report["txid"]==row["ids"][0] and report["prior_digest"]==row["settlements"][0])
-    need(act(1).endswith(" 6"))
+    need(act(1)==found[second]+"6")
     check_rollover(prior,report,6)
     row=lab.history()["rows"][5]
     need(row["settlements"]==[report["digest"]] and row["ids"]==[report["txid"]])
-    check_grant("Versement vérifié · 25 TEST · bloc 6 · ")
+    check_grant(grants[second])
     need(owner.text_content()==account+" · 25 TEST")
+    blocked_with_code()
     code()
-    need(page.locator("button").nth(4).is_disabled())
     page.locator("input").nth(1).fill(lab.recipient)
     page.locator("input").nth(2).fill("7")
     act(5)
@@ -250,10 +271,10 @@ def journey(page,base,lab,channel,reopen):
     act(6)
     ref=page.locator("input").nth(4).input_value()
     need(len(ref)==64 and [kind for kind,_ in channel.exchanges]==["grant","pay"])
-    need(act(7)=="Paiement vérifié sur cet appareil au bloc 7")
+    need(act(7)==paid[second])
     need(owner.text_content()==account+" · 9 TEST")
-    need("bloc 7 · " in page.locator("section section").nth(1).locator("p").text_content())
-    check_grant("Versement vérifié · 25 TEST · bloc 6 · ")
+    need((found[second]+"7 · ") in page.locator("section section").nth(1).locator("p").text_content())
+    check_grant(grants[second])
     prior=floor()
     proof_before=lab.payment(ref)
     # Close the entire first browser before renewing the tip. Keep just the
@@ -263,17 +284,19 @@ def journey(page,base,lab,channel,reopen):
     page=reopen()
     owner=page.locator("section section").nth(2).locator("p").nth(1)
     need(proof_before["settlement"]==report["prior_digest"] and ref==report["txid"])
-    visit("en")
-    need(floor()==prior)
-    need(act(0).endswith(" 7"))
+    visit(first)
+    need(floor()==prior and marker()=="hold")
+    need(act(0)==found[first]+"7")
     check_rollover(prior,report,7)
     code()
     act(3)
     need(owner.text_content()==account+" · 9 TEST")
-    check_grant("Verified grant · 25 TEST · block 6 · ")
+    check_grant(grants[first])
     need(page.locator("input").nth(4).input_value()==ref)
     need(page.locator("button").nth(4).is_disabled())
-    need(act(7)=="Verified on this device at block 7")
+    need(act(7)==paid[first])
+    blocked_with_code()
+    print("PASS grant hold survived browser shutdown and code re-entry",first,flush=True)
     proof=lab.payment(ref)
     need(proof==dict(proof_before,settlement=report["digest"]))
     need(proof["amount"]==7 and proof["sender"]==account and proof["height"]==7)
@@ -283,7 +306,7 @@ def journey(page,base,lab,channel,reopen):
           " renewal H5/H6/H7, one H6 registration, one H7 payment, restored receipt")
 
 
-def main(build,site):
+def main(build,site,first):
     if not __debug__:
         sys.exit("No optimized execution")
     assets=files(build,site)
@@ -315,7 +338,7 @@ def main(build,site):
                     page,=app.pages
                     return page
                 try:
-                    journey(start(),origin,lab,channel,start)
+                    journey(start(),origin,lab,channel,start,first)
                     need(len(contexts)==2)
                 finally:
                     if contexts:
@@ -329,4 +352,6 @@ if __name__=="__main__":
     os.umask(0o077)
     if len(sys.argv)!=3:
         sys.exit("usage: browser_restart_lab.py BUILD SITE")
-    main(*[Path(x).resolve(strict=True) for x in sys.argv[1:]])
+    build,site=[Path(x).resolve(strict=True) for x in sys.argv[1:]]
+    for first in ("en","fr"):
+        main(build,site,first)

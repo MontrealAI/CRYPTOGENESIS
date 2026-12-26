@@ -92,3 +92,21 @@ Ne fournissez jamais le répertoire du signataire.
 Ces essais utilisent un seul hôte. Les dossiers d’acceptation des quatre
 validateurs et le remplacement en mémoire de l’attestation sont simulés.
 Ils ne démontrent ni la garde autonome ni le règlement de la demande réelle.
+
+## Chromium · EN → FR → EN and FR → EN → FR
+
+Each direction starts with fresh disposable identities and a new profile.
+The visitor opens in the first language and transacts in the second.
+Before the one allowed test request, the grant marker must be absent and
+the button must wait for local re-entry. After renewal at H6 and after
+reopening and checking H7, the correct code must leave the grant button
+disabled while payment review remains available. The test reads the
+chain-specific marker before rediscovery, preserves the profile and never
+attempts a second grant. The two runs share no accounts, journals or funds.
+
+Les deux parcours utilisent des profils et des identités de test distincts.
+Le visiteur effectue le versement et le paiement dans la seconde langue.
+Après la réouverture, le test vérifie les deux reçus dans la première langue.
+Même après la saisie du bon code, un deuxième versement demeure bloqué
+et le bouton d’examen du paiement reste disponible. Aucune deuxième
+demande n’est envoyée. Le service de test est limité à la boucle locale.
