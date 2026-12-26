@@ -1,0 +1,93 @@
+{
+  "schema": "sovereign.frontier.trace.pm100-input.v1",
+  "dataset": {
+    "title": "PM100: A Job Power Consumption Dataset of a Large-Scale HPC System",
+    "creators": [
+      "Francesco Antici",
+      "Mohsen Seyedkazemi Ardebili",
+      "Andrea Bartolini",
+      "Zeynep Kiziltan"
+    ],
+    "requested_doi": "10.5281/zenodo.8129258",
+    "requested_version": "1.0",
+    "mirror_citation_doi": "10.5281/zenodo.10127767",
+    "mirror_citation_version": "v3",
+    "publisher": "Zenodo",
+    "description_jobs": 231116,
+    "licence": "CC-BY-4.0",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+    "parquet_equivalence_verified": false
+  },
+  "mirror": {
+    "author": "nhan2892005",
+    "repo": "https://github.com/nhan2892005/DOGES-BERT",
+    "commit": "20a727cdaf8219cc0ef9f3fa85f528fa58dd28eb",
+    "path": "data/PM100.swf",
+    "bytes": 21274086,
+    "git_blob": "509e10ba8bd48c5183ac8db2cacf827d20555762",
+    "sha256": "a20be6950328598a6ff27bc7d06acff403b17c97fddb4b8b53f6da175019253d",
+    "rows": 231238,
+    "header_lines": 8,
+    "columns": 19,
+    "converter": {
+      "path": "data/extractPM100.py",
+      "bytes": 2977,
+      "git_blob": "989757ae4b2364b4133954e1b2f55c29356c2cbd",
+      "sha256": "87592e3856e4eb2942571367a4c81509c6dea00f9d4b570f6a438ec11c26835d"
+    }
+  },
+  "indices_zero_based": {
+    "id": 0,
+    "submitted": 1,
+    "cores": 7,
+    "limit": 8,
+    "wait": 2,
+    "seconds": 3,
+    "watts": 18,
+    "status": 10,
+    "allocated": 4
+  },
+  "selection": {
+    "relative_day_seconds": 86400,
+    "first_day_inclusive": 0,
+    "last_day_inclusive": 152,
+    "requested_cores_inclusive": [
+      1,
+      32
+    ],
+    "time_limit_minutes_inclusive": [
+      30,
+      180
+    ],
+    "first_per_day": 24,
+    "order": "source file order",
+    "outcome_screening": false,
+    "eligible_before_daily_cap": 29460,
+    "selected_rows": 3174,
+    "days_at_cap": 118,
+    "empty_days": [
+      9,
+      10,
+      11,
+      12,
+      13,
+      88,
+      89,
+      90,
+      95,
+      96
+    ]
+  },
+  "files": {
+    "offers.csv": {
+      "bytes": 67658,
+      "sha256": "d9a76aef0f2d3932bf3842067a0ac45f51c5b9b7c1230abdd332cd68124f6bf1",
+      "rows": 3174
+    },
+    "outcomes.csv": {
+      "bytes": 73508,
+      "sha256": "2210fe9004a1c62255e55ed44248eaa765b64232579a856d151ae78c709567b1",
+      "rows": 3174
+    }
+  }
+}
