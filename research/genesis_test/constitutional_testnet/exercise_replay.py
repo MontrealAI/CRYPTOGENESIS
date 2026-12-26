@@ -10,7 +10,7 @@ import sys
 from tempfile import TemporaryDirectory
 
 from build_replay import HERE, REPO, construct
-from replay_fixture import RUNTIME
+from replay_fixture import RUNTIME, REVIEWED_INSTRUMENT, read_reviews
 
 
 def require(ok):
@@ -38,7 +38,11 @@ def exercise(root, count):
     made = call(HERE/"evolution_drill.py", proof, count)
     pins = made["pins"]
     require(pins == json.loads((proof/"pins.json").read_bytes()) and pins["height"] == count)
-    require(made["succession"]["generation"] == 2 and len(made["refused"]) == 10)
+    require(made["succession"]["generation"] == 2 and len(made["refused"]) == 11)
+    require(made["refused"][-2:] == ["original-payment-replay", "current-payment-replay"])
+    require(made["reviewed_instrument"] == REVIEWED_INSTRUMENT)
+    with (proof/"seals.jsonl").open("rb") as f:
+        require(read_reviews(f) == (3, 4, 5, 6))
     args = ["-m", "qualification.native_archive"]
     settings = ["--origin", pins["origin"], "--trust", pins["trust"], "--receipt", pins["receipt"],
                 "--cpu-seconds", 600, "--memory-mib", 512]

@@ -4,6 +4,7 @@ No live directories or IPFS profiles. A new private loopback swarm is destroyed
 before separate native restore and cold replay. Keep the verifier and pins local.
 """
 import argparse
+from copy import copy
 from contextlib import ExitStack
 from hashlib import file_digest, sha256
 from importlib.util import module_from_spec, spec_from_file_location
@@ -101,11 +102,6 @@ def replay(opts, root, p, *, restore=None, cold=False):
     if opts.libcrypto:
         env["CRYPTOGENESIS_BUNDLED_LIBCRYPTO"] = str(opts.libcrypto.resolve(strict=True))
     report = json.loads(subprocess.check_output(args, cwd=root, env=env, timeout=opts.timeout))
-    check(all(report[k] == p[k] for k in ("bytes", "height", "chain", "state", "tip", "sha256")),
-          "native replay disagrees with local pins")
-    check(report["full_rounds"] is True and report["authorization"] == "NONE"
-          and report["receipt"]["state"] == "verified" and report["receipt"]["id"] == p["receipt"]
-          and report["receipt"]["chain_id"] == p["chain"], "native receipt mismatch")
     metrics = {k: report.pop(k) for k in ("seconds", "cpu", "peak_rss_kib_linux")}
     return report, metrics
 
@@ -159,29 +155,50 @@ def transport(opts, tmp, public, files, fetched):
     return cid, kube.KUBO_VERSION
 
 
+def reviewed_fixture():
+    # Load only the checker shipped in the reviewed source tree.
+    spec = spec_from_file_location("reviewed_fixture", Path(__file__).resolve().with_name("replay_fixture.py"))
+    reviewed = module_from_spec(spec)
+    spec.loader.exec_module(reviewed)
+    return reviewed
+
+
 def run(opts):
     check(min(opts.timeout, opts.cpu_seconds, opts.memory_mib, opts.max_bytes, opts.max_blocks) > 0,
           "positive limits required")
-    opts.runtime = opts.runtime.resolve(strict=True)
+    opts = copy(opts)
     output = opts.output.absolute()
-    output.mkdir(mode=0o700)
-    with TemporaryDirectory(dir=output) as temp:
-        tmp = Path(temp)
-        source, fetched, staging = tmp / "public", tmp / "fetched", tmp / "restore"
+    if os.path.lexists(output):
+        raise FileExistsError(output)
+    # Treat the operator directory as data until the private copy passes the pinned manifest.
+    reviewed = reviewed_fixture()
+    with ExitStack() as cleanup:
+        scratch = Path(cleanup.enter_context(TemporaryDirectory()))
+        opts.runtime = reviewed.copy_runtime(opts.runtime, scratch/"runtime")
+        staging = cleanup.enter_context(reviewed.staged_recovery(output))
+        tmp = staging.parent
+        source, fetched = tmp / "public", tmp / "fetched"
         p, files = snapshot(opts.source.resolve(strict=True), source, opts.pins_sha256,
                             opts.max_bytes, opts.max_blocks)
         native, before = replay(opts, source, p)
+        reviewed.check_report(p, native)
+        with (source/"seals.jsonl").open("rb") as stream:
+            reviews = reviewed.review_result(reviewed.read_reviews(stream), opts.pins_sha256)
         cid, version = transport(opts, tmp, source, files, fetched)
         restored, after = replay(opts, fetched, p, restore=staging)
+        reviewed.check_report(p, restored)
         shutil.rmtree(fetched)
         cold, restarted = replay(opts, staging / "verified", p, cold=True)
+        reviewed.check_report(p, cold)
         check(native == restored == cold, "fresh native processes disagree")
+        check(reviews == reviewed.verified_reviews(staging/"verified", opts.pins_sha256),
+              "rehearsal review evidence changed after recovery")
         result = dict(scope="disposable private loopback TEST only", ipfs_root=cid, kubo=version,
+                      reviews=reviews, runtime_manifest=reviewed.RUNTIME,
                       files=len(files), transferred_payload_bytes=sum(size for size, _ in files.values()),
                       pins_sha256=opts.pins_sha256, provider_repository_removed=True,
                       restarted_replica_pin=True, rebuilt_cid=True, native=native,
                       processes=dict(before=before, restored=after, cold=restarted))
-        os.rename(staging / "verified", output / "verified")
     return result
 
 

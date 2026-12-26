@@ -24,6 +24,10 @@ python3 -ISB native_ipfs.py \
   > recovery-receipt.json
 ```
 
+For the [corrected 700-block sample](NATIVE-REPLAY.md), set `PINS_SHA256=d1512ea8d96f23fa90fd7760f9a8ae24e2dc209921787954629ec681c74b702d`. Expect the same four H3–H6 references before transport and after cold recovery. Only the retained original pin may report a historical mismatch. A failed check cannot promote a staged store to `verified/`.
+
+Pour le [nouvel échantillon de 700 blocs](NATIVE-REPLAY.md), utiliser l’empreinte ci-dessus. Les références des blocs 3 à 6 doivent concorder avant le transfert et après la reprise à froid. Seule l’empreinte historique conservée permet de signaler l’ancien écart. Un échec du contrôle empêche de publier le stockage provisoire sous `verified/`.
+
 ## Evidence / Résultats
 
 1. Replay the original seals and linked witness evidence in a fresh keyless process. Only those reviewed files enter IPFS. The local verifier, pins and unlinked files stay outside.

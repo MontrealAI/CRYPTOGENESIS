@@ -69,6 +69,12 @@ def run(root, size):
     first = transfer()
     net.include(first)
     succession = office.advance(net, keys, governors, SOURCE, Observer)
+    # Check the actual certified decisions rather than just the instrument label.
+    review = codec.digest("disposable-review-only", initial.genesis["constitutional_test"])
+    for h in (3, 4, 5, 6):
+        item, = net.seals[h-1]["native_block"]["body"]["transactions"]
+        office.require(item["body"]["payload"]["evidence"] == review,
+                       "certified decision names a different rehearsal profile")
     witnesses = [renewal._fixture_policy(initial.chain_id, version, ledger.PQ_ONLY_ALGORITHMS, crypto)
                  for version in (1, 2, 3)]
     origin = history.policy_digest(witnesses[0][0])
@@ -106,11 +112,12 @@ def run(root, size):
 
     refusals = []
 
-    def refuse(item, case):
+    def refuse(item, case, expected):
         before = net.ledger.state_commitment()
         try:
             net.ledger.prepare_block([item])
-        except ledger.LedgerError:
+        except ledger.LedgerError as exc:
+            office.require(str(exc) == expected, f"{case}: unexpected reason {exc}")
             office.require(before == net.ledger.state_commitment(), "refusal changed state")
             refusals.append(case)
             return
@@ -135,8 +142,10 @@ def run(root, size):
         votes = {n: sign(n, ledger.tx_message(body)) for n in governors[:3]}
         packet = ledger.envelope(body, proof=proof, approvals=votes)
         for role in proof:
-            refuse({**packet, "proof": {**proof, role: {}}}, component+"-"+role)
-        refuse({**packet, "approvals": dict(list(votes.items())[:2])}, component+"-governors")
+            refuse({**packet, "proof": {**proof, role: {}}}, component+"-"+role,
+                   "proof of possession requires every new key")
+        refuse({**packet, "approvals": dict(list(votes.items())[:2])}, component+"-governors",
+               "3 distinct governor approvals are required")
         net.include(packet)
         office.require(not net.ledger.state["founder_authority"]["permits"], "permit not consumed")
         office.require(net.ledger.state["accounts"] == chain.state["accounts"], "upgrade changed ownership")
@@ -174,7 +183,15 @@ def run(root, size):
                 net.include(transfer())
         last = net.ledger
         emit(dict(format=FORMAT+".end", height=h, chain_id=last.chain_id, tip=last.tip))
-    refuse(first, "original-payment-replay")
+    stale = "stale account nonce or policy version"
+    refuse(first, "original-payment-replay",
+           "transaction has expired" if size >= first["body"]["valid_until"] else stale)
+    # The first transfer may be expired on a long chain. Repeat the latest
+    # transfer while still within its height range to isolate nonce handling.
+    recent, = block["body"]["transactions"]
+    office.require(recent["body"]["kind"] == "transfer" and
+                   recent["body"]["valid_until"] > size, "expected a current transfer")
+    refuse(recent, "current-payment-replay", stale)
     office.require(trust["anchor"]["block_id"] == last.tip and group == 2, "terminal checkpoint")
     wallet.write_json(state/"trust.json", trust)
     pins = dict(origin=origin, height=h, tip=last.tip, chain=last.chain_id, state=last.state_commitment(),
@@ -182,6 +199,7 @@ def run(root, size):
                 trust=sha256((state/"trust.json").read_bytes()).hexdigest())
     wallet.write_json(root/"pins.json", pins)
     print(codec.canonical(dict(scope="disposable TEST", succession=succession, refused=refusals,
+                               reviewed_instrument=review,
                                pins=pins, live_hours=0, authorization="NONE")).decode())
 
 
