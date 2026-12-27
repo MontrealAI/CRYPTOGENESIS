@@ -1,0 +1,117 @@
+name: RC5 TEST · simultaneous bilingual wallet actions and withheld replies
+on:
+  push:
+    branches: ['review/probe-rc5-simultaneous-visitors-ddf3e5a']
+    paths:
+      - .github/workflows/rc5-simultaneous-visitors.yml
+      - research/genesis_test/rc5_simultaneous_visitors/**
+permissions:
+  contents: read
+  attestations: read
+jobs:
+  isolated:
+    if: github.repository == 'MontrealAI/CRYPTOGENESIS' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          persist-credentials: false
+          path: trial
+          sparse-checkout: |
+            research/genesis_test/rc5_simultaneous_visitors
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          ref: ddf3e5a74de14adf468c5d999337eebd84ceeef4
+          persist-credentials: false
+          path: review
+          sparse-checkout: |
+            research/genesis_test/browser_visitor_service
+            research/genesis_test/light_grant_match
+            research/genesis_test/light_expiry
+            research/genesis_test/light_preflight_lock
+            research/genesis_test/light_peer_receipts
+            research/genesis_test/light_replay_display
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          ref: 2fff632ab8285651b07803c7ee37fee37e22c1f8
+          path: inputs
+          persist-credentials: false
+          sparse-checkout: |
+            research/genesis_test/browser_visitor_service
+            research/genesis_test/browser_visitor_field
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12.16'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.24.0'
+          package-manager-cache: false
+      - name: Authenticate public TEST source and both release archives
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          test "$(git -C trial rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C review rev-parse HEAD)" = ddf3e5a74de14adf468c5d999337eebd84ceeef4
+          test "$(git -C review rev-parse 'HEAD^{tree}')" = 3d11ec0985dfe1cf8f1fc669c23a17bea0e62211
+          printf 'RC5 %s / harness %s\n' "$(git -C review rev-parse HEAD)" "$GITHUB_SHA"
+          test "$(git -C inputs rev-parse HEAD)" = 2fff632ab8285651b07803c7ee37fee37e22c1f8
+          mkdir -m 700 "$RUNNER_TEMP/light"
+          cd "$RUNNER_TEMP/light"
+          repo=MontrealAI/CRYPTOGENESIS
+          outer=community-00001-TEST.tar
+          inner=sovereign-validator-TEST.tar.gz
+          gh release download community-00001-test-b1fe8530f7ee -R "$repo" -p "$outer" -p "$inner"
+          sha256sum -c <<'PINS'
+          69f116de1b1074b375feb47b5bb2b069e3a868fdca39e30756b659be6fcaf2ef  community-00001-TEST.tar
+          a46cd79931027cbcff6e66806cf6071e1d745dd64dcdc06fb74480bd5df6ec33  sovereign-validator-TEST.tar.gz
+          PINS
+          for archive in "$outer" "$inner"; do
+            gh attestation verify "$archive" -R "$repo" --deny-self-hosted-runners \
+              --signer-workflow "$repo/.github/workflows/v333-public-input-qualification.yml" \
+              --source-ref refs/heads/test/v333-operational-publisher \
+              --source-digest b1fe8530f7eef851bd5a357429ed060aa12da6da
+          done
+          unset GH_TOKEN
+          tar -xOf "$outer" "$inner" | cmp - "$inner"
+          tar xf "$outer" --no-same-owner site/community
+          tar xzf "$inner" --no-same-owner SOVEREIGN-Validator-TEST/candidate/lib
+          echo 'cbe7f9f46f4f5d1060e971c5b3e07770a73a2bc58754cd63344af3032d59e7f3  site/community/verify.js' | sha256sum -c -
+      - name: Reconstruct the exact inactive RC5 renderer inputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          work="$RUNNER_TEMP/light"
+          old="$GITHUB_WORKSPACE/inputs/research/genesis_test"
+          cd review/research/genesis_test/browser_visitor_service
+          python -ISB assemble_public_overlay.py public-overlay.json \
+            1880f47b7bd5fec6040b7318529ce24f334f003fd6e46762b8388c819e9821d9 \
+            "$work/original" "$old/browser_visitor_service" "$old/browser_visitor_service/public" "$old/browser_visitor_field"
+          python -ISB renewal_review/build_candidate.py "$work/original" "$work/build"
+          cd "$work"
+          echo 'fbdfa97a29781e2c099a9127dfbea730852b1ba498b9f23fc4c5bfc58e706b1a  build/candidate.json' | sha256sum -c -
+      - name: Install isolated browser dependencies
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libnss3-tools libsodium23
+          python -m pip install --disable-pip-version-check --only-binary=:all: playwright==1.62.0 cryptography==50.0.0
+          python -m playwright install --with-deps chromium --only-shell
+      - name: Race real grant and payment controls across four tabs and reconcile independently
+        run: |
+          set -euo pipefail
+          umask 077
+          ulimit -c 0
+          cd trial/research/genesis_test/rc5_simultaneous_visitors
+          work="$RUNNER_TEMP/light"
+          export CRYPTOGENESIS_BUNDLED_LIBCRYPTO="$work/SOVEREIGN-Validator-TEST/candidate/lib/libcrypto.so.3"
+          mapfile -t shells < <(find "$HOME/.cache/ms-playwright" -type f \( -name chrome-headless-shell -o -name headless_shell \) -executable)
+          test "${#shells[@]}" -eq 1
+          export CHROMIUM="${shells[0]}"
+          "$CHROMIUM" --version
+          timeout 12m python -IBu race.py "$GITHUB_WORKSPACE/review/research/genesis_test" "$work/build" "$work/site/community"
+          echo 'RC5 disposable EN/FR controls and independent reads. No public receipt or deployment. / Essai isolé uniquement.' >> "$GITHUB_STEP_SUMMARY"
