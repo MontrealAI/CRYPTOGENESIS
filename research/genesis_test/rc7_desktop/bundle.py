@@ -10,7 +10,7 @@ PAIR = "SOVEREIGN-TEST-RC7-Pair.zip"
 
 def bundle(source, destination):
     data = source.read_bytes()
-    if sha256(data).hexdigest() != "05a924fed37b51558a2788dd591d5a0d471d7cffab11c33dac78539da563dfaf":
+    if sha256(data).hexdigest() != "3cc5bd8cf766c579e244fdd6c60e4834eb8af89750e58a7c7e50a6a31517b875":
         raise ValueError("RC7 pair mismatch")
     payload = {PAIR: data, "start.py": (HERE / "start.py").read_bytes(), "START.md": (HERE / "START.md").read_bytes()}
     with ZipFile(destination, "x") as archive:
