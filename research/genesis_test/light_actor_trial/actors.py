@@ -1,6 +1,8 @@
 """Disposable native TEST settlement. Only anonymous local pipes, no live inputs."""
 from contextlib import ExitStack
+import hashlib
 import json
+import zipfile
 import os
 from pathlib import Path
 import secrets
@@ -298,13 +300,24 @@ def produce():
             send(a.p.stdin,["stop",None])
             require(a.p.wait(timeout=10)==0, "shutdown")
         pins = dict(chain=h.chain_id,tip=h.tip,height=16,pin=profile["pin"],head=port.digest(cp))
-        return payload,dict(pins=pins,ids=ids,txids=txids,state=h.state_commitment())
+        return payload,dict(pins=pins,ids=ids,txids=txids,state=h.state_commitment(),before=old)
 
 
-def replay():
-    expected = receive(sys.stdin.buffer)
-    data = port.decode_parts(json.loads(Path("public.json").read_bytes()))
+def replay(payload,expected):
+    data = port.decode_parts(payload)
     reader = port.Reader(data,expected["pins"])
+    before, after = expected["before"], data["checkpoints"][-1]
+    profile = json.loads(payload["profile"])
+    def anchor(cp, previous=None):
+        return history.authenticate(profile["policy"],expected["pins"]["pin"],cp,
+                    at_unix=int(time.time()),minimum_height=16,previous=previous,backend=f.c)[0]
+    retained = anchor(before)
+    renewed = anchor(after,retained)
+    require(renewed["issued_at"]>retained["issued_at"] and
+            renewed == dict(retained,issued_at=renewed["issued_at"]) and
+            renewed["state_root"]==expected["state"] and renewed["block_id"]==expected["pins"]["tip"],
+            "retained H16 checkpoint")
+    print("PASS both H16 checkpoints independently authenticated with unchanged tip and state")
     require(len(reader.rows)==16 and reader.current.state_commitment()==expected["state"],"cold replay")
     balances = {"sponsor":[9999,0],"fees":[0,0],"reserve":[1,0]}
     for i,row in enumerate(reader.rows):
@@ -334,19 +347,57 @@ def replay():
     print("PASS signer-free H16 replay, 16 receipts, eight wallets at 16 TEST, 184 fees, 10000 conserved")
 
 
+def session():
+    return [os.environ[k] for k in ("GITHUB_REPOSITORY","GITHUB_SHA","GITHUB_RUN_ID","GITHUB_RUN_ATTEMPT")]
+
+
+def boot():
+    return hashlib.sha256(Path("/proc/sys/kernel/random/boot_id").read_bytes()).hexdigest()
+
+
+def publish():
+    cutoff = int(time.time())+600
+    dest = Path(os.environ["RUNNER_TEMP"])/"light"/"actor-public.json"
+    with tempfile.TemporaryDirectory() as root:
+        os.chdir(root)
+        payload,expected = produce()
+        require(set(payload)=={"profile","seals","checkpoints","receipts"} and
+                set(expected)=={"pins","ids","txids","state","before"}, "public scope")
+        data = dict(schema="disposable-light-actors/1",session=session(),boot=boot(),stop=cutoff,
+                    payload=payload,expected=expected)
+        raw = json.dumps(data,sort_keys=True,separators=(",",":")).encode()
+        require(len(raw)<32<<20 and time.time()<cutoff, "source bounds")
+        with dest.open("xb") as out:
+            out.write(raw)
+            out.flush()
+            os.fsync(out.fileno())
+        digest = hashlib.sha256(raw).hexdigest()
+        with open(os.environ["GITHUB_OUTPUT"],"a") as out:
+            print("digest="+digest,file=out)
+        print("PASS all signers exited, public evidence SHA256",digest)
+
+
+def restore():
+    with zipfile.ZipFile(Path(os.environ["RUNNER_TEMP"])/"light"/"proofs.zip") as z:
+        info, = z.infolist()
+        require(info.filename=="actor-public.json" and 0<info.file_size<32<<20,"scope")
+        raw = z.read(info)
+    digest = hashlib.sha256(raw).hexdigest()
+    require(digest==os.environ["EXPECTED"],"public digest")
+    data = json.loads(raw)
+    require(data["schema"]=="disposable-light-actors/1" and data["session"]==session() and
+            data["boot"]!=boot() and time.time()<data["stop"], "host or cutoff")
+    print("PASS different boot, same revision and attempt, public evidence SHA256",digest)
+    replay(data["payload"],data["expected"])
+    require(time.time()<data["stop"],"expired trial")
+    print("PASS external replay within original ten-minute deadline")
+
+
 if __name__=="__main__":
     os.umask(0o077)
     if sys.argv[1:] == ["replay"]:
-        replay()
+        restore()
     elif len(sys.argv)==2:
         worker(sys.argv[1])
     else:
-        with tempfile.TemporaryDirectory() as root:
-            os.chdir(root)
-            payload, expected = produce()
-            with Path("public.json").open("xb") as out:
-                out.write(json.dumps(payload).encode())
-                out.flush()
-                os.fsync(out.fileno())
-            subprocess.run([sys.executable,"-ISBu",str(HERE),"replay"],check=True,timeout=180,
-                           input=json.dumps(expected).encode()+b"\n")
+        publish()
