@@ -1,0 +1,44 @@
+name: RC5 TEST · same-second native checkpoints
+on:
+  push:
+    branches: ['review/rc5-checkpoint-clock-d37e36e']
+permissions:
+  contents: read
+jobs:
+  clock:
+    if: github.repository == 'MontrealAI/CRYPTOGENESIS' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    container: python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
+    env:
+      BASE: d37e36e4130af21227073d7869d2114cdccaa4ed
+      FIX: f6b98047e412d1b550d9e88a79ad47568332fa51
+      CRYPTOGENESIS_BUNDLED_LIBCRYPTO: /usr/lib/x86_64-linux-gnu/libcrypto.so.3
+    steps:
+      - run: apt-get update && apt-get install -y --no-install-recommends openssl libsodium23 git
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          ref: ${{ env.FIX }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Require the original refusal, then check the repair on native TEST data
+        run: |
+          set -eu
+          umask 077
+          ulimit -c 0
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "$FIX"
+          test "$(git rev-parse HEAD^)" = "$BASE"
+          folder=research/genesis_test/browser_visitor_service
+          before="$RUNNER_TEMP/control"
+          mkdir "$before"
+          git show "$BASE:$folder/community_window.py" > "$before/community_window.py"
+          cp "$folder/check_checkpoint_clock.py" "$before/"
+          export PYTHONPATH="$GITHUB_WORKSPACE:$GITHUB_WORKSPACE/$folder"
+          if python -B "$before/check_checkpoint_clock.py" CheckpointSeconds.test_two_native_children_within_one_second > "$RUNNER_TEMP/original.log" 2>&1; then
+            echo "Unexpected acceptance by the original owner" >&2
+            exit 1
+          fi
+          grep -F 'check(now>self.anchor["issued_at"]' "$RUNNER_TEMP/original.log"
+          grep -F 'ValueError: Community 00001 public scope refused' "$RUNNER_TEMP/original.log"
+          python -B "$folder/check_checkpoint_clock.py"
