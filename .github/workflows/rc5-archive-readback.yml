@@ -1,0 +1,42 @@
+name: RC5 TEST · check original Actions ZIP against the reviewed Git tree
+on:
+  push:
+    branches: ['review/rc5-archive-readback-ddf3e5a']
+    paths:
+      - .github/workflows/rc5-archive-readback.yml
+      - research/genesis_test/constitutional_testnet/*delivery*.py
+permissions:
+  actions: read
+  contents: read
+jobs:
+  readback:
+    if: github.repository == 'MontrealAI/CRYPTOGENESIS' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          ref: ${{ github.sha }}
+          path: review
+          persist-credentials: false
+          sparse-checkout: research/genesis_test/constitutional_testnet
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          ref: ddf3e5a74de14adf468c5d999337eebd84ceeef4
+          path: source
+          persist-credentials: false
+      - name: Read the immutable candidate artifact as bytes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api /repos/MontrealAI/CRYPTOGENESIS/actions/artifacts/17948138641/zip > "$RUNNER_TEMP/review.zip"
+      - name: Compare exact ZIP bytes, observer, manifest and Git records, then test nine changes
+        run: |
+          set -euo pipefail
+          test "$(git -C review rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C source rev-parse 'HEAD^{tree}')" = 3d11ec0985dfe1cf8f1fc669c23a17bea0e62211
+          q=review/research/genesis_test/constitutional_testnet
+          python3 -ISB "$q/check_delivery_mutations.py" "$RUNNER_TEMP/review.zip" \
+            d3f5611fe0c3f791df6b0383f3d6ad1ea66153ae7dcd3bb2661aefb0ea52b8e2 \
+            ddf3e5a74de14adf468c5d999337eebd84ceeef4 "$GITHUB_WORKSPACE/source"
