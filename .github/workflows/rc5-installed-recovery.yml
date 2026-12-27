@@ -1,0 +1,123 @@
+name: RC5 TEST · install recovery wallet and assemble inactive checkpoints
+on:
+  push:
+    branches: ['review/rc5-installed-recovery-6e4560f']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  installed:
+    if: github.repository == 'MontrealAI/CRYPTOGENESIS' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    container: python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
+    timeout-minutes: 14
+    env:
+      SOURCE: e883a69caafbe73eaa6c40dcdaae0db7a76b2879
+      RC5: d37e36e4130af21227073d7869d2114cdccaa4ed
+      HISTORICAL: 2fff632ab8285651b07803c7ee37fee37e22c1f8
+      WHEEL: cryptogenesis_omega_constitutional_test-8.8.8rc5-py3-none-any.whl
+      HASH: dc740950a2ef6c606044b13aeca1a5591d414716cc8de8f9b132ce61b30eb825
+      CRYPTOGENESIS_BUNDLED_LIBCRYPTO: /usr/lib/x86_64-linux-gnu/libcrypto.so.3
+      CRYPTOGENESIS_LIBSODIUM: /usr/lib/x86_64-linux-gnu/libsodium.so.23
+    steps:
+      - run: apt-get update && apt-get install -y --no-install-recommends openssl libsodium23 git
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          ref: ${{ env.SOURCE }}
+          persist-credentials: false
+          sparse-checkout: |
+            research/genesis_test/rc5_outbox_review
+            research/genesis_test/browser_visitor_service
+            research/genesis_test/browser_visitor_field
+            tests
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          ref: ${{ env.HISTORICAL }}
+          path: material/historical
+          persist-credentials: false
+          sparse-checkout: |
+            research/genesis_test/browser_visitor_service
+            research/genesis_test/browser_visitor_field
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          ref: ${{ env.RC5 }}
+          path: material/rc5
+          persist-credentials: false
+          sparse-checkout: research/genesis_test/browser_visitor_service
+      - name: Assemble the 37 files and refuse the previous owner before output
+        run: |
+          set -eu
+          umask 077
+          for checkout in . material/historical material/rc5; do
+            git config --global --add safe.directory "$(realpath "$checkout")"
+          done
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          test "$(git -C material/historical rev-parse HEAD)" = "$HISTORICAL"
+          test "$(git -C material/rc5 rev-parse HEAD)" = "$RC5"
+          old="$PWD/material/historical/research/genesis_test"
+          before="$PWD/material/rc5/research/genesis_test/browser_visitor_service/community_window.py"
+          cd research/genesis_test/browser_visitor_service
+          python -ISB assemble_public_overlay.py public-overlay.json \
+            1880f47b7bd5fec6040b7318529ce24f334f003fd6e46762b8388c819e9821d9 \
+            "$RUNNER_TEMP/original" "$old/browser_visitor_service" "$old/browser_visitor_service/public" "$old/browser_visitor_field"
+          python -ISB renewal_review/check_build.py "$RUNNER_TEMP/original"
+          python -ISB renewal_review/check_checkpoint_build.py "$RUNNER_TEMP/original" "$before"
+      - name: Receive the pinned original RC5 TEST wheel
+        uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52046684398
+          artifact-ids: 17950943725
+          merge-multiple: true
+          path: delivery
+      - name: Build twice, verify RECORD and install in a separate environment
+        run: |
+          set -eu
+          umask 077
+          unset PYTHONPATH
+          test "$(cat delivery/SOURCE)" = "$RC5"
+          test "$(cat delivery/TREE)" = bb09d9889df96f013f027269a147a908c6c6b548
+          printf '%s  %s\n' "$HASH" "delivery/$WHEEL" | sha256sum -c -
+          sha256sum "$CRYPTOGENESIS_BUNDLED_LIBCRYPTO" "$CRYPTOGENESIS_LIBSODIUM"
+          review="$PWD/research/genesis_test/rc5_outbox_review"
+          python -Bu "$review/installed/check_build.py" "delivery/$WHEEL" "$RUNNER_TEMP/output"
+          python -m venv "$RUNNER_TEMP/installed"
+          py="$RUNNER_TEMP/installed/bin/python"
+          "$py" -Im pip install --no-index --no-deps --no-compile "delivery/$WHEEL" "$RUNNER_TEMP"/output/*.whl
+          "$RUNNER_TEMP/installed/bin/sovereign-rc5-recovery" --check
+          "$py" -B -m unittest discover -s tests -p 'test_community_checkpoint_clock.py' -v
+          cd "$review"
+          "$py" -Bu -m unittest -v test_reopen
+          cp installed/README.md "$RUNNER_TEMP/output/"
+          cd "$RUNNER_TEMP/output"
+          printf '%s\n' "$SOURCE" > SOURCE
+          sha256sum *.whl README.md SOURCE > SHA256SUMS
+      - name: Test the installed command away from the source tree
+        run: |
+          set -eu
+          umask 077
+          ulimit -c 0
+          unset PYTHONPATH
+          mkdir "$RUNNER_TEMP/probes"
+          cp research/genesis_test/rc5_outbox_review/installed/check_console.py "$RUNNER_TEMP/probes/"
+          cp research/genesis_test/rc5_outbox_review/installed/check_browser.py "$RUNNER_TEMP/probes/"
+          cd "$RUNNER_TEMP/probes"
+          "$RUNNER_TEMP/installed/bin/python" -Bu check_console.py
+      - name: Sign, lose responses, restart and verify in both languages in Chromium
+        run: |
+          set -eu
+          ulimit -c 0
+          unset PYTHONPATH
+          cd "$RUNNER_TEMP/probes"
+          py="$RUNNER_TEMP/installed/bin/python"
+          "$py" -Im pip install --disable-pip-version-check playwright==1.62.0
+          "$py" -Im playwright install --with-deps chromium
+          umask 077
+          "$py" -Bu check_browser.py
+          "$RUNNER_TEMP/installed/bin/sovereign-rc5-recovery" --check
+      - name: Retain only the isolated TEST wheel and reproducibility notes
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: rc5-linux-recovery-companion-test-only
+          path: ${{ runner.temp }}/output/
+          if-no-files-found: error
