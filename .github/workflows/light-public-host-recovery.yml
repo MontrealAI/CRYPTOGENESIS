@@ -1,7 +1,7 @@
 name: LIGHT TEST · restore public receipts on a replacement host
 on:
   push:
-    branches: ['review/light-public-host-recovery-95c495e']
+    branches: ['review/light-public-host-recovery-95c495e', 'review/light-dependencies-c828051']
     paths:
       - .github/workflows/light-public-host-recovery.yml
       - research/genesis_test/light_public_recovery/**

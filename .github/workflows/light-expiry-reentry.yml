@@ -1,7 +1,7 @@
 name: LIGHT TEST · expire idle wallets and verify recovery
 on:
   push:
-    branches: ['review/light-expiry-and-reentry-0445e9d']
+    branches: ['review/light-expiry-and-reentry-0445e9d', 'review/light-dependencies-c828051']
     paths:
       - .github/workflows/light-expiry-reentry.yml
       - research/genesis_test/light_expiry/**

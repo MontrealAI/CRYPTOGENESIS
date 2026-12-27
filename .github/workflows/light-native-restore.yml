@@ -1,7 +1,7 @@
 name: LIGHT TEST · recover the native witness set and exact journals
 on:
   push:
-    branches: ['review/light-native-restore-6bb3d05']
+    branches: ['review/light-native-restore-6bb3d05', 'review/light-dependencies-c828051']
     paths:
       - .github/workflows/light-native-restore.yml
       - research/genesis_test/light_native_restore/**

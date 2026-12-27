@@ -1,7 +1,7 @@
 name: LIGHT TEST · check wallet locks before reserving
 on:
   push:
-    branches: ['review/light-preflight-lock-f917a1c']
+    branches: ['review/light-preflight-lock-f917a1c', 'review/light-dependencies-c828051']
     paths:
       - .github/workflows/light-preflight-lock.yml
       - research/genesis_test/light_preflight_lock/**

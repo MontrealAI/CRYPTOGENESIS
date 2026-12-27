@@ -1,7 +1,7 @@
 name: LIGHT TEST · recover pending payments across browser tabs
 on:
   push:
-    branches: ['review/light-peer-receipts-cb5156b']
+    branches: ['review/light-peer-receipts-cb5156b', 'review/light-dependencies-c828051']
     paths:
       - .github/workflows/light-peer-receipts.yml
       - research/genesis_test/light_peer_receipts/**

@@ -1,7 +1,7 @@
 name: LIGHT TEST · refresh wallet balances across separate browser stores
 on:
   push:
-    branches: ['review/light-replay-display-9a52699']
+    branches: ['review/light-replay-display-9a52699', 'review/light-dependencies-c828051']
     paths:
       - .github/workflows/light-replay-display.yml
       - research/genesis_test/light_replay_display/**

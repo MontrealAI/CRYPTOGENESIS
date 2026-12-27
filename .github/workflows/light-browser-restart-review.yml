@@ -1,7 +1,7 @@
 name: LIGHT TEST · independent browser restart
 on:
   push:
-    branches: ['review/light-renewed-receipts-1df177198b']
+    branches: ['review/light-renewed-receipts-1df177198b', 'review/light-dependencies-c828051']
     paths:
       - .github/workflows/light-browser-restart-review.yml
       - research/genesis_test/browser_visitor_service/renewal_review/**

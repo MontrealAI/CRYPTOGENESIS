@@ -1,7 +1,7 @@
 name: LIGHT TEST · bind restart journals to certified grants
 on:
   push:
-    branches: ['review/light-restart-grant-match-d7cd0bf']
+    branches: ['review/light-restart-grant-match-d7cd0bf', 'review/light-dependencies-c828051']
     paths:
       - .github/workflows/light-grant-match.yml
       - research/genesis_test/light_grant_match/**
