@@ -1,0 +1,61 @@
+name: RC7 offline TEST Linux restart
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - research/genesis_test/rc7_restart/**
+      - .github/workflows/rc7-linux-restart.yml
+  push:
+    branches: [main]
+    paths:
+      - research/genesis_test/rc7_restart/**
+      - .github/workflows/rc7-linux-restart.yml
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.repository == 'MontrealAI/CRYPTOGENESIS' && github.event.repository.private == false && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 14
+    env:
+      RECIPE: ${{ github.event.pull_request.head.sha || github.sha }}
+      INPUT: SOVEREIGN-OMEGA-NODE-WALLET-8.8.8rc7-UNSIGNED-TEST.zip
+    container: python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+    steps:
+      - run: apt-get update && apt-get install -y --no-install-recommends openssl libsodium23 git curl ca-certificates
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          ref: ${{ env.RECIPE }}
+          persist-credentials: false
+          sparse-checkout: research/genesis_test/rc7_restart
+      - name: Read the exact published unsigned archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -c safe.directory="$PWD" rev-parse HEAD)" = "$RECIPE"
+          curl --proto '=https' --proto-redir '=https' -fsSL --retry 3 \
+            "https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/sovereign-omega-8.8.8rc7-offline-test/$INPUT" -o /tmp/input.zip
+          echo '460cdcaead57d310e65ea8651ba21573a489d888ba2a394d756e4f082443e1fc  /tmp/input.zip' | sha256sum -c -
+      - name: Require identical output and post-cleanup replay as an ordinary Linux user
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp -r research/genesis_test/rc7_restart /tmp/recipe
+          cd /tmp
+          python -IB recipe/rebuild.py input.zip first
+          python -IB recipe/rebuild.py input.zip second
+          cmp first/*.zip second/*.zip
+          mkdir -m 755 review
+          cp first/*.zip review/corrected.zip
+          chmod 644 review/corrected.zip input.zip recipe/*.py
+          chmod 755 recipe
+          runuser -u nobody -- python -IBu recipe/check_restart.py /tmp/input.zip /tmp/review/corrected.zip
+          cp recipe/README.md first/
+          printf '%s\n' "$RECIPE" > first/RECIPE
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: RC7-Linux-fix1-unsigned-TEST
+          path: /tmp/first
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 30
