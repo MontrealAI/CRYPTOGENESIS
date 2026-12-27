@@ -1,0 +1,185 @@
+--- a/cryptogenesis/wallet_web/index.html
++++ b/cryptogenesis/wallet_web/index.html
+@@ -33,6 +33,12 @@
+         <div class="network"><span class="tiny-dot" id="trust-dot"></span><span id="network-label" data-t="connecting">Reading verified history</span><span class="scope" id="network-scope" hidden></span></div>
+         <button id="language" class="quiet" type="button" aria-label="Français">FR</button>
+       </header>
++      <aside id="interrupted-outbox" class="notice" role="alert" data-error="true" hidden>
++        <strong data-t="outboxPause">Check your saved payments</strong>
++        <span data-t="outboxHold">Keep the local files until you verify the receipt in Activity. Do not resend the payment.</span>
++        <span id="outbox-incomplete" data-t="outboxIncomplete" hidden>Some files could not be identified. Sending is paused until the outbox can be reviewed offline.</span>
++        <a href="#activity" data-t="outboxLink">Review activity</a>
++      </aside>
+       <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+       <section id="overview" class="view">
+         <div class="page-title"><h1 data-t="overview">Overview</h1></div>
+@@ -418,11 +424,12 @@
+           <label for="transaction-id" data-t="transactionId">Transaction ID</label><input id="transaction-id" name="id" required pattern="[0-9a-f]{64}" maxlength="64" autocomplete="off" class="mono">
+           <button type="submit" data-t="verifyTransaction">Verify transaction</button>
+           <div id="verify-result" class="result" aria-live="polite" hidden></div>
++          <button type="button" class="quiet" id="forget-verified" data-t="forget" hidden>Remove verified local copy</button>
+         </form>
+         </div>
+         <article class="card form-card secondary" id="outbox" hidden>
+           <h2 data-t="outbox">Signed outbox</h2>
+-          <p data-t="outboxGuide">When a connection drops, retry the retained transaction exactly as signed.</p>
++          <p data-t="outboxGuide">Check each ID against the verified history on this device. A missing receipt does not mean the payment failed.</p>
+           <ul class="activity-list" id="outbox-list"></ul>
+         </article>
+       </section>
+--- a/cryptogenesis/wallet_web/wallet.js
++++ b/cryptogenesis/wallet_web/wallet.js
+@@ -175,7 +175,11 @@
+   showAddress:"Afficher l’adresse et le code QR",receiveQr:"Code QR de réception",copyAddress:"Copier l’adresse de paiement",saveQr:"Enregistrer l’image QR",
+   accountHistory:"Activité du compte",historyGuide:"Seules les transactions vérifiées sur cet appareil apparaissent ici.",
+   olderActivity:"Afficher les opérations précédentes",outbox:"Transactions signées en attente",
+-  outboxGuide:"Si la connexion est interrompue, renvoyez exactement la transaction conservée.",
++  interruptedSave:"Enregistrement interrompu",outboxPause:"Vérifiez vos paiements enregistrés",
++  outboxHold:"Conservez les fichiers locaux jusqu’à la vérification du reçu dans Activité. Ne renvoyez pas le paiement.",
++  outboxIncomplete:"Certains fichiers sont illisibles. Les envois sont suspendus en attendant un examen hors ligne.",
++  outboxLink:"Consulter l’activité",
++  outboxGuide:"Vérifiez chaque identifiant dans l’historique validé sur cet appareil. L’absence de reçu ne signifie pas que le paiement a échoué.",
+   openAccount:"Ouvrir un compte",openAccountGuide:"Choisissez un identifiant et une phrase secrète. Partagez ensuite la fiche avec un compte actif qui pourra parrainer l’inscription.",
+   createAccount:"Créer le compte et la fiche de réception",networkStatus:"État du réseau",networkType:"Type de réseau",
+   gatewayOrigin:"Adresse HTTPS du relais",syncHeight:"Dernière hauteur vérifiée",profilePin:"Empreinte du profil",
+@@ -188,9 +192,9 @@
+   gatewaySaved:"Relais sélectionné. Synchronisez l’historique pour le vérifier.",watchSaved:"Compte enregistré en lecture seule.",
+   received:"Reçu",sent:"Envoyé",noActivity:"Aucune opération vérifiée pour ce compte dans l’historique conservé.",
+   retainedFrom:"Historique vérifié à partir du bloc",completeHistory:"Historique vérifié depuis le premier bloc",
+-  syncArchive:"Vérifier les blocs précédents",archiveChecked:"Historique vérifié mis à jour.",retry:"Renvoyer",forget:"Retirer du suivi",
+-  confirmForget:"Retirer cette copie locale ? Une transaction déjà envoyée peut toujours être certifiée.",
+-  unknownDelivery:"Réponse du relais inconnue. La transaction exacte est conservée pour un nouvel envoi.",
++  syncArchive:"Vérifier les blocs précédents",archiveChecked:"Historique vérifié mis à jour.",forget:"Retirer la copie locale vérifiée",
++  confirmForget:"Retirer la copie locale de ce paiement certifié ? Le reçu demeure dans l’historique.",
++  unknownDelivery:"Réponse du relais inconnue. Vérifiez le reçu dans Activité. Ne renvoyez pas le paiement.",
+   copiedAddress:"Adresse copiée.",badQr:"Choisissez une image lisible d’un code QR d’adresse SOVEREIGN.",
+   importTransfer:"Importer une proposition de transfert",handoffFile:"Proposition de transfert (.json)",
+   handoffGuide:"Comparez le destinataire, le montant et les frais avec les renseignements reçus d’une source de confiance.",
+@@ -224,9 +228,9 @@
+   gatewaySaved:"Gateway selected. Sync its history to verify it.",watchSaved:"Account saved for watch-only access.",
+   received:"Received",sent:"Sent",noActivity:"No certified activity for this account in retained history.",
+   retainedFrom:"History verified from block",completeHistory:"History verified from the first block",
+-  archiveChecked:"Verified history updated.",retry:"Retry",forget:"Remove from outbox",
+-  confirmForget:"Remove this local copy? A transaction already sent can still be certified.",
+-  unknownDelivery:"Gateway response unknown. The exact signed transaction is retained for retry.",
++  archiveChecked:"Verified history updated.",interruptedSave:"Interrupted save",forget:"Remove verified local copy",
++  confirmForget:"Remove the local copy of this certified payment? The receipt stays in history.",
++  unknownDelivery:"Gateway response unknown. Check the receipt in Activity. Do not resend the payment.",
+   copiedAddress:"Address copied.",badQr:"Choose a readable image of a SOVEREIGN address QR.",
+   newKeys:"New key fingerprint",chainCommitment:"Signed network",verifyId:"Verify",
+   savedAccount:"Receive card created. Download it to request sponsorship."
+@@ -399,6 +403,9 @@
+     if (action === "overview" && retryIfCurrent && !retryIfCurrent()) return undefined;
+     throw new Error(translate(action === "overview" ? "overviewBusy" : action === "address" ? "addressBusy" : "verifyBusy"));
+   }
++  if (!response.ok && data.error?.startsWith("Check the retained payment before continuing.")) {
++    throw new Error(translate("outboxHold"));
++  }
+   if (!response.ok) throw new Error(language === "fr" ? translate("failure") : data.error);
+   return data;
+ }
+@@ -473,7 +480,10 @@
+   set("recovery-status", account?.active ? translate(account.recovery ? "configured" : "unset") : "—");
+   set("fee-transfer", units(latest?.fees?.transfer));
+   set("fee-registration", units(latest?.fees?.registration));
+-  get("submit-envelope").disabled = !latest?.gateway;
++  const review = latest?.outbox_review;
++  get("submit-envelope").disabled = !latest?.gateway || !review || review.incomplete;
++  get("interrupted-outbox").hidden = !review?.incomplete && !latest?.pending?.length;
++  get("outbox-incomplete").hidden = !review?.incomplete;
+   const tracked = get("tracked-accounts");
+   tracked.replaceChildren(new Option(translate("chooseAccount"), ""));
+   for (const entry of latest?.accounts || []) {
+@@ -495,6 +505,7 @@
+   if (!overview || account !== selected) return;
+   if (latest?.chain_id !== overview.chain_id) clearVerification();
+   latest = overview;
++  if (overview.outbox_review?.incomplete) get("forget-verified").hidden = true;
+   if (!overview.verified || (displayedAddressChain && displayedAddressChain !== overview.chain_id)) clearReceiveAddress();
+   get("agent-draft-panel").hidden = !overview.agent_drafts;
+   get("agent-draft-list").replaceChildren();
+@@ -544,7 +555,10 @@
+     button.disabled = true;
+     try { await effect(); }
+     catch (error) { notice(error.message || translate("failure"), true); }
+-    finally { button.disabled = false; }
++    finally {
++      button.disabled = id === "submit-envelope" &&
++        (!latest?.gateway || !latest?.outbox_review || latest.outbox_review.incomplete);
++    }
+   });
+ }
+ function reviewFields() {
+@@ -711,15 +725,16 @@
+     const buttons = document.createElement("div");
+     buttons.className = "actions";
+     identifier.textContent = id;
+-    buttons.append(smallButton("retry", async () => {
+-      const result = await rpc("retry", {id});
+-      await refresh();
+-      notice(translate(deliveryMessage(result.delivery)));
+-    }), smallButton("forget", async () => {
+-      if (window.confirm(translate("confirmForget"))) {
+-        await rpc("forget", {id});
+-        await refresh();
+-      }
++    const chain = latest.chain_id;
++    if (latest.outbox_review?.interrupted.includes(id)) {
++      const label = document.createElement("strong");
++      label.textContent = translate("interruptedSave");
++      row.append(label);
++    }
++    buttons.append(smallButton("verifyId", () => {
++      if (latest?.chain_id !== chain) return;
++      get("transaction-id").value = id;
++      return verifyTransaction(id);
+     }));
+     row.append(identifier, buttons);
+     list.append(row);
+@@ -1341,7 +1356,10 @@
+   await loadActivity();
+   notice(translate("archiveChecked"));
+ });
++let removableCopy = null;
+ function clearVerification() {
++  removableCopy = null;
++  get("forget-verified").hidden = true;
+   ++verificationRequest;
+   get("verify-result").hidden = true;
+   set("verify-result", "");
+@@ -1374,7 +1392,19 @@
+   if (result.gateway_report) output.push(translate("gatewayStatus") + " · " + result.gateway_report);
+   set("verify-result", output.join("  "));
+   get("verify-result").hidden = false;
+-}
++  if (certificate && result.removable && !latest?.outbox_review?.incomplete) {
++    removableCopy = {id, chain_id:chain};
++    get("forget-verified").hidden = false;
++  }
++}
++action("forget-verified", async () => {
++  const record = removableCopy;
++  if (!record || record.chain_id !== latest?.chain_id || record.id !== get("transaction-id").value) return;
++  if (!window.confirm(translate("confirmForget"))) return;
++  await rpc("forget", record);
++  if (removableCopy === record) clearVerification();
++  await refresh();
++});
+ register("create-form", async input => {
+   if (input.get("password") !== input.get("repeat")) throw new Error(translate("equalPass"));
+   await rpc("create", {name:input.get("name"),password:encoded(input.get("password"))});
+@@ -1489,7 +1519,13 @@
+ });
+ action("export-envelope", () => download("sovereign-signed-transaction.json", signed.envelope));
+ action("submit-envelope", async () => {
+-  const result = await rpc("submit", {envelope:signed.envelope});
++  let result;
++  try {
++    result = await rpc("submit", {envelope:signed.envelope});
++  } catch (error) {
++    await refresh().catch(() => undefined);
++    throw error;
++  }
+   clearVerification();
+   get("transaction-id").value = signed.id;
+   dialog.close();

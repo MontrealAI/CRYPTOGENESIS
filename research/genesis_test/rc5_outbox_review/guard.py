@@ -70,17 +70,44 @@ def slots(item, chain):
     return frozenset(result)
 
 
+def _network_directory(local, chain, *, create=False):
+    # LocalWalletState.stage uses mkdir(parents=True, mode=0o700) for
+    # pending. An untracked wallet's intermediate directory can therefore
+    # be 0755 (umask 022) or 0750 (027), below its private local-state root.
+    # Never chmod existing evidence. New intermediate directories stay 0700.
+    private_directory(local.root, HOLD, create=False)
+    network = local._network(chain)
+    if create:
+        network.mkdir(mode=0o700, exist_ok=True)
+    try:
+        info = network.lstat()
+    except FileNotFoundError:
+        require(not create)
+        return None
+    require(stat.S_ISDIR(info.st_mode) and info.st_uid == os.geteuid()
+            and (info.st_mode & 0o077 == 0 or (info.st_mode & 0o777) in (0o750, 0o755)))
+    return network
+
+
 def inventory(local, chain):
     """Call with both locks held. Inventory is local evidence only, never finality."""
     require(os.name == "posix")
-    network = local._network(chain)
+    try:
+        return _inventory(local, chain)
+    except (OSError, ValueError, TypeError, KeyError):
+        # Avoid leaking storage paths through the HTTP error response.
+        raise ValueError(HOLD) from None
+
+
+def _inventory(local, chain):
+    network = _network_directory(local, chain)
+    if network is None:
+        return {}
     folder = network / "pending"
-    for directory in (local.root, network, folder):
-        try:
-            private_directory(directory, HOLD, create=False)
-        except FileNotFoundError:
-            require(directory != local.root)
-            return {}
+    try:
+        private_directory(folder, HOLD, create=False)
+    except FileNotFoundError:
+        return {}
     initial = entries(folder)
     by_inode = {}
     items = {}
@@ -116,7 +143,37 @@ class ReviewWallet(WalletApplication):
 
     def _lock(self):
         require(os.name == "posix")
+        private_directory(self.local.root, HOLD, create=False)
         return private_lock(self.local.root / "review.lock")
+
+    def _receipt(self, chain, identity):
+        from cryptogenesis.wallet_sdk import _ID
+        require(type(identity) is str and _ID.fullmatch(identity))
+        result = self.history.receipt(identity)
+        if result is not None:
+            require(type(result) is dict and result.get("id") == identity
+                    and result.get("chain_id") == chain and result.get("state") == "verified")
+        return result
+
+    def verify(self, data):
+        """A local history lookup never forwards retained IDs to a gateway."""
+        require(type(data) is dict and set(data) in ({"id"}, {"id", "chain_id"}))
+        if self.network is not None:
+            chain = self.network.describe()["chain_id"]
+        else:
+            chain = getattr(self.history, "chain_id", None) or self.history.ledger().chain_id
+        require(chain and data.get("chain_id", chain) == chain)
+        return {"certificate": self._receipt(chain, data["id"]), "gateway_report": None}
+
+    def retry(self, data):
+        # An older tab can still POST retry. Never consult a filename first
+        # or feed a formerly retained envelope back into the publication path.
+        with self._lock():
+            require(type(data) is dict and set(data) == {"id"} and type(data["id"]) is str)
+            chain = self.history.ledger().chain_id
+            require(data["id"] in inventory(self.local, chain))
+            require(self._receipt(chain, data["id"]) is not None)
+            return {"id": data["id"], "delivery": "verified"}
 
     def inspect_original(self, expected_id):
         """Operator supplies an independently retained ID. Report metadata only."""
@@ -135,7 +192,7 @@ class ReviewWallet(WalletApplication):
             requested = slots(item, ledger.chain_id)
             rows = inventory(self.local, ledger.chain_id)
             if identity in rows:
-                if self.history.receipt(identity) is not None:
+                if self._receipt(ledger.chain_id, identity) is not None:
                     return {"id": identity, "delivery": "verified"}
                 raise ValueError(HOLD)
             # A pre-publication file occupies one slot even without a .json name.
@@ -144,14 +201,14 @@ class ReviewWallet(WalletApplication):
             # The installed wallet independently reads the current chain, runs
             # preview_at_head, stages exact bytes and handles an unknown response.
             # Freeze the parsed bytes across the transition to the native handler.
-            private_directory(self.local._network(ledger.chain_id), HOLD)
+            _network_directory(self.local, ledger.chain_id, create=True)
             return super().submit({"envelope": canonical(item).decode("ascii")})
 
     def forget(self, data):
         with self._lock():
-            require(type(data) is dict and set(data) == {"id"})
+            require(type(data) is dict and set(data) == {"id"} and type(data["id"]) is str)
             ledger = self.history.ledger()
             row = inventory(self.local, ledger.chain_id).get(data["id"])
             require(row is not None and row.location == "pending")
-            require(self.history.receipt(row.identity) is not None)
+            require(self._receipt(ledger.chain_id, row.identity) is not None)
             return super().forget(data)
