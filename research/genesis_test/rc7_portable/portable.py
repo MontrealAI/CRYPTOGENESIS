@@ -276,10 +276,9 @@ class PortableWallet(WalletApplication):
             if present:
                 require(self.vault.extract(name) == packet["vault"])
             local = inventory(self.local, head.chain_id)
-            merged = union(union(local, self._imported(head.chain_id)), rows)
-            stored = {i: record for i, record in merged.items() if i not in local}
-            # Always persist and reread all reservations before exposing the
-            # encrypted vault. A crash in between leaves a conservative hold.
+            # Keep each imported hold independently of any matching native file.
+            stored = union(self._imported(head.chain_id), rows)
+            union(local, stored)  # Validate all IDs, reserved slots and capacity before writing.
             self._persist(head, stored)
             if not present:
                 self.vault.restore(name, packet["vault"], password)
@@ -291,13 +290,14 @@ class PortableWallet(WalletApplication):
         with self._outbox_lock():
             head = self.history.ledger()
             require(data["chain_id"] == head.chain_id and type(data["id"]) is str)
-            row = self.records(head.chain_id).get(data["id"])
+            stored = self._imported(head.chain_id)
+            row = union(inventory(self.local, head.chain_id), stored).get(data["id"])
             require(row is not None and row.location in ("pending", "imported"))
             require(self._receipt(head.chain_id, row.identity) is not None)
-            if row.location == "imported":
-                stored = self._imported(head.chain_id)
+            # If interrupted after native removal, the imported hold still survives.
+            if row.location == "pending":
+                self.local.discard(head.chain_id, row.identity)
+            if row.identity in stored:
                 del stored[row.identity]
                 self._persist(head, stored)
-            else:
-                self.local.discard(head.chain_id, row.identity)
             return {"id": row.identity}

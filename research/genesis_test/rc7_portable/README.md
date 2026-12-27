@@ -17,8 +17,8 @@ umask 077
 unset PYTHONPATH
 base=cryptogenesis_omega_constitutional_test-8.8.8rc7-py3-none-any.whl
 printf '%s  %s\n' 7e0c2d9f436876d6e5035138d6d1923edeaf324caf235c09a81cf601cca0643b "$base" | sha256sum -c -
-extra=sovereign_rc7_recovery_test-8.8.8rc7.post2-py3-none-any.whl
-printf '%s  %s\n' 3351fb79d3bf6394041fe039a71daf44fb12751fe4efd3f305983d4179d554a5 "$extra" | sha256sum -c -
+extra=sovereign_rc7_recovery_test-8.8.8rc7.post3-py3-none-any.whl
+printf '%s  %s\n' 7fb23e6214c843f09ccff00ab867ec090da06764ac3d20e859ca00535c03f29f "$extra" | sha256sum -c -
 sha256sum -c SHA256SUMS
 python3.12 -m venv trial
 trial/bin/python -Im pip install --no-index --no-deps --no-compile "$base" "$extra"
@@ -43,8 +43,12 @@ Connectez le même réseau vérifié, synchronisez l’historique puis restaurez
 
 **EN** · This version accepts earlier encrypted portable exports. It refuses older companion directories because they have no independent list of expected reservation files. Keep the original installation and all backups. Transfer a complete, verified export into a fresh directory. If any earlier reservations are uncertain, stop and reconcile the original payment IDs before sending.
 
+If the same ID is already in the native outbox, the imported reservation is kept independently. Verified removal clears the native copy first and then the restored hold. If you used post2, reimport the original complete encrypted export to restore any omitted overlaps. Check the original IDs before sending.
+
 After an import, the directory marker records a digest for each network’s restored reservations. If either file disappears, the copy is stale or an import stops between updates, keep all files. Sending stays on hold for that network. Never delete or edit the marker to clear a hold. This local check cannot detect a rollback of the whole directory or recover omitted native payments.
 
 **FR** · Cette version accepte les anciennes exportations portables chiffrées. Elle refuse les anciens dossiers du complément qui ne contiennent pas de liste indépendante des fichiers attendus. Conservez l’installation et les sauvegardes d’origine. Importez une exportation complète et vérifiée dans un nouveau dossier. En cas de doute, vérifiez les identifiants des paiements d’origine avant tout envoi.
+
+Même si la boîte d’envoi contient déjà le même identifiant, la réservation importée est conservée séparément. Après vérification, le retrait supprime d’abord la copie native, puis la réservation importée. Si vous utilisiez post2, réimportez l’exportation chiffrée complète d’origine pour rétablir les éventuelles réservations omises. Vérifiez les identifiants d’origine avant tout envoi.
 
 Après une importation, le marqueur du dossier conserve une empreinte des réservations restaurées pour chaque réseau. Si un fichier disparaît, si la copie est périmée ou si une mise à jour est interrompue, conservez tous les fichiers. Les envois restent bloqués pour ce réseau. Ne supprimez et ne modifiez jamais le marqueur pour lever un blocage. Ce contrôle local ne détecte pas le retour à une ancienne copie du dossier complet et ne récupère pas les paiements natifs omis.

@@ -9,6 +9,8 @@ from cryptogenesis import backup as native_backup
 from cryptogenesis.codec import canonical, loads
 from cryptogenesis.submission import reserved_nonces, transaction_id
 from cryptogenesis.wallet_local import LocalWalletState
+from cryptogenesis.wallet_sdk import Vault
+from sovereign_rc7_recovery_test.portable import STATE, open_directory
 from qualification import wallet_journey as journey
 from check_console import connect, monitored, request, running
 
@@ -50,9 +52,9 @@ def corrupt(snapshot):
     return canonical(modified).decode()
 
 
-def check_empty(url):
+def check_unchanged(url, expected=()):
     report = request(url, "overview", {"account": ""})
-    assert not report["vaults"] and not report["pending"] and not report["outbox_review"]["incomplete"]
+    assert not report["vaults"] and report["pending"] == list(expected) and not report["outbox_review"]["incomplete"]
 
 
 def terminal_export(source, destination):
@@ -154,23 +156,36 @@ def trial(root, stack, sponsored, native=False):
         with running(PROGRAM, root / "wrong-chain") as url:
             connect(url, other)
             request(url, "restore", restore, 400)
-            check_empty(url)
+            check_unchanged(url)
 
+    prior = []
+    if native:
+        # Model a replacement that already retains exactly this signed payment.
+        open_directory(target)
+        local = LocalWalletState(Vault(target / "portable-vault").root / "local-state")
+        prior = [local.stage(chain, item)]
+        pending_file = local._network(chain) / "pending" / (identity + ".json")
+        indexed = local._network(chain) / STATE
     with running(PROGRAM, target) as url:
         connect(url, net)
         check = dict(account="sponsor", chain_id=chain, password=PASSWORD, backup=encoded)
         checked = request(url, "check-backup", check)
         assert checked["status"] == "spending" and checked["saved_payments"] == 1
-        check_empty(url)
+        check_unchanged(url, prior)
         for invalid in (dict(backup=corrupt(snapshot)), dict(password=WRONG)):
             for route, data in (("check-backup", check), ("restore", restore)):
                 error = request(url, route, {**data, **invalid}, 400)
                 assert all(v not in canonical(error).decode() for v in
                            (chain, identity, str(root), PASSWORD, WRONG, journey.PASSPHRASE))
-            check_empty(url)
+            check_unchanged(url, prior)
         assert request(url, "restore", restore) == dict(name=RENAMED, saved_payments=1)
         assert request(url, "overview", {"account": ""})["pending"] == [identity]
         assert events == ONCE
+
+    if native:
+        assert loads(indexed.read_bytes())["payments"] == packet["state"]["payments"]
+        assert pending_file.read_bytes() == retained
+        pending_file.unlink()  # Lose the native copy only while the wallet is stopped.
 
     # Close abruptly, then reload the managed follower and restored outbox from disk.
     with running(PROGRAM, target) as url:
@@ -195,9 +210,20 @@ def trial(root, stack, sponsored, native=False):
         result = request(url, "verify", lookup)
         assert result["removable"] and result["certificate"]["block_id"] == receipt["included_block"]
         assert request(url, "retry", named) == dict(named, delivery="verified")
-        assert request(url, "forget", lookup) == named
-        assert not request(url, "overview", {"account": ""})["pending"]
-        request(url, "submit", contender, 400)
+        if not native:
+            assert request(url, "forget", lookup) == named
+            assert not request(url, "overview", {"account": ""})["pending"]
+            request(url, "submit", contender, 400)
+    if native:
+        # The missing file returns after settlement. One verified removal clears both.
+        assert local.stage(chain, item) == identity
+        with running(PROGRAM, target) as url:
+            assert request(url, "verify", lookup)["removable"]
+            assert request(url, "forget", lookup) == named
+            assert not request(url, "overview", {"account": ""})["pending"]
+            request(url, "submit", contender, 400)
+        assert not pending_file.exists() and loads(indexed.read_bytes())["payments"] == []
+        print("PASS overlapping native and imported holds, restart after native loss, verified dual removal")
     assert events == ONCE and net.ledger.height == 2 and not net.error
     assert source_file.read_bytes() == retained
     print("PASS", "fee sponsor" if sponsored else "sender",
