@@ -243,7 +243,7 @@ class Fleet:
             proc.terminate()
         code = proc.wait(timeout=15)
         del self.members[n]
-        need(code == (-9 if crash else 0), "unclean stop")
+        need(code == (-9 if crash else 0), f"unclean stop {n} code {code}")
 
     def close(self):
         self.witness.stop.set()

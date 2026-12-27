@@ -77,3 +77,13 @@ Ce scénario distinct simule une reprise du lecteur SQLite pendant trois changem
 python3.12 -ISB "$dest/liability_drill.py" --runtime "$dest/runtime" --output "$HOME/test-order"
 python3.12 -ISB "$dest/interrupt.py" "$dest/runtime" "$HOME/test-order/settled" "$SETTLED_PIN"
 ```
+
+## Wallet connection / Connexion du portefeuille
+
+Run the following command after installation. The disposable desktop wallet API uses a local intake adapter to submit a real signed TEST payment. All four native peer processes restart from disk after the first block. A lost response, an attempted duplicate before synchronization, a change of intake seat and a gateway-free receipt check must all pass. This separate fixture uses temporary software keys inside the peer test processes. It does not qualify independent signing devices, an external browser or an Internet gateway.
+
+La commande suivante relie l’API locale de WALLET à quatre processus de validation avec des clés TEST jetables. Elle vérifie la reprise sur disque, le blocage d’un doublon après la perte de la réponse, le changement de point d’entrée et la lecture des trois reçus sans passerelle. Ne fournissez aucune donnée réelle.
+
+```bash
+python3.12 -ISB "$dest/wallet_roundtrip.py"
+```

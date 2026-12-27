@@ -139,12 +139,23 @@ class Supervisor:
                 with subprocess.Popen(command) as peer:
                     self.child = peer
                     while peer.poll() is None:
-                        if self.done.wait(.2) or not active(self.root, data):
-                            if peer.poll() is None:
+                        shutdown = self.done.wait(.2)
+                        # STOP and expiry are already observed by the peer. A second
+                        # signal can interrupt its journal close or interpreter exit.
+                        if shutdown or not active(self.root, data):
+                            if shutdown and active(self.root, data) and peer.poll() is None:
                                 peer.terminate()
-                            peer.wait(timeout=30)
+                            try:
+                                peer.wait(timeout=30)
+                            except subprocess.TimeoutExpired:
+                                peer.kill()
+                                peer.wait()
+                                raise RuntimeError("HOLD · peer shutdown timeout, inspect journals")
                             break
-                    if self.done.is_set() or not active(self.root, data) or peer.returncode == 0:
+                    if self.done.is_set() or not active(self.root, data):
+                        need(peer.returncode == 0, f"unclean supervisor stop {peer.returncode}")
+                        return
+                    if peer.returncode == 0:
                         return
                     need(peer.returncode == -signal.SIGKILL and self.restarts < 3,
                          "inspect exit and journals before further signing")

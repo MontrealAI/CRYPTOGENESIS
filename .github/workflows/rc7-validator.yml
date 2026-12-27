@@ -104,6 +104,7 @@ jobs:
           python3 -ISB "$KIT/build.py" inputs/*.zip inputs/kubo.tar.gz again.pyz
           cmp "delivery/$ARCHIVE" again.pyz
           (cd delivery && sha256sum -c "$GITHUB_WORKSPACE/$KIT/ARCHIVE.sha256")
+          python3 -ISB "$KIT/check_stop.py"
           useradd -m omegaoperator
           home=/home/omegaoperator
           install -m 0444 "delivery/$ARCHIVE" "$home"
@@ -113,6 +114,8 @@ jobs:
           mv "$home/$ARCHIVE" "$home/removed"
           runuser -u omegaoperator -- env -i HOME="$home" PATH=/usr/local/bin:/usr/bin:/bin LANG=C.UTF-8 \
             python3 -ISB "$home/installed/node.py" qualify --proof "$home/public" | tee delivery/acceptance.json
+          runuser -u omegaoperator -- env -i HOME="$home" PATH=/usr/local/bin:/usr/bin:/bin LANG=C.UTF-8 \
+            python3 -ISB "$home/installed/wallet_roundtrip.py" | tee delivery/wallet-roundtrip.json
           pin=$(python3 -ISB -c 'import json; print(json.load(open("delivery/acceptance.json"))["ipfs"]["anchor_sha256"])')
           echo "pin=$pin" >> "$GITHUB_OUTPUT"
           echo "digest=$(cut -d' ' -f1 delivery/SHA256SUMS)" >> "$GITHUB_OUTPUT"
