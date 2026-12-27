@@ -1,0 +1,67 @@
+name: RC7 desktop TEST interpreter continuity
+on:
+  push:
+    branches: ['review/rc7-pair-restart-cc753b8']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    if: github.repository == 'MontrealAI/CRYPTOGENESIS' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    container: python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+    timeout-minutes: 12
+    steps:
+      - run: apt-get update && apt-get install -y --no-install-recommends git openssl libsodium23
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout: |
+            research/genesis_test/rc7_pair
+            research/genesis_test/rc7_desktop
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52119649225
+          artifact-ids: 17980278994
+          merge-multiple: true
+          path: /tmp/original
+      - name: Bind repaired pair to the same four inputs and measure the desktop package
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -c safe.directory="$PWD" rev-parse HEAD)" = "$GITHUB_SHA"
+          cp -r research/genesis_test/rc7_pair /tmp/pair
+          cp -r research/genesis_test/rc7_desktop /tmp/desktop
+          cd /tmp
+          python -IB - <<'PY'
+          from hashlib import sha256
+          from pathlib import Path
+          from zipfile import ZipFile
+          pair = Path("SOVEREIGN-TEST-RC7-Pair.zip")
+          old = Path("original")/pair
+          assert sha256(old.read_bytes()).hexdigest() == "05a924fed37b51558a2788dd591d5a0d471d7cffab11c33dac78539da563dfaf"
+          with ZipFile(old) as z, ZipFile(pair,"x") as out:
+              items = {Path(n).name:z.read(n) for n in z.namelist()}
+              items["install.py"] = Path("pair/install.py").read_bytes()
+              items["SHA256SUMS"] = "".join(sha256(items[n]).hexdigest()+"  "+n+"\n" for n in sorted(items) if n != "SHA256SUMS").encode()
+              for record in z.infolist():
+                  out.writestr(record, items[Path(record.filename).name])
+          print(pair.stat().st_size, sha256(pair.read_bytes()).hexdigest())
+          PY
+          sha256sum -c pair/PAIR.sha256
+          python -IB desktop/bundle.py SOVEREIGN-TEST-RC7-Pair.zip SOVEREIGN-TEST-RC7.zip | tee measured
+          mkdir repeated
+          python -IB desktop/bundle.py SOVEREIGN-TEST-RC7-Pair.zip repeated/SOVEREIGN-TEST-RC7.zip
+          cmp SOVEREIGN-TEST-RC7.zip repeated/SOVEREIGN-TEST-RC7.zip
+          mkdir -p /tmp/probe/alias
+          cp desktop/accept.py /tmp/probe/
+          cp measured /tmp/probe/RC7.sha256
+          ln -s "$(readlink -f "$(command -v python)")" /tmp/probe/alias/python3.12
+          # Deliberately use an interpreter directory with a different python3 sibling.
+          # The alternate executable refuses, so an accidental PATH lookup cannot pass.
+          printf '#!/bin/sh\nexit 64\n' > /tmp/probe/alias/python3
+          chmod +x /tmp/probe/alias/python3
+          runuser -u nobody -- /tmp/probe/alias/python3.12 -IB /tmp/probe/accept.py /tmp/SOVEREIGN-TEST-RC7.zip
+          echo 'PASS separate NODE replay and wallet launcher using a versioned interpreter'

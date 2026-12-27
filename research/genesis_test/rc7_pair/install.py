@@ -6,8 +6,10 @@ import os
 from pathlib import Path
 import platform
 import ssl
+import shlex
 import subprocess
 import sys
+from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parent
@@ -58,7 +60,8 @@ def install(dest):
     # Keep both environments at their final paths. Moving a venv breaks its entry points.
     pending = dest/'INCOMPLETE'
     pending.write_text('HOLD\n')
-    env = dict(PATH=os.path.dirname(sys.executable) + ':/usr/local/bin:/usr/bin:/bin',
+    interpreter = Path(sys.executable).resolve(strict=True)
+    env = dict(PATH='/usr/local/bin:/usr/bin:/bin',
                HOME=str(dest), OMEGA_HOME=str(dest/'sample'), LANG='C.UTF-8',
                PIP_CONFIG_FILE=os.devnull, PIP_NO_INDEX='1', PIP_DISABLE_PIP_VERSION_CHECK='1')
 
@@ -75,7 +78,16 @@ def install(dest):
             path.parent.mkdir(parents=True, exist_ok=True)
             with path.open('xb') as output:
                 output.write(archive.read(item))
-    raw = run('/bin/bash', 'node', 'install', cwd=node)
+    # The archived launcher calls python3. A temporary symlink would leave
+    # the venv pointing at a deleted interpreter once this directory closes.
+    saved = env['PATH']
+    with TemporaryDirectory(dir=dest) as tools:
+        wrapper = Path(tools)/'python3'
+        wrapper.write_text('#!/bin/sh\nexec ' + shlex.quote(str(interpreter)) + ' "$@"\n')
+        wrapper.chmod(0o700)
+        env['PATH'] = tools + os.pathsep + saved
+        raw = run('/bin/bash', 'node', 'install', cwd=node)
+    env['PATH'] = saved
     _, marker, record = raw.partition('ARCHIVED TEST / TEST ARCHIVÉ · one host · signer-free replay\n')
     need(marker, 'archived TEST only')
     snapshot = json.loads(record)
@@ -83,9 +95,13 @@ def install(dest):
          and snapshot['peer_required'] is False and snapshot['signing'] is False
          and snapshot['checkpoint'] == '32429b4413df58f365a35901d8ade4eb6a0ed96a7f478cc0aee798e00c38ef14',
          'NODE replay')
+    # Prove the observer works after installer cleanup, before reporting success.
+    repeated = run('/bin/bash', 'node', 'verify', cwd=node)
+    _, marker, replay = repeated.partition('ARCHIVED TEST / TEST ARCHIVÉ · one host · signer-free replay\n')
+    need(marker and json.loads(replay) == snapshot, 'independent NODE restart')
     venv = dest/'wallet'
     py = venv/'bin/python'
-    run(sys.executable, '-I', '-m', 'venv', venv)
+    run(interpreter, '-I', '-m', 'venv', venv)
     run(py, '-I', '-m', 'pip', '--isolated', 'install', '--disable-pip-version-check',
         '--no-index', '--no-deps', '--no-compile', ROOT/WHEEL)
     result = json.loads(run(py, '-IB', ROOT/'check_desktop.py', ROOT/WHEEL))
