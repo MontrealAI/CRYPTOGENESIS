@@ -19,7 +19,7 @@ import sys
 from time import monotonic
 from zipfile import ZipFile
 
-WHEEL = "cb63469915b3038662802011dc0c5d37512eef1c912ae20e9f3079875c508482"
+WHEEL = "7e0c2d9f436876d6e5035138d6d1923edeaf324caf235c09a81cf601cca0643b"
 # SHA-256 of the externally retained fixture.json and audit-H.json pairs.
 PINS = {
     64: ("6b1199082fcee04206de9ebb78faa454d956a81a762ed0cc95b80405583073df",

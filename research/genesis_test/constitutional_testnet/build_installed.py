@@ -42,7 +42,7 @@ def wheel(destination, *, stock=False):
                 checked(staging/"cryptogenesis"/name, pin)
             outbox = HERE.parent/"rc5_outbox_review"
             with (staging/"cryptogenesis/wallet_outbox.py").open("xb") as target:
-                target.write(checked(outbox/"guard.py", "1f1bfcc7a48eb4fd0364ac29c8a8551ee4063d2f850a5f4b104de26030566c17"))
+                target.write(checked(outbox/"guard.py", "fe082bf6e4748e9e3528c7e07bf110271906dff27e70dc829a1f6aafc78cb095"))
             # The wheel preserves package-data modes. Keep the two patched web
             # assets private under either caller mask in this disposable archive.
             subprocess.run(["git", "apply", "--no-index", "-"], cwd=staging, check=True,

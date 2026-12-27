@@ -1,4 +1,4 @@
-# SOVEREIGN Ω · TEST RC6 · Interrupted payments / Paiements interrompus
+# SOVEREIGN Ω · TEST RC7 · Interrupted payments / Paiements interrompus
 
 The [TEST build](../constitutional_testnet/INSTALLED.md) installs these checks
 in the standard wallet application. The ordinary build retains its original
@@ -56,3 +56,23 @@ jamais la demande LIGHT initiale de 25 TEST.
 Chaque essai utilise 10 000 unités sans valeur, quatre ou sept validateurs
 et douze accès concurrents. Les seize interruptions et la reprise sur une
 machine ne prouvent ni la garde indépendante ni le règlement public.
+
+
+## Desktop recovery / Reprise sur ordinateur
+
+After a private Windows file is published, the path and open handle can
+report different change times. Keep both timestamps stable independently.
+Compare the volume, file ID, mode, owner, links, size, modification time,
+birth time and attributes across both views. Recheck the private access
+list on each open. A change during a read still holds the payment.
+
+The clean-install workflow runs `check_desktop.py` on Windows x64 and
+both Mac architectures. It checks the installed TEST wheel, drops one
+synthetic response and reopens the same folder in another process.
+No request reaches a gateway. The ordinary desktop archives are separate.
+
+Après la publication du fichier privé sous Windows, le chemin et le fichier
+ouvert peuvent indiquer deux horodatages différents. Le portefeuille suit
+les deux valeurs séparément et compare les autres attributs. Tout changement
+pendant la lecture bloque l’envoi. Le contrôle du paquet TEST utilise une
+réponse perdue simulée et ne communique avec aucune passerelle.

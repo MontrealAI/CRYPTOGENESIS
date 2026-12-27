@@ -20,7 +20,7 @@ permissions:
 env:
   SOURCE: ${{ github.event.pull_request.head.sha || github.sha }}
   WHEEL: cryptogenesis_omega_constitutional_test-8.8.8rc7-py3-none-any.whl
-  SHA256: cb63469915b3038662802011dc0c5d37512eef1c912ae20e9f3079875c508482
+  SHA256: 7e0c2d9f436876d6e5035138d6d1923edeaf324caf235c09a81cf601cca0643b
   Q: research/genesis_test/constitutional_testnet
 
 jobs:
@@ -133,7 +133,7 @@ jobs:
           assert (row['commit'], row['tree']) == (os.environ['SOURCE'], sys.argv[1])
           assert (row['file'], row['sha256']) == (os.environ['WHEEL'], os.environ['SHA256'])
           assert (row['authority'], row['profile']) == ('NONE', 'constitutional-TEST-only')
-          assert pathlib.Path(row['file']).stat().st_size == row['bytes'] == 3324131
+          assert pathlib.Path(row['file']).stat().st_size == row['bytes'] == 3324324
           PY
           )
           python -m pip install --disable-pip-version-check --force-reinstall --require-hashes --only-binary=:all: -r "$root/requirements-build.txt"
@@ -145,3 +145,82 @@ jobs:
           python -m pip install --disable-pip-version-check --only-binary=:all: cryptography==50.0.0
           python -IB "$root/field_review/check_installed.py" "$RUNNER_TEMP/clean/bin/python"
           echo 'Same repository, separate hosted runners. TEST only. No custody or deployment.' >> "$GITHUB_STEP_SUMMARY"
+  desktop:
+    needs: stage
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-2025
+            arch: x64
+          - os: macos-15
+            arch: arm64
+          - os: macos-15-intel
+            arch: x64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          ref: ${{ env.SOURCE }}
+          persist-credentials: false
+          sparse-checkout: research/genesis_test/rc5_outbox_review
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.14.10'
+          architecture: ${{ matrix.arch }}
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          artifact-ids: ${{ needs.stage.outputs.artifact }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/input
+      - name: Check installed bytes, restart with a pending payment and retain all holds
+        env:
+          TARGET_ARCH: ${{ matrix.arch }}
+          MANIFEST: ${{ needs.stage.outputs.manifest }}
+        shell: python
+        run: |
+          import hashlib, json, os, platform, subprocess as sp, sys
+          from pathlib import Path
+          root = Path(os.environ['RUNNER_TEMP']).resolve()
+          src = root/'input'
+          script = Path('research/genesis_test/rc5_outbox_review/check_desktop.py').resolve(strict=True)
+          commit = os.environ['SOURCE']
+          def git(ref):
+              return sp.check_output(['git','rev-parse',ref],text=True).strip()
+          tree = git('HEAD^{tree}')
+          if git('HEAD') != commit:
+              sys.exit('wrong checkout')
+          os.chdir(root)
+          if platform.machine().lower() not in {'arm64': ['arm64'], 'x64': ['amd64', 'x86_64']}[os.environ['TARGET_ARCH']]:
+              sys.exit('wrong architecture')
+          wheel = src/os.environ['WHEEL']
+          digest = os.environ['SHA256']
+          manifest = (src/'SHA256SUMS').read_bytes()
+          def sha(path):
+              return hashlib.sha256(path.read_bytes()).hexdigest()
+          if hashlib.sha256(manifest).hexdigest() != os.environ['MANIFEST']:
+              sys.exit('wrong delivery manifest')
+          members = [wheel, src/'SOURCE', src/'TREE', src/'SOURCE-FILES.sha256', src/'build.json']
+          if manifest != ''.join(sha(p)+'  '+p.name+'\n' for p in members).encode('ascii'):
+              sys.exit('wrong delivery')
+          if sha(wheel) != digest or (src/'SOURCE').read_text().strip()!=commit or (src/'TREE').read_text().strip()!=tree:
+              sys.exit('wrong source')
+          if json.loads((src/'build.json').read_bytes())['authority'] != 'NONE':
+              sys.exit('expected inert TEST input')
+          env = root/'fresh-rc7'
+          env.mkdir(mode=0o700)
+          sp.check_call([sys.executable, '-I', '-m', 'venv', env])
+          py = env/('Scripts/python.exe' if os.name=='nt' else 'bin/python')
+          sp.check_call([py, '-I','-m','pip','--isolated','install','--no-index','--no-deps','--no-compile',wheel])
+          report = json.loads(sp.check_output([py,'-IB',script,wheel]))
+          report.update(source=commit,tree=tree,wheel_sha256=digest)
+          text = json.dumps(report,sort_keys=True)
+          print(text)
+          (root/'checked.json').write_text(text+'\n',encoding='utf-8')
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: installed-TEST-${{ matrix.os }}-${{ matrix.arch }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/checked.json
+          if-no-files-found: error
+          retention-days: 14

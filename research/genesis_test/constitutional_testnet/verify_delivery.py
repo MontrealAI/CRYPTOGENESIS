@@ -14,7 +14,7 @@ from subprocess import check_output
 from zipfile import ZipFile
 
 WHEEL = "cryptogenesis_omega_constitutional_test-8.8.8rc7-py3-none-any.whl"
-PIN = "cb63469915b3038662802011dc0c5d37512eef1c912ae20e9f3079875c508482"
+PIN = "7e0c2d9f436876d6e5035138d6d1923edeaf324caf235c09a81cf601cca0643b"
 MEMBERS = (WHEEL, "SOURCE", "TREE", "SOURCE-FILES.sha256", "build.json")
 
 
@@ -67,7 +67,7 @@ def verify(raw, archive_sha256, source, root):
             check(stat.S_IFMT(item.external_attr >> 16) in (0, stat.S_IFREG), "archive member type")
         files = {name: archive.read(name) for name in archive.namelist()}
     wheel = files[WHEEL]
-    check(len(wheel) == 3324131 and digest(wheel) == PIN, "observer bytes")
+    check(len(wheel) == 3324324 and digest(wheel) == PIN, "observer bytes")
     check(files["SOURCE"] == (source+"\n").encode(), "source record")
     tree, manifest = inventory(root, source)
     check(files["TREE"] == (tree+"\n").encode(), "tree record")

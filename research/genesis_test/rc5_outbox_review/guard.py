@@ -26,7 +26,8 @@ class Record:
 
 def fingerprint(info):
     return (info.st_dev, info.st_ino, info.st_mode, info.st_uid, info.st_nlink,
-            info.st_size, info.st_ctime_ns, info.st_mtime_ns)
+            info.st_size, info.st_mtime_ns, getattr(info, "st_birthtime_ns", None),
+            getattr(info, "st_file_attributes", None), info.st_ctime_ns)
 
 
 def entries(directory):
@@ -39,7 +40,16 @@ def entries(directory):
             require(info.st_uid == os.geteuid() and info.st_mode & 0o077 == 0)
         require(stat.S_ISREG(info.st_mode) and info.st_nlink in (1, 2)
                 and 0 < info.st_size <= MAX_BYTES + 1)
-        out[path] = fingerprint(info)
+        named = opened = fingerprint(info)
+        if os.name == "nt":
+            # After MoveFileExW, lstat can report creation time as ctime
+            # while fstat reports change time. Keep both observations stable
+            # across the inventory and compare like with like during reads.
+            with os.fdopen(regular_fd(path, private=True), "rb") as stream:
+                opened = fingerprint(os.fstat(stream.fileno()))
+                require(named[:-1] == opened[:-1])
+                require(fingerprint(path.lstat()) == named)
+        out[path] = (named, opened)
     return out
 
 
@@ -85,7 +95,7 @@ def inventory(local, chain):
     initial = entries(folder)
     by_inode = {}
     items = {}
-    for path, stamp in initial.items():
+    for path, (_, stamp) in initial.items():
         item = read(path, stamp)
         identity = transaction_id(item)
         staged = re.fullmatch(r"\.cryptogenesis-[A-Za-z0-9_-]+", path.name) is not None
