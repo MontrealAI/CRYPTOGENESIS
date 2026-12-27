@@ -1,7 +1,7 @@
 """Linux TEST operator. No generation of operational credentials or financial launch."""
 import argparse
 from contextlib import closing
-from hashlib import sha256
+from hashlib import sha256, file_digest
 from ipaddress import ip_address
 import json
 import os
@@ -22,7 +22,8 @@ def need(ok, message):
 
 
 def digest(file):
-    return sha256(file.read_bytes()).hexdigest()
+    with file.open("rb") as source:
+        return file_digest(source, "sha256").hexdigest()
 
 
 def integrity():
@@ -120,6 +121,37 @@ def validator(root, pin):
             poll_operator(Guard(), done)
 
 
+class Supervisor:
+    """Restart a lost peer only on its original enrollment and journals."""
+    def __init__(self, root, pin):
+        self.root, self.pin = root, pin
+        self.done, self.child = Event(), None
+        self.restarts = 0
+
+    def run(self):
+        from cryptogenesis.wallet_storage import private_lock
+        import subprocess
+        data, *_ = profile(self.root, self.pin)
+        with private_lock(self.root / "supervisor.lock"):
+            need(active(self.root, data), "STOP")
+            while not self.done.is_set() and active(self.root, data):
+                command = [sys.executable, "-ISB", HERE/"node.py", "validator", self.root, self.pin]
+                with subprocess.Popen(command) as peer:
+                    self.child = peer
+                    while peer.poll() is None:
+                        if self.done.wait(.2) or not active(self.root, data):
+                            if peer.poll() is None:
+                                peer.terminate()
+                            peer.wait(timeout=30)
+                            break
+                    if self.done.is_set() or not active(self.root, data) or peer.returncode == 0:
+                        return
+                    need(peer.returncode == -signal.SIGKILL and self.restarts < 3,
+                         "inspect exit and journals before further signing")
+                    self.restarts += 1
+                    self.done.wait(self.restarts)
+
+
 def discover(root, pin):
     from cryptogenesis.peer_tls import PeerClient
     data, _, _, topology, credentials = profile(root, pin)
@@ -151,6 +183,7 @@ def observer(root, pin, target=None):
     crypto = Reader()
     anchor, witnesses = history.authenticate(policy, binding["policy"], bundle,
         at_unix=bundle["statement"]["issued_at"], minimum_height=binding["height"], backend=crypto)
+    need(set(binding) == {"chain", "policy", "payment", "height", "anchor"}, "anchor schema")
     need(anchor == binding["anchor"] and anchor["chain_id"] == binding["chain"], "witness binding")
     height, tip = anchor["height"], anchor["block_id"]
     with closing(NativeHistory(genesis, binding["chain"], lambda h: wallet.read_json(root / f"{h}.json"),
@@ -171,17 +204,51 @@ def observer(root, pin, target=None):
                 restored=bool(target), signing=False, historical_only=True)
 
 
+def replicate(root, pin, destination):
+    """Transport only the exact authenticated public TEST proof set."""
+    from tempfile import TemporaryDirectory
+    from types import SimpleNamespace
+    from native_ipfs import transport
+    from cryptogenesis import wallet, wallet_storage
+    need(destination.is_absolute() and destination.resolve() == destination
+         and not destination.is_relative_to(HERE) and not os.path.lexists(destination), "new replica")
+    report = observer(root, pin)
+    allowed = ["genesis.json", "policy.json", "checkpoint.json", "anchor.json"]
+    allowed.extend(f"{h}.json" for h in range(1, report["height"] + 1))
+    with TemporaryDirectory(dir=destination.parent) as tmp:
+        work = Path(tmp)
+        public, fetched = work / "proof", work / "replica"
+        for name in allowed:
+            wallet.write_json(public / name, wallet.read_json(root / name))
+        observer(public, pin)
+        files = {p.name: (p.stat().st_size, digest(p)) for p in public.iterdir()}
+        cid, version = transport(SimpleNamespace(ipfs=HERE/"ipfs", timeout=60), work, public, files, fetched)
+        need(not public.exists() and observer(fetched, pin) == report, "replica replay")
+        destination.mkdir(mode=0o700)
+        fetched.rename(destination)
+        wallet_storage.sync_directory(destination.parent)
+    return dict(cid=cid, kubo=version, anchor_sha256=pin, historical_only=True,
+                original_provider_removed=True)
+
+
 def main():
     integrity()
     from cryptogenesis import wallet
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="cmd", required=True)
-    for cmd in ("doctor", "qualify", "validator", "discover", "observer", "submit", "stop"):
+    for cmd in ("doctor", "qualify", "validator", "supervise", "discover", "observer", "replicate", "wallet", "submit", "stop"):
         p = sub.add_parser(cmd)
+        if cmd == "qualify":
+            p.add_argument("--proof", type=Path, help="retain only verified public TEST proofs at a new path")
+        if cmd == "wallet":
+            p.add_argument("directory", type=Path)
+            continue
         if cmd in ("doctor", "qualify"):
             continue
         p.add_argument("home", type=Path)
         p.add_argument("pin")
+        if cmd == "replicate":
+            p.add_argument("destination", type=Path)
         if cmd == "observer":
             p.add_argument("--restore", type=Path)
         if cmd == "submit":
@@ -200,10 +267,30 @@ def main():
         result = dict(version="8.8.8rc7", ipfs="0.43.2", ready="local TEST only", live=False)
     elif args.cmd == "qualify":
         import rehearsal
-        result = rehearsal.run()
+        result = rehearsal.run(args.proof)
+    elif args.cmd == "supervise":
+        keeper = Supervisor(args.home, args.pin)
+        for sig in (signal.SIGINT, signal.SIGTERM):
+            signal.signal(sig, lambda *_: keeper.done.set())
+        keeper.run()
+        return
+    elif args.cmd == "wallet":
+        from cryptogenesis import wallet_app, wallet_storage
+        folder = args.directory
+        need(folder.is_absolute() and folder.resolve() == folder and not folder.is_relative_to(HERE),
+             "separate TEST wallet home")
+        wallet_storage.private_directory(folder, "private TEST wallet")
+        marker = folder/"rc7-disposable.json"
+        if not marker.exists():
+            need(not any(folder.iterdir()), "use a new empty TEST wallet directory")
+            wallet.write_json(marker, {"profile": "rc7-disposable"})
+        need(wallet.read_json(marker) == {"profile": "rc7-disposable"}, "wallet profile")
+        return wallet_app.main(["--data-dir", str(folder)])
     elif args.cmd == "validator":
         validator(args.home, args.pin)
         return
+    elif args.cmd == "replicate":
+        result = replicate(args.home, args.pin, args.destination)
     elif args.cmd == "observer":
         result = observer(args.home, args.pin, args.restore)
     elif args.cmd == "discover":

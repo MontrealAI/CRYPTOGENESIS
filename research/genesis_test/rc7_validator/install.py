@@ -1,6 +1,7 @@
 """Install the independently verified Linux TEST zipapp into a new private directory."""
 import argparse
-from hashlib import sha256
+from hashlib import sha256, file_digest
+import shutil
 from io import BytesIO
 import json
 import os
@@ -58,8 +59,11 @@ def install():
                 need(digest == "94b3199660350530438be8bebf51e1e995d0bfae57184294c2f35b9a128378ca", "Kubo release")
                 with tarfile.open(fileobj=BytesIO(data), mode="r:gz") as release:
                     for member in ("ipfs", "LICENSE", "LICENSE-MIT", "LICENSE-APACHE"):
-                        payload = release.extractfile("kubo/" + member).read()
-                        write(member if member == "ipfs" else "kubo-" + member, payload)
+                        label = member if member == "ipfs" else "kubo-" + member
+                        with release.extractfile("kubo/" + member) as src, (root / label).open("xb") as out:
+                            shutil.copyfileobj(src, out, 1 << 20)
+                        with (root / label).open("rb") as src:
+                            inventory[label] = file_digest(src, "sha256").hexdigest()
                 need(inventory["ipfs"] == "1cdd3f5b915bdef2682aae49a14a15ee042c758d57b4d291758f269888c37941",
                      "Kubo executable")
                 (root/"ipfs").chmod(0o700)

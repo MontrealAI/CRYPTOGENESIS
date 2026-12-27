@@ -13,7 +13,6 @@ import sys
 from tempfile import TemporaryDirectory
 from threading import Event
 import time
-from types import SimpleNamespace
 
 from cryptogenesis import (backup, codec, constitutional_test, founder_authority, genesis_ceremony,
                            history, history_renewal, ledger, peer_tls, wallet, wallet_sdk)
@@ -23,8 +22,8 @@ from qualification.native_history import NativeHistory, seal_reader
 from qualification.unified_network import StandardCrypto, verify_certified
 from qualification.unified_rules import StandardNativeLedger
 import authority_drill
-from node import HERE, digest, need, observer
-from native_ipfs import transport
+from node import HERE, Supervisor, digest, need, observer
+from node import replicate
 
 SEATS = tuple(f"seat-{n}" for n in range(4))
 EXTRA = "seat-4"
@@ -340,7 +339,18 @@ def play(fleet):
     vault = wallet_sdk.Vault(fleet.root / "restored", fleet.initial.crypto)
     vault.restore("owner", ciphertext, phrase)
     first = pay(fleet, vault, phrase, 7)
-    fleet.start(a, b)
+    supervisor = Supervisor(fleet.root / a, fleet.pins[a])
+    pool = fleet.stack.enter_context(ThreadPoolExecutor(1))
+    background = pool.submit(supervisor.run)
+    fleet.stack.callback(supervisor.done.set)
+    def child(previous):
+        if background.done():
+            background.result()
+            raise RuntimeError("supervisor ended early")
+        return supervisor.child if supervisor.child is not previous else None
+    first_peer = fleet.members[a] = wait(lambda: child(None), "supervised launch")
+    fleet.start(b)
+    wait(lambda: fleet.status(a) and fleet.fetch(a, "/messages") is not None, "supervised readiness")
     bad = subprocess.run(fleet.command("validator", a), capture_output=True, timeout=15)
     need(bad.returncode and b"AlreadyLocked" in bad.stderr, "duplicate validator")
     queued = fleet.intake(a, first["envelope"])
@@ -348,7 +358,9 @@ def play(fleet):
          and first["id"] == wallet_sdk.transaction_id(first["envelope"]), "queue and WALLET bindings")
     wait(lambda: fleet.fetch(b, "/transfer-intake") == [first["envelope"]], "two-peer delivery")
     fleet.stop(a, crash=True)
-    fleet.start(a)
+    fleet.members[a] = wait(lambda: child(first_peer), "unattended restart")
+    wait(lambda: fleet.status(a) and fleet.fetch(a, "/messages") is not None, "restored intake")
+    need(supervisor.restarts == 1, "supervisor restart count")
     reply = fleet.intake(a, first["envelope"])
     need(reply["duplicate"] and reply["id"] == queued["id"] and
          all(fleet.status(n)["height"] == 0 for n in (a, b)), "lost intake or minority finality")
@@ -381,15 +393,35 @@ def play(fleet):
          "returning seat continuity")
     for n in (a, b, c, EXTRA):
         fleet.stop(n, hold=True)
+    background.result(timeout=10)
     return first["id"]
 
 
-def recover(fleet, receipt):
+def wallet_readback(fleet, bundle, receipt):
+    from cryptogenesis import archive, wallet_app
+    folder = fleet.root / "wallet-reader"
+    seals = folder / "seals"
+    for i, seal in enumerate(fleet.seals, 1):
+        wallet.write_json(seals / f"{i:08d}.json", seal)
+    archive.write_archive(folder/"history.jsonl", fleet.initial.genesis,
+                          [s["native_block"] for s in fleet.seals], crypto=fleet.initial.crypto)
+    history_renewal.bootstrap(folder/"trust", folder/"history.jsonl", fleet.witness.policy,
+                              fleet.witness.pin, bundle, at_unix=int(time.time()), minimum_height=4)
+    app = wallet_app.WalletHistory(fleet.initial.genesis, seals, folder/"trust", fleet.initial.chain_id)
+    try:
+        proof = app.receipt(receipt)
+        need(proof["height"] == 1 and app.ledger().tip == fleet.chain.tip, "desktop receipt continuity")
+    finally:
+        app.history.close()
+
+
+def recover(fleet, receipt, destination):
     public = fleet.root / "archive"
     public.mkdir()
     bundle = wallet.read_json(fleet.root / "checkpoint.json")
     anchor, _ = history.authenticate(fleet.witness.policy, fleet.witness.pin, bundle,
         at_unix=int(time.time()), minimum_height=4)
+    wallet_readback(fleet, bundle, receipt)
     binding = dict(chain=fleet.chain.chain_id, policy=fleet.witness.pin, payment=receipt, height=4, anchor=anchor)
     for k, v in {"genesis": fleet.chain.genesis, "checkpoint": bundle, "policy": fleet.witness.policy,
                  "anchor": binding, **{str(i): s for i, s in enumerate(fleet.seals, 1)}}.items():
@@ -397,27 +429,38 @@ def recover(fleet, receipt):
     pin = digest(public / "anchor.json")
     observer(public, pin)
     refuse(lambda: observer(public, "0"*64), "foreign pins")
-    files = {p.name: (p.stat().st_size, digest(p)) for p in public.iterdir()}
     fetched = fleet.root / "recovered"
-    cid, version = transport(SimpleNamespace(ipfs=HERE/"ipfs", timeout=60), fleet.root, public, files, fetched)
-    need(not public.exists(), "original archive still present")
+    transfer = replicate(public, pin, fetched)
+    # All validators are stopped. Remove the temporary public source before the cold reader.
+    shutil.rmtree(public)
     restored = json.loads(subprocess.check_output([*COMMAND, "observer", fetched, pin,
                                                   "--restore", fleet.root / "new-reader"], timeout=90))
     need(restored["tip"] == fleet.chain.tip and restored["restored"], "wrong cold tip")
+    if destination is not None:
+        destination.mkdir(mode=0o700)
+        for name in ["genesis.json", "policy.json", "checkpoint.json", "anchor.json",
+                     *(f"{i}.json" for i in range(1, len(fleet.seals) + 1))]:
+            wallet.write_json(destination / name, wallet.read_json(fetched / name))
+        observer(destination, pin)
     wallet.write_json(fetched / "4.json", fleet.seals[0], replace=True)
     refuse(lambda: observer(fetched, pin), "replaced terminal certificate")
-    return dict(cid=cid, kubo=version, cold=restored, original_provider_removed=True)
+    return dict(transfer, cold=restored)
 
 
-def run():
+def run(destination=None):
+    if destination is not None:
+        need(destination.is_absolute() and destination.resolve() == destination
+             and not destination.is_relative_to(HERE) and not os.path.lexists(destination),
+             "fresh absolute proof destination outside installation")
     with TemporaryDirectory(prefix="omega-", dir="/tmp") as temp, ExitStack() as stack:
         fleet = Fleet(Path(temp), stack)
         receipt = play(fleet)
         fleet.witness.stop.set()
         fleet.watch.result()
-        result = recover(fleet, receipt)
+        result = recover(fleet, receipt, destination)
         return dict(scope="single-host disposable constitutional TEST", release="8.8.8rc7", authorization="NONE",
                     mTLS=True, enrolled_peers=5, initial_validators=4, replaced=1, journal_brokers=10,
                     interrupted_intake_recovered=True, minority_held=True, receipt=receipt,
+                    supervisor_restarts=1, wallet_history=True, encrypted_broker_restore=True,
                     witness_checkpoints=fleet.witness.count, witnessed_height=fleet.witness.anchor["height"],
                     ipfs=result, live_hours=0, independent_custody=False)
