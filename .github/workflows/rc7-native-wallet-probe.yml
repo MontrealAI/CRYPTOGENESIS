@@ -1,4 +1,4 @@
-name: RC7 TEST native wallet readiness
+name: RC7 TEST native wallet readiness · fix1
 on:
   push:
     branches: ['test/rc7-native-wallet-probe-629ff7ea']
@@ -41,9 +41,9 @@ jobs:
           import json, os, platform, subprocess, sys
 
           SOURCE = '629ff7ea3f0a60fb6fbcefb4d3803de4ae0be136'
-          ZIP = '460cdcaead57d310e65ea8651ba21573a489d888ba2a394d756e4f082443e1fc'
+          ZIP = '0c22b91841a9b5d1b93a25bd8e946a23e5c5f1faf26bb7b8e255fce07d540516'
           WHEEL = '7e0c2d9f436876d6e5035138d6d1923edeaf324caf235c09a81cf601cca0643b'
-          RELEASE = 'https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/sovereign-omega-8.8.8rc7-offline-test/'
+          RELEASE = 'https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/sovereign-omega-8.8.8rc7-offline-test-linux-fix1/'
           windows = sys.platform == 'win32'
           os.umask(0o077)
 
@@ -117,7 +117,7 @@ jobs:
                   root = Path(scratch).resolve()
                   phase = 'public archive'
                   package = root / 'release.zip'
-                  fetch(RELEASE + 'SOVEREIGN-OMEGA-NODE-WALLET-8.8.8rc7-UNSIGNED-TEST.zip', ZIP, package)
+                  fetch(RELEASE + 'SOVEREIGN-OMEGA-NODE-WALLET-8.8.8rc7-Linux-fix1-UNSIGNED-TEST.zip', ZIP, package)
                   phase = 'provider inputs'
                   crypto, sodium = providers(root)
                   env = {k:v for k,v in os.environ.items() if not k.upper().startswith(('CRYPTOGENESIS_', 'OMEGA_', 'PYTHON', 'PIP_'))}
