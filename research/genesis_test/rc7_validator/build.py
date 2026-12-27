@@ -18,7 +18,7 @@ def build(pair, kubo, output):
     with ZipFile(pair) as z:
         for name in [WHEEL, "wallet.html", "relay.html", "WALLET-LICENCE.md", "SOURCE", "TREE"]:
             parts[name] = z.read("SOVEREIGN-TEST-RC7-Pair/" + name)
-    for name in ["node.py", "rehearsal.py", "README.md"]:
+    for name in ["node.py", "rehearsal.py", "interrupt.py", "README.md"]:
         parts[name] = (HERE/name).read_bytes()
     helpers = HERE.parent / "constitutional_testnet"
     for name in ["authority_drill.py", "constitution-parity-register.json", "native_ipfs.py", "qualify_ipfs.py",

@@ -368,6 +368,12 @@ def play(fleet):
     fleet.collect(first["envelope"], SEATS)
     peers = json.loads(subprocess.check_output(fleet.command("discover", a), timeout=20))
     need(peers == [b, c, d], "pinned peer discovery")
+    from dataclasses import replace
+    entry = fleet.tls.endpoints[a]
+    need(fleet.client.fetch(replace(entry, pin="0"*64), "/messages") is None
+         and fleet.client.fetch(replace(entry, name="wrong.cryptogenesis.test"), "/messages") is None
+         and fleet.tls.client(peer_tls_fixture.UNLISTED).fetch(entry, "/messages") is None,
+         "peer accepted unapproved TLS credentials")
     need(not fleet.intake(a, first["envelope"])["accepted"], "settled replay")
     old = fleet.witness.anchor
     wait(lambda: fleet.witness.anchor["issued_at"] > old["issued_at"], "same-height renewal")

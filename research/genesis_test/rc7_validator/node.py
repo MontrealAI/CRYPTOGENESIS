@@ -217,7 +217,7 @@ def replicate(root, pin, destination):
     allowed.extend(f"{h}.json" for h in range(1, report["height"] + 1))
     with TemporaryDirectory(dir=destination.parent) as tmp:
         work = Path(tmp)
-        public, fetched = work / "proof", work / "replica"
+        public, fetched = work / "proof", work / "downloaded"
         for name in allowed:
             wallet.write_json(public / name, wallet.read_json(root / name))
         observer(public, pin)

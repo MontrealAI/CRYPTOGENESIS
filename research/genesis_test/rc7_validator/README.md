@@ -66,3 +66,14 @@ Vérifiez séparément l’empreinte SHA-256 du fichier pyz avant son exécution
 - **Arrêt** · Confirmez la sortie effective des processus. Conservez les journaux de vote, les dossiers interrompus et le marqueur STOP. Une copie de la clé seule ne permet pas de reprendre la signature. Les essais sur une machine ne démontrent ni garde indépendante ni exploitation publique.
 
 Ne mélangez jamais ces données avec LIGHT ou un portefeuille réel. Préservez le bloc 5 original et la demande de 25 TEST sans la renvoyer. Aucune activation du SOV financier.
+
+## Offline interruption test / Essai d’interruption
+
+Use a new, private directory for the separate constitutional v888.2 exercise. This generates public disposable evidence. The helper runs a local SQLite reader through real commit interruptions at the three governed transitions, the first compressed storage height and order settlement. It requires the independently retained SHA-256 of the settled pins. Keep the review pin outside the proof directory. The issuer's report records that digest in the external pins file authenticated by `pins_sha256`. Never use a peer's unchecked value.
+
+Ce scénario distinct simule une reprise du lecteur SQLite pendant trois changements autorisés, à la première hauteur du nouveau stockage et lors du règlement. Conservez l’empreinte approuvée de settled/pins.json séparément. Le calcul programmable reste désactivé par le profil constitutionnel.
+
+```bash
+python3.12 -ISB "$dest/liability_drill.py" --runtime "$dest/runtime" --output "$HOME/test-order"
+python3.12 -ISB "$dest/interrupt.py" "$dest/runtime" "$HOME/test-order/settled" "$SETTLED_PIN"
+```
