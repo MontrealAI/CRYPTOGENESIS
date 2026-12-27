@@ -1,0 +1,219 @@
+name: RC7 indexed recovery from the desktop kit and prior encrypted exports
+on:
+  push:
+    branches: ['review/rc7-indexed-a1686a4c']
+permissions:
+  contents: read
+env:
+  RECIPE: a1686a4c97bf3faf0e742c731bbe6c340564294a
+  SOFTWARE: '629ff7ea3f0a60fb6fbcefb4d3803de4ae0be136'
+  ZIP: SOVEREIGN-TEST-RC7-Pair.zip
+  PAIR: research/genesis_test/rc7_pair
+  KIT: research/genesis_test/rc7_desktop
+  LAB: research/genesis_test/rc7_custody
+  DESKTOP: SOVEREIGN-TEST-RC7.zip
+
+jobs:
+  build:
+    if: >-
+      github.repository == 'MontrealAI/CRYPTOGENESIS' &&
+      github.event.repository.private == false &&
+      (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    outputs:
+      artifact: ${{ steps.delivery.outputs.artifact-id }}
+      desktop: ${{ steps.desktop.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          ref: ${{ env.RECIPE }}
+          persist-credentials: false
+          path: recipe
+          sparse-checkout: |
+            research/genesis_test/rc7_pair
+            research/genesis_test/rc7_desktop
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          ref: ${{ env.SOFTWARE }}
+          persist-credentials: false
+          path: software
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12.16'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.24.0'
+          package-manager-cache: false
+      - name: Verify both revisions and prepare locked build tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C recipe rev-parse HEAD)" = "$RECIPE"
+          test "$(git -C software rev-parse HEAD)" = "$SOFTWARE"
+          python -Im pip install --disable-pip-version-check --force-reinstall --no-deps --only-binary=:all: --require-hashes \
+            -r software/research/genesis_test/constitutional_testnet/requirements-build.txt
+          cd software/wallet-adapters/browser
+          npm ci --ignore-scripts --no-fund --no-audit
+      - name: Reproduce and compare the complete unsigned archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          python -IB "recipe/$PAIR/build.py" "$GITHUB_WORKSPACE/software" "$RUNNER_TEMP/$ZIP"
+          cd "$RUNNER_TEMP"
+          sha256sum --check "$GITHUB_WORKSPACE/recipe/$PAIR/PAIR.sha256"
+      - id: delivery
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: unsigned-TEST-pair-${{ env.RECIPE }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/SOVEREIGN-TEST-RC7-Pair.zip
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+
+      - name: Build and pin the bilingual wrapper around the repaired pair
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          python -IB "recipe/$KIT/bundle.py" "$RUNNER_TEMP/$ZIP" "$RUNNER_TEMP/$DESKTOP"
+          cd "$RUNNER_TEMP"
+          sha256sum --check "$GITHUB_WORKSPACE/recipe/$KIT/RC7.sha256"
+      - id: desktop
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: offline-TEST-rc7-${{ env.RECIPE }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/SOVEREIGN-TEST-RC7.zip
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+
+  wallet:
+    needs: build
+    permissions:
+      actions: read
+      contents: read
+    if: >-
+      github.repository == 'MontrealAI/CRYPTOGENESIS' &&
+      github.event.repository.private == false &&
+      (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-24.04
+    container: python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+    timeout-minutes: 14
+    env:
+      SOURCE: a1686a4c97bf3faf0e742c731bbe6c340564294a
+      BASE: 629ff7ea3f0a60fb6fbcefb4d3803de4ae0be136
+      WHEEL: cryptogenesis_omega_constitutional_test-8.8.8rc7-py3-none-any.whl
+      HASH: 7e0c2d9f436876d6e5035138d6d1923edeaf324caf235c09a81cf601cca0643b
+      CRYPTOGENESIS_BUNDLED_LIBCRYPTO: /usr/lib/x86_64-linux-gnu/libcrypto.so.3
+      CRYPTOGENESIS_LIBSODIUM: /usr/lib/x86_64-linux-gnu/libsodium.so.23
+    steps:
+      - run: apt-get update && apt-get install -y --no-install-recommends openssl libsodium23 git
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          ref: ${{ env.SOURCE }}
+          persist-credentials: false
+          path: recipe
+          sparse-checkout: research/genesis_test/rc7_portable
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          artifact-ids: ${{ needs.build.outputs.desktop }}
+          merge-multiple: true
+          path: input
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          ref: 57ef7dcf8a779d6851f2b760218e1e651e31b299
+          persist-credentials: false
+          path: prior
+          sparse-checkout: research/genesis_test/rc7_portable
+      - name: Use only the RC7 wheel inside this exact desktop kit
+        run: |
+          set -eu
+          umask 077
+          python -IB - <<'PY'
+          from pathlib import Path
+          from hashlib import sha256
+          from io import BytesIO
+          from os import environ
+          from zipfile import ZipFile
+          def verify(data, digest):
+              if sha256(data).hexdigest() != digest:
+                  raise ValueError("archive differs")
+              return ZipFile(BytesIO(data))
+          kit = Path('input', environ['DESKTOP']).read_bytes()
+          with verify(kit, '4c6b32d0b9af1c77908b4de2d8eaae454982a656cf7575cf29d89b8a160461a5') as outer:
+              inner = outer.read('SOVEREIGN-TEST-RC7/' + environ['ZIP'])
+          with verify(inner, '3cc5bd8cf766c579e244fdd6c60e4834eb8af89750e58a7c7e50a6a31517b875') as pair:
+              prefix = 'SOVEREIGN-TEST-RC7-Pair/'
+              if pair.read(prefix + 'SOURCE').decode().strip() != environ['BASE']:
+                  raise ValueError("software revision differs")
+              wheel = pair.read(prefix + environ['WHEEL'])
+          if sha256(wheel).hexdigest() != environ['HASH']:
+              raise ValueError("wallet differs")
+          Path('delivery').mkdir(mode=0o700)
+          Path('delivery', environ['WHEEL']).write_bytes(wheel)
+          PY
+      - name: Build twice and install with the original RC7 wallet
+        run: |
+          set -eu
+          umask 077
+          unset PYTHONPATH
+          test "$(git -c safe.directory="$PWD/recipe" -C recipe rev-parse HEAD)" = "$SOURCE"
+          printf '%s  %s\n' "$HASH" "delivery/$WHEEL" | sha256sum -c -
+          root="$PWD/recipe/research/genesis_test/rc7_portable"
+          python -Bu "$root/check_build.py" "delivery/$WHEEL" "$RUNNER_TEMP/output" 3351fb79d3bf6394041fe039a71daf44fb12751fe4efd3f305983d4179d554a5
+          python -m venv "$RUNNER_TEMP/installed"
+          py="$RUNNER_TEMP/installed/bin/python"
+          "$py" -Im pip install --no-index --no-deps --no-compile "delivery/$WHEEL" "$RUNNER_TEMP"/output/*.whl
+          "$RUNNER_TEMP/installed/bin/sovereign-rc7-recovery" --check
+          mkdir "$RUNNER_TEMP/probes"
+          cp "$root"/check_*.py "$RUNNER_TEMP/probes/"
+          cp "$root/README.md" "$RUNNER_TEMP/output/"
+          cd "$RUNNER_TEMP/output"
+          printf '%s\n' "$SOURCE" > SOURCE
+          sha256sum *.whl README.md SOURCE > SHA256SUMS
+          cp "$GITHUB_WORKSPACE/delivery/$WHEEL" .
+          sha256sum "$WHEEL" >> SHA256SUMS
+      - name: Produce legacy exports locally and require both loss and stale recovery holds
+        run: |
+          set -eu
+          umask 077
+          ulimit -c 0
+          unset PYTHONPATH
+          test "$(git -c safe.directory="$PWD/prior" -C prior rev-parse HEAD)" = "57ef7dcf8a779d6851f2b760218e1e651e31b299"
+          python -Bu prior/research/genesis_test/rc7_portable/check_build.py "delivery/$WHEEL" "$RUNNER_TEMP/legacy" 6744ca4a7a78b88413a71b2298884004cc8f5012916c2ca4d2d1d507afe014f3
+          python -m venv "$RUNNER_TEMP/old"
+          "$RUNNER_TEMP/old/bin/python" -Im pip install --no-index --no-deps --no-compile "delivery/$WHEEL" "$RUNNER_TEMP"/legacy/*.whl
+          cd "$RUNNER_TEMP/probes"
+          "$RUNNER_TEMP/installed/bin/python" -Bu check_prior.py "$RUNNER_TEMP/old/bin/sovereign-rc7-recovery"
+      - name: Recover stopped native wallets, sender and sponsor reservations
+        run: |
+          set -eu
+          umask 077
+          ulimit -c 0
+          unset PYTHONPATH
+          cd "$RUNNER_TEMP/probes"
+          py="$RUNNER_TEMP/installed/bin/python"
+          "$py" -IBu check_limits.py
+          "$py" -Bu check_console.py
+          "$py" -Bu check_portable.py
+      - name: Restart and restore in both language directions
+        run: |
+          set -eu
+          ulimit -c 0
+          unset PYTHONPATH
+          cd "$RUNNER_TEMP/probes"
+          py="$RUNNER_TEMP/installed/bin/python"
+          "$py" -Im pip install --disable-pip-version-check playwright==1.62.0
+          "$py" -Im playwright install --with-deps chromium
+          umask 077
+          "$py" -Bu check_browser.py
+          "$py" -Bu check_portable_browser.py
+          "$RUNNER_TEMP/installed/bin/sovereign-rc7-recovery" --check
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: rc7-linux-portable-unsigned-TEST
+          path: ${{ runner.temp }}/output/
+          if-no-files-found: error
+          retention-days: 30
