@@ -48,7 +48,9 @@ while read -r f; do
     *.zst) zstd -qd -c "$f" > "$g/k$i.ko";;
     *) cp "$f" "$g/k$i.ko";;
   esac
-  echo "/bin/busybox insmod /k$i.ko" >> "$g/init"
+  module=$(basename "$f")
+  printf 'LAB_MODULE %s %s\n' "$i" "$module"
+  printf "/bin/busybox insmod /k%i.ko || { echo 'LAB_MODULE_FAILED %s'; exit 1; }\n" "$i" "$module" >> "$g/init"
 done < /tmp/mods
 cat >> "$g/init" <<'END'
 echo LAB_PORTS

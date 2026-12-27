@@ -38,6 +38,7 @@ def launch(stack,base,i,group,disk=None):
     console=base/("console"+str(i))
     args=["qemu-system-x86_64","-display","none","-no-reboot","-nodefaults","-no-user-config",
           "-machine","pc","-accel","kvm" if os.access("/dev/kvm",os.R_OK|os.W_OK) else "tcg",
+          "-cpu","host" if os.access("/dev/kvm",os.R_OK|os.W_OK) else "max",
           "-smp","1","-m","1152M","-kernel","/lab/kernel","-initrd","/lab/ram.gz",
           "-append","console=ttyS0 quiet panic=1 random.trust_cpu=on rdinit=/init",
           "-nic","none","-monitor","none","-serial","file:"+str(console),
