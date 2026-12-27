@@ -145,7 +145,20 @@ python3 -ISB renewal_review/check_build.py "$work/original"
 python3 -ISB renewal_review/check_checkpoint_build.py "$work/original" \
   "$RC5_CHECKOUT/research/genesis_test/browser_visitor_service/community_window.py"
 python3 -ISB renewal_review/build_candidate.py "$work/original" "$work/build"
+python3 -ISB renewal_review/check_derived.py "$(git rev-parse --show-toplevel)" "$work/build"
+python3 -IB renewal_review/check_checkpoint_overlay.py "$work/build" "$PWD" \
+  "$PWD/../browser_visitor_field/payment_seat_mount.py"
 ```
+
+The last two checks inspect all nine candidate checksums in eight LIGHT
+workflows, rebuild the five dependent packages, and run seven checkpoint
+tests against the assembled overlay. Use the installed RC5 TEST wheel for
+the last command. This checks local behavior only.
+
+Les deux dernières commandes vérifient les neuf empreintes attendues
+dans les huit flux LIGHT, reconstruisent les cinq ensembles qui en dépendent
+et exécutent sept tests sur les fichiers assemblés. La dernière commande
+utilise la distribution RC5 TEST installée. Ces essais sont locaux.
 
 Expected SHA-256 of `candidate.json` / Empreinte attendue  
 `d9ce1f50cb61c048bb8f28f35acbd64fc2c3fa62d0915e0514c1a891ed5c1d54`

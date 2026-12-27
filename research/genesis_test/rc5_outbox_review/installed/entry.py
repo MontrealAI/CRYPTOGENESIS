@@ -10,7 +10,8 @@ import sys
 
 HERE = Path(__file__).resolve().parent
 BASE = "cryptogenesis-omega-constitutional-test"
-MARK = {"profile": "rc5-loopback-recovery-v1", "live": False}
+PREVIOUS = {"profile": "rc5-loopback-recovery-v1", "live": False}
+MARK = {"profile": "rc5-loopback-recovery-v2", "live": False}
 
 
 def require(ok, message):
@@ -56,7 +57,7 @@ def serve(directory, launch):
     from cryptogenesis.wallet_network import WalletNetwork
     from cryptogenesis.wallet_sdk import Vault
     from cryptogenesis.wallet_storage import private_directory
-    from .desktop import DesktopReview
+    from .portable import PortableWallet
 
     class TestNetwork(WalletNetwork):
         def _check(self, profile, pin, origin):
@@ -79,12 +80,19 @@ def serve(directory, launch):
     marker = root / "rc5-recovery-test.json"
     if not any(root.iterdir()):
         wallet.write_json(marker, MARK)
-    require(marker.is_file() and not marker.is_symlink() and wallet._read_regular(marker, private=True) == MARK,
+    require(marker.is_file() and not marker.is_symlink() and wallet._read_regular(marker, private=True) in (PREVIOUS, MARK),
             "Use an empty directory or this companion's own TEST directory")
     vault = Vault(root / "vault")
     with desktop_instance(vault.root):
+        # The prior TEST companion cannot see restored reservations. Keep it
+        # from reopening a directory used by the portable build.
+        current = wallet._read_regular(marker, private=True)
+        require(current in (PREVIOUS, MARK), "Unexpected TEST directory")
+        if current == PREVIOUS:
+            wallet.write_json(marker, MARK, replace=True)
+            require(wallet._read_regular(marker, private=True) == MARK, "TEST upgrade incomplete")
         network = TestNetwork(root / "network", allow_valueless_loopback=True)
-        app = DesktopReview(CheckpointWalletHistory(network=network), vault, network=network)
+        app = PortableWallet(CheckpointWalletHistory(network=network), vault, network=network)
         with WalletServer(app) as server:
             server.RequestHandlerClass = TestHandler
             url = server.origin + "/#" + server.token

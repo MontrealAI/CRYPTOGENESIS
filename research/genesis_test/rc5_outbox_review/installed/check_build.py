@@ -11,7 +11,7 @@ from zipfile import ZipFile
 
 from build import FILENAME, INFO, PACKAGE, PIN
 
-EXPECTED = "d033e752f7bb3581d79448738fb9122382313dd9ab33cba9d11b4aa6e7f4f947"
+EXPECTED = "8f30e0a86c89fd47155149638c21015fd7127a8f3c5ed0f819f7c7491ebdb713"
 BUILDER = Path(__file__).resolve().with_name("build.py")
 
 
@@ -34,7 +34,7 @@ def check(wheel, destination):
         assert results[0] == results[1]
         with ZipFile(BytesIO(content)) as archive:
             names = archive.namelist()
-            assert len(names) == len(set(names)) == 12
+            assert len(names) == len(set(names)) == 13
             assert all(n.split("/")[0] in {PACKAGE, INFO} for n in names)
             record = INFO + "/RECORD"
             rows = list(csv.reader(archive.read(record).decode().splitlines()))
@@ -55,7 +55,7 @@ def check(wheel, destination):
     destination.mkdir(mode=0o700)
     with (destination / FILENAME).open("xb") as f:
         f.write(content)
-    print("PASS two offline builds, 12 verified wheel members, changed input and overwrite refused", EXPECTED)
+    print("PASS two offline builds, 13 verified wheel members, changed input and overwrite refused", EXPECTED)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,87 @@
+--- a/cryptogenesis/wallet_web/wallet.js
++++ b/cryptogenesis/wallet_web/wallet.js
+@@ -59,6 +59,10 @@
+   transactionId:"Identifiant de transaction",verifyTransaction:"Vérifier la transaction",createVault:"Créer un coffre de clés",
+   vaultName:"Nom du coffre",passphrase:"Phrase secrète",confirmPass:"Répéter la phrase secrète",
+   restoreBackup:"Restaurer une sauvegarde chiffrée",encryptedBackup:"Sauvegarde chiffrée (.json)",
++  portableGuide:"Comprend ce coffre et les identifiants de tous les paiements conservés sur ce réseau. Cessez d’utiliser l’ancien portefeuille avant de changer d’appareil. Les paiements ultérieurs sont exclus.",
++  portableRestore:"Connectez et synchronisez le même réseau avant la restauration. Les anciennes sauvegardes de clés ne contiennent pas les paiements en attente.",
++  importedPayment:"Identifiant restauré",keyOnlyWarning:"Clés restaurées sans historique des envois. Comparez les reçus avec vos dossiers avant de payer.",
++  portableFailure:"Vérifiez la phrase secrète et le réseau. Synchronisez les blocs récents et antérieurs avant de réessayer.",
+   exportBackup:"Exporter la sauvegarde chiffrée",downloadBackup:"Télécharger la sauvegarde",credentials:"Identifiants du compte",
+   operation:"Opération",set_recovery:"Préparer une politique de récupération",rotate:"Renouveler les clés de dépense",
+   recover:"Récupérer l’accès au compte",clear_recovery:"Révoquer la politique de récupération",replacement:"Nouveau coffre de clés",
+@@ -228,6 +232,8 @@
+   gatewaySaved:"Gateway selected. Sync its history to verify it.",watchSaved:"Account saved for watch-only access.",
+   received:"Received",sent:"Sent",noActivity:"No certified activity for this account in retained history.",
+   retainedFrom:"History verified from block",completeHistory:"History verified from the first block",
++  importedPayment:"Restored ID",keyOnlyWarning:"Keys restored without the outbox. Compare receipts with your records before paying.",
++  portableFailure:"Check the passphrase and network. Sync recent and earlier blocks before trying again.",
+   archiveChecked:"Verified history updated.",interruptedSave:"Interrupted save",forget:"Remove verified local copy",
+   confirmForget:"Remove the local copy of this certified payment? The receipt stays in history.",
+   unknownDelivery:"Gateway response unknown. Check the receipt in Activity. Do not resend the payment.",
+@@ -402,6 +408,9 @@
+     if (retryIfCurrent?.()) return request(action, fields);
+     if (action === "overview" && retryIfCurrent && !retryIfCurrent()) return undefined;
+     throw new Error(translate(action === "overview" ? "overviewBusy" : action === "address" ? "addressBusy" : "verifyBusy"));
++  }
++  if (!response.ok && ["backup","restore","check-backup"].includes(action)) {
++    throw new Error(translate("portableFailure"));
+   }
+   if (!response.ok && data.error?.startsWith("Check the retained payment before continuing.")) {
+     throw new Error(translate("outboxHold"));
+@@ -729,6 +738,11 @@
+     buttons.className = "actions";
+     identifier.textContent = id;
+     const chain = latest.chain_id;
++    if (latest.outbox_review?.imported?.includes(id)) {
++      const label = document.createElement("strong");
++      label.textContent = translate("importedPayment");
++      row.append(label);
++    }
+     if (latest.outbox_review?.interrupted.includes(id)) {
+       const label = document.createElement("strong");
+       label.textContent = translate("interruptedSave");
+@@ -1473,12 +1487,18 @@
+   }
+ });
+ register("restore-form", async input => {
+-  await rpc("restore", {name:input.get("name"),backup:await readFile(get("backup-file").files[0]),
++  const restored = await rpc("restore", {name:input.get("name"),backup:await readFile(get("backup-file").files[0]),
+                        password:encoded(input.get("password"))});
+   await refresh();
+-  notice(translate("vaultRestored"));
+-});
+-register("backup-form", async input => download("sovereign-encrypted-backup.json", await rpc("backup", {name:input.get("vault")})));
++  const legacy = restored.saved_payments === undefined;
++  notice(translate(legacy ? "keyOnlyWarning" : "vaultRestored"), legacy);
++});
++register("backup-form", async input => {
++  if (!latest?.chain_id || !latest.verified) throw new Error(translate("portableFailure"));
++  const packet = await rpc("backup", {name:input.get("vault"),chain_id:latest.chain_id,
++    password:encoded(input.get("password"))});
++  download("sovereign-portable-test-backup.json", packet);
++});
+ register("migration-form", input => prepare(input.get("operation"),
+   input.get("operation") === "clear_recovery" ? {} : {vault:input.get("vault")}));
+ register("import-form", async () => {
+--- a/cryptogenesis/wallet_web/index.html
++++ b/cryptogenesis/wallet_web/index.html
+@@ -460,6 +460,7 @@
+           <form id="restore-form" class="card form-card">
+             <h2 data-t="checkOrRestoreBackup">Check or restore a backup</h2>
+             <p data-t="checkBackupGuide">Check your backup before moving devices. Select an active account in Overview to compare with its certified keys.</p>
++            <p data-t="portableRestore">Connect and sync the same network before restoring a portable backup. Older key-only backups cannot recover pending payments.</p>
+             <label for="backup-file" data-t="encryptedBackup">Encrypted backup (.json)</label><input id="backup-file" type="file" accept=".json,application/json" required>
+             <label for="restore-pass" data-t="passphrase">Passphrase</label><input id="restore-pass" name="password" type="password" required minlength="16" autocomplete="current-password">
+             <button type="button" class="quiet" id="check-backup" data-t="checkBackup">Check backup</button>
+@@ -469,6 +470,9 @@
+           <form id="backup-form" class="card form-card">
+             <h2 data-t="exportBackup">Export encrypted backup</h2>
+             <label for="backup-vault" data-t="keyVault">Key vault</label><select id="backup-vault" name="vault" class="vault-choice" required></select>
++            <p data-t="portableGuide">Includes this vault and all retained payment IDs on the selected network. Stop using the old wallet before switching devices. Later payments are outside this backup.</p>
++            <label for="backup-pass" data-t="passphrase">Passphrase</label>
++            <input id="backup-pass" name="password" type="password" required minlength="16" autocomplete="current-password">
+             <button type="submit" class="quiet" data-t="downloadBackup">Download backup</button>
+           </form>
+           <form id="migration-form" class="card form-card">

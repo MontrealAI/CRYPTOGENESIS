@@ -146,6 +146,10 @@ class ReviewWallet(WalletApplication):
         private_directory(self.local.root, HOLD, create=False)
         return private_lock(self.local.root / "review.lock")
 
+    def records(self, chain):
+        """Caller holds both locks. Subclasses can include restored reservations."""
+        return inventory(self.local, chain)
+
     def _receipt(self, chain, identity):
         from cryptogenesis.wallet_sdk import _ID
         require(type(identity) is str and _ID.fullmatch(identity))
@@ -171,7 +175,7 @@ class ReviewWallet(WalletApplication):
         with self._lock():
             require(type(data) is dict and set(data) == {"id"} and type(data["id"]) is str)
             chain = self.history.ledger().chain_id
-            require(data["id"] in inventory(self.local, chain))
+            require(data["id"] in self.records(chain))
             require(self._receipt(chain, data["id"]) is not None)
             return {"id": data["id"], "delivery": "verified"}
 
@@ -179,7 +183,7 @@ class ReviewWallet(WalletApplication):
         """Operator supplies an independently retained ID. Report metadata only."""
         with self._lock():
             ledger = self.history.ledger()
-            rows = inventory(self.local, ledger.chain_id)
+            rows = self.records(ledger.chain_id)
             require(expected_id in rows)
             return rows[expected_id]
 
@@ -190,7 +194,7 @@ class ReviewWallet(WalletApplication):
             ledger = self.history.ledger()
             identity = transaction_id(item)
             requested = slots(item, ledger.chain_id)
-            rows = inventory(self.local, ledger.chain_id)
+            rows = self.records(ledger.chain_id)
             if identity in rows:
                 if self._receipt(ledger.chain_id, identity) is not None:
                     return {"id": identity, "delivery": "verified"}
@@ -208,7 +212,7 @@ class ReviewWallet(WalletApplication):
         with self._lock():
             require(type(data) is dict and set(data) == {"id"} and type(data["id"]) is str)
             ledger = self.history.ledger()
-            row = inventory(self.local, ledger.chain_id).get(data["id"])
+            row = self.records(ledger.chain_id).get(data["id"])
             require(row is not None and row.location == "pending")
             require(self._receipt(ledger.chain_id, row.identity) is not None)
             return super().forget(data)

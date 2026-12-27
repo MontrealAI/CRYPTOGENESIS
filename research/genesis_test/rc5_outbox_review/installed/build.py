@@ -17,12 +17,12 @@ from zipfile import ZipFile, ZipInfo
 HERE = Path(__file__).resolve().parent
 PIN = "dc740950a2ef6c606044b13aeca1a5591d414716cc8de8f9b132ce61b30eb825"
 PINS = {
-    "guard.py": "c66ec8a2ec2a0918e09ec4a4c150cbfc3e80f38bcbbed2b4f4d3d2532866270e",
-    "desktop.py": "d421a638dfa632afaf2ee353d1692c7aa42fae8483c4d8c4248e56f1f5595456",
+    "guard.py": "d52b8b5b537ae83398997f752af5ae23b6c44cdea79efcd60573552678d67943",
+    "desktop.py": "b26765ec626a2600db92df47a7d929faba2582ea8ef7baced27b775c4f7a72dc",
     "desktop.patch": "265b4a87eefb93749749f7d8fc1ca7591f3224709508e6f3dc63622ff202b3e0",
 }
 PACKAGE = "sovereign_rc5_recovery_test"
-VERSION = "8.8.8rc5"
+VERSION = "8.8.8rc5.post1"
 INFO = f"{PACKAGE}-{VERSION}.dist-info"
 FILENAME = f"{PACKAGE}-{VERSION}-py3-none-any.whl"
 
@@ -42,6 +42,8 @@ def assemble(source):
     need(sha256(data).hexdigest() == PIN)
     reviewed = {name: (HERE.parent / name).read_bytes() for name in PINS}
     need(all(sha256(reviewed[n]).hexdigest() == pin for n, pin in PINS.items()))
+    portable = (HERE / "portable.patch").read_bytes()
+    need(sha256(portable).hexdigest() == "f50563d5a2f0070df3781408f399685ccbc1b0461300beb32d0a26e12a756dd2")
     with ZipFile(io.BytesIO(data)) as archive, TemporaryDirectory() as folder:
         root = Path(folder)
         web = root / "cryptogenesis/wallet_web"
@@ -50,6 +52,8 @@ def assemble(source):
             (web / name).write_bytes(archive.read("cryptogenesis/wallet_web/" + name))
         subprocess.run(["git", "apply", "--no-index", "--whitespace=error", "-"], cwd=root,
                        input=reviewed["desktop.patch"], check=True)
+        subprocess.run(["git", "apply", "--no-index", "--whitespace=error", "-"], cwd=root,
+                       input=portable, check=True)
         # Clearly label the dedicated loopback build in both locales.
         html = (web / "index.html").read_bytes()
         html = change(html, b"Gateway HTTPS address", b"Local TEST gateway (http://127.0.0.1:port)", 3)
@@ -68,6 +72,7 @@ def assemble(source):
     app = {
         "__init__.py": b"",
         "entry.py": (HERE / "entry.py").read_bytes(),
+        "portable.py": (HERE / "portable.py").read_bytes(),
         "guard.py": reviewed["guard.py"],
         "desktop.py": change(reviewed["desktop.py"], b"from guard import ", b"from .guard import "),
         "index.html": html,
