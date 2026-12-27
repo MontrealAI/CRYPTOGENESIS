@@ -159,3 +159,33 @@ The reviewer requires separate evidence and post-window reports. It grants
 no authority and does not establish actual operating time or independent custody.
 Le vérificateur exige des preuves distinctes et des rapports postérieurs à la
 période. Il ne confère aucune autorité et ne prouve ni durée réelle ni garde indépendante.
+
+### Observer reproducibility / Reproductibilité de l’observateur
+
+The #371 observer read the same history with two different Docker image IDs.
+The installed inputs and runtime probes agreed. The original evidence lacks
+layer digests, so the cause of that difference remains unconfirmed.
+The revised recipe stages the offline installation with a fixed timestamp,
+including the containing directories. Only this prepared tree crosses into
+the final pinned image. The probe compares 957 installed members with the
+approved wheel, excluding pip’s regenerated RECORD.
+
+Use the same observer command shown above. Keep the private receipt and build
+log if the command fails. Both image IDs, configuration IDs, ordered layer
+lists and runtime reports must agree. A discrepancy stops qualification
+even when the original receipt survives restoration. No registry push,
+operational key or public service is part of this exercise.
+
+Avec #371, les mêmes données ont été relues dans deux images dont les
+identifiants différaient. Les fichiers d’entrée et les contrôles du moteur
+concordaient. Les empreintes de couches manquent pour attribuer la cause.
+La recette prépare maintenant les fichiers et les dossiers avec un horodatage
+fixe. Seule cette arborescence entre dans l’image finale. Le contrôle compare
+957 entrées installées au paquet approuvé, sauf le fichier RECORD recréé
+par pip.
+
+Réutilisez la commande de contrôle Docker ci-dessus. Gardez le reçu privé et
+le journal si elle échoue. Les identifiants d’image et de configuration, la
+liste ordonnée des couches et les rapports d’exécution doivent concorder.
+Tout écart suspend la qualification, même si la restauration a réussi.
+Aucun déploiement ni aucune clé réelle ne sont nécessaires.

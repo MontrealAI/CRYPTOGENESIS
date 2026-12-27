@@ -75,7 +75,8 @@ def prepare(context):
 
 def validate(context):
     recipe = (context/"Dockerfile").read_text()
-    require([line for line in recipe.splitlines() if line.startswith("FROM ")] == ["FROM "+BASE],
+    require([line for line in recipe.splitlines() if line.startswith("FROM ")]
+            == ["FROM "+BASE+" AS install", "FROM "+BASE],
             "different base image")
     require({p.name for p in context.iterdir()} == {"Dockerfile", *INPUTS}, "unexpected build files")
     for name, expected in INPUTS.items():
@@ -87,10 +88,20 @@ def validate(context):
 PROBE = """
 from cryptogenesis.test_recovery import native
 from hashlib import sha256
-from importlib.metadata import version
+from importlib.metadata import distribution, version
 from pathlib import Path
+from zipfile import ZipFile
 import json, os, sys
-print(json.dumps(dict(version=version("cryptogenesis-omega-constitutional-test"),
+dist = distribution("cryptogenesis-omega-constitutional-test")
+wheel, = Path("/opt/observer").glob("*.whl")
+with ZipFile(wheel) as archive:
+    payload = [n for n in archive.namelist() if not n.endswith(".dist-info/RECORD")]
+    if len(payload) != 957 or len(set(payload)) != len(payload):
+        raise ValueError("unexpected wheel inventory")
+    for name in payload:
+        if archive.read(name) != dist.locate_file(name).read_bytes():
+            raise ValueError("installed file differs: "+name)
+print(json.dumps(dict(verified_members=len(payload), version=version("cryptogenesis-omega-constitutional-test"),
     python=sys.version, uid=os.getuid(), backend=native.Observer().version,
     files={p.name:sha256(p.read_bytes()).hexdigest() for p in Path("/opt/observer").iterdir() if p.is_file()})))
 """
@@ -110,9 +121,17 @@ def build(root, context, revision, label):
             and cfg["Entrypoint"] == ["python", "-IB", "-m", "cryptogenesis", "recover-test"],
             "image identity mismatch")
     probe = json.loads(docker(*RUN, "--entrypoint=python", image, "-IB", "-c", PROBE))
-    require(probe["files"] == INPUTS and probe["version"] == "8.8.8rc4" and probe["uid"] == 10001,
+    require(probe["files"] == INPUTS and probe["version"] == "8.8.8rc4" and probe["uid"] == 10001
+            and probe["verified_members"] == 957,
             "wrong installed inputs, version or user")
-    return dict(image=image, config=info["Id"], runtime=probe)
+    return dict(image=image, config=info["Id"], layers=info["RootFS"]["Layers"], runtime=probe)
+
+
+def check_rebuild(first, second):
+    require(first["runtime"] == second["runtime"], "rebuild changed runtime")
+    for field in ("image", "config", "layers"):
+        require(first[field] and first[field] == second[field],
+                "observer rebuild differs in "+field+": "+str(first[field])+" vs "+str(second[field]))
 
 
 def exercise(root, first, second):
@@ -200,6 +219,7 @@ def main():
         validate(context)
         builds = [build(root, context, revision, name) for name in ("first", "second")]
         first, second = builds
+        print(json.dumps({"revision": revision, "observer_builds": builds}, sort_keys=True), file=sys.stderr)
         require(first["runtime"] == second["runtime"], "rebuild changed runtime")
         proof = exercise(root, first["image"], second["image"])
         receipt = dict(revision=revision, base=BASE, base_id=base["Id"], recipe=digest(context/"Dockerfile"),
@@ -207,6 +227,8 @@ def main():
                        scope="disposable native TEST observer readback", authorization="NONE",
                        financial_activation=False, **proof)
         (args.output/"receipt.json").write_text(json.dumps(receipt, sort_keys=True, indent=2)+"\n")
+        print("TEST recovery receipt sha256", digest(args.output/"receipt.json"), file=sys.stderr)
+        check_rebuild(first, second)
         print("PASS H20 native TEST observer recovery", receipt["cold"]["manifest_sha256"])
 
 
