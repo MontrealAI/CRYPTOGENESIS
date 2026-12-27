@@ -1,15 +1,15 @@
 # Portable recovery for RC7 · Reprise du portefeuille TEST
 
 **Unsigned Linux TEST companion. For disposable wallets and local 127.0.0.1 research profiles only.**
-This separate command accepts the exact RC7 wallet wheel distributed with the [offline kit](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-omega-8.8.8rc7-offline-test). Extract the wheel from its software directory. Keep the original wallet closed. The ordinary key-only backup cannot carry unresolved payments. An exported snapshot covers one vault and all retained reservations on the selected network through export time. It cannot coordinate two writable devices or cover later submissions. No signed transaction is exported.
+The [Linux recovery workflow](../../../.github/workflows/rc7-portable-transfer.yml) rebuilds the original RC7 TEST wallet and packages both wheels together. Close the original wallet before exporting. The ordinary key-only backup cannot carry unresolved payments. An exported snapshot covers one vault and all retained reservations on the selected network through export time. It cannot coordinate two writable devices or cover later submissions. No signed transaction is exported.
 
 **Complément Linux TEST non signé. Utilisez uniquement des portefeuilles jetables sur le réseau de recherche local.**
-Prenez le fichier wheel RC7 dans le dossier software de la trousse hors ligne. Fermez le portefeuille d’origine. Une ancienne sauvegarde de clés ne contient pas les paiements en attente. Chaque exportation comprend un coffre et les réservations de tout le réseau sélectionné à cet instant. Elle ne couvre ni les envois ultérieurs ni deux appareils actifs en même temps. Aucune transaction signée n’est exportée.
+L’archive de reprise contient les deux fichiers wheel, dont le portefeuille RC7 reconstruit à partir de sa révision d’origine. Fermez le portefeuille d’origine. Une ancienne sauvegarde de clés ne contient pas les paiements en attente. Chaque exportation comprend un coffre et les réservations de tout le réseau sélectionné à cet instant. Elle ne couvre ni les envois ultérieurs ni deux appareils actifs en même temps. Aucune transaction signée n’est exportée.
 
 ## Install / Installation
 
-Use Linux x86-64, CPython 3.12 with venv, OpenSSL 3.5+ and libsodium. Put both wheels and the companion's SHA256SUMS in a private directory. Check the digest against the hosted build log.
-Vérifiez les empreintes avec le journal de compilation. Placez les deux fichiers wheel et le manifeste du complément dans un dossier privé.
+Use Linux x86-64, CPython 3.12 with venv, OpenSSL 3.5+ and libsodium. Extract the rc7-linux-portable-unsigned-TEST download into a new private directory. Check both wheel hashes against this guide at the exact reviewed GitHub revision. Use the commands below from that directory.
+Extrayez l’archive dans un nouveau dossier privé. Vérifiez les deux empreintes indiquées dans ce guide à la révision GitHub examinée. Exécutez les commandes depuis ce dossier.
 
 ```sh
 set -eu
@@ -17,9 +17,11 @@ umask 077
 unset PYTHONPATH
 base=cryptogenesis_omega_constitutional_test-8.8.8rc7-py3-none-any.whl
 printf '%s  %s\n' 7e0c2d9f436876d6e5035138d6d1923edeaf324caf235c09a81cf601cca0643b "$base" | sha256sum -c -
+extra=sovereign_rc7_recovery_test-8.8.8rc7.post1-py3-none-any.whl
+printf '%s  %s\n' 6744ca4a7a78b88413a71b2298884004cc8f5012916c2ca4d2d1d507afe014f3 "$extra" | sha256sum -c -
 sha256sum -c SHA256SUMS
 python3.12 -m venv trial
-trial/bin/python -Im pip install --no-index --no-deps --no-compile "$base" sovereign_rc7_recovery_test-8.8.8rc7.post1-py3-none-any.whl
+trial/bin/python -Im pip install --no-index --no-deps --no-compile "$base" "$extra"
 trial/bin/sovereign-rc7-recovery --check
 ```
 
