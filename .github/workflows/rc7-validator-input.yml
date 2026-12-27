@@ -1,9 +1,6 @@
 name: TEST validator · authenticate offline Kubo input
 on:
   workflow_call:
-  push:
-    branches: [review/rc7-native-validator-ac1ad01b]
-    paths: [.github/workflows/rc7-validator-input.yml]
 permissions:
   contents: read
 jobs:

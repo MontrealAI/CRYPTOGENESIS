@@ -1,24 +1,34 @@
 name: TEST validator · offline installation and native succession
 on:
   push:
-    branches: [review/rc7-native-validator-ac1ad01b, main]
+    branches: [main]
     paths:
       - .github/workflows/rc7-validator.yml
+      - .github/workflows/rc7-validator-input.yml
+      - research/genesis_test/rc7_validator/**
+  pull_request:
+    branches: [main]
+    paths:
+      - .github/workflows/rc7-validator.yml
+      - .github/workflows/rc7-validator-input.yml
       - research/genesis_test/rc7_validator/**
 permissions:
   contents: read
-  actions: read
 env:
-  RECIPE: ${{ github.sha }}
+  RECIPE: ${{ github.event.pull_request.head.sha || github.sha }}
   SOFTWARE: 629ff7ea3f0a60fb6fbcefb4d3803de4ae0be136
   KIT: research/genesis_test/rc7_validator
   ARCHIVE: SOVEREIGN-Validator-8.8.8rc7-Linux-TEST.pyz
 jobs:
   kubo:
-    if: github.ref == 'refs/heads/main'
+    if: >-
+      github.repository == 'MontrealAI/CRYPTOGENESIS' && github.event.repository.private == false &&
+      (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)
     uses: ./.github/workflows/rc7-validator-input.yml
   wheel:
-    if: github.ref == 'refs/heads/main' && github.repository == 'MontrealAI/CRYPTOGENESIS' && github.event.repository.private == false
+    if: >-
+      github.repository == 'MontrealAI/CRYPTOGENESIS' && github.event.repository.private == false &&
+      (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
@@ -59,12 +69,6 @@ jobs:
           if-no-files-found: error
   accept:
     needs: [wheel, kubo]
-    if: >-
-      always() && !cancelled() && github.repository == 'MontrealAI/CRYPTOGENESIS' &&
-      github.event.repository.private == false &&
-      ((needs.wheel.result == 'success' && needs.kubo.result == 'success') ||
-       (github.ref == 'refs/heads/review/rc7-native-validator-ac1ad01b' &&
-        needs.wheel.result == 'skipped' && needs.kubo.result == 'skipped'))
     runs-on: ubuntu-24.04
     outputs:
       pin: ${{ steps.qualify.outputs.pin }}
@@ -84,16 +88,10 @@ jobs:
         with:
           name: pinned-pair
           path: inputs
-          # Reuse the byte-pinned inputs while qualifying the review branch.
-          github-token: ${{ github.token }}
-          run-id: ${{ github.ref == 'refs/heads/main' && github.run_id || '52173526427' }}
       - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
         with:
           name: kubo-0.43.2-linux-amd64
           path: inputs
-          # Reuse the byte-pinned inputs while qualifying the review branch.
-          github-token: ${{ github.token }}
-          run-id: ${{ github.ref == 'refs/heads/main' && github.run_id || '52173526427' }}
       - name: Build twice and run installed services with a clean home
         id: qualify
         shell: bash
@@ -105,6 +103,7 @@ jobs:
           python3 -ISB "$KIT/build.py" inputs/*.zip inputs/kubo.tar.gz "delivery/$ARCHIVE" | tee delivery/SHA256SUMS
           python3 -ISB "$KIT/build.py" inputs/*.zip inputs/kubo.tar.gz again.pyz
           cmp "delivery/$ARCHIVE" again.pyz
+          (cd delivery && sha256sum -c "$GITHUB_WORKSPACE/$KIT/ARCHIVE.sha256")
           useradd -m omegaoperator
           home=/home/omegaoperator
           install -m 0444 "delivery/$ARCHIVE" "$home"
@@ -130,6 +129,7 @@ jobs:
           compression-level: 0
   recover:
     needs: accept
+    if: always() && !cancelled() && needs.accept.result == 'success'
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     container: python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
