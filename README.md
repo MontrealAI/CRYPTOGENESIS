@@ -12,6 +12,8 @@
 
 **🌌♾️ SOVEREIGN Ω v8.8.8 — CONSTITUTIONAL TESTNET** is the designated final pre-production TESTnet. Qualification is in progress; it is not live. The prospective separate 1 billion valueless TEST environment is based on the original v3.3.3 core qualification. The existing Community TEST 00001 history and financial SOV remain distinct. This product name does not change the source revision, certify a release, or authorize production activation. [Qualification workstream](https://github.com/MontrealAI/CRYPTOGENESIS/pull/341) · [Evidence register](https://github.com/MontrealAI/CRYPTOGENESIS/issues/188)
 
+**[Linux TEST validator rehearsal](research/genesis_test/rc7_validator/README.md)** · Install the native peer, WALLET and private IPFS software together. This isolated exercise uses disposable identities and grants no public or financial authority.
+
 **Qualification is non-negotiable.** Demonstrate constitutional integrity, cryptographic resilience, operational continuity, and full qualification of SOVEREIGN Ω NODE ∞ and SOVEREIGN Ω WALLET ∞ before any authorized production release.
 
 [LIGHT browser wallet · encrypted TEST recovery](research/genesis_test/rc7_browser/README.md) is an inactive qualification build for disposable wallets. Keep the original 25 TEST request on hold. Do not resubmit.

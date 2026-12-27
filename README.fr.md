@@ -12,6 +12,8 @@
 
 **🌌♾️ SOVEREIGN Ω v8.8.8 — CONSTITUTIONAL TESTNET** est le nom officiel du dernier réseau d’essai avant la production. Sa qualification est en cours; il n’est pas en service public. Cet environnement distinct, prévu pour un milliard de TEST sans valeur monétaire, s’appuie sur la qualification du noyau original v3.3.3. L’historique de Community TEST 00001 et le SOV financier restent distincts. Ce nom de produit ne modifie pas la révision du code, ne certifie aucune version et n’autorise pas la mise en production. [Qualification](https://github.com/MontrealAI/CRYPTOGENESIS/pull/341) · [Registre des preuves](https://github.com/MontrealAI/CRYPTOGENESIS/issues/188)
 
+**[Répétition du validateur TEST sous Linux](research/genesis_test/rc7_validator/README.md)** · Installez ensemble le pair natif, le portefeuille et IPFS privé. Cet essai isolé utilise des identités jetables et ne confère aucune autorité publique ou financière.
+
 **La qualification est non négociable.** Démontrer l’intégrité constitutionnelle, la résilience cryptographique, la continuité opérationnelle et la qualification complète de SOVEREIGN Ω NODE ∞ et de SOVEREIGN Ω WALLET ∞ avant toute mise en production autorisée.
 
 [Portefeuille Web LIGHT · récupération chiffrée TEST](research/genesis_test/rc7_browser/README.md) est une version inactive pour les essais avec des portefeuilles jetables. Gardez la demande initiale de 25 TEST en attente. Ne la renvoyez pas.
