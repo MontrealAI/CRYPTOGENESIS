@@ -1,5 +1,6 @@
 """Valueless TEST only. Carry unresolved reservations with a vault, never signed wire data."""
 from copy import copy
+from hashlib import sha256
 import os
 import re
 import stat
@@ -16,6 +17,38 @@ from cryptogenesis.submission import transaction_id
 
 SCHEMA = "sovereign.rc5.test.wallet-with-reservations.v1"
 STATE = "restored-reservations.json"
+MARKER = "rc7-recovery-test.json"
+PROFILE = "rc7-loopback-recovery-v3"
+
+
+def _private_json(path):
+    info = path.lstat()
+    require(stat.S_ISREG(info.st_mode) and info.st_uid == os.geteuid()
+            and info.st_mode & 0o077 == 0 and info.st_nlink == 1)
+    stamp = fingerprint(info)
+    result = read(path, stamp)
+    require(fingerprint(path.lstat()) == stamp)
+    return result
+
+
+def _index(root):
+    # The dedicated directory marker is independent of portable-vault/local-state.
+    # Never silently upgrade an existing wallet whose full inventory is unknown.
+    marker = _private_json(root / MARKER)
+    _object(marker, {"profile", "live", "reservations"}, "recovery directory")
+    require(marker["profile"] == PROFILE and marker["live"] is False)
+    entries = _object(marker["reservations"], label="indexed reservation files")
+    for chain, digest in entries.items():
+        require(re.fullmatch("[0-9a-f]{96}:[0-9a-f]{96}", chain)
+                and type(digest) is str and re.fullmatch("[0-9a-f]{64}", digest))
+    return marker
+
+
+def open_directory(root):
+    private_directory(root, HOLD)
+    if not any(root.iterdir()):
+        wallet.write_json(root / MARKER, dict(profile=PROFILE, live=False, reservations={}))
+    _index(root)
 
 
 def encode(rows):
@@ -167,20 +200,14 @@ class PortableWallet(WalletApplication):
         return decode(state["payments"])
 
     def _imported(self, chain):
+        expected = _index(self.vault.root.parent)["reservations"].get(chain)
         folder = _network_directory(self.local, chain)
-        if folder is None:
+        if folder is None or not os.path.lexists(folder / STATE):
+            require(expected is None)
             return {}
-        path = folder / STATE
-        try:
-            info = path.lstat()
-        except FileNotFoundError:
-            return {}
-        require(stat.S_ISREG(info.st_mode) and info.st_uid == os.geteuid()
-                and info.st_mode & 0o077 == 0 and info.st_nlink == 1)
-        stamp = fingerprint(info)
-        result = self._validate(chain, read(path, stamp))
-        require(fingerprint(path.lstat()) == stamp)
-        return result
+        state = _private_json(folder / STATE)
+        require(sha256(canonical(state)).hexdigest() == expected)
+        return self._validate(chain, state)
 
     def records(self, chain):
         return union(inventory(self.local, chain), self._imported(chain))
@@ -189,6 +216,12 @@ class PortableWallet(WalletApplication):
         directory = _network_directory(self.local, head.chain_id, create=True)
         sync_directory(self.local.root)
         state = self._state(head, rows)
+        root = self.vault.root.parent
+        marker = _index(root)
+        marker["reservations"][head.chain_id] = sha256(canonical(state)).hexdigest()
+        # Sync the requirement first. A crash before the second replace leaves
+        # a conservative hold. Never recreate a missing sidecar from a subset.
+        wallet.write_json(root / MARKER, marker, replace=True)
         wallet.write_json(directory / STATE, state, replace=True)
         require(self._imported(head.chain_id) == rows)
 

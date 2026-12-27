@@ -10,7 +10,6 @@ import sys
 
 HERE = Path(__file__).resolve().parent
 BASE = "cryptogenesis-omega-constitutional-test"
-MARK = {"profile": "rc7-loopback-recovery-v2", "live": False}
 
 
 def require(ok, message):
@@ -56,7 +55,7 @@ def serve(directory, launch, export=None):
     from cryptogenesis.wallet_network import WalletNetwork
     from cryptogenesis.wallet_sdk import Vault
     from cryptogenesis.wallet_storage import private_directory
-    from .portable import PortableWallet
+    from .portable import MARKER, STATE, PortableWallet, open_directory
 
     class TestNetwork(WalletNetwork):
         def _check(self, profile, pin, origin):
@@ -81,6 +80,7 @@ def serve(directory, launch, export=None):
         from base64 import b64encode
 
         name, output = export
+        require(not os.path.lexists(root / MARKER), "Use a stopped native TEST wallet")
         require(sys.stdin.isatty(), "Use a private local terminal")
         require(output.is_absolute() and output.resolve() == output and not output.is_relative_to(root)
                 and not os.path.lexists(output), "Use a new absolute file outside the wallet")
@@ -93,7 +93,17 @@ def serve(directory, launch, export=None):
             network = TestNetwork(root / "network", allow_valueless_loopback=True)
             chain = network.describe()["chain_id"]
             require(chain, "Missing local TEST profile")
-            app = PortableWallet(CheckpointWalletHistory(network=network), Vault(root / "vault"), network=network)
+            # Native RC7 wallets have no companion index. This object only exports,
+            # never runs a server or publishes a transaction.
+            from cryptogenesis.wallet_outbox import inventory
+
+            class NativeSource(PortableWallet):
+                def records(self, chain):
+                    require(not os.path.lexists(self.local._network(chain) / STATE),
+                            "Portable reservations in a native TEST directory")
+                    return inventory(self.local, chain)
+
+            app = NativeSource(CheckpointWalletHistory(network=network), Vault(root / "vault"), network=network)
             with warnings.catch_warnings():
                 warnings.simplefilter("error", getpass.GetPassWarning)
                 password = getpass.getpass("TEST passphrase / Phrase secrète TEST : ")
@@ -102,12 +112,7 @@ def serve(directory, launch, export=None):
             require(wallet._read_regular(output, private=True) == result, "Export verification failed")
             print("TEST export verified / Exportation TEST vérifiée")
         return
-    private_directory(root, "Use a private TEST directory")
-    marker = root / "rc7-recovery-test.json"
-    if not any(root.iterdir()):
-        wallet.write_json(marker, MARK)
-    require(marker.is_file() and not marker.is_symlink() and wallet._read_regular(marker, private=True) == MARK,
-            "Use an empty directory or this companion's own TEST directory")
+    open_directory(root)
     require(not any(os.path.lexists(root / part) for part in ("network", "vault")),
             "Keep native and portable TEST storage separate")
     vault = Vault(root / "portable-vault")
