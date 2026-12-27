@@ -1,0 +1,104 @@
+name: TEST RC7 · isolated recovery across replacement and independent replay
+on:
+  push:
+    branches: [test/rc7-isolation-b138de83]
+    paths:
+      - .github/workflows/rc7-isolation.yml
+      - research/genesis_test/rc7_isolation/**
+permissions:
+  contents: read
+env:
+  SRC: b138de8383e7f8e1edbdca0d9e6e2896ffb500cc
+  TREE: 63f03f6429305ce5e40ea63e99a78b7b7e4077d1
+  LAB: research/genesis_test/rc7_isolation
+jobs:
+  trial:
+    if: github.repository == 'MontrealAI/CRYPTOGENESIS' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        domain: [first, second]
+    steps:
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          ref: ${{ env.SRC }}
+          path: src
+          persist-credentials: false
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          ref: ${{ github.sha }}
+          path: tools
+          persist-credentials: false
+          sparse-checkout: research/genesis_test/rc7_isolation
+      - name: Replace the disposable container while retaining the original guard
+        run: |
+          set -euo pipefail
+          test "$(git -C src rev-parse HEAD)" = "$SRC"
+          test "$(git -C src rev-parse HEAD^{tree})" = "$TREE"
+          test "$(git -C tools rev-parse HEAD)" = "$GITHUB_SHA"
+          bash "$GITHUB_WORKSPACE/tools/$LAB/run.sh" "$GITHUB_WORKSPACE/src" "$RUNNER_TEMP/result"
+          cd "$RUNNER_TEMP/result"
+          sha256sum proof.json review.json execution.json | tee SHA256SUMS
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: public-${{ matrix.domain }}
+          if-no-files-found: error
+          path: |
+            ${{ runner.temp }}/result/proof.json
+            ${{ runner.temp }}/result/review.json
+            ${{ runner.temp }}/result/execution.json
+            ${{ runner.temp }}/result/SHA256SUMS
+          retention-days: 14
+  verify:
+    needs: trial
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    container: python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+    steps:
+      - run: |
+          apt-get update
+          apt-get install -y --no-install-recommends git openssl libsodium23
+          python -m pip install --disable-pip-version-check --only-binary=:all: cryptography==50.0.0
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          ref: ${{ env.SRC }}
+          path: src
+          persist-credentials: false
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          ref: ${{ github.sha }}
+          path: tools
+          persist-credentials: false
+          sparse-checkout: research/genesis_test/rc7_isolation
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          pattern: public-*
+          path: /tmp/trials
+      - name: Independently verify public checkpoints and disjoint identities
+        shell: bash
+        env:
+          CRYPTOGENESIS_BUNDLED_LIBCRYPTO: /usr/lib/x86_64-linux-gnu/libcrypto.so.3
+          CRYPTOGENESIS_LIBSODIUM: /usr/lib/x86_64-linux-gnu/libsodium.so.23
+        run: |
+          set -euo pipefail
+          test "$(git -c safe.directory="$GITHUB_WORKSPACE/src" -C src rev-parse HEAD)" = "$SRC"
+          for d in first second; do
+            f="/tmp/trials/public-$d"
+            (cd "$f" && sha256sum -c SHA256SUMS)
+            python3 -IB "$GITHUB_WORKSPACE/tools/$LAB/validate.py" "$GITHUB_WORKSPACE/src" "$f/proof.json" > "$f/replayed.json"
+            cmp "$f/review.json" "$f/replayed.json"
+          done
+          python3 -IB - <<'PY'
+          import json, os
+          from pathlib import Path
+          a,b = [json.loads(Path('/tmp/trials/public-'+n+'/replayed.json').read_bytes()) for n in ('first','second')]
+          assert a['chain']!=b['chain'] and a['policy']!=b['policy']
+          for row in (a,b):
+              assert row['approvals']==6 and row['checkpoints']==3
+              assert len(set(row['keys_sha256']))==6
+          assert set(a['keys_sha256']).isdisjoint(b['keys_sha256'])
+          print(json.dumps(dict(source=os.environ['SRC'], lab=os.environ['GITHUB_SHA'], disjoint=True,
+                                distinct_public_keys=12, checkpoints=6, approvals=12, live=False, authority="NONE")))
+          PY
