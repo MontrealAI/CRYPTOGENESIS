@@ -138,7 +138,14 @@ def _mnemonic(python, directory, library, action, vault, password, *, lang="en",
                 terminal.respond(copy["confirm"], copy["yes"])
                 terminal.respond(copy["password"], password)
                 terminal.respond(copy["repeat_password"], password)
-                data, _ = child.communicate(timeout=25)
+                # After confirmation the installed child opens certified history
+                # again, checks the original tip and persists the encrypted vault.
+                # Allow the same bounded wait as the independent native replay.
+                # Never retry a restore after an ambiguous completion.
+                started = monotonic()
+                data, _ = child.communicate(timeout=90)
+                print(f"Installed {action} after confirmation took {monotonic() - started:.2f}s",
+                      file=sys.stderr, flush=True)
                 if child.returncode:
                     raise RuntimeError(f"installed mnemonic {action} ended with status {child.returncode}")
                 assert phrase.encode() not in data and password.encode() not in data
