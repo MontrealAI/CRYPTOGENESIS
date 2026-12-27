@@ -211,7 +211,13 @@ class LocalOwner:
 
     def _checkpoint(self, head, seal):
         now = self.window.guard()
-        check(now>self.anchor["issued_at"] and now+self.policy["maximum_age_seconds"]>self.window.stop)
+        # The wall clock is in whole seconds. A verified direct child may
+        # share its parent's second. Same-tip renewal must still be newer.
+        if seal is None:
+            check(head.height == self.anchor["height"] and now > self.anchor["issued_at"])
+        else:
+            check(head.height == self.anchor["height"] + 1 and now >= self.anchor["issued_at"])
+        check(now + self.policy["maximum_age_seconds"] > self.window.stop)
         stmt = dict(schema=history.STATEMENT,chain_id=head.chain_id,policy_digest=self.profile["pin"],
             policy_version=self.policy["version"],height=head.height,block_id=head.tip,
             state_root=head.state_commitment(),issued_at=now,valid_until=now+self.policy["maximum_age_seconds"])
