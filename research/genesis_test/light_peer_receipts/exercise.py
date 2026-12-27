@@ -111,6 +111,35 @@ def exercise(p,home,assets,original,f,lab,channel,tls):
         grantkey = "test-grant-v1:"+lab.chain+":"+account
         prefix = "sovereign-test-outgoing-v1:"+lab.chain+":"+account+":"
         print("PASS sender opened at H5")
+        # A write failure between the two durable records must prevent
+        # dispatch. Use a different disposable wallet on the same origin.
+        interrupted = app.new_page()
+        interrupted.add_init_script("""{
+          const put=Storage.prototype.setItem
+          Storage.prototype.setItem=function(k,v) {
+            if(k.startsWith('test-grant-request-v1:')) throw new DOMException('full','QuotaExceededError')
+            return put.call(this,k,v)
+          }
+        }""")
+        visit(interrupted,"en")
+        need(run(interrupted,0)==labels["en"]+"5","storage trial")
+        run(interrupted,2)
+        alt = interrupted.locator("code").text_content()
+        field(interrupted,0).fill(alt)
+        run(interrupted,3)
+        key = owner(interrupted).split(" · ")[0]
+        need(key.startswith("wallet-") and key!=account,"separate wallet")
+        field(interrupted,0).fill(alt)
+        run(interrupted,4)
+        need(not posts and not lost and not server.audit and not channel.exchanges,"sent on partial storage")
+        need(record(interrupted,"test-grant-v1:"+lab.chain+":"+key)=="hold" and
+             record(interrupted,"test-grant-request-v1:"+lab.chain+":"+key) is None,"partial record")
+        need(run(interrupted,1)==labels["en"]+"5","partial storage reload")
+        field(interrupted,0).fill(alt)
+        need(interrupted.locator("button").nth(4).is_disabled() and
+             request_status(interrupted).startswith("No saved request ID"),"partial storage reopened")
+        interrupted.close()
+        print("PASS failed reference write kept the hold and produced zero POSTs")
         peer = app.new_page()
         visit(peer,"fr")
         need(run(peer,0)==labels["fr"]+"5","grant peer")
@@ -259,7 +288,8 @@ def main(parent,site,home):
         digest = build(parent,path)
         if name=="one":
             first = digest
-    need(first==digest,"non-reproducible assembly")
+    need(first==digest=="d21dd9516fbb2d26327462aa057b58745d18e2d59680be01ffbe1190071c62fa",
+         "unexpected or non-reproducible assembly")
     print("PASS two inactive builds",first)
     parent_overlay = home/"one"/"parent"/"overlay"
     supplied = (parent_overlay/"public"/"entrance.mjs").read_text()

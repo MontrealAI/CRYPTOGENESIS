@@ -84,6 +84,8 @@ jobs:
           python -ISB renewal_review/build_candidate.py "$work/original" "$work/build"
           cd "$work"
           echo 'fbdfa97a29781e2c099a9127dfbea730852b1ba498b9f23fc4c5bfc58e706b1a  build/candidate.json' | sha256sum -c -
+      - name: Check 64 simulated wallets across missed, blocked and conflicting journal updates
+        run: node review/research/genesis_test/light_peer_receipts/check_peers.mjs
       - name: Install isolated browser dependencies
         run: |
           set -euo pipefail
