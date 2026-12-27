@@ -13,7 +13,7 @@ from cryptogenesis.codec import canonical, MAX_INT, MAX_STRING
 from cryptogenesis.wallet_app import CheckpointWalletHistory, desktop_instance
 from cryptogenesis.wallet_sdk import Vault
 from qualification.wallet_journey import PASSPHRASE
-from sovereign_rc7_recovery_test.portable import PortableWallet, Record, STATE, decode, encode, union
+from sovereign_rc7_recovery_test.portable import PortableWallet, Record, STATE, decode, encode, union, open_directory
 from contextlib import ExitStack
 from cryptogenesis.wallet_network import WalletNetwork, profile_pin
 from qualification.wallet_journey import JourneyNetwork
@@ -47,6 +47,64 @@ class ReservationLimits(unittest.TestCase):
         with self.assertRaises(ValueError):
             union(rows, {first.identity: Record(first.identity, extra.slots, "imported")})
 
+    def test_missing_or_replaced_imported_state(self):
+        # Offline. No network, signatures or real payments. Exercise the real
+        # wallet inventory and guard before native preview or publication.
+        from contextlib import nullcontext
+        from types import SimpleNamespace
+        from cryptogenesis import wallet
+        from cryptogenesis.wallet_app import WalletApplication
+        from sovereign_rc7_recovery_test.portable import MARKER
+
+        chain = "a" * 96 + ":" + "b" * 96
+        head = SimpleNamespace(chain_id=chain, height=1, tip=chain, genesis={}, state={}, compute_config=lambda: None)
+        history = SimpleNamespace(ledger=lambda: head, _load=lambda **kw: nullcontext(SimpleNamespace(ledger=head)))
+        network = SimpleNamespace(describe=lambda: dict(scope="research", chain_id=chain, pin="test"), gateway=None)
+        rows = {r.identity: r for r in (record(0), record(1))}
+
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+
+            def reopen():
+                open_directory(root)
+                return PortableWallet(history, Vault(root / "portable-vault"), network=network)
+
+            app = reopen()
+            with app._outbox_lock():
+                app._persist(head, {record(0).identity: record(0)})
+                folder = app.local._network(chain)
+                path = folder / STATE
+                stale = path.read_bytes()
+                app._persist(head, rows)
+                intact = path.read_bytes()
+            self.assertEqual(reopen().overview({"account": ""})["pending"], sorted(rows))
+
+            def held():
+                view = reopen()
+                self.assertTrue(view.overview({"account": ""})["outbox_review"]["incomplete"])
+                with patch.object(WalletApplication, "_publish_new", side_effect=AssertionError("publication")):
+                    for account, nonce in record(1).slots:
+                        body = dict(kind="transfer", chain_id=chain, actor=account, nonce=nonce, payload={})
+                        envelope = dict(body=body, signatures={}, proof={}, approvals={})
+                        self.assertRaises(ValueError, view.submit, {"envelope": canonical(envelope).decode()})
+
+            path.unlink()
+            held()
+            self.assertFalse(path.exists())
+            path.write_bytes(stale)
+            path.chmod(0o600)
+            held()
+            self.assertEqual(path.read_bytes(), stale)
+            path.write_bytes(intact)
+            folder.rename(root / "saved-chain")
+            held()
+            self.assertEqual((root / "saved-chain" / STATE).read_bytes(), intact)
+            marker = root / MARKER
+            marker.unlink()
+            self.assertRaises(FileNotFoundError, reopen)
+            wallet.write_json(marker, dict(profile="rc7-loopback-recovery-v2", live=False))
+            self.assertRaises(ValueError, reopen)
+
     def test_interrupted_restore(self):
         with TemporaryDirectory() as directory, ExitStack() as stack:
             root = Path(directory)
@@ -60,7 +118,8 @@ class ReservationLimits(unittest.TestCase):
             rows = {r.identity: r for r in map(record, range(128))}
 
             def open_app(name):
-                vault = Vault(root / name)
+                open_directory(root / name)
+                vault = Vault(root / name / "portable-vault")
                 return PortableWallet(CheckpointWalletHistory(network=network), vault, network=network)
 
             source = open_app("source")

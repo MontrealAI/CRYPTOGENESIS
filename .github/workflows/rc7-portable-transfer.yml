@@ -62,7 +62,7 @@ jobs:
           test "$(git -c safe.directory="$PWD/recipe" -C recipe rev-parse HEAD)" = "$SOURCE"
           printf '%s  %s\n' "$HASH" "delivery/$WHEEL" | sha256sum -c -
           root="$PWD/recipe/research/genesis_test/rc7_portable"
-          python -Bu "$root/check_build.py" "delivery/$WHEEL" "$RUNNER_TEMP/output" 6744ca4a7a78b88413a71b2298884004cc8f5012916c2ca4d2d1d507afe014f3
+          python -Bu "$root/check_build.py" "delivery/$WHEEL" "$RUNNER_TEMP/output" 3351fb79d3bf6394041fe039a71daf44fb12751fe4efd3f305983d4179d554a5
           python -m venv "$RUNNER_TEMP/installed"
           py="$RUNNER_TEMP/installed/bin/python"
           "$py" -Im pip install --no-index --no-deps --no-compile "delivery/$WHEEL" "$RUNNER_TEMP"/output/*.whl
