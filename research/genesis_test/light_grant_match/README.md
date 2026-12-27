@@ -13,3 +13,7 @@ Qualification uses independent disposable histories and the pinned admission jou
 La compilation produit une copie inactive. Elle conserve les contrôles existants. Un seul historique certifié sert à comparer les réservations, les demandes, les identifiants, les montants, les preuves, les écritures et les paiements. Les bases sont lues sous le verrou du propriétaire, sans écriture par ce contrôle. Toute divergence suspend la reprise avant le déverrouillage.
 
 Les processus d’essai partagent un journal local. Les demandes et les identités sont jetables. L’essai ne prouve ni la reprise après perte du disque ni la garde indépendante. Un journal vide ne permet pas de conclure que le navigateur n’a rien transmis. Aucune nouvelle demande n’est autorisée par ce contrôle.
+
+The builder must reproduce inactive inventory digest `9530e75441e0cbb6e02428244c9033fe718458cd8e6efd8bf2b7c2c6cd4e66d3`. Eight identical requests compete for the first fixture grant. After a payment, eight distinct wallets compete for the next nonce. The trial checks that replay recognizes the winning transaction only, that the earlier receipts survive, and that swapping two valid accounts, request hashes or transaction IDs across the grants causes a hold.
+
+Huit processus présentent la même demande. Après un paiement, huit portefeuilles distincts se disputent le numéro suivant. Un seul doit recevoir le versement. Le contrôle doit détecter un échange de deux comptes, empreintes de demande ou identifiants pourtant valides.

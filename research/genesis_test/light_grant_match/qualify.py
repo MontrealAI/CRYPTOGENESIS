@@ -62,11 +62,12 @@ def exclusive(path,raw):
         os.close(fd)
 
 
-def child(overlay,root,mode):
+def child(overlay,root,mode,index):
     m,cls,gate = setup(overlay)
-    packet = json.loads((root/"fixture").read_bytes())
+    packet = json.loads((root/("next-"+index if mode=="contest" else "fixture")).read_bytes())
     scope,req = packet["scope"],packet["request"]
     body = req["body"]
+    ordinal = str(body["nonce"])
     def sign(message):
         need(message == ledger.tx_message(body))
         # Simulate only the durable writes for the disposable profile.
@@ -74,11 +75,11 @@ def child(overlay,root,mode):
         with closing(gate(root).connect()) as db, db:
             db.execute("BEGIN IMMEDIATE")
             db.execute("INSERT INTO reservations VALUES (?,?,?,?)",
-                       (2,body["payload"]["account"],port.digest(req),int(time.time())))
+                       (body["nonce"],body["payload"]["account"],port.digest(req),int(time.time())))
         if mode=="reserve":
             os._exit(31)
-        exclusive(root/"sponsor-2.claim",canonical(dict(scope=port.digest(scope),kind="sponsor",
-                                                      slot="2",ref=port.digest(body))))
+        exclusive(root/("sponsor-"+ordinal+".claim"),canonical(dict(scope=port.digest(scope),kind="sponsor",
+                                                      slot=ordinal,ref=port.digest(body))))
         if mode=="claim":
             os._exit(32)
         print("SIGN",flush=True)
@@ -89,7 +90,7 @@ def child(overlay,root,mode):
     def submit(raw):
         if mode=="commit":
             os._exit(34)
-        exclusive(root/"outbox",raw)
+        exclusive(root/("second" if mode=="contest" else "outbox"),raw)
         os._exit(35)  # simulate a lost reply after enqueue
     api,_,_ = admission(cls,root,scope,packet["payload"],packet["pins"],sign,submit)
     print("READY",flush=True)
@@ -98,6 +99,11 @@ def child(overlay,root,mode):
         txid = api.grant(canonical(req))
     except sqlite3.IntegrityError:
         if mode!="blocked":
+            raise
+        print("HELD",flush=True)
+        return
+    except ValueError as error:
+        if mode!="contest" or str(error)!="sponsor nonce already reserved; reconcile first":
             raise
         print("HELD",flush=True)
         return
@@ -115,8 +121,8 @@ def launch(overlay,root,mode,lab,req,count=1):
             p.stdin.close()
             p.stdout.close()
         ps = []
-        for _ in range(count):
-            p = subprocess.Popen([sys.executable,"-ISBu",str(HERE),str(overlay),str(root),mode],
+        for index in range(count):
+            p = subprocess.Popen([sys.executable,"-ISBu",str(HERE),str(overlay),str(root),mode,str(index)],
                                  env=env,stdin=subprocess.PIPE,stdout=subprocess.PIPE)
             stack.callback(finish,p)
             ps.append(p)
@@ -138,8 +144,9 @@ def launch(overlay,root,mode,lab,req,count=1):
                     if not line:
                         selector.unregister(p.stdout)
                     elif line==b"SIGN\n":
-                        need(mode in ("signed","commit","race") and signs==0)
-                        sig = f.wallet.sign_message(f.c,lab._sponsor,ledger.tx_message(req["body"]))
+                        need(mode in ("signed","commit","race","contest") and signs==0)
+                        selected = req[ps.index(p)] if mode=="contest" else req
+                        sig = f.wallet.sign_message(f.c,lab._sponsor,ledger.tx_message(selected["body"]))
                         p.stdin.write(canonical(sig)+b"\n")
                         p.stdin.flush()
                         signs += 1
@@ -150,9 +157,11 @@ def launch(overlay,root,mode,lab,req,count=1):
                     else:
                         raise AssertionError("worker protocol")
         exits = sorted(p.wait(timeout=10) for p in ps)
-        need(signs==int(mode in ("signed","commit","race")))
+        need(signs==int(mode in ("signed","commit","race","contest")))
         if mode=="race":
             need(exits==[0]*(count-1)+[35] and len(known)==count-1 and len(set(known))==1)
+        elif mode=="contest":
+            need(exits==[0]*(count-1)+[35] and held==count-1 and not known)
         elif mode=="blocked":
             need(exits==[0] and held==1 and not known)
         elif mode=="recheck":
@@ -165,6 +174,7 @@ def launch(overlay,root,mode,lab,req,count=1):
 def main(build,work):
     overlay = work/"overlay"
     pin = assemble(build,overlay)
+    need(pin=="9530e75441e0cbb6e02428244c9033fe718458cd8e6efd8bf2b7c2c6cd4e66d3")
     need(pin==assemble(build,work/"repeat"))
     print("PASS identical inactive 37-file overlays",pin)
     m,cls,gate = setup(overlay)
@@ -262,11 +272,63 @@ def main(build,work):
     check()
     print("PASS twelve inconsistent stores refused, intact source still matched")
 
+    # Carry the exact same journals forward. Eight fresh public requests use
+    # the next sponsor nonce. Each worker sees only its own public request.
+    with closing(gate(root).connect()) as db:
+        accepted, = db.execute("SELECT max(accepted) FROM reservations").fetchone()
+    while int(time.time()) <= accepted:
+        time.sleep(.05)
+    requests = []
+    for index in range(8):
+        key = f.fresh()
+        b = lab._registration(port.policy(key),25)
+        need(b["nonce"]==3)
+        requests.append(dict(body=b,proof=f.wallet.sign_message(f.c,key,ledger.proof_message(b))))
+        exclusive(root/("next-"+str(index)),json.dumps(dict(scope=scope,payload=lab.payload(),
+                  pins=lab.reader_pins(),request=requests[-1])).encode())
+    names = {r["body"]["payload"]["account"] for r in requests}
+    need(len(names)==8 and actor not in names)
+    launch(overlay,root,"contest",lab,requests,8)
+    denied(check)  # durable enqueue, certified history still at H7
+    next_item = loads((root/"second").read_bytes())
+    winner = next_item["body"]["payload"]["account"]
+    need(winner in names and dict(body=next_item["body"],proof=next_item["proof"]) in requests)
+    second_id = lab._include(next_item)
+    need(len({txid,payment,second_id})==3)
+    current,ready = inspect(root)
+    ready()
+    for operation in (txid,payment,second_id):
+        need(current.status(operation)==dict(id=operation,status="Finalized"))
+    accounts = lab.head.state["accounts"]
+    need(lab.head.height==8 and accounts["sponsor"]["nonce"]==4 and
+         accounts["sponsor"]["balance"]==9493 and accounts[actor]["balance"]==9 and
+         accounts[winner]["balance"]==25 and set(accounts).intersection(names)=={winner} and
+         sum(v["balance"] for v in accounts.values())==10000)
+    print("PASS H8 eight distinct wallets, seven held, one grant, all three post-floor receipts verified")
+    # Substitutions use real, finalized identifiers and account names. Counts,
+    # membership and ordinal continuity alone would not detect these swaps.
+    _,_,at_eight = admission(cls,root,scope,lab.payload(),lab.reader_pins())
+    ids = current._historical_floor()[0]
+    for index,(name,table,field) in enumerate((
+        ("public.sqlite","grant_nonce","txid"),
+        ("public-00001.sqlite","reservations","account"),
+        ("public-00001.sqlite","reservations","request"))):
+        copy = work/("swap-"+str(index))
+        shutil.copytree(root,copy)
+        with closing(sqlite3.connect(copy/name)) as db, db:
+            left,right = [r[0] for r in db.execute("SELECT "+field+" FROM "+table+" ORDER BY nonce")]
+            for n,value in ((2,"swap"),(3,left),(2,right)):
+                db.execute("UPDATE "+table+" SET "+field+"=? WHERE nonce=?",(value,n))
+            need(db.execute("PRAGMA integrity_check").fetchone()==("ok",))
+        denied(lambda:m.match_certified_journals(copy,scope,lab.head,at_eight,ids))
+    ready()
+    print("PASS three cross-grant swaps refused despite valid counts, accounts and transaction IDs")
+
 
 if __name__=="__main__":
     os.umask(0o077)
-    if len(sys.argv)==4:
-        child(Path(sys.argv[1]),Path(sys.argv[2]),sys.argv[3])
+    if len(sys.argv)==5:
+        child(Path(sys.argv[1]),Path(sys.argv[2]),sys.argv[3],sys.argv[4])
     else:
         with tempfile.TemporaryDirectory() as work:
             main(Path(sys.argv[1]).resolve(strict=True),Path(work))
