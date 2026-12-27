@@ -4,7 +4,7 @@ base=$(cd "$(dirname "$0")" && pwd -P)
 work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT
 cd "$base"
-cp Dockerfile kernel.sh guest.py driver.py ../rc7_custody/{quorum,signer}.py ../../../qualification/test_fleet/recovery/custody.py "$work/"
+cp Dockerfile kernel.sh guest.py driver.py vote_guest.py power.py ../rc7_custody/{quorum,signer}.py ../../../qualification/test_fleet/recovery/custody.py "$work/"
 cd "$work"
 sha256sum --strict --check - <<'SUM'
 55184459681acb9241e1f33cb63eecc34a48f4b8ef489226f48639339252b71b  custody.py

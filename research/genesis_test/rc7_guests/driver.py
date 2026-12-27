@@ -34,7 +34,7 @@ def read(ctl,timeout=100):
     assert select.select([ctl],[],[],timeout)[0]
     return q.transfer(ctl)
 
-def launch(stack,base,i,group):
+def launch(stack,base,i,group,disk=None):
     console=base/("console"+str(i))
     args=["qemu-system-x86_64","-display","none","-no-reboot","-nodefaults","-no-user-config",
           "-machine","pc","-accel","kvm" if os.access("/dev/kvm",os.R_OK|os.W_OK) else "tcg",
@@ -44,7 +44,13 @@ def launch(stack,base,i,group):
           "-object","rng-random,id=r0,filename=/dev/urandom","-device","virtio-rng-pci,rng=r0",
           "-device","virtio-serial-pci,id=serial0"]
     incoming={}
-    for name in ["control"]+["v"+str(i) for i in group]:
+    names=["control"]+["v"+str(i) for i in group]
+    if disk is not None:
+        names=["control","requests"]
+        args[args.index("-append")+1]+=" voter_disk"
+        args+=["-drive","id=d,format=raw,cache=writethrough,if=none,file="+str(disk),
+               "-device","virtio-blk-pci,drive=d"]
+    for name in names:
         path=str(base/(str(i)+name))
         sock=stack.enter_context(socket.socket(socket.AF_UNIX,socket.SOCK_STREAM))
         sock.bind(path)

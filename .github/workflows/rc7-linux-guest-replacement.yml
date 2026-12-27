@@ -34,8 +34,8 @@ jobs:
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           cd research/genesis_test/rc7_guests
           bash build.sh "$RUNNER_TEMP/kit/SOVEREIGN-TEST-RC7.zip"
-      - name: Start isolated kernels and audit the one surviving journal
+      - name: Cut power to the persistent voters and verify the restart decisions
         run: |
           set -euo pipefail
           cd research/genesis_test/rc7_guests
-          bash run.sh
+          bash run.sh voters

@@ -6,7 +6,7 @@ mkdir -p "$g"/{dev,proc,sys,tmp,run,bin,lab,lib64,lib/x86_64-linux-gnu,usr/local
 chmod 755 "$g"
 chmod 1777 "$g/tmp"
 cp /bin/busybox "$g/bin/busybox"
-cp /lab/{quorum,custody,signer,guest}.py "$g/lab/"
+cp /lab/{quorum,custody,signer,guest,vote_guest}.py "$g/lab/"
 cp -a /usr/local/lib/python3.12 "$g/usr/local/lib/"
 cp -L /usr/local/bin/python3.12 "$g/usr/local/bin/python3"
 cp -a /usr/local/lib/libpython3.12.so* "$g/usr/local/lib/"
@@ -37,7 +37,7 @@ export CRYPTOGENESIS_LIBSODIUM=/usr/lib/x86_64-linux-gnu/libsodium.so.23
 exec </dev/console >/dev/console 2>&1
 echo LAB_INIT
 START
-for m in virtio_pci virtio_rng virtio_console; do
+for m in virtio_pci virtio_rng virtio_console virtio_blk ext4; do
   modprobe --set-version "$k" --show-depends "$m"
 done |awk '$1=="insmod" && !seen[$2]++{print $2}' > /tmp/mods
 i=0
@@ -52,7 +52,19 @@ while read -r f; do
 done < /tmp/mods
 cat >> "$g/init" <<'END'
 echo LAB_PORTS
-/usr/local/bin/python3 -IBu /lab/guest.py || echo LAB_GUEST_ERROR
+if /bin/busybox grep -q voter_disk /proc/cmdline; then
+  i=0
+  while [ ! -b /dev/vda ]; do
+    i=$((i+1)); [ "$i" -le 12 ] || exit 1
+    /bin/busybox sleep 1
+  done
+  /bin/busybox mkdir /votes
+  /bin/busybox mount -t ext4 -o nodev,nosuid,noexec /dev/vda /votes
+  /bin/busybox chown 65534:65534 /votes
+  /usr/local/bin/python3 -IBu /lab/vote_guest.py || echo LAB_GUEST_ERROR
+else
+  /usr/local/bin/python3 -IBu /lab/guest.py || echo LAB_GUEST_ERROR
+fi
 /bin/busybox poweroff -f
 END
 chmod 755 "$g/init"
