@@ -45,6 +45,27 @@ def build(source, destination):
         ("    if (activeId) {\n      uncertain=false",
          "    if (activeId) {\n      requireThat(journalMatches() && slot.value===activeId && slot.nonce===activeNonce)\n"
          "      follow(activeNonce+1)\n      uncertain=false"),
+        ("  async function read() {", (HERE/"request.js").read_text()+"  async function read() {"),
+        ("  function registration(h) {",
+         "  const requestStatus=add(get,'p')\n  requestStatus.setAttribute('data-proof','request')\n"
+         "  requestStatus.style.overflowWrap='anywhere'\n  function registration(h) {"),
+        ("        watchHistory(h)", "        await indexRequests(h)\n        requireThat(current())\n        watchHistory(h)"),
+        ("    if(identity) display(certifiedState(verifiedHistory,profile.pins,identity.account),verifiedHistory)",
+         "    await indexRequests(verifiedHistory)\n    requireThat(current())\n"
+         "    if(identity) display(certifiedState(verifiedHistory,profile.pins,identity.account),verifiedHistory)"),
+        ("    reconcileSlot()\n    for (const item of controls)",
+         "    reconcileSlot()\n    showRequest()\n    for (const item of controls)"),
+        ("try {held=localStorage.getItem('test-grant-v1:'+chain+':'+identity.account)!==null}",
+         "try {held=localStorage.getItem('test-grant-v1:'+chain+':'+identity.account)!==null || localStorage.getItem(requestKey())!==null}"),
+        ("        const fresh=certifiedState(history,profile.pins,identity.account)",
+         "        const reference=await requestDigest(proof)\n"
+         "        requireThat(current() && localStorage.getItem(key)===null && localStorage.getItem(requestKey())===null)\n"
+         "        const fresh=certifiedState(history,profile.pins,identity.account)"),
+        ("        follow(0)\n        await bindings.grant(proof)",
+         "        localStorage.setItem(requestKey(),reference)\n"
+         "        requireThat(localStorage.getItem(requestKey())===reference && localStorage.getItem(key)==='hold' && current())\n"
+         "        certifiedState(history,profile.pins,identity.account)\n"
+         "        follow(0)\n        await bindings.grant(proof)"),
     ]
     anchor = "    return ui\n"
     need(original.count(anchor) == 1)

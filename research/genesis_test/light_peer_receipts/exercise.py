@@ -1,9 +1,11 @@
 """Bilingual pending-payment recovery with a deliberately lost HTTP answer. All keys and histories are disposable."""
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 import importlib.util
 import json
 import os
+import shutil
 import sys
 
 HERE = Path(__file__).resolve().parent
@@ -19,17 +21,32 @@ def need(value, label):
 
 
 def exercise(p,home,assets,original,f,lab,channel,tls):
-    server = b.serve(assets,tls,channel,None)
+    # Keep the normal TLS path and HTTP handler. Drop each response at the
+    # last loopback hop only after the simulated controller has finalized.
+    class LoseReplies:
+        host = channel.api.host
+        origin = channel.api.origin
+
+        def handle(self,method,path,**kwargs):
+            response = channel.api.handle(method,path,**kwargs)
+            if method=="POST":
+                code,_,data = response
+                lost.append((path,code,json.loads(data)["status"]))
+                return 503,{"Content-Type":"text/plain"},b"unknown"
+            return response
+
+    lost = []
+    transport = SimpleNamespace(api=LoseReplies(), publisher=channel.publisher)
+    server = b.serve(assets,tls,transport,None)
     base = "https://127.0.0.1:"+str(server.server_port)
     labels = {"en":"Verified through block ","fr":"Historique vérifié jusqu’au bloc "}
     paid = {"en":"Verified on this device at block 7","fr":"Paiement vérifié sur cet appareil au bloc 7"}
     app = None
-    lost = []
     posts = []
     errors = []
 
-    def context():
-        app = b.browser(p,home)
+    def context(profile=home):
+        app = b.browser(p,profile)
         def route(r):
             if not r.request.url.startswith(base+"/"):
                 return r.abort()
@@ -49,8 +66,9 @@ def exercise(p,home,assets,original,f,lab,channel,tls):
     def run(page,index):
         button = page.locator("button").nth(index)
         need(button.is_enabled(),"disabled control "+str(index))
-        button.click()
-        page.wait_for_function("() => !document.querySelector('button').disabled",timeout=180000)
+        print("Click",index,flush=True)
+        button.click(timeout=20000)
+        page.wait_for_function("() => !document.querySelector('button').disabled",timeout=90000,polling=150)
         return page.get_by_role("status").text_content()
 
     def field(page,n):
@@ -58,6 +76,9 @@ def exercise(p,home,assets,original,f,lab,channel,tls):
 
     def owner(page):
         return page.locator("section section").nth(2).locator("p").nth(1).text_content()
+
+    def request_status(page):
+        return page.locator('[data-proof="request"]').text_content()
 
     def prepare(page):
         field(page,1).fill(lab.recipient)
@@ -75,13 +96,6 @@ def exercise(p,home,assets,original,f,lab,channel,tls):
     def record(page,key):
         return page.evaluate("key=>localStorage.getItem(key)",key)
 
-    def interrupt(r):
-        # Forward only this isolated request, exactly once. Suppress the
-        # result after the local measured publisher has accepted it.
-        response = r.fetch(max_redirects=0,max_retries=0,timeout=90000)
-        lost.append((response.status,response.json()["status"]))
-        r.fulfill(status=503,content_type="text/plain",body="unknown")
-
     try:
         app = context()
         sender, = app.pages
@@ -96,6 +110,7 @@ def exercise(p,home,assets,original,f,lab,channel,tls):
         need(account.startswith("wallet-"),"identity")
         grantkey = "test-grant-v1:"+lab.chain+":"+account
         prefix = "sovereign-test-outgoing-v1:"+lab.chain+":"+account+":"
+        print("PASS sender opened at H5")
         peer = app.new_page()
         visit(peer,"fr")
         need(run(peer,0)==labels["fr"]+"5","grant peer")
@@ -104,13 +119,23 @@ def exercise(p,home,assets,original,f,lab,channel,tls):
         field(peer,0).fill(secret)
         need(peer.locator("button").nth(4).is_enabled(),"grant eligible")
         field(sender,0).fill(secret)
-        need(run(sender,4)==labels["en"]+"6" and record(sender,grantkey)=="hold","registration")
-        peer.wait_for_function("()=>document.querySelector('[role=status]').textContent.startsWith('Une inscription')")
+        requestkey = "test-grant-request-v1:"+lab.chain+":"+account
+        run(sender,4)
+        need(lost==[("/operations/grant",200,"Finalized")] and record(sender,grantkey)=="hold","registration")
+        commitment = record(sender,requestkey)
+        need(server.audit==[commitment] and len(commitment)==64 and
+             request_status(sender).startswith("Request saved.") and not sender.locator('[data-proof="registration"]').text_content(),
+             "premature receipt or request mismatch")
+        need(run(sender,1)==labels["en"]+"6" and request_status(sender).startswith("Certified registration matches")
+             and commitment in request_status(sender),"H6 request replay")
+        peer.wait_for_function("()=>document.querySelector('[role=status]').textContent.startsWith('Une inscription')",polling=150)
         disarmed(peer)
         need(run(peer,1)==labels["fr"]+"6" and owner(peer)==account+" · 25 TEST","registration replay")
         need(lab.history()["rows"][5]["ids"][0] in peer.locator('[data-proof="registration"]').text_content(),
              "registration proof")
-        print("PASS peer registration discarded code and actions, read-only refresh recovered native H6")
+        need(request_status(peer).startswith("L’inscription certifiée correspond") and
+             commitment in request_status(peer),"French request replay")
+        print("PASS grant HTTP 503, durable request hash equals native audit, H6 verified in both languages")
 
         control,english,suspended,other = [app.new_page() for _ in range(4)]
         # Compare the parent renderer on the same origin and same journal.
@@ -138,17 +163,16 @@ def exercise(p,home,assets,original,f,lab,channel,tls):
         need(field(english,0).input_value()==secret and record(sender,prefix+"0") is None,"spurious event")
         print("PASS six TLS tabs, two wallets, parent control, missed notifications and untrusted event")
 
-        sender.route(base+"/operations/pay",interrupt)
         run(sender,6)
         ref = field(sender,4).input_value()
-        need(len(ref)==64 and lost==[(200,"Finalized")] and record(sender,prefix+"0")==ref,"lost reply")
+        need(len(ref)==64 and lost==[("/operations/grant",200,"Finalized"),("/operations/pay",200,"Finalized")] and record(sender,prefix+"0")==ref,"lost reply")
         need(owner(control)==account+" · 25 TEST" and control.locator("button").nth(6).is_enabled()
              and field(control,0).input_value()==secret and not field(control,4).input_value(),"control mismatch")
         need(owner(other)==alternate and other.locator("button").nth(3).is_enabled(),"unrelated wallet reset")
         print("PASS control retained H6 balance, code and draft after actual H7 settlement and HTTP 503")
         suspended.evaluate("()=>dispatchEvent(new Event('focus'))")
         for tab in (english,peer,suspended):
-            tab.wait_for_function("id=>document.querySelectorAll('input')[4].value===id",arg=ref)
+            tab.wait_for_function("id=>document.querySelectorAll('input')[4].value===id",arg=ref,polling=150)
             disarmed(tab)
             need(field(tab,4).evaluate("f=>f.readOnly"),"editable pending ID")
         need(record(peer,grantkey)=="hold" and record(peer,prefix+"1") is None,"reservation changed")
@@ -174,20 +198,43 @@ def exercise(p,home,assets,original,f,lab,channel,tls):
         need(field(page,4).input_value()==ref and page.locator("button").nth(5).is_disabled(),"returning ID")
         need(run(page,7)==paid["fr"] and record(page,grantkey)=="hold" and
              record(page,prefix+"0")==ref and record(page,prefix+"1") is None,"returning proof")
-        print("PASS full Chromium restart, previous payment still required explicit verification")
+        need(record(page,requestkey)==commitment and commitment in request_status(page),"returning request")
+        print("PASS full Chromium restart, grant matched and previous payment required explicit verification")
 
         # Simulate a peer exiting with no ID at the NEXT nonce. A prior
         # receipt is valid history but must not release an unknown hold.
         interrupted = app.new_page()
         visit(interrupted,"en")
         interrupted.evaluate("k=>localStorage.setItem(k,'hold')",prefix+"1")
-        page.wait_for_function("()=>document.querySelector('[role=status]').textContent.startsWith('La signature')")
+        page.wait_for_function("()=>document.querySelector('[role=status]').textContent.startsWith('La signature')",polling=150)
         disarmed(page)
         run(page,7)
         need(page.locator("button").nth(5).is_disabled() and record(page,prefix+"1")=="hold",
              "earlier payment released unknown hold")
         need(record(page,prefix+"0")==ref and not errors,"browser fault")
-        need(posts==["/operations/grant"] and len(server.audit)==1 and len(lost)==1,"unexpected HTTP request")
+        app.close()
+        app = None
+        # Only copy the dummy CA stores. No wallet, journal or browser state.
+        second = home/"other-profile"
+        for folder in (".pki/nssdb",".local/share/pki/nssdb"):
+            shutil.copytree(home/folder,second/folder)
+        app = context(second)
+        fresh, = app.pages
+        visit(fresh,"en")
+        need(run(fresh,0)==labels["en"]+"7","fresh H7")
+        need(record(fresh,requestkey) is None and record(fresh,grantkey) is None,"shared profile")
+        fresh.evaluate("k=>localStorage.setItem(k,'hold')",grantkey)
+        field(fresh,0).fill(secret)
+        run(fresh,3)
+        need(request_status(fresh).startswith("No saved request ID") and owner(fresh)==account+" · 14 TEST",
+             "legacy hold misattributed")
+        fresh.evaluate("([k,v])=>localStorage.setItem(k,v)",[requestkey,ref])
+        run(fresh,1)
+        need(request_status(fresh).startswith("Request records disagree") and
+             record(fresh,requestkey)==ref and fresh.locator("button").nth(4).is_disabled(),
+             "mismatched reference misattributed")
+        print("PASS second profile with legacy marker and substituted ID never claimed a match")
+        need(posts==['/operations/grant','/operations/pay'] and len(server.audit)==1 and len(lost)==2 and not errors,"unexpected HTTP request or script error")
         payload = channel.fetch()
         replay = f.port.Reader(f.port.decode_parts(payload),lab.reader_pins())
         need(len(replay.rows)==7 and replay.rows[6]["ids"]==[ref] and
