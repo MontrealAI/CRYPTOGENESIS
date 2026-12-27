@@ -174,7 +174,53 @@ jobs:
           if actual != env['RECIPE'] or platform.machine().lower() not in {'arm64': ['arm64'], 'x64': ['amd64','x86_64']}[env['TARGET']]:
               sys.exit('revision or architecture mismatch')
           package = pathlib.Path(env['RUNNER_TEMP']) / 'input' / env['DESKTOP']
-          subprocess.run([sys.executable, '-IB', env['KIT'] + '/accept.py', package], check=True)
+          from hashlib import sha256
+          from pathlib import Path
+          from tempfile import TemporaryDirectory
+          from zipfile import ZipFile
+          windows = sys.platform == "win32"
+          def require(ok):
+              if not ok:
+                  raise ValueError("TEST validation failed")
+
+          def run(*cmd, env=None, timeout=120):
+              return subprocess.run(cmd, check=True, capture_output=True, env=env, timeout=timeout,
+                                    stdin=subprocess.DEVNULL).stdout
+
+          def fetch(url, digest, target):
+              run('curl.exe' if windows else 'curl', '--disable', '--silent', '--fail', '--location',
+                  '--retry', '3', '--proto', '=https', '--proto-redir', '=https', '--output', target, url)
+              require(sha256(target.read_bytes()).hexdigest() == digest)
+
+          def providers(root):
+              if windows:
+                  # qualification/wallet_desktop.py and qualification/wallet_package.py at SOURCE
+                  crypto = root / 'libcrypto-3.dll'
+                  sodium = root / 'libsodium.dll'
+                  fetch('https://raw.githubusercontent.com/python/cpython-bin-deps/'
+                        'ef8a8d56d8eb5285bef39a1c6c9887f48b9b9d58/amd64/libcrypto-3.dll',
+                        '2e9c9fc7863e9eeb8bc5a75b6e149425fe89e55bd6215928daeedba495baa01a', crypto)
+                  fetch('https://download.libsodium.org/libsodium/releases/libsodium-1.0.22-msvc.zip',
+                        '3e03a726fac4bc09cb61d8f29d658ef7a5eca0811de59082130414f7ca2e4279', root / 'sodium.zip')
+                  with ZipFile(root / 'sodium.zip') as z:
+                      sodium.write_bytes(z.read('libsodium/x64/Release/v143/dynamic/libsodium.dll'))
+              else:
+                  # .github/actions/qualify-macos-wallet plus the desktop in-memory backend
+                  ssl = Path(run('brew', '--prefix', 'openssl@3').decode().strip())
+                  crypto = ssl / 'lib/libcrypto.3.dylib'
+                  sodium = Path(run('brew', '--prefix', 'libsodium').decode().strip()) / 'lib/libsodium.dylib'
+                  if not (crypto.is_file() and sodium.is_file() and
+                          b'SLH-DSA-SHA2-128f' in run(ssl / 'bin/openssl', 'list', '-signature-algorithms')):
+                      run('brew', 'install', 'openssl@3', 'libsodium', timeout=540)
+              return crypto.resolve(strict=True), sodium.resolve(strict=True)
+
+          # The native libraries stay on this disposable receiver.
+          with TemporaryDirectory() as scratch:
+              crypto, sodium = providers(Path(scratch).resolve())
+              clean = {k:v for k,v in env.items() if not k.upper().startswith(('CRYPTOGENESIS_', 'OMEGA_', 'PYTHON', 'PIP_'))}
+              clean['CRYPTOGENESIS_LIBCRYPTO' if windows else 'CRYPTOGENESIS_BUNDLED_LIBCRYPTO'] = str(crypto)
+              clean['CRYPTOGENESIS_LIBSODIUM'] = str(sodium)
+              subprocess.run([sys.executable, '-IB', env['KIT'] + '/accept.py', package], env=clean, check=True)
 
   custody:
     needs: build
@@ -208,7 +254,7 @@ jobs:
           test "$(git -c safe.directory="$GITHUB_WORKSPACE" rev-parse HEAD)" = "$RECIPE"
           useradd --create-home observer
           home=/home/observer
-          for file in "$LAB/"*.py "$KIT/RC7.sha256" "$KIT/accept.py" qualification/test_fleet/recovery/custody.py; do
+          for file in "$LAB/"*.py "$KIT/RC7.sha256" "$KIT/accept.py" "$KIT/check_start.py" qualification/test_fleet/recovery/custody.py; do
             install -D -m 0444 "$file" "$home/$file"
           done
           install -m 0444 "$RUNNER_TEMP/kit/$DESKTOP" "$home"
@@ -238,6 +284,8 @@ jobs:
           python3 -IB -m venv --system-site-packages lab
           lab/bin/python -Im pip install --isolated --no-index --no-compile --no-deps ./*.whl
           lab/bin/python -IB "$LAB/check.py"
+          lab/bin/python -IB "$LAB/check_rotation.py"
+          lab/bin/python -IB "$LAB/check_cold.py"
           SH
 
   provenance:
@@ -263,7 +311,7 @@ jobs:
         run: |
           set -eu
           cd "$RUNNER_TEMP/receive"
-          echo "6a4bdcd8137a0bf893374693502e116213a89614d26351ba8bec9ec125511e34  $DESKTOP" | sha256sum --check -
+          echo "4c6b32d0b9af1c77908b4de2d8eaae454982a656cf7575cf29d89b8a160461a5  $DESKTOP" | sha256sum --check -
       - id: receipt
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8
         with:

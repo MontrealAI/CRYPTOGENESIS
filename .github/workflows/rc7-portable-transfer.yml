@@ -41,6 +41,12 @@ jobs:
           ref: ${{ env.BASE }}
           persist-credentials: false
           path: software
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          ref: 57ef7dcf8a779d6851f2b760218e1e651e31b299
+          persist-credentials: false
+          path: prior
+          sparse-checkout: research/genesis_test/rc7_portable
       - name: Reproduce the frozen base wheel without relying on an expiring artifact
         run: |
           set -eu
@@ -62,7 +68,7 @@ jobs:
           test "$(git -c safe.directory="$PWD/recipe" -C recipe rev-parse HEAD)" = "$SOURCE"
           printf '%s  %s\n' "$HASH" "delivery/$WHEEL" | sha256sum -c -
           root="$PWD/recipe/research/genesis_test/rc7_portable"
-          python -Bu "$root/check_build.py" "delivery/$WHEEL" "$RUNNER_TEMP/output" 7fb23e6214c843f09ccff00ab867ec090da06764ac3d20e859ca00535c03f29f
+          python -Bu "$root/check_build.py" "delivery/$WHEEL" "$RUNNER_TEMP/output" 4e3e90e0ceaebfeae309c1e29a61603ecf5055c5332f7b3dcc6fa7482eb1efff
           python -m venv "$RUNNER_TEMP/installed"
           py="$RUNNER_TEMP/installed/bin/python"
           "$py" -Im pip install --no-index --no-deps --no-compile "delivery/$WHEEL" "$RUNNER_TEMP"/output/*.whl
@@ -75,6 +81,18 @@ jobs:
           sha256sum *.whl README.md SOURCE > SHA256SUMS
           cp "$GITHUB_WORKSPACE/delivery/$WHEEL" .
           sha256sum "$WHEEL" >> SHA256SUMS
+      - name: Produce legacy exports locally and require both loss and stale recovery holds
+        run: |
+          set -eu
+          umask 077
+          ulimit -c 0
+          unset PYTHONPATH
+          test "$(git -c safe.directory="$PWD/prior" -C prior rev-parse HEAD)" = "57ef7dcf8a779d6851f2b760218e1e651e31b299"
+          python -Bu prior/research/genesis_test/rc7_portable/check_build.py "delivery/$WHEEL" "$RUNNER_TEMP/legacy" 6744ca4a7a78b88413a71b2298884004cc8f5012916c2ca4d2d1d507afe014f3
+          python -m venv "$RUNNER_TEMP/old"
+          "$RUNNER_TEMP/old/bin/python" -Im pip install --no-index --no-deps --no-compile "delivery/$WHEEL" "$RUNNER_TEMP"/legacy/*.whl
+          cd "$RUNNER_TEMP/probes"
+          "$RUNNER_TEMP/installed/bin/python" -Bu check_prior.py "$RUNNER_TEMP/old/bin/sovereign-rc7-recovery"
       - name: Recover stopped native wallets, sender and sponsor reservations
         run: |
           set -eu
@@ -84,6 +102,9 @@ jobs:
           cd "$RUNNER_TEMP/probes"
           py="$RUNNER_TEMP/installed/bin/python"
           "$py" -IBu check_limits.py
+          "$py" -Bu check_resume.py
+          "$py" -Bu check_removal.py
+          "$py" -Bu check_continuity.py
           "$py" -Bu check_console.py
           "$py" -Bu check_portable.py
       - name: Restart and restore in both language directions

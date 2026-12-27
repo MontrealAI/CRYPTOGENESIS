@@ -50,12 +50,30 @@ def exercise(archive, work):
     invoke(kit / "nested", success=False)
     check(not (kit / "relative").exists() and not (kit / "nested").exists())
     check(b"Installation termin" in invoke("--fr", dest))
+    if sys.platform == "linux":
+        # Verify a separate launch after all installation processes exited.
+        env = dict(PATH=os.defpath, HOME=str(work), OMEGA_HOME=str(dest / "sample"), LANG="C.UTF-8")
+        restarted = subprocess.check_output(["/bin/bash", dest / "node/node", "verify"],
+                                             cwd=work, env=env, timeout=180)
+        proof = json.loads(restarted.partition(b"ARCHIVED TEST / ")[2].partition(b"\n")[2])
+        check(proof["height"] == 6 and proof["archive"] is True and proof["signing"] is False
+              and sum(proof["balances"].values()) == 10000)
+        subprocess.run([dest / "wallet/bin/sovereign-wallet", "--help"], env=env, cwd=work,
+                       check=True, timeout=30, stdout=subprocess.DEVNULL)
     raw = (dest / "installation.json").read_bytes()
     result = json.loads(raw)
     check(result["live"] is False and result["authority"] == "NONE")
     check(result["wallet"]["held"] == 5 and result["wallet"]["cold_restart"])
     check(result["wallet"]["verified_members"] == 995 and not (dest / "INCOMPLETE").exists())
     check(result.get("archived_height") == (6 if sys.platform == "linux" else None))
+    # Verify the installed providers and a real restart on a temporary profile.
+    python = dest / ("wallet/Scripts/python.exe" if os.name == "nt" else "wallet/bin/python")
+    output = subprocess.check_output([python, "-IB", HERE / "check_start.py", "--fr"],
+                                     cwd=work, timeout=180)
+    check(output.decode("utf-8").strip() ==
+          "TEST réussi · 3 algorithmes, 2 démarrages et 8 lectures locales. Aucun paiement.")
+    sys.stdout.buffer.write(output)
+    sys.stdout.buffer.flush()
     invoke(dest, success=False)
     check((dest / "installation.json").read_bytes() == raw)
     print(json.dumps(dict(archive=digest, refusals=4, languages=["en", "fr"], installation=result),
