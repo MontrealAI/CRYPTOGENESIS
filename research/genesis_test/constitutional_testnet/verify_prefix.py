@@ -1,10 +1,10 @@
 """Verify three historical transfer prefixes with the installed TEST reader.
 
-In a private Linux/POSIX TEST venv, use the reviewed RC5 wheel, the unmodified
+In a private Linux/POSIX TEST venv, use the reviewed RC6 wheel, the unmodified
 Evidence directory and an absent output path on a local filesystem:
-    python -IB verify_prefix.py EVIDENCE RC5_WHEEL NEW_PRIVATE_DIRECTORY
+    python -IB verify_prefix.py EVIDENCE RC6_WHEEL NEW_PRIVATE_DIRECTORY
 
-Contrôle hors ligne de trois instantanés TEST avec le lecteur RC5 installé.
+Contrôle hors ligne de trois instantanés TEST avec le lecteur RC6 installé.
 Fournir le dossier Evidence, le paquet vérifié et un nouveau dossier privé.
 This fixture uses block certificates only. It neither signs nor resubmits.
 """
@@ -19,7 +19,7 @@ import sys
 from time import monotonic
 from zipfile import ZipFile
 
-WHEEL = "dc740950a2ef6c606044b13aeca1a5591d414716cc8de8f9b132ce61b30eb825"
+WHEEL = "400476863de579289ec2d144306b1373fdd73160da2d3a0a7d504b277501ed38"
 # SHA-256 of the externally retained fixture.json and audit-H.json pairs.
 PINS = {
     64: ("6b1199082fcee04206de9ebb78faa454d956a81a762ed0cc95b80405583073df",
@@ -44,9 +44,9 @@ def digest(path):
 
 def installed(wheel):
     require(sys.flags.isolated and sys.prefix != sys.base_prefix, "run with -I inside a TEST venv")
-    require(digest(wheel) == WHEEL, "RC5 wheel differs")
+    require(digest(wheel) == WHEEL, "RC6 wheel differs")
     dist = distribution("cryptogenesis-omega-constitutional-test")
-    require(dist.version == "8.8.8rc5", "wrong TEST version")
+    require(dist.version == "8.8.8rc6", "wrong TEST version")
     count = 0
     with ZipFile(wheel) as archive:
         for name in archive.namelist():

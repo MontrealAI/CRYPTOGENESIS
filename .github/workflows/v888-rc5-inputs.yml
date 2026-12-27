@@ -1,22 +1,26 @@
-name: TEST RC5 clean installation on a second runner
+name: TEST RC6 clean installation on a second runner
 on:
   pull_request:
     branches: [main]
     paths:
       - .github/workflows/v888-rc5-inputs.yml
+      - research/genesis_test/rc5_outbox_review/**
+      - qualification/test_fleet/**
       - research/genesis_test/constitutional_testnet/**
   push:
     branches: [main]
     paths:
       - .github/workflows/v888-rc5-inputs.yml
+      - research/genesis_test/rc5_outbox_review/**
+      - qualification/test_fleet/**
       - research/genesis_test/constitutional_testnet/build_installed.py
 
 permissions:
   contents: read
 env:
   SOURCE: ${{ github.event.pull_request.head.sha || github.sha }}
-  WHEEL: cryptogenesis_omega_constitutional_test-8.8.8rc5-py3-none-any.whl
-  SHA256: dc740950a2ef6c606044b13aeca1a5591d414716cc8de8f9b132ce61b30eb825
+  WHEEL: cryptogenesis_omega_constitutional_test-8.8.8rc6-py3-none-any.whl
+  SHA256: 400476863de579289ec2d144306b1373fdd73160da2d3a0a7d504b277501ed38
   Q: research/genesis_test/constitutional_testnet
 
 jobs:
@@ -47,7 +51,7 @@ jobs:
           umask 077
           test "$(git rev-parse HEAD)" = "$SOURCE"
           python -m pip install --disable-pip-version-check --force-reinstall --require-hashes --only-binary=:all: -r "$Q/requirements-build.txt"
-          out="$RUNNER_TEMP/rc5"
+          out="$RUNNER_TEMP/rc6"
           mkdir -m 700 "$out"
           python -B "$Q/build_installed.py" "$RUNNER_TEMP/build" > "$out/build.json"
           mv "$RUNNER_TEMP/build/$WHEEL" "$out/"
@@ -64,8 +68,8 @@ jobs:
       - id: upload
         uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
         with:
-          name: constitutional-TEST-rc5-candidate-${{ env.SOURCE }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/rc5/
+          name: constitutional-TEST-rc6-candidate-${{ env.SOURCE }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/rc6/
           if-no-files-found: error
           compression-level: 0
           retention-days: 14
@@ -129,7 +133,7 @@ jobs:
           assert (row['commit'], row['tree']) == (os.environ['SOURCE'], sys.argv[1])
           assert (row['file'], row['sha256']) == (os.environ['WHEEL'], os.environ['SHA256'])
           assert (row['authority'], row['profile']) == ('NONE', 'constitutional-TEST-only')
-          assert pathlib.Path(row['file']).stat().st_size == row['bytes'] == 3319694
+          assert pathlib.Path(row['file']).stat().st_size == row['bytes'] == 3323613
           PY
           )
           python -m pip install --disable-pip-version-check --force-reinstall --require-hashes --only-binary=:all: -r "$root/requirements-build.txt"

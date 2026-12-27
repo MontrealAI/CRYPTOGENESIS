@@ -47,6 +47,26 @@ class StellarExplorerTests(unittest.TestCase):
                           'e05659c9eb12283feaf7d7e07f50d73a1016c581c62ecf67898114329e0d864c"', card)
             self.assertIn(f'href="continuity/{home}"', page)
 
+    def test_distinct_inactive_testnet_status_and_language_routes(self):
+        for home, alternate, lang, notice, warning, archive in [
+                ('index.html', 'fr.html', 'fr', 'Public participation on hold',
+                 'Do not submit again.', 'Archived TEST room'),
+                ('fr.html', 'index.html', 'en', 'Participation publique suspendue',
+                 'Ne répétez pas la demande.', 'Salle TEST archivée')]:
+            page = self.files[home].decode()
+            self.assertIn(f'href="#test-room">{archive}</a>', page)
+            for anchor in ('light-testnet', 'constitutional-testnet'):
+                self.assertEqual(page.count(f'id="{anchor}"'), 1)
+                self.assertIn(f'href="#{anchor}"', page)
+                card = page.split(f'id="{anchor}"', 1)[1].split('</section>', 1)[0]
+                self.assertIn(f'href="{alternate}#{anchor}" lang="{lang}" hreflang="{lang}"', card)
+                self.assertIn('Community TEST 00001', card)
+                if anchor == 'light-testnet':
+                    for value in ('LIGHT TESTNET', notice, warning):
+                        self.assertIn(value, card)
+                for value in ('sovereign-room.', 'wallet.html', '<script', '<form', 'button primary', 'edition-entry'):
+                    self.assertNotIn(value, card)
+
     def test_constitutional_testnet_branding_is_separate_and_not_live(self):
         for home, status, label in [
                 ('index.html', 'Qualification in progress · Not live', 'Follow qualification'),

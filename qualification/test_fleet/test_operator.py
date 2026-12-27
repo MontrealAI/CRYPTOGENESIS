@@ -2,6 +2,18 @@ import unittest, tempfile, json, time, os
 from pathlib import Path
 import operator_service as op
 
+def contender(path, pin, barrier, done, results):
+    from unittest.mock import patch
+    with patch.object(op.time, 'time', return_value=op.STOP-300):
+        service=op.Supervisor(op.LIGHT,path,path,pin)
+        try:
+            barrier.wait(timeout=20)
+            service.tick()
+            results.put((service.status(), service.child is not None))
+            done.wait(timeout=20)
+        finally:
+            service.terminate()
+
 class Test(unittest.TestCase):
     def setUp(self):
         tmp=tempfile.TemporaryDirectory()
@@ -57,6 +69,75 @@ class Test(unittest.TestCase):
         t=self.service()
         t.tick()
         self.assertEqual(t.status(),'PROCESS_RUNNING')
+    def test_single_resume_across_processes(self):
+        from multiprocessing import get_context
+        ctx=get_context('spawn')
+        supervisor=self.service()
+        supervisor.intent.write_text(supervisor.expected)
+        barrier, done, results=ctx.Barrier(8), ctx.Event(), ctx.Queue()
+        workers=[ctx.Process(target=contender,args=(self.p,supervisor.expected,barrier,done,results))
+                 for _ in range(8)]
+        try:
+            for worker in workers: worker.start()
+            states=[results.get(timeout=30) for _ in workers]
+            self.assertCountEqual(states,[('PROCESS_RUNNING',True)]+[('BUSY',False)]*7)
+            with self.assertRaises(ValueError): supervisor.command('recover')
+            self.assertEqual(supervisor.intent.read_text(),supervisor.expected)
+        finally:
+            done.set()
+            for worker in workers:
+                if worker.pid is not None:
+                    worker.join(timeout=10)
+                    if worker.is_alive():
+                        worker.terminate()
+                        worker.join()
+            results.close()
+        self.assertTrue(all(w.exitcode==0 for w in workers))
+        supervisor.tick()
+        self.assertEqual(supervisor.status(),'PROCESS_RUNNING')
+    def test_child_keeps_lock_after_parent_descriptor_loss(self):
+        owner, peer=self.service(),self.service()
+        owner.command('launch')
+        owner.release_owner()  # Same descriptor loss as parent exit. Keep the test child reapable.
+        self.assertIsNone(owner.child.poll())
+        peer.tick()
+        self.assertEqual(peer.status(),'BUSY')
+        self.assertIsNone(peer.child)
+        owner.terminate()
+        peer.tick()
+        self.assertEqual(peer.status(),'PROCESS_RUNNING')
+    def test_other_supervisor_stop_and_hold(self):
+        owner, peer=self.service(),self.service()
+        owner.command('launch')
+        peer.command('stop')
+        self.assertEqual(peer.status(),'LOCKED')
+        self.assertTrue(owner.stop_requested())
+        self.assertEqual(owner.intent.read_text(),owner.expected)
+        owner.tick()
+        self.assertIsNone(owner.child)
+        self.assertTrue((self.p/'STOP').exists())
+        for supervisor in (owner,peer,self.service()):
+            for command in ('launch','recover'):
+                with self.assertRaises(ValueError): supervisor.command(command)
+    def test_stop_never_rearms_a_hold(self):
+        owner=self.service()
+        owner.intent.write_bytes(b'HOLD')
+        owner.command('stop')
+        self.assertEqual(owner.intent.read_bytes(),b'HOLD')
+        self.assertTrue(owner.stop_requested())
+        for command in ('launch','recover'):
+            with self.assertRaises(ValueError): self.service().command(command)
+    def test_state_directory_change_does_not_write_into_replacement(self):
+        owner=self.service()
+        owner.command('launch')
+        other=self.p/'other'
+        other.mkdir()
+        owner.state=other
+        owner.intent=other/'intent'
+        owner.intent.write_bytes(b'STOP')
+        owner.tick()
+        self.assertIsNone(owner.child)
+        self.assertEqual(owner.intent.read_bytes(),b'STOP')
     def test_hold(self):
         self.runner.write_text('#!/bin/sh\nexit 78\n')
         s=self.service()

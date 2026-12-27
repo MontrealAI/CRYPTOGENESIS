@@ -1,3 +1,6 @@
+**Historical RC5 / Historique RC5** · Use the [frozen RC5 checkout](https://github.com/MontrealAI/CRYPTOGENESIS/tree/3ec4044619b87d95d52961aec5dfd2be337aa08d) for these pins.
+For the guarded wallet use [RC6](INSTALLED.md). Pour le portefeuille protégé, consultez la procédure RC6.
+
 # SOVEREIGN Ω · 8.8.8rc5 · LIGHT + Constitutional TEST
 
 **Inactive review / Examen hors ligne**  

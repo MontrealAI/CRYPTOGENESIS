@@ -31,9 +31,9 @@ class BuildPermissions(unittest.TestCase):
                         data = wheel.read_bytes()
                         self.assertEqual(info["sha256"], sha256(data).hexdigest())
                         self.assertEqual(info["sha256"], {
-                            "test": "dc740950a2ef6c606044b13aeca1a5591d414716cc8de8f9b132ce61b30eb825",
-                            "ordinary": "49f8c11dc5ce2145796345a30a4255fe9993ecdd5ea26374f9b1b375c4708ef0",
-                        }[profile], "package inputs changed since the RC5 integration build")
+                            "test": "400476863de579289ec2d144306b1373fdd73160da2d3a0a7d504b277501ed38",
+                            "ordinary": "c12f9d9e36958f299f84a3dac3fdf9df2c48340dfd63d8576d86cfd1de173d02",
+                        }[profile], "package inputs changed since the RC6 integration build")
                         with ZipFile(wheel) as package:
                             for name, digest in pins.items():
                                 if name.endswith(".py"):
@@ -43,6 +43,15 @@ class BuildPermissions(unittest.TestCase):
                     self.assertEqual(results[0][0], results[1][0])
                     self.assertTrue(results[0][1] == results[1][1], profile)
                     print(json.dumps(results[0][0], sort_keys=True))
+                    if profile == "test":
+                        # Import the installed application, never a checkout or a test adapter.
+                        env = Path(tmp)/"isolated"
+                        subprocess.run([sys.executable, "-I", "-m", "venv", "--without-pip", env], check=True)
+                        python = env/"bin/python"
+                        subprocess.run([sys.executable, "-I", "-m", "pip", "--python", python,
+                                        "install", "--no-index", "--no-deps", "--no-compile", wheel], check=True)
+                        suite = builder.parent.parent/"rc5_outbox_review/test_guard.py"
+                        subprocess.run([python, "-IB", suite, "-v"], cwd=tmp, check=True)
 
 
 if __name__ == "__main__":

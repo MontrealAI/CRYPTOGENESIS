@@ -1,0 +1,128 @@
+--- a/cryptogenesis/wallet_app.py
++++ b/cryptogenesis/wallet_app.py
+@@ -3,5 +3,4 @@
+ from argparse import ArgumentParser
+ from base64 import b64decode
+-from contextlib import nullcontext
+ from hmac import compare_digest
+ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+@@ -25,4 +24,5 @@
+ from .submission import transaction_id
+ from .wallet_local import LocalWalletState
++from .wallet_outbox import GuardedOutbox
+ from .wallet_network import WalletNetwork
+ from .wallet_storage import AlreadyLocked as WalletAlreadyOpen, private_directory, private_lock
+@@ -154,5 +154,5 @@
+
+
+-class WalletApplication:
++class WalletApplication(GuardedOutbox):
+     def __init__(self, history, vault, gateway=None, *, network=None, proposal_inbox=None, agent_store=None, device=None,
+                  desktop_release=None, updates=None):
+@@ -237,5 +237,5 @@
+             tracked = self.local.accounts(network["chain_id"])
+             result["accounts"] = [{"name": name, "watch_only": vault is None} for name, vault in tracked.items()]
+-            result["pending"] = self.local.pending(network["chain_id"])
++            result["pending"] = self._outbox_ids(network["chain_id"])
+         if ledger is None:
+             return result
+@@ -856,32 +856,15 @@
+         return {"id": result["id"], "envelope": canonical(result["envelope"]).decode("ascii")}
+
+-    def submit(self, data):
+-        _object(data, {"envelope"}, "wallet publication")
+-        if self.gateway is None:
++    def _publish_new(self, ledger, envelope):
++        gateway = self.gateway
++        if gateway is None:
+             raise ValueError("set the wallet's authorized transaction gateway")
+-        envelope = loads(data["envelope"])
+-        ledger = self.history.ledger()
+-        identity = transaction_id(envelope)
+-        if identity in self.local.pending(ledger.chain_id) and self.history.receipt(identity) is not None:
+-            return {"id": identity, "delivery": "verified"}
+         preview_at_head(ledger, [envelope])
+-        self.local.stage(ledger.chain_id, envelope)
++        identity = self.local.stage(ledger.chain_id, envelope)
+         try:
+-            report = self.gateway.submit(envelope)
++            report = gateway.submit(envelope)
+         except (ValueError, OSError):
+             return {"id": identity, "delivery": "unknown"}
+         return {"id": identity, "delivery": "reported", "gateway_report": report["state"]}
+-
+-    def retry(self, data):
+-        _object(data, {"id"}, "retained transaction retry")
+-        ledger = self.history.ledger()
+-        envelope = self.local.pending(ledger.chain_id, data["id"])
+-        return self.submit({"envelope": canonical(envelope).decode("ascii")})
+-
+-    def forget(self, data):
+-        _object(data, {"id"}, "local outbox removal")
+-        ledger = self.history.ledger()
+-        self.local.discard(ledger.chain_id, data["id"])
+-        return {"id": data["id"]}
+
+     def verify(self, data):
+@@ -1040,5 +1023,5 @@
+     parser.add_argument("--agent-store", type=Path, help="optional private journal for reviewed signed mandates")
+     parser.add_argument("--ledger-hid-path", help="exact local Ledger HID path approved by the wallet operator")
+-    parser.add_argument("--data-dir", type=Path, default=default_storage())
++    parser.add_argument("--data-dir", type=Path, required=True, help="private TEST directory, keep the same path for recovery")
+     parser.add_argument("--launch", action="store_true", help="open the local wallet window in your browser")
+     parser.add_argument("--port", type=int, default=0)
+@@ -1091,5 +1074,5 @@
+                                         agent_store=args.agent_store, device=device, desktop_release=desktop_release,
+                                         updates=updates)
+-        guard = desktop_instance(vault.root) if network is not None else nullcontext()
++        guard = desktop_instance(vault.root)
+         marker = application.local.root / "launch-session.json"
+         try:
+--- a/cryptogenesis/wallet_web/wallet.js
++++ b/cryptogenesis/wallet_web/wallet.js
+@@ -176,5 +176,5 @@
+   accountHistory:"Activité du compte",historyGuide:"Seules les transactions vérifiées sur cet appareil apparaissent ici.",
+   olderActivity:"Afficher les opérations précédentes",outbox:"Transactions signées en attente",
+-  outboxGuide:"Si la connexion est interrompue, renvoyez exactement la transaction conservée.",
++  outboxGuide:"Vérifiez le reçu au moyen de l’identifiant conservé. Ne renvoyez pas le paiement.",
+   openAccount:"Ouvrir un compte",openAccountGuide:"Choisissez un identifiant et une phrase secrète. Partagez ensuite la fiche avec un compte actif qui pourra parrainer l’inscription.",
+   createAccount:"Créer le compte et la fiche de réception",networkStatus:"État du réseau",networkType:"Type de réseau",
+@@ -189,7 +189,7 @@
+   received:"Reçu",sent:"Envoyé",noActivity:"Aucune opération vérifiée pour ce compte dans l’historique conservé.",
+   retainedFrom:"Historique vérifié à partir du bloc",completeHistory:"Historique vérifié depuis le premier bloc",
+-  syncArchive:"Vérifier les blocs précédents",archiveChecked:"Historique vérifié mis à jour.",retry:"Renvoyer",forget:"Retirer du suivi",
+-  confirmForget:"Retirer cette copie locale ? Une transaction déjà envoyée peut toujours être certifiée.",
+-  unknownDelivery:"Réponse du relais inconnue. La transaction exacte est conservée pour un nouvel envoi.",
++  syncArchive:"Vérifier les blocs précédents",archiveChecked:"Historique vérifié mis à jour.",retry:"Vérifier le reçu",forget:"Retirer du suivi",
++  confirmForget:"Retirer cette copie locale après vérification du reçu certifié ?",
++  unknownDelivery:"Réponse du relais inconnue. Conservez l’identifiant et vérifiez le reçu sans renvoyer le paiement.",
+   copiedAddress:"Adresse copiée.",badQr:"Choisissez une image lisible d’un code QR d’adresse SOVEREIGN.",
+   importTransfer:"Importer une proposition de transfert",handoffFile:"Proposition de transfert (.json)",
+@@ -225,7 +225,7 @@
+   received:"Received",sent:"Sent",noActivity:"No certified activity for this account in retained history.",
+   retainedFrom:"History verified from block",completeHistory:"History verified from the first block",
+-  archiveChecked:"Verified history updated.",retry:"Retry",forget:"Remove from outbox",
+-  confirmForget:"Remove this local copy? A transaction already sent can still be certified.",
+-  unknownDelivery:"Gateway response unknown. The exact signed transaction is retained for retry.",
++  archiveChecked:"Verified history updated.",retry:"Check receipt",forget:"Remove from outbox",
++  confirmForget:"Remove this local copy after verifying its certified receipt?",
++  unknownDelivery:"Gateway response unknown. Keep the ID and check the receipt without sending again.",
+   copiedAddress:"Address copied.",badQr:"Choose a readable image of a SOVEREIGN address QR.",
+   newKeys:"New key fingerprint",chainCommitment:"Signed network",verifyId:"Verify",
+@@ -399,4 +399,7 @@
+     if (action === "overview" && retryIfCurrent && !retryIfCurrent()) return undefined;
+     throw new Error(translate(action === "overview" ? "overviewBusy" : action === "address" ? "addressBusy" : "verifyBusy"));
++  }
++  if (!response.ok && data.error?.startsWith("Check the retained payment")) {
++    throw new Error(language === "fr" ? "Paiement en attente. Vérifiez le reçu sans renvoyer le paiement." : "Payment on hold. Check the receipt without sending again.");
+   }
+   if (!response.ok) throw new Error(language === "fr" ? translate("failure") : data.error);
+--- a/cryptogenesis/wallet_web/index.html
++++ b/cryptogenesis/wallet_web/index.html
+@@ -423,5 +423,5 @@
+         <article class="card form-card secondary" id="outbox" hidden>
+           <h2 data-t="outbox">Signed outbox</h2>
+-          <p data-t="outboxGuide">When a connection drops, retry the retained transaction exactly as signed.</p>
++          <p data-t="outboxGuide">Check the receipt using the retained ID. Do not send the payment again.</p>
+           <ul class="activity-list" id="outbox-list"></ul>
+         </article>
