@@ -1,0 +1,46 @@
+name: RC7 · Supplemental restored wallet and recovery checks
+on:
+  push:
+    branches: ['test/rc7-wallet-restore-629ff7ea3f0a']
+    paths: ['.github/workflows/rc7-wallet-restore.yml']
+permissions:
+  contents: read
+jobs:
+  native-reference:
+    if: github.repository == 'MontrealAI/CRYPTOGENESIS' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    container: python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
+    timeout-minutes: 15
+    env:
+      EXPECTED_HEAD: '629ff7ea3f0a60fb6fbcefb4d3803de4ae0be136'
+    steps:
+      - run: apt-get update && apt-get install -y --no-install-recommends openssl libsodium23 git curl
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ env.EXPECTED_HEAD }}
+          persist-credentials: false
+      - name: Qualify exact native wallet source
+        run: |
+          set -eu
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          mkdir -p restored-wallet-evidence
+          git rev-parse HEAD > restored-wallet-evidence/source.txt
+          openssl version > restored-wallet-evidence/openssl.txt
+          python -m pip install -r sovereign_compute/requirements.txt
+          SOV_KEY_TEST_LIBCRYPTO="$(ldd "$(command -v openssl)" | awk '$1 == "libcrypto.so.3" && $2 == "=>" {print $3}')"
+          test -f "$SOV_KEY_TEST_LIBCRYPTO"
+          export SOV_KEY_TEST_LIBCRYPTO
+          export SOV_KEY_PAYMENT_RECEIPT="$GITHUB_WORKSPACE/restored-wallet-evidence/receipt.json"
+          python -m unittest -v tests.test_sovereign_key_payment_integration.CombinedWalletQualification.test_words_restore_registered_payment_identity_after_governed_recovery tests.test_sovereign_key_recovery.NativeRecoveryQualification.test_public_keys_match_independent_nist_acvp_cases tests.test_sovereign_key_recovery.NativeRecoveryQualification.test_two_native_families_and_legacy_vault tests.test_wallet_runtime_fetch.RuntimeInputs.test_retry_transient_status_without_appending_error_body > restored-wallet-evidence/tests.txt 2>&1 || { cat restored-wallet-evidence/tests.txt; exit 1; }
+          cat restored-wallet-evidence/tests.txt
+          test -s "$SOV_KEY_PAYMENT_RECEIPT"
+          grep -q "^Ran 4 tests in " restored-wallet-evidence/tests.txt
+          grep -qx OK restored-wallet-evidence/tests.txt
+          if grep -q 'skipped=' restored-wallet-evidence/tests.txt; then exit 1; fi
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        if: always()
+        with:
+          name: sovereign-supplemental-restored-wallet
+          path: restored-wallet-evidence/
+          if-no-files-found: error
