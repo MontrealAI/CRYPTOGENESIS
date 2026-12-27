@@ -11,13 +11,20 @@ import sys
 
 from playwright.sync_api import sync_playwright
 
-SOURCE, INPUT, SITE = [Path(x).resolve(strict=True) for x in sys.argv[1:]]
+BACKUP = sys.argv[-1:] == ["--backup"]
+SOURCE, INPUT, SITE = [Path(x).resolve(strict=True) for x in (sys.argv[1:-1] if BACKUP else sys.argv[1:])]
 sys.path.insert(0,str(SOURCE/"light_replay_display"))
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from receipt_recovery import build
 import browser_restart_lab as b
 
 PIN = "577594b871e18d67d7ac1231576a5564079c04d255d1afe93a118d4a1ba0164e"
+if BACKUP:
+    sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"rc7_browser"))
+    import check_backup
+    from build import build as build_wallet
+    PIN = check_backup.PIN
+
 FOUND = {"en":"Verified through block ","fr":"Historique vérifié jusqu’au bloc "}
 PAID = {"en":"Verified on this device at block 7","fr":"Paiement vérifié sur cet appareil au bloc 7"}
 CANDIDATES = (1,3,5,7)
@@ -58,7 +65,7 @@ def trial(p,home,assets,ledger,lab,channel):
     tls = b.tls(home)
     late = LateReply(channel.api)
     servers = [b.serve(assets,tls,SimpleNamespace(api=late,publisher=channel.publisher),None)]
-    servers.extend(b.serve(assets,tls,channel,None) for _ in range(4))
+    servers.extend(b.serve(assets,tls,channel,None) for _ in range(5 if BACKUP else 4))
     origins = ["https://127.0.0.1:"+str(s.server_port) for s in servers]
     errors,posts,responses,senders,readers = [],[],[],[],[]
     post_paths = ["/operations/grant","/operations/pay"]
@@ -85,7 +92,8 @@ def trial(p,home,assets,ledger,lab,channel):
         need(response.ok and response.security_details()["issuer"]=="Ephemeral TEST CA" and
              page.evaluate("isSecureContext"),"trusted loopback TLS")
         page.locator("button").first.wait_for(timeout=15000)
-        need(act(page,0)==FOUND[lang]+str(height),"discover height")
+        status = finished(page) if BACKUP and not variant else act(page,0)
+        need(status==FOUND[lang]+str(height),"discover height")
 
     def field(page,i):
         return page.locator("input").nth(i)
@@ -177,6 +185,8 @@ def trial(p,home,assets,ledger,lab,channel):
         act(first,3)
         account = owner(first).split(" · ")[0]
         need(account.startswith("wallet-"),"missing wallet")
+        if BACKUP:
+            archive = check_backup.snapshot(first,secret,finished)
         grantkey = "test-grant-v1:"+lab.chain+":"+account
         requestkey = "test-grant-request-v1:"+lab.chain+":"+account
         prefix = "sovereign-test-outgoing-v1:"+lab.chain+":"+account+":"
@@ -273,6 +283,12 @@ def trial(p,home,assets,ledger,lab,channel):
         need(not errors and len(posts)==2 and responses==[503,503] and
              all(not s.audit for s in servers[1:]),"fresh return traffic")
         print("PASS two fresh EN/FR stores, two parent controls, two recovered IDs and proofs, two holds retained")
+        if BACKUP:
+            recovered = context.new_page()
+            visit(recovered,5,"fr",7)
+            check_backup.recover(recovered,archive,account,ref,balance,secret,finished)
+            need(not errors and len(posts)==2 and not servers[5].audit,"recovery traffic")
+            check_backup.engines(p,archive,secret,lab.chain)
         public = channel.fetch()
         replay = ledger.port.Reader(ledger.port.decode_parts(public),lab.reader_pins())
         proof = lab.payment(ref)
@@ -305,7 +321,7 @@ def trial(p,home,assets,ledger,lab,channel):
 def main(home):
     os.environ["FIXTURE_RUNTIME"]=str(SITE/"runtime")
     assets = b.files(INPUT,SITE)
-    digest = build(INPUT,home)
+    digest = (build_wallet if BACKUP else build)(INPUT,home)
     need(digest==PIN,"inactive renderer manifest changed")
     overlay = home/"overlay"
     spec = importlib.util.spec_from_file_location("rc5_renderer",overlay/"community_public_render.py")
@@ -313,7 +329,9 @@ def main(home):
     spec.loader.exec_module(render)
     assets["entrance.mjs"] = render.revise_entrance((overlay/"public"/"entrance.mjs").read_text()).encode()
     need(render.revise_reader((SITE/"verify.js").read_text()).encode()==assets["verify.js"],"reader changed")
-    prior = home/"display"/"overlay"
+    if BACKUP:
+        need(b.sha(assets["entrance.mjs"])==check_backup.ENTRY,"backup renderer changed")
+    prior = (home/"previous" if BACKUP else home)/"display"/"overlay"
     spec = importlib.util.spec_from_file_location("parent_renderer",prior/"community_public_render.py")
     parent = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(parent)
@@ -333,7 +351,7 @@ def main(home):
     channel.publish()
     for lang in ("en","fr"):
         assets[lang+".html"]=(f'<!doctype html><html lang="{lang}"><meta charset="utf-8">'
-                              '<main></main><script type="module" src="lab.mjs"></script></html>').encode()
+                              '<meta name="viewport" content="width=device-width, initial-scale=1"><main></main><script type="module" src="lab.mjs"></script></html>').encode()
         assets["parent-"+lang+".html"]=assets[lang+".html"].replace(b"lab.mjs",b"parent-lab.mjs")
     with sync_playwright() as p:
         trial(p,home,assets,f,lab,channel)
