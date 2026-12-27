@@ -1,0 +1,41 @@
+name: RC7 offline Linux guest replacement
+on:
+  push:
+    branches: [test/rc7-guest-recovery-7ae27e5]
+    paths:
+      - .github/workflows/rc7-linux-guest-replacement.yml
+      - research/genesis_test/rc7_guests/**
+permissions:
+  contents: read
+  actions: read
+jobs:
+  boot:
+    if: github.repository == 'MontrealAI/CRYPTOGENESIS' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            qualification/test_fleet/recovery
+            research/genesis_test/rc7_custody
+            research/genesis_test/rc7_guests
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52126514207
+          artifact-ids: 17983210636
+          merge-multiple: true
+          path: ${{ runner.temp }}/kit
+      - name: Check frozen inputs and assemble a throwaway boot image
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          cd research/genesis_test/rc7_guests
+          bash build.sh "$RUNNER_TEMP/kit/SOVEREIGN-TEST-RC7.zip"
+      - name: Start isolated kernels and audit the one surviving journal
+        run: |
+          set -euo pipefail
+          cd research/genesis_test/rc7_guests
+          bash run.sh
