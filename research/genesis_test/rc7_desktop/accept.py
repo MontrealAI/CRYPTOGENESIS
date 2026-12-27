@@ -66,6 +66,9 @@ def exercise(archive, work):
     check(result["wallet"]["held"] == 5 and result["wallet"]["cold_restart"])
     check(result["wallet"]["verified_members"] == 995 and not (dest / "INCOMPLETE").exists())
     check(result.get("archived_height") == (6 if sys.platform == "linux" else None))
+    # Verify the installed providers and a real restart on a temporary profile.
+    python = dest / ("wallet/Scripts/python.exe" if os.name == "nt" else "wallet/bin/python")
+    subprocess.run([python, "-IB", HERE / "check_start.py", "--fr"], check=True, cwd=work, timeout=180)
     invoke(dest, success=False)
     check((dest / "installation.json").read_bytes() == raw)
     print(json.dumps(dict(archive=digest, refusals=4, languages=["en", "fr"], installation=result),

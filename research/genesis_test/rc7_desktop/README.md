@@ -11,6 +11,12 @@ Linux installs both programs. Windows and macOS install the TEST wallet only.
 Each installation checks a cold start with a local test double. It never
 starts a public service or imports an existing wallet.
 
+[Start and reopen the installed wallet / Ouvrir et rouvrir le portefeuille](REOPEN.md)
+
+Before first use, run the separate [startup check](check_start.py) with the installed wallet interpreter. It requires the native libraries described in the guide. A successful installation alone cannot establish that those libraries are ready.
+
+Avant la première utilisation, lancez le contrôle avec le Python du portefeuille installé. Les bibliothèques natives indiquées dans le guide sont nécessaires au démarrage.
+
 ## Verify before extracting
 
 Select the successful protected main run at the **independently approved recipe

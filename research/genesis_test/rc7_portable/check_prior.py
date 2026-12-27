@@ -83,7 +83,7 @@ def trial(root, stack, previous, sponsored):
 
 
 if __name__ == "__main__":
-    if not __debug__ or version("sovereign-rc7-recovery-test") != "8.8.8rc7.post2":
+    if not __debug__ or version("sovereign-rc7-recovery-test") != "8.8.8rc7.post3":
         raise RuntimeError("Use indexed RC7 TEST build with assertions enabled")
     prior = Path(sys.argv[1]).resolve(strict=True)
     if prior == PROGRAM.resolve() or prior.name != "sovereign-rc7-recovery":

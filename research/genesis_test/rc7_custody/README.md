@@ -95,3 +95,11 @@ La reprise après la perte d’un dossier ne démontre ni une garde indépendant
 ni le remplacement physique de l’hôte. Ne copiez jamais le quorum des votants
 et n’importez aucun secret réel. Conservez la demande LIGHT d’origine sans
 la relancer. Aucune autorisation de déploiement.
+
+## Loss of the supervisor / Perte du superviseur
+
+Run `python3 -IB research/genesis_test/rc7_custody/check_cold.py` in the same installed TEST environment. The enroller exits first. A disposable test harness retains only four random unlock inputs and checks the outcomes. It starts a new supervisor and three new voter processes at each boot. Each voter reads its own encrypted fixture. No prior head, checkpoint or worker name is passed back to the supervisor. All four processes are killed between boots.
+
+The first history requires recovery from the voters after taking each worker offline, one scheduled renewal, refusal of the retired worker, and STOP after a second loss. The second loses the supervisor after the first witness approval. A claim must survive and keep all replacements on hold. Seven supervisor starts and 21 voter starts share one Linux host, one administrator and one external fixture harness. There is no host independence, live signing or payment. These synthetic unlock inputs are never written into worker directories.
+
+Exécutez la commande ci-dessus dans le même environnement TEST. Après chaque arrêt forcé, trois nouveaux votants et un nouveau superviseur doivent retrouver leur état sans recevoir le dernier bloc du banc d’essai. Le premier scénario vérifie le remplacement, le renouvellement et l’arrêt durable. Le second interrompt le superviseur après la première approbation et exige le maintien du blocage. Les quatre moyens de déverrouillage fictifs restent en mémoire dans le banc d’essai. Les sept démarrages du superviseur et les 21 démarrages des votants partagent une seule machine et une seule administration. Aucun paiement réel.

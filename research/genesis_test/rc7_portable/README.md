@@ -17,8 +17,8 @@ umask 077
 unset PYTHONPATH
 base=cryptogenesis_omega_constitutional_test-8.8.8rc7-py3-none-any.whl
 printf '%s  %s\n' 7e0c2d9f436876d6e5035138d6d1923edeaf324caf235c09a81cf601cca0643b "$base" | sha256sum -c -
-extra=sovereign_rc7_recovery_test-8.8.8rc7.post2-py3-none-any.whl
-printf '%s  %s\n' 3351fb79d3bf6394041fe039a71daf44fb12751fe4efd3f305983d4179d554a5 "$extra" | sha256sum -c -
+extra=sovereign_rc7_recovery_test-8.8.8rc7.post3-py3-none-any.whl
+printf '%s  %s\n' ec53eea0cf4985ad00caec80e00f2a3f479ee2c9c8ba659a966461a7d47e6a1c "$extra" | sha256sum -c -
 sha256sum -c SHA256SUMS
 python3.12 -m venv trial
 trial/bin/python -Im pip install --no-index --no-deps --no-compile "$base" "$extra"
@@ -48,3 +48,13 @@ After an import, the directory marker records a digest for each network’s rest
 **FR** · Cette version accepte les anciennes exportations portables chiffrées. Elle refuse les anciens dossiers du complément qui ne contiennent pas de liste indépendante des fichiers attendus. Conservez l’installation et les sauvegardes d’origine. Importez une exportation complète et vérifiée dans un nouveau dossier. En cas de doute, vérifiez les identifiants des paiements d’origine avant tout envoi.
 
 Après une importation, le marqueur du dossier conserve une empreinte des réservations restaurées pour chaque réseau. Si un fichier disparaît, si la copie est périmée ou si une mise à jour est interrompue, conservez tous les fichiers. Les envois restent bloqués pour ce réseau. Ne supprimez et ne modifiez jamais le marqueur pour lever un blocage. Ce contrôle local ne détecte pas le retour à une ancienne copie du dossier complet et ne récupère pas les paiements natifs omis.
+
+## After an interruption / Après une interruption
+
+**Restore** — If the app closed while importing, open the same private directory and sync the same network. Select the **same encrypted export** and the **same destination name** in Vault. Restore it once. A newer export, a different name or an incomplete set cannot finish that interrupted step. Compare the pending IDs with your original records before doing anything else. Restoring a backup never sends a payment.
+
+**Verified removal** — If the app closed while removing a verified local copy, sync history. The wallet can finish that earlier request only if the prior file is intact and the same receipt is locally verified again. It must retain every other reservation. If any warning remains, stop, preserve the directory and recover from independent records. Do not edit the files or resend a transaction.
+
+**Restauration** — En cas d’interruption, rouvrez le même dossier privé et synchronisez le même réseau. Dans Coffre, choisissez le **même fichier chiffré** et le **même nom de destination**. Relancez uniquement la restauration. Une nouvelle exportation, un autre nom ou un dossier incomplet ne permettent pas de terminer cette étape. Comparez les identifiants en attente aux données d’origine. La restauration n’envoie aucun paiement.
+
+**Retrait d’une copie vérifiée** — En cas d’interruption, synchronisez l’historique. Le portefeuille peut terminer le retrait déjà demandé si le fichier antérieur est intact et que le même reçu est de nouveau vérifié localement. Les autres réservations restent en place. Si un avertissement persiste, arrêtez et conservez le dossier pour le rapprochement. Ne modifiez aucun fichier et ne renvoyez aucune opération.

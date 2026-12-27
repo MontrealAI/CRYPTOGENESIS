@@ -17,6 +17,7 @@ from cryptogenesis.submission import transaction_id
 
 SCHEMA = "sovereign.rc5.test.wallet-with-reservations.v1"
 STATE = "restored-reservations.json"
+PENDING = "reservation-transition.json"
 MARKER = "rc7-recovery-test.json"
 PROFILE = "rc7-loopback-recovery-v3"
 
@@ -212,18 +213,75 @@ class PortableWallet(WalletApplication):
     def records(self, chain):
         return union(inventory(self.local, chain), self._imported(chain))
 
-    def _persist(self, head, rows):
+    def _resume(self, chain, *, restore=None, forget=None):
+        """Finish a committed metadata transition. Never dispatch a payment."""
+        folder = _network_directory(self.local, chain)
+        if folder is None or not os.path.lexists(folder / PENDING):
+            return False
+        expected = _index(self.vault.root.parent)["reservations"].get(chain)
+        current = prior = None
+        if os.path.lexists(folder / STATE):
+            prior = _private_json(folder / STATE)
+            current = sha256(canonical(prior)).hexdigest()
+        if current == expected:
+            return False
+        pending = _private_json(folder / PENDING)
+        _object(pending, {"operation", "before", "state"}, "interrupted TEST transition")
+        state, operation = pending["state"], pending["operation"]
+        if restore is not None:
+            # Only the exact encrypted export and same vault name can finish
+            # an interrupted import. Sync must never import a vault.
+            require(operation == {"restore": restore})
+        elif type(operation) is not dict or "forget" not in operation:
+            return False
+        require(pending["before"] == current and sha256(canonical(state)).hexdigest() == expected)
+        intended = self._validate(chain, state)
+        if restore is None:
+            # This removal was already requested and committed to the index
+            # before interruption. Require the complete prior file, a fresh
+            # local receipt, and exactly one deletion with no other changes.
+            _object(operation, {"forget"}, "verified local removal")
+            identity = operation["forget"]
+            require(prior is not None and type(identity) is str and (forget is None or forget == identity))
+            before = self._validate(chain, prior)
+            require(identity in before and self.history.ledger().chain_id == chain)
+            require(self._receipt(chain, identity) is not None)
+            del before[identity]
+            require(before == intended)
+        wallet.write_json(folder / STATE, state, replace=True)
+        require(self._imported(chain) == intended)
+        (folder / PENDING).unlink()
+        sync_directory(folder)
+        return True
+
+    def sync(self, data):
+        result = super().sync(data)
+        with self._outbox_lock():
+            chain = self.network.describe()["chain_id"]
+            if chain:
+                self._resume(chain)
+        return result
+
+    def _persist(self, head, rows, *, operation=None):
         directory = _network_directory(self.local, head.chain_id, create=True)
         sync_directory(self.local.root)
         state = self._state(head, rows)
         root = self.vault.root.parent
         marker = _index(root)
+        journal = directory / PENDING
+        if operation is not None:
+            # No vault, private keys, passphrase, signed envelope or backup bytes.
+            before = marker["reservations"].get(head.chain_id)
+            wallet.write_json(journal, dict(operation=operation, before=before, state=state), replace=True)
         marker["reservations"][head.chain_id] = sha256(canonical(state)).hexdigest()
         # Sync the requirement first. A crash before the second replace leaves
         # a conservative hold. Never recreate a missing sidecar from a subset.
         wallet.write_json(root / MARKER, marker, replace=True)
         wallet.write_json(directory / STATE, state, replace=True)
         require(self._imported(head.chain_id) == rows)
+        if operation is not None:
+            journal.unlink()
+            sync_directory(directory)
 
     def backup(self, data):
         with self._outbox_lock():
@@ -275,12 +333,14 @@ class PortableWallet(WalletApplication):
             present = existing.exists() or existing.is_symlink()
             if present:
                 require(self.vault.extract(name) == packet["vault"])
+            operation = sha256(canonical([name, loads(data["backup"])])).hexdigest()
+            self._resume(head.chain_id, restore=operation)
             local = inventory(self.local, head.chain_id)
             merged = union(union(local, self._imported(head.chain_id)), rows)
             stored = {i: record for i, record in merged.items() if i not in local}
             # Always persist and reread all reservations before exposing the
             # encrypted vault. A crash in between leaves a conservative hold.
-            self._persist(head, stored)
+            self._persist(head, stored, operation={"restore": operation})
             if not present:
                 self.vault.restore(name, packet["vault"], password)
             return {"name": name, "saved_payments": len(rows)}
@@ -291,13 +351,15 @@ class PortableWallet(WalletApplication):
         with self._outbox_lock():
             head = self.history.ledger()
             require(data["chain_id"] == head.chain_id and type(data["id"]) is str)
+            if self._resume(head.chain_id, forget=data["id"]):
+                return {"id": data["id"]}
             row = self.records(head.chain_id).get(data["id"])
             require(row is not None and row.location in ("pending", "imported"))
             require(self._receipt(head.chain_id, row.identity) is not None)
             if row.location == "imported":
                 stored = self._imported(head.chain_id)
                 del stored[row.identity]
-                self._persist(head, stored)
+                self._persist(head, stored, operation={"forget": row.identity})
             else:
                 self.local.discard(head.chain_id, row.identity)
             return {"id": row.identity}

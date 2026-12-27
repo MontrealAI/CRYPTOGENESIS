@@ -17,7 +17,7 @@ from zipfile import ZipFile, ZipInfo
 HERE = Path(__file__).resolve().parent
 PIN = "7e0c2d9f436876d6e5035138d6d1923edeaf324caf235c09a81cf601cca0643b"
 PACKAGE = "sovereign_rc7_recovery_test"
-VERSION = "8.8.8rc7.post2"
+VERSION = "8.8.8rc7.post3"
 INFO = f"{PACKAGE}-{VERSION}.dist-info"
 FILENAME = f"{PACKAGE}-{VERSION}-py3-none-any.whl"
 
