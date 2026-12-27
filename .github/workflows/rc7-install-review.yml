@@ -1,0 +1,68 @@
+name: TEST · guided RC7 installation and governed Compute
+on:
+  push:
+    branches: [review/rc7-cold-custody-f7e6fb61]
+    paths:
+      - .github/workflows/rc7-install-review.yml
+      - research/genesis_test/rc7_install_review/**
+permissions:
+  actions: read
+  contents: read
+jobs:
+  guided:
+    if: github.repository == 'MontrealAI/CRYPTOGENESIS' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 14
+    container: python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+    steps:
+      - run: apt-get update && apt-get install -y --no-install-recommends git openssl libsodium23 passwd util-linux
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          persist-credentials: false
+          sparse-checkout: research/genesis_test/rc7_install_review
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          run-id: 52175638403
+          github-token: ${{ github.token }}
+          name: native-validator-unsigned-TEST
+          path: input
+      - name: Check the guided entry and repeat the four-domain evolution on new identities
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          ulimit -c 0
+          test "$(cat input/RECIPE)" = f7e6fb61636d066853a63b5ef92a6be8f757563b
+          app=SOVEREIGN-Validator-8.8.8rc7-Linux-TEST.pyz
+          echo "ce1970edc9618ae22be20550aa9330ca0ea140fc41078d6160bc9e77fe3a99a0  input/$app" | sha256sum -c -
+          useradd -m omegalab
+          home=/home/omegalab
+          base=research/genesis_test/rc7_install_review
+          mkdir -p "$home/guide/evidence/hosted"
+          cp "$base/START.py" "input/$app" "$home/guide/"
+          cp -r input/public "$home/guide/evidence/hosted/"
+          cp "$base/evidence/compute/succession.py" "$home/"
+          echo 'wasmtime==51.0.0 --hash=sha256:cb4a48bae3de3c0ca99a67e05debbe4bfe48bea7f25ac71ee42fb3fd681ef93c' > requirements.txt
+          python3 -Im pip download --only-binary=:all: --no-deps --require-hashes -r requirements.txt -d "$home"
+          cp requirements.txt "$home"
+          cd "$home/guide"
+          python3 -ISB - <<'PY'
+          from pathlib import Path
+          from hashlib import sha256
+          paths=sorted((p for p in Path('.').rglob('*') if p.is_file()),key=str)
+          Path('SHA256SUMS').write_text(''.join(sha256(p.read_bytes()).hexdigest()+'  '+str(p)+'\n' for p in paths))
+          PY
+          cd "$home"
+          chown -R omegalab:omegalab "$home"
+          local_test() {
+            runuser -u omegalab -- env -i HOME="$home" PATH=/usr/local/bin:/usr/bin:/bin LANG=C.UTF-8 "$@"
+          }
+          local_test python3.12 -ISB guide/START.py rehearse
+          local_test python3.12 -IB -m venv "$home/runtime"
+          local_test "$home/runtime/bin/python" -Im pip --disable-pip-version-check install --no-deps --no-index --find-links . --require-hashes -r requirements.txt
+          exercise() {
+            local_test "$home/runtime/bin/python" -IB succession.py "$home/omega-rc7-validator/runtime" "$@"
+          }
+          exercise issue "$home/compute-public" > external.json
+          chmod 0444 external.json
+          exercise verify "$home/compute-public" external.json "$(sha256sum external.json |cut -c1-64)"
