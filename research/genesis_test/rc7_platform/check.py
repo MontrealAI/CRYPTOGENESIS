@@ -89,6 +89,18 @@ def exercise(root, first):
         if first:
             check(app.routes["submit"](request(body)) == {"id": identity, "delivery": "unknown"}, "lost reply")
         else:
+            import os
+            from cryptogenesis.wallet_storage import regular_fd
+            pending = app.local._network(chain) / "pending"
+            def describe(s):
+                return {k: getattr(s, "st_" + k) for k in ("dev","ino","mode","uid","nlink","size","ctime_ns","mtime_ns","birthtime_ns","file_attributes")}
+            for p in pending.iterdir():
+                with os.fdopen(regular_fd(p, private=True), "rb") as f:
+                    print("lstat", describe(p.lstat()), flush=True)
+                    print("fstat", describe(os.fstat(f.fileno())), flush=True)
+                    print("repeat lstat", describe(p.lstat()), flush=True)
+                    print("repeat fstat", describe(os.fstat(f.fileno())), flush=True)
+                print("closed",describe(p.lstat()),flush=True)
             check(app.inspect_original(identity).location == "pending", "cold recovery")
             rival = dict(body, payload=dict(to="recipient", amount=8))
             sponsor = dict(rival, actor="sponsor", nonce=3)
