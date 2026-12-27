@@ -1,0 +1,86 @@
+# Two copies of the TEST guard / Deux copies du contrôle de garde
+
+**Offline experiment.** RC7's original local lock still protects one directory.
+This separate exercise gives two complete copies of the encrypted worker
+volume different local locks. A trusted custodian must also obtain the
+same decision from two of three persistent voters outside both copies.
+No switch enables this path for operational signers. Never give this code
+a real key, journal, wallet, provider account or network identity.
+
+## What changes
+
+* Each voter serializes its own private pipe requests and syncs its own
+  authenticated record before replying. A replacement must identify the
+  exact previous pointer and strictly advance the worker number. A renewal
+  must retain that worker and advance the encrypted state. Each operation
+  draws a new random claim. The two required voter sets always intersect.
+  A shared voter cannot consume the same head for two different claims.
+* A quorum claim precedes the first witness approval. The trusted signer
+  rechecks the claim, local guard, expiry and STOP between approvals and
+  before publishing. The test witnesses sign only RC7's fixed synthetic
+  checkpoint. A lost reply cannot clear a claim. An interrupted signing
+  majority remains held even when all processes restart.
+* A returning voter verifies two distinct dual-family signatures over the
+  identical history, scope and encrypted snapshot. Its old pointer must be
+  in the certified prefix. An old or same-position certificate cannot
+  undo a claim. The monotonic history records pointer hashes. This is
+  bounded by the existing codec and disposable operating window.
+* STOP persists separately and takes precedence over recovery. Report
+  success only after at least two voters have synced it. A single reachable
+  voter cannot confirm STOP. Keep the external shutdown control in place.
+  An operation already in a cryptographic primitive cannot be interrupted.
+  A broken private pipe is retired. Its partial reply never counts.
+
+## Reproduce
+
+Use the [paired workflow](../../../.github/workflows/test-rc7-pair.yml) or a
+clean Linux x86-64 account with CPython 3.12, OpenSSL 3.5, libsodium,
+cryptography 50.0.0 and the verified RC7 TEST wheel installed in a dedicated
+environment. Keep the workflow's paths for the reviewed custody module and
+these files. From the checkout root run the following command.
+
+```sh
+CRYPTOGENESIS_BUNDLED_LIBCRYPTO=/usr/lib/x86_64-linux-gnu/libcrypto.so.3 \
+  python3 -IB research/genesis_test/rc7_custody/check.py
+```
+
+The nine checks cover two intersecting partitions, real witness approvals,
+restart of all voters, loss of the winning directory, replacement through
+the other majority, two timed renewals, concurrent recoveries, lost replies,
+a SIGKILL after the first approval, STOP after one approval, a silent voter,
+an unavailable majority, stale recovery, certificate substitution, different
+identities, corrupt data and the clock boundary. The unresolved reservation
+is synthetic. There is no dispatch function.
+
+## Trust boundary
+
+One account provisions temporary voter identities, AES wrapping material and
+the trusted signer processes. The wrapping key stays outside the cloned files.
+The custodian processes receive it from the test supervisor. The voters use
+separate processes and directories on **one host**, with dedicated private
+pipes. Only the trusted signer can submit transitions. The exercise assumes
+correct, non-duplicated voters, trustworthy clocks, durable local writes and
+cooperating signer code. It does not fence a copied voter majority, a process
+with raw keys that ignores the protocol, or old operational credentials.
+No boot service, physical host migration, independently administered vault,
+validator finality, network partition in the field or public uptime is claimed.
+Use the existing [field criteria](../../../qualification/v888_evidence/FIELD.md).
+The original LIGHT request stays on hold with the sole controller.
+
+## Français
+
+Deux copies complètes du dossier de travail chiffré ont chacune leur verrou.
+Pour agir, le processus de garde doit aussi obtenir le même accord de deux
+des trois votants externes. Chaque votant conserve sa décision avant de
+répondre. Le remplaçant doit désigner le prédécesseur exact. Le votant de
+retour vérifie deux signatures distinctes, chacune issue des deux familles,
+ainsi que l’historique. Une réservation interrompue reste bloquée. Deux
+confirmations durables sont nécessaires pour constater l’arrêt.
+
+Exécutez la commande ci-dessus sur un hôte Linux jetable avec la distribution
+TEST vérifiée. Les neuf contrôles utilisent des processus séparés sur la même
+machine, sous un seul compte. La clé de chiffrement reste hors des copies.
+La reprise après la perte d’un dossier ne démontre ni une garde indépendante
+ni le remplacement physique de l’hôte. Ne copiez jamais le quorum des votants
+et n’importez aucun secret réel. Conservez la demande LIGHT d’origine sans
+la relancer. Aucune autorisation de déploiement.
