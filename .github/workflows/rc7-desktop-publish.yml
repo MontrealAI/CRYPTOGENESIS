@@ -1,0 +1,161 @@
+name: RC7 · Verify and publish desktop and recovery kit · Offline TEST
+on:
+  push:
+    branches: ['test/rc7-desktop-publish-4a00e385']
+    paths: ['.github/workflows/rc7-desktop-publish.yml']
+permissions: {}
+concurrency: sovereign-offline-rc7-final-desktop
+env:
+  SRC: '4a00e385e5cbab752546a9a5a5f81bd63c74bdc5'
+  TREE: '6fa445755df45888d0cad20d2e85bb20954f0b5c'
+  CORE: '629ff7ea3f0a60fb6fbcefb4d3803de4ae0be136'
+  KIT: 'SOVEREIGN-TEST-RC7.zip'
+  MORE: 'SOVEREIGN-TEST-RC7-Recovery-post4.zip'
+  HASH: '4c6b32d0b9af1c77908b4de2d8eaae454982a656cf7575cf29d89b8a160461a5'
+  EXTRA: '4e3e90e0ceaebfeae309c1e29a61603ecf5055c5332f7b3dcc6fa7482eb1efff'
+jobs:
+  publish:
+    if: >-
+      github.repository == 'MontrealAI/CRYPTOGENESIS' &&
+      github.ref == 'refs/heads/test/rc7-desktop-publish-4a00e385' &&
+      github.event.repository.private == false &&
+      github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      actions: read
+      attestations: read
+      pull-requests: read
+    steps:
+      - name: Verify both protected builds and the detached GitHub attestation
+        shell: python
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          from hashlib import sha256
+          from io import BytesIO
+          from pathlib import Path
+          from zipfile import ZipFile
+          import json,os,subprocess
+          env=os.environ
+          def gh(path):
+              return subprocess.check_output(['gh','api','repos/MontrealAI/CRYPTOGENESIS/'+path])
+          def read(runid,filename,artifact,checksum):
+              run=json.loads(gh('actions/runs/'+str(runid)))
+              assert run['head_sha']==env['SRC'] and run['head_branch']=='main' and run['event']=='push'
+              assert run['path']=='.github/workflows/'+filename and run['conclusion']=='success'
+              route='actions/artifacts/'+str(artifact)
+              meta=json.loads(gh(route))
+              assert meta['workflow_run']['head_sha']==env['SRC'] and meta['workflow_run']['id']==runid
+              assert not meta['expired'] and meta['digest']=='sha256:'+checksum
+              raw=gh(route+'/zip')
+              assert sha256(raw).hexdigest()==checksum
+              return raw
+          root=Path(env['RUNNER_TEMP'])/'kit'
+          root.mkdir(mode=0o700)
+          kit,more=env['KIT'],env['MORE']
+          sig=kit+'.sigstore.json'
+          for n,artifact,digest in [(kit,17992969903,'e34d205af73ac433417f0262c9130ca2dbe011c6043290fec295d1804a4066c3'),(sig,17993414760,'d8bce6503cb5d250b60e84ba9faa1c3b4e9e51820e9df8a9ba06bbf434d49b39')]:
+              with ZipFile(BytesIO(read(52155305160,'test-rc7-pair.yml',artifact,digest))) as z:
+                  assert z.namelist()==[n]
+                  (root/n).write_bytes(z.read(n))
+          assert sha256((root/kit).read_bytes()).hexdigest()==env['HASH']
+          with ZipFile(root/kit) as z:
+              assert z.testzip() is None
+              pair=z.read('SOVEREIGN-TEST-RC7/SOVEREIGN-TEST-RC7-Pair.zip')
+              assert sha256(pair).hexdigest()=='3cc5bd8cf766c579e244fdd6c60e4834eb8af89750e58a7c7e50a6a31517b875'
+          raw=read(52155304732,'rc7-portable-transfer.yml',17993244408,'91ef04e3020f60918592bcc128f189c5ec1099bbda5f4958f4d3fe379dc6d6a0')
+          with ZipFile(BytesIO(raw)) as z:
+              assert z.testzip() is None
+              expected={"sovereign_rc7_recovery_test-8.8.8rc7.post4-py3-none-any.whl":"4e3e90e0ceaebfeae309c1e29a61603ecf5055c5332f7b3dcc6fa7482eb1efff","README.md":"b036390b462a229360559f6d86236de99fbb69dbe75aebce9d72af7f573ac41b","SOURCE":"c4ea6d5b84ba06c9d7d0f949d8293fc08ea526541d08a48710454df71659b11d","cryptogenesis_omega_constitutional_test-8.8.8rc7-py3-none-any.whl":"7e0c2d9f436876d6e5035138d6d1923edeaf324caf235c09a81cf601cca0643b"}
+              assert sorted(z.namelist())==sorted(list(expected)+['SHA256SUMS'])
+              assert z.read('SOURCE').decode().strip()==env['SRC']
+              assert env['EXTRA'] in expected.values()
+              assert all(sha256(z.read(n)).hexdigest()==v for n,v in expected.items())
+          (root/more).write_bytes(raw)
+          (root/'SHA256SUMS').write_text(''.join(sha256((root/n).read_bytes()).hexdigest()+'  '+n+'\n' for n in (kit,sig,more)))
+          print('PASS protected sources and all package checksums')
+      - name: Verify provenance and compare draft and public HTTPS downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/kit"
+          tag=sovereign-omega-8.8.8rc7-offline-test-desktop
+          title='SOVEREIGN Ω NODE ∞ + WALLET ∞ · 8.8.8rc7 · Desktop and recovery · OFFLINE TEST'
+          api="repos/$GITHUB_REPOSITORY"
+          assets=("$KIT" "$KIT.sigstore.json" "$MORE" SHA256SUMS)
+          sha256sum -c SHA256SUMS
+          gh attestation verify "$KIT" --bundle "$KIT.sigstore.json" -R "$GITHUB_REPOSITORY" --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/test-rc7-pair.yml" --deny-self-hosted-runners --source-ref refs/heads/main --source-digest "$SRC"
+          echo 'PASS GitHub provenance for the exact protected desktop build'
+          verify_main() {
+            gh api "$api/compare/$SRC...main" --jq .status | grep -Ex '(identical|ahead)' >/dev/null
+            gh api "$api/commits/$SRC" | jq -e --arg tree "$TREE" --arg sha "$SRC" '
+              .sha==$sha and .commit.verification.verified and .commit.tree.sha==$tree' >/dev/null
+            gh api "$api/pulls/394" | jq -e --arg sha "$SRC" '
+              .merged and .base.ref=="main" and .merge_commit_sha==$sha and .head.sha=="439b38d86f5eec664204923c44079e2583c6891e"' >/dev/null
+            gh api "$api/actions/runs?event=push&branch=main&head_sha=$SRC&per_page=100" |
+              jq -e --arg sha "$SRC" --argjson expected '[52155304682,52155304684,52155304715,52155304717,52155304720,52155304728,52155304732,52155304782,52155304795,52155304796,52155304818,52155304824,52155304839,52155304846,52155304870,52155305028,52155305029,52155305057,52155305083,52155305087,52155305112,52155305121,52155305132,52155305136,52155305144,52155305160,52155305175,52155305200]' '
+                .total_count==($expected|length) and
+                ([.workflow_runs[].id]|sort)==$expected and
+                all(.workflow_runs[]; .head_sha==$sha and .event=="push" and .head_branch=="main" and .status=="completed" and .conclusion=="success")' >/dev/null
+            gh api "$api/git/matching-refs/tags/$tag" | jq -e 'length==0' >/dev/null
+          }
+          verify_main
+          gh api --paginate "$api/releases?per_page=100" |
+            jq -se --arg tag "$tag" 'all(.[][]; .tag_name!=$tag)' >/dev/null
+          cat > "$RUNNER_TEMP/notes.md" <<NOTES
+          **Offline TEST only · Essai hors ligne seulement**
+
+          Download **$KIT** and its detached GitHub provenance file. [Verify before extraction](https://github.com/$GITHUB_REPOSITORY/tree/$SRC/research/genesis_test/rc7_desktop) with RECIPE set to $SRC. This is the actual desktop ZIP. Skip the Actions transport step. [Install EN / FR](https://github.com/$GITHUB_REPOSITORY/blob/$SRC/research/genesis_test/rc7_desktop/START.md) · [Reopen EN / FR](https://github.com/$GITHUB_REPOSITORY/blob/$SRC/research/genesis_test/rc7_desktop/REOPEN.md). Use a new private folder. Keep Python and the required native libraries installed.
+
+          Linux x86-64 installs the archived NODE observer and TEST wallet. Windows x64 and both Mac architectures install the wallet only. The six-block example is separate from LIGHT. No live profile or financial authority. Do not retry any outstanding request.
+
+          **$MORE** is an optional, separate [Linux loopback recovery companion](https://github.com/$GITHUB_REPOSITORY/blob/$SRC/research/genesis_test/rc7_portable/README.md). Preserve old folders and complete exports. Use disposable wallets only. GitHub build provenance covers the desktop ZIP only. No Founder signature, operator authority, public network opening or SOV activation.
+
+          Téléchargez **$KIT** et sa preuve de compilation GitHub. Vérifiez-les avant extraction. Le ZIP est prêt à extraire. Choisissez un dossier privé neuf. Linux x86-64 installe le nœud d’archives et le portefeuille. Windows x64 et les deux architectures Mac installent le portefeuille seulement. Le complément Linux facultatif est réservé aux essais locaux avec des portefeuilles jetables. Seul le ZIP de bureau bénéficie de la preuve GitHub. Conservez tous les dossiers d’origine. Aucun accès aux réseaux en exploitation. Ne renvoyez aucune demande en attente.
+
+          [Software](https://github.com/$GITHUB_REPOSITORY/tree/$CORE) · [Protected source](https://github.com/$GITHUB_REPOSITORY/commit/$SRC/checks) · [Desktop](https://github.com/$GITHUB_REPOSITORY/actions/runs/52155305160) · [Recovery](https://github.com/$GITHUB_REPOSITORY/actions/runs/52155304732) · [Readback](https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)
+
+          **SHA-256**
+          ~~~
+          $(cat SHA256SUMS)
+          ~~~
+          NOTES
+          id=$(gh api -X POST "$api/releases" -f tag_name="$tag" -f target_commitish="$SRC" -f name="$title" -F draft=true -F prerelease=true -f make_latest=false -F body=@"$RUNNER_TEMP/notes.md" --jq .id)
+          [[ "$id" =~ ^[1-9][0-9]*$ ]]
+          echo "New offline TEST draft $id" >> "$GITHUB_STEP_SUMMARY"
+          draft() {
+            gh api "$api/releases/$id" | jq -e --arg tag "$tag" --arg sha "$SRC" --arg title "$title" '
+              .tag_name==$tag and .target_commitish==$sha and .name==$title and .author.login=="github-actions[bot]" and .prerelease and .draft' >/dev/null
+          }
+          draft
+          for n in "${assets[@]}"; do
+            gh api -X POST "https://uploads.github.com/$api/releases/$id/assets?name=$n" -H 'Content-Type: application/octet-stream' --input "$n" --jq .name
+          done
+          mkdir "$RUNNER_TEMP/reread" "$RUNNER_TEMP/public"
+          gh api "$api/releases/$id/assets" > "$RUNNER_TEMP/assets.json"
+          test "$(jq length "$RUNNER_TEMP/assets.json")" = 4
+          for n in "${assets[@]}"; do
+            asset=$(jq -r --arg n "$n" '.[]|select(.name==$n and .state=="uploaded")|.id' "$RUNNER_TEMP/assets.json")
+            [[ "$asset" =~ ^[1-9][0-9]*$ ]]
+            gh api -H 'Accept: application/octet-stream' "$api/releases/assets/$asset" > "$RUNNER_TEMP/reread/$n"
+            cmp "$n" "$RUNNER_TEMP/reread/$n"
+          done
+          echo 'PASS draft download comparison'
+          verify_main
+          draft
+          gh api -X PATCH "$api/releases/$id" -F draft=false -F prerelease=true -f make_latest=false --jq .html_url
+          gh api "$api/releases/$id" | jq -e --arg t "$tag" '.tag_name==$t and .prerelease and (.draft|not) and (.assets|length)==4' >/dev/null
+          test "$(gh api "$api/git/ref/tags/$tag" --jq .object.sha)" = "$SRC"
+          for n in "${assets[@]}"; do
+            curl --proto '=https' --proto-redir '=https' -fsSL --retry 5 --retry-all-errors --max-time 180 \
+              "https://github.com/$GITHUB_REPOSITORY/releases/download/$tag/$n" -o "$RUNNER_TEMP/public/$n"
+            cmp "$n" "$RUNNER_TEMP/public/$n"
+          done
+          cd "$RUNNER_TEMP/public"
+          sha256sum -c SHA256SUMS
+          sha256sum "${assets[@]}"
+          echo 'PASS public HTTPS byte comparison for all four assets'
