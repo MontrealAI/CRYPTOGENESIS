@@ -1,7 +1,7 @@
 name: LIGHT TEST · bind restart journals to certified grants
 on:
   push:
-    branches: ['review/light-restart-grant-match-d7cd0bf']
+    branches: ['review/light-restart-grant-match-d7cd0bf', 'review/light-h5-quiescent-4a00e385']
     paths:
       - .github/workflows/light-grant-match.yml
       - research/genesis_test/light_grant_match/**
@@ -45,6 +45,8 @@ jobs:
         with:
           node-version: '24.24.0'
           package-manager-cache: false
+      - name: Refuse non-quiescent grant databases before opening either one
+        run: python -ISBu review/research/genesis_test/light_grant_match/test_readback.py
       - name: Authenticate public TEST source and both release archives
         env:
           GH_TOKEN: ${{ github.token }}
