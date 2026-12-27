@@ -8,7 +8,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent/"light_peer_receipts"))
 from build_peer import build as build_parent, names, need, read, sha
 
-PARENT = "4b541f211071ee6e8fb5e4e713fd54cc0e6cf3c0249b93387ee106ef5267cc60"
+PARENT = "032a9586415b35369c8a6e611d35246f08443d838303909c2aa3472102157619"
 
 
 def build(source, destination):

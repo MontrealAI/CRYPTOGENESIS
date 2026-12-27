@@ -174,7 +174,7 @@ def launch(overlay,root,mode,lab,req,count=1):
 def main(build,work):
     overlay = work/"overlay"
     pin = assemble(build,overlay)
-    need(pin=="d6bd028d1ccfecb9b37f2f4d06633f90b58cfca21e72c8c56895f9ecf5b5fed1")
+    need(pin=="5692cf2258d175649b248610e083e076b4ce279de32cbb5171a3a36860711607")
     need(pin==assemble(build,work/"repeat"))
     print("PASS identical inactive 37-file overlays",pin)
     m,cls,gate = setup(overlay)

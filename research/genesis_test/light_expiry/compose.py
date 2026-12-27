@@ -7,7 +7,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE.parent/"light_grant_match"))
 from assemble import assemble, need, names, read, sha
 
-PARENT = "d6bd028d1ccfecb9b37f2f4d06633f90b58cfca21e72c8c56895f9ecf5b5fed1"
+PARENT = "5692cf2258d175649b248610e083e076b4ce279de32cbb5171a3a36860711607"
 
 
 def build(parent,work):

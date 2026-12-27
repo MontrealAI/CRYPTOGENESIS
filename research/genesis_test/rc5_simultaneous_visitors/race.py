@@ -17,7 +17,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parent))
 from receipt_recovery import build
 import browser_restart_lab as b
 
-PIN = "6988a6efb2c1689a62e938b8d29248eb9447fe87590be4b91380975e5152096c"
+PIN = "577594b871e18d67d7ac1231576a5564079c04d255d1afe93a118d4a1ba0164e"
 FOUND = {"en":"Verified through block ","fr":"Historique vérifié jusqu’au bloc "}
 PAID = {"en":"Verified on this device at block 7","fr":"Paiement vérifié sur cet appareil au bloc 7"}
 CANDIDATES = (1,3,5,7)

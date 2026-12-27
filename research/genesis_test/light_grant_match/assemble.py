@@ -24,7 +24,8 @@ def assemble(build, dest):
         need(src.count(a)==1)
         src = src.replace(a,b)
     replace("class LocalOwner:", (HERE/"match.py").read_text()+"\n\nclass LocalOwner:")
-    replace("        self.admission = CommunityH5Admission(", """        frozen = deepcopy(evidence())
+    replace("        self.admission = CommunityH5Admission(", """        quiet_owner_databases(directory, first_window=head.height == 5)
+        frozen = deepcopy(evidence())
         def source():
             return frozen if frozen is not None else evidence()
         self.admission = CommunityH5Admission(""")
@@ -35,6 +36,7 @@ def assemble(build, dest):
         frozen = None
         window.guard()""")
     need(src.index("match_certified_journals(directory,scope") < src.index('check(claim("window"') < src.index("window.once(unlock)"))
+    need(src.index("quiet_owner_databases(directory, first_window=") < src.index("self.admission = CommunityH5Admission("))
     files[target] = src.encode()
     dest.mkdir(mode=0o700)
     for name,data in files.items():

@@ -5,7 +5,7 @@ import shutil
 
 from build_display import build as build_display, names, need, read, sha
 
-PARENT = "8ffbc06c55926a323ce24bb74bbd9e77bf3c8a1fcbbc10d0f0235cf420df31cd"
+PARENT = "20fa71cf25d21c1f6c947029b5da18d9e45c9dc226fa580b3eb5dd388fbd017b"
 
 # Lookup only. The existing receipt verifier still replays the selected ID.
 # This branch runs after identifying the wallet, projecting its certified

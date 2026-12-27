@@ -1,3 +1,27 @@
+def quiet_owner_databases(directory, *, first_window=False):
+    """Under the caller's exclusive lock, before any SQLite connection."""
+    import stat
+
+    check(directory.resolve(strict=True) == directory and directory.is_dir())
+    root = directory.stat()
+    check(root.st_uid == os.getuid() and not root.st_mode & 0o077)
+    # A read-only WAL connection can still write -shm and -wal files.
+    # Never open either database while an original may need recovery.
+    for name in ("public.sqlite", "public-00001.sqlite"):
+        path = directory / name
+        check(not any(os.path.lexists(directory / (name + suffix))
+                      for suffix in ("-wal", "-shm", "-journal")))
+        if not os.path.lexists(path):
+            check(first_window and not any(directory.glob("*.claim")))
+            continue
+        info = path.lstat()
+        check(stat.S_ISREG(info.st_mode) and info.st_uid == os.getuid()
+              and info.st_nlink == 1 and not info.st_mode & 0o077)
+        with path.open("rb") as stream:
+            header = stream.read(20)
+        check(header[:16] == b"SQLite format 3\x00" and header[18:20] == b"\x01\x01")
+
+
 def match_certified_journals(directory, scope, head, verified, certified_ids):
     """Called under the existing owner lock, before any window claim or unlock.
 
@@ -53,6 +77,7 @@ def match_certified_journals(directory, scope, head, verified, certified_ids):
         return (s.st_dev,s.st_ino,s.st_size,s.st_ctime_ns)
 
     def fingerprint():
+        quiet_owner_databases(directory)
         check({p.name for p in directory.glob("sponsor-*.claim")} == set(claims))
         return {name:owned(directory/name) for name in (*claims,"public.sqlite","public-00001.sqlite")}
 
@@ -83,3 +108,4 @@ def match_certified_journals(directory, scope, head, verified, certified_ids):
         check(all(type(row[3]) is int and row[3] > 0 for row in actual))
         check(all(a[3] < b[3] for a,b in zip(actual,actual[1:])))
         check(fingerprint() == before)
+    check(fingerprint() == before)

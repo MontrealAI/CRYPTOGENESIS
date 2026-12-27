@@ -2,7 +2,7 @@
 
 A visitor can recover one wallet in two browsers with separate storage. A storage notification in the first cannot update the second. In the second browser, the previous renderer could show a fresh block height alongside an old balance after a payment review failed. A registration that had already settled elsewhere could leave the request button enabled again after code entry. The transaction checks still rejected those actions.
 
-The [review builder](build_display.py) starts at the exact peer-receipts manifest `4b541f211071ee6e8fb5e4e713fd54cc0e6cf3c0249b93387ee106ef5267cc60`. Every accepted read updates the selected wallet from the same replay before displaying its block height. The wallet distinguishes account registration from local request attribution. When a stored draft no longer matches the account it clears the draft, asks the user to check receipts and requires the wallet to be reopened for a new review. It never advances a journal to match a different device. A payment that exceeds the new balance displays the 9 TEST fee.
+The [review builder](build_display.py) starts at the exact peer-receipts manifest `032a9586415b35369c8a6e611d35246f08443d838303909c2aa3472102157619`. Every accepted read updates the selected wallet from the same replay before displaying its block height. The wallet distinguishes account registration from local request attribution. When a stored draft no longer matches the account it clears the draft, asks the user to check receipts and requires the wallet to be reopened for a new review. It never advances a journal to match a different device. A payment that exceeds the new balance displays the 9 TEST fee.
 
 ## Reproduce
 
