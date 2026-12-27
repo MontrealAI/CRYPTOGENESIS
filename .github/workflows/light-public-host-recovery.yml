@@ -12,6 +12,7 @@ on:
       - research/genesis_test/light_public_recovery/**
       - research/genesis_test/browser_visitor_service/**
       - research/genesis_test/browser_visitor_field/**
+      - research/genesis_test/light_handoff/**
 permissions:
   contents: read
   attestations: read
@@ -33,6 +34,7 @@ jobs:
           sparse-checkout: |
             research/genesis_test/browser_visitor_service
             research/genesis_test/light_public_recovery
+            research/genesis_test/light_handoff
       - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
         with:
           ref: 2fff632ab8285651b07803c7ee37fee37e22c1f8
@@ -95,6 +97,8 @@ jobs:
           echo 'fbdfa97a29781e2c099a9127dfbea730852b1ba498b9f23fc4c5bfc58e706b1a  build/candidate.json' | sha256sum -c -
       - name: Prepare public proof records in temporary storage
         id: export
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           umask 077
@@ -106,6 +110,8 @@ jobs:
           test "$(node --version)" = v24.24.0
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends libsodium23
+          python -ISB "$GITHUB_WORKSPACE/review/research/genesis_test/light_handoff/rendezvous.py" await-ready light-host-observer-ready "$RUNNER_TEMP/light/observer-ready.json"
+          unset GH_TOKEN
           python -ISBu review/research/genesis_test/light_public_recovery/restore.py produce "$work/build" "$work/handoff.json"
       - name: Export only the disposable public proof pair
         id: upload
@@ -116,7 +122,9 @@ jobs:
           if-no-files-found: error
           retention-days: 7
   replace-test:
-    needs: publish-test
+    outputs:
+      digest: ${{ steps.fetch.outputs.digest }}
+      artifact: ${{ steps.fetch.outputs.id }}
     if: github.repository == 'MontrealAI/CRYPTOGENESIS' && github.event.repository.private == false && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -129,6 +137,7 @@ jobs:
           sparse-checkout: |
             research/genesis_test/browser_visitor_service
             research/genesis_test/light_public_recovery
+            research/genesis_test/light_handoff
       - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
         with:
           ref: 2fff632ab8285651b07803c7ee37fee37e22c1f8
@@ -189,30 +198,6 @@ jobs:
           python -ISB renewal_review/build_candidate.py "$work/original" "$work/build"
           cd "$work"
           echo 'fbdfa97a29781e2c099a9127dfbea730852b1ba498b9f23fc4c5bfc58e706b1a  build/candidate.json' | sha256sum -c -
-      - name: Retrieve only this run's public archive
-        env:
-          GH_TOKEN: ${{ github.token }}
-          ARTIFACT_ID: ${{ needs.publish-test.outputs.artifact }}
-          EXPECTED: ${{ needs.publish-test.outputs.commitment }}
-        run: |
-          set -euo pipefail
-          umask 077
-          cd "$RUNNER_TEMP/light"
-          [[ "$ARTIFACT_ID" =~ ^[0-9]+$ && "$EXPECTED" =~ ^[0-9a-f]{64}$ ]]
-          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID/zip" > public.zip
-          unset GH_TOKEN
-          python -ISB - <<'PY'
-          import hashlib,os,zipfile
-          with zipfile.ZipFile("public.zip") as z:
-              member, = z.infolist()
-              if member.filename != "handoff.json" or not 0 < member.file_size < 16 << 20:
-                  raise SystemExit("unexpected archive")
-              raw = z.read(member)
-              if hashlib.sha256(raw).hexdigest() != os.environ["EXPECTED"]:
-                  raise SystemExit("handoff mismatch")
-              with open("handoff.json","xb") as out:
-                  out.write(raw)
-          PY
       - name: Install isolated browser dependencies
         run: |
           set -euo pipefail
@@ -220,9 +205,23 @@ jobs:
           sudo apt-get install -y --no-install-recommends libnss3-tools libsodium23
           python -m pip install --disable-pip-version-check --only-binary=:all: playwright==1.62.0 cryptography==50.0.0
           python -m playwright install --with-deps chromium --only-shell
+      - name: Create readiness record on the prepared observer
+        run: python -ISB "$GITHUB_WORKSPACE/review/research/genesis_test/light_handoff/rendezvous.py" ready light-host-observer-ready "$RUNNER_TEMP/light/observer-ready.json"
+      - name: Signal readiness within the same workflow attempt
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: light-host-observer-ready-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/light/observer-ready.json
+          if-no-files-found: error
+          retention-days: 1
+      - name: Retrieve the public proofs from this attempt
+        id: fetch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -ISB "$GITHUB_WORKSPACE/review/research/genesis_test/light_handoff/rendezvous.py" observe public-light-receipts "$RUNNER_TEMP/light/handoff.json" --member handoff.json --limit 16
       - name: Rebuild from public proofs only, then check both languages
         env:
-          EXPECTED: ${{ needs.publish-test.outputs.commitment }}
+          EXPECTED: ${{ steps.fetch.outputs.digest }}
         run: |
           set -euo pipefail
           umask 077
@@ -238,3 +237,19 @@ jobs:
           "$CHROMIUM" --version
           python -IBu review/research/genesis_test/light_public_recovery/restore.py restore "$work/build" "$work/handoff.json"
           echo 'Recovered disposable public receipts only. No custody transfer or live settlement. / Reprise des reçus de test uniquement.' >> "$GITHUB_STEP_SUMMARY"
+  bind-handoff:
+    needs: [publish-test, replace-test]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Compare independently observed proof with the producer outputs
+        env:
+          PRODUCED: ${{ needs.publish-test.outputs.commitment }}
+          OBSERVED: ${{ needs.replace-test.outputs.digest }}
+          PRODUCER_ARTIFACT: ${{ needs.publish-test.outputs.artifact }}
+          OBSERVER_ARTIFACT: ${{ needs.replace-test.outputs.artifact }}
+        run: |
+          set -euo pipefail
+          [[ "$PRODUCED" =~ ^[0-9a-f]{64}$ && "$PRODUCED" == "$OBSERVED" ]]
+          [[ "$PRODUCER_ARTIFACT" =~ ^[1-9][0-9]*$ && "$PRODUCER_ARTIFACT" == "$OBSERVER_ARTIFACT" ]]

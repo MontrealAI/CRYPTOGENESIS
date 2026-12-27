@@ -385,8 +385,10 @@ def restore():
     digest = hashlib.sha256(raw).hexdigest()
     require(digest==os.environ["EXPECTED"],"public digest")
     data = json.loads(raw)
-    require(data["schema"]=="disposable-light-actors/1" and data["session"]==session() and
-            data["boot"]!=boot() and time.time()<data["stop"], "host or cutoff")
+    require(data["schema"]=="disposable-light-actors/1" and data["session"]==session(),
+            "artifact workflow revision or attempt mismatch")
+    require(data["boot"]!=boot(), "same boot")
+    require(time.time()<data["stop"], "original ten-minute handoff expired")
     print("PASS different boot, same revision and attempt, public evidence SHA256",digest)
     replay(data["payload"],data["expected"])
     require(time.time()<data["stop"],"expired trial")

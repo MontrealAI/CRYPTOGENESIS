@@ -35,23 +35,42 @@ et ne lance aucun service.
    revision label changes when the commit changes. Inspect [the timing
    regressions](test_recovery_regression.py) and [their original
    trace](https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/52007395041/job/160801456692).
-   Run the following in the reviewed build environment.
+   Run the following in the same shell after step 1 of INSTALLED.md. Keep
+   the absolute paths to the source and to the pinned build environment.
    Vérifiez les deux images pour la **même révision**. L’étiquette OCI varie
    selon le commit. Contrôlez les essais de reprise et leur chronologie dans
-   l’environnement de compilation vérifié.
+   le même terminal après l’étape 1 du guide. Conservez les chemins absolus
+   du code et de l’environnement de compilation vérifié.
 
 ```sh
 set -eu
-Q=research/genesis_test/constitutional_testnet
-python3 -B -m unittest discover -s "$Q" -p test_recovery_regression.py -v
-python3 -B "$Q/test_build_installed.py" -v
+: "${Q:?Complete step 1 / Terminez l’étape 1}" "${WORK:?Missing builder / Environnement absent}"
+PY="$WORK/builder/bin/python"
+test -x "$PY"
+"$PY" -B -m unittest discover -s "$Q" -p 'test_recovery_regression.py' -v
+"$PY" -B "$Q/test_build_installed.py" -v
 ```
 
 The wheel is an offline observer. Its SHA-256 is
 `dc740950a2ef6c606044b13aeca1a5591d414716cc8de8f9b132ce61b30eb825`.
+Before unpacking anything, use [verify_delivery.py](verify_delivery.py) from
+a trusted checkout. Set `ZIP` to the downloaded file, `SOURCE` to the
+independently reviewed commit and `ARCHIVE_SHA256` to the ZIP digest from its
+exact build record. Matching these values establishes package identity only.
+A successful check returns `authority=NONE`.
+
+Avant toute extraction, lancez le contrôle depuis une copie vérifiée du code.
+Indiquez le chemin du fichier ZIP, le commit vérifié séparément et l’empreinte
+SHA-256 de l’archive publiée dans le journal de cette compilation. Le contrôle
+identifie le paquet sans autoriser de lancement.
+
+```sh
+"$PY" -ISB "$Q/verify_delivery.py" "$ZIP" --source "$SOURCE" --sha256 "$ARCHIVE_SHA256"
+```
+
 The delivery also includes a source inventory for the console, LIGHT trials
-and planner. From the exact checkout, use `sha256sum -c /path/to/SOURCE-FILES.sha256`
-after checking the inventory against that revision. These tools need their
+and planner. Set `DELIVERY` to the absolute path of the unpacked review
+artifact. Verify its source and inventory independently first. These tools need their
 source files, including the Compose configuration and example datasets.
 Use authenticated source for operator tooling. No controller is packaged.
 
@@ -59,7 +78,20 @@ Le paquet Python est un observateur hors ligne. L’inventaire permet de vérifi
 les fichiers de la console, des essais LIGHT et du planificateur dans la
 révision exacte. Ces outils exigent les fichiers sources, dont la configuration
 Compose et les exemples. Vérifiez l’origine du code avant toute utilisation.
-Aucun contrôleur n’est inclus dans la livraison.
+Aucun contrôleur n’est inclus dans la livraison. Affectez à `DELIVERY` le
+chemin absolu du dossier extrait. Vérifiez d’abord sa provenance et son
+inventaire de façon indépendante.
+
+```sh
+: "${DELIVERY:?Set the absolute delivery path / Chemin absolu du dossier extrait requis}"
+case "$DELIVERY" in /*) ;; *) exit 1 ;; esac
+(
+  cd "$(git -C "$Q" rev-parse --show-toplevel)"
+  test "$(git rev-parse HEAD)" = "$(cat "$DELIVERY/SOURCE")"
+  test "$(git rev-parse 'HEAD^{tree}')" = "$(cat "$DELIVERY/TREE")"
+  sha256sum -c "$DELIVERY/SOURCE-FILES.sha256"
+)
+```
 
 ## LIGHT · EN / FR
 
@@ -79,11 +111,27 @@ Community d’origine.
 | [Interrupted grant](../../../.github/workflows/light-grant-match.yml) | Match the exact original registration / Vérification de la demande d’inscription exacte |
 | [Storage](../../../.github/workflows/light-peer-receipts.yml) | Peer reservations and lost replies / Réservations entre onglets et réponses perdues |
 | [Separate stores](../../../.github/workflows/light-replay-display.yml) | Current balances across two HTTPS origins / Soldes à jour sur deux origines HTTPS |
+| [Browser restart](../../../.github/workflows/light-browser-restart-review.yml) | Renewed receipts on cold start / Reçus renouvelés après redémarrage |
+| [Expiry](../../../.github/workflows/light-expiry-reentry.yml) | Idle wallet expiry and return / Expiration et retour au portefeuille |
+| [Lock](../../../.github/workflows/light-preflight-lock.yml) | No reservation while busy / Aucune réservation sous verrou occupé |
+| [Overlapping actions](../../../.github/workflows/rc5-simultaneous-visitors.yml) | Four payment drafts, two delayed replies and independent reads / Quatre brouillons, deux réponses retardées et relectures distinctes |
 | [STOP](../../../.github/workflows/test-fleet-preview.yml) | Persistent shutdown across recreation / Arrêt maintenu après recréation |
 
 ## Controller handoff / Relève opérationnelle
 
-- Preserve the original H5 chain and the unresolved 25 TEST. Follow the
+The earlier PUBLIC-WINDOW.md is historical. Its launch instructions and
+expired cleanup dates do not apply. The [one-use restore](https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-8079481015)
+was consumed. The [recorded STOP and cleanup](https://github.com/MontrealAI/CRYPTOGENESIS/issues/184#issuecomment-8107614961)
+require a fresh readback by the existing controller. A prior single-host
+rehearsal cannot verify the current disks or an independent backup.
+
+Le guide PUBLIC-WINDOW.md est historique. N’exécutez pas ses commandes
+d’ouverture. Les anciennes échéances ne sont plus valides et la restauration
+unique a déjà servi. Le responsable actuel doit relire les protections
+d’arrêt et de nettoyage. Un essai antérieur sur une seule machine ne vérifie
+ni les disques actuels ni une sauvegarde indépendante.
+
+- Preserve the original H5 chain and the pending 25 TEST starter grant request. Follow the
   [incident procedure](../browser_visitor_service/renewal_review/INCIDENT.md).
   Reconcile certified history, the original browser request, sponsor nonce,
   signer journals and retained locks. Unknown dispatch stays on hold.

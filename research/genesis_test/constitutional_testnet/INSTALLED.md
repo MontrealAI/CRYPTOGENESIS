@@ -1,8 +1,8 @@
 # Recover a historical TEST snapshot · Reprendre un historique TEST
 
-**Offline TEST only · Essai hors ligne seulement.** Use a new private folder. Keep the Light TESTnet, every operational database and every credential outside it. No synchronization, key import, grant, reissuance or activation is needed. Never retry the unresolved 25 TEST payment.
+**Offline TEST only · Essai hors ligne seulement.** Use a new private folder. Keep the Light TESTnet, every operational database and every credential outside it. No synchronization, key import, grant, reissuance or activation is needed. Never retry the unresolved 25 TEST starter grant request.
 
-Utilisez un nouveau dossier privé. Gardez le réseau Light, les bases actives et toutes les clés à l’extérieur. Aucun compte, aucun transfert de clé, aucune nouvelle émission et aucune activation ne sont nécessaires. Ne relancez jamais le paiement non résolu de 25 TEST.
+Utilisez un nouveau dossier privé. Gardez le réseau Light, les bases actives et toutes les clés à l’extérieur. Aucun compte, aucun transfert de clé, aucune nouvelle émission et aucune activation ne sont nécessaires. Ne relancez jamais la demande initiale d’attribution de 25 TEST en attente.
 
 ## RC5 · Integrated TEST build / Version d’essai intégrée
 
@@ -144,9 +144,9 @@ restore_test seals "$PROOF" pins.json d1512ea8d96f23fa90fd7760f9a8ae24e2dc209921
 
 ## Build permissions / Permissions de compilation
 
-On Linux, keep the caller at `umask 077`. Only the offline pip wheel subprocess uses a fixed mask of 022 inside private directories so its internal file modes reproduce the expected digest. The output directory stays 0700 and the finished wheel is 0600. Installation and recovery retain the caller’s private mask. From the clean checkout, run `python3 -B "$Q/test_build_installed.py" -v` to compare both distributions byte for byte under masks 077 and 022.
+On Linux, keep the caller at `umask 077`. Only the offline pip wheel subprocess uses a fixed mask of 022 inside private directories so its internal file modes reproduce the expected digest. The output directory stays 0700 and the finished wheel is 0600. Installation and recovery retain the caller’s private mask. In the same shell after step 1 run `"$WORK/builder/bin/python" -B "$Q/test_build_installed.py" -v` to compare both distributions byte for byte under masks 077 and 022.
 
-Sous Linux, gardez `umask 077`. Seul le sous-processus de compilation hors ligne de pip utilise 022 dans des dossiers privés afin de reproduire les permissions internes et l’empreinte attendue. Le dossier reste à 0700 et le paquet produit est à 0600. L’installation et la reprise conservent le masque privé. La commande ci-dessus compare les deux distributions octet par octet avec les deux masques.
+Sous Linux, gardez `umask 077`. Seul le sous-processus de compilation hors ligne de pip utilise 022 dans des dossiers privés afin de reproduire les permissions internes et l’empreinte attendue. Le dossier reste à 0700 et le paquet produit est à 0600. L’installation et la reprise conservent le masque privé. Dans le même terminal après l’étape 1, la commande ci-dessus compare les deux distributions octet par octet avec les deux masques.
 
 
 ## Field review · Contrôle des preuves
