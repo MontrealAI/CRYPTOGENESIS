@@ -1,0 +1,56 @@
+name: TEST · recover an interrupted native payment across cold Linux guests
+on:
+  push:
+    branches: [review/rc7-cold-custody-f7e6fb61]
+    paths:
+      - .github/workflows/rc7-guest-handoff.yml
+      - research/genesis_test/rc7_guest_handoff/**
+permissions:
+  contents: read
+  actions: read
+jobs:
+  replace:
+    if: github.repository == 'MontrealAI/CRYPTOGENESIS' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            research/genesis_test/rc7_guest_handoff
+            research/genesis_test/rc7_recovery
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          run-id: 52175638403
+          github-token: ${{ github.token }}
+          name: native-validator-unsigned-TEST
+          path: input
+      - name: Assemble clean Debian guest with the exact TEST application
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -c /dev/kvm
+          test "$(cat input/RECIPE)" = f7e6fb61636d066853a63b5ef92a6be8f757563b
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends qemu-system-x86 cpio
+          mkdir image src
+          cp research/genesis_test/rc7_guest_handoff/{init,guest.py,image.sh} src/
+          cp research/genesis_test/rc7_recovery/cold_restart.py src/
+          cp input/SOVEREIGN-Validator-8.8.8rc7-Linux-TEST.pyz src/installer.pyz
+          echo 'ce1970edc9618ae22be20550aa9330ca0ea140fc41078d6160bc9e77fe3a99a0  src/installer.pyz' | sha256sum -c -
+          echo '477c5fb7939d6e854dbe61a404003c8bb1f7031b94e297d188ec6d6f3b12d153  src/cold_restart.py' | sha256sum -c -
+          docker run --rm -v "$PWD/src:/src:ro" -v "$PWD/image:/out" \
+            python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 bash /src/image.sh
+      - name: Boot the replacement only after verified exit
+        shell: bash
+        run: |
+          set -euo pipefail
+          ulimit -c 0
+          script=research/genesis_test/rc7_guest_handoff/control.py
+          if [[ -r /dev/kvm && -w /dev/kvm ]]; then
+            python3 -ISB "$script"
+          else
+            test "$(stat -c %G /dev/kvm)" = kvm
+            sudo -u "$(id -un)" -g kvm python3 -ISB "$script"
+          fi

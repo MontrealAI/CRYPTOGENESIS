@@ -1,0 +1,28 @@
+#!/bin/busybox sh
+set -eu
+export PATH=/usr/local/bin:/usr/bin:/bin:/sbin:/usr/sbin
+busybox mount -t devtmpfs devtmpfs /dev
+exec </dev/console >/dev/console 2>&1
+echo "Booting the disposable TEST guest"
+busybox mount -t proc proc /proc
+busybox mount -t sysfs sysfs /sys
+busybox mkdir -p /dev/shm
+busybox mount -t tmpfs -o mode=1777,nosuid,nodev tmpfs /dev/shm
+trap 'busybox sync; busybox reboot -f' EXIT
+modprobe virtio_pci
+modprobe virtio_blk
+busybox ip link set lo up
+busybox chmod 1777 /tmp
+busybox mkdir /work
+for i in 1 2 3 4 5; do [ -b /dev/vda ] && break; busybox sleep 1; done
+busybox chown 1001:1001 /work /unlock /pin /dev/vda
+busybox chmod 600 /unlock /pin /dev/vda
+export HOME=/work
+export LANG=C.UTF-8
+cd /work
+/usr/local/bin/python3.12 -ISB -c 'import os,sys
+os.setgroups([])
+os.setgid(1001)
+os.setuid(1001)
+os.execv(sys.executable,[sys.executable,"-ISBu","/lab/guest.py",open("/phase").read()])'
+echo "Guest shutdown complete"
