@@ -103,6 +103,20 @@ pour le versement de 25 TEST. Les deux inscriptions initiales de 100 TEST
 sont exclues. Un solde ou une réponse du relais ne suffit pas. La vérification
 d’un paiement actualise le bloc et le solde à partir du même historique.
 
+### Adjacent blocks · Blocs consécutifs
+
+This inactive review accepts the same issuance second for a certified direct
+child. Renewing the same tip still requires a later second. Only the owner
+file differs from the earlier 37-file review output. The historical overlay
+and active console retain their original pins. The propagation regression
+requires a second checkout at `d37e36e4130af21227073d7869d2114cdccaa4ed`.
+Set `RC5_CHECKOUT` to its absolute path.
+
+Ce candidat inactif accepte la même seconde pour le bloc suivant si sa
+filiation est certifiée. Le renouvellement à hauteur constante exige toujours
+une seconde ultérieure. Le manifeste historique et la console demeurent
+inchangés. Indiquez le chemin absolu de la révision RC5 dans `RC5_CHECKOUT`.
+
 ## Reproduction / Reproduction locale
 
 Use a clean checkout, Linux, Python 3.12, OpenSSL 3.5 with its shared library
@@ -128,11 +142,13 @@ python3 -ISB assemble_public_overlay.py public-overlay.json \
   "$work/original" "$old/browser_visitor_service" "$old/browser_visitor_service/public" \
   "$old/browser_visitor_field"
 python3 -ISB renewal_review/check_build.py "$work/original"
+python3 -ISB renewal_review/check_checkpoint_build.py "$work/original" \
+  "$RC5_CHECKOUT/research/genesis_test/browser_visitor_service/community_window.py"
 python3 -ISB renewal_review/build_candidate.py "$work/original" "$work/build"
 ```
 
 Expected SHA-256 of `candidate.json` / Empreinte attendue  
-`fbdfa97a29781e2c099a9127dfbea730852b1ba498b9f23fc4c5bfc58e706b1a`
+`d9ce1f50cb61c048bb8f28f35acbd64fc2c3fa62d0915e0514c1a891ed5c1d54`
 
 The build checks all inputs and outputs and refuses overwrites. It writes
 the inactive manifest last. It preserves the original release pins. The
