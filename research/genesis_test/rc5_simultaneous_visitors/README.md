@@ -13,3 +13,13 @@ This tests the interaction of concurrent user actions and delayed failures in on
 ## Français
 
 Quatre onglets français et anglais partagent le même portefeuille jetable et soumettent des choix concurrents. Le serveur retient les deux réponses après le règlement. Deux autres origines HTTPS vérifient les preuves avant le retour d’une erreur HTTP 503 à l’émetteur. Un septième onglet vérifie l’isolation d’un autre portefeuille. Toute tentative d’envoi supplémentaire fait échouer l’essai. La relecture native doit confirmer le montant gagnant, les reçus, les soldes, les 10 000 TEST et l’arrêt du service. Ce test local ne démontre aucune garde indépendante et ne touche pas à la demande réelle en attente.
+
+## Recover the last outgoing payment on a fresh origin
+
+The [successor builder](receipt_recovery.py) verifies the 37-file parent above and changes only the inactive renderer. The successor inventory is `6988a6efb2c1689a62e938b8d29248eb9447fe87590be4b91380975e5152096c`. After identifying the wallet, the renderer first checks the local journal. If both the current slot and the preceding slot are absent, it can find the most recent outgoing transfer in the locally replayed history by chain, sender and preceding nonce. It fills the ID without writing any record or sending anything. Select **Verify receipts locally** to obtain a proof. A historical payment cannot identify an unrecorded attempt, establish receipt of a reply or authorize a retry.
+
+After the delayed replies, the two reader tabs each visit a new HTTPS origin without a supplied payment ID. The parent and successor run against the same H7. The parent leaves the field blank. The successor must recover the correct ID, show no receipt before verification, then independently verify it. A fresh simulated hold on the previous or current nonce must keep payments blocked without ID substitution. All five origins and all validator seats run on one disposable host.
+
+## Retrouver le dernier paiement sur une nouvelle origine
+
+Sur deux nouvelles origines HTTPS, ouvrez le portefeuille avec son code de récupération. En l’absence de trace locale pour les deux derniers emplacements, le portefeuille cherche le dernier paiement envoyé dans l’historique vérifié. Il remplit le champ de l’identifiant sans écrire dans le journal ni envoyer de demande. Choisissez **Vérifier les reçus localement** pour obtenir la preuve. Un paiement antérieur ne permet pas de conclure qu’une tentative sans trace a été réglée. Ne répétez pas la demande. L’essai vérifie aussi le maintien des deux types de réservations locales sur un seul hôte jetable.

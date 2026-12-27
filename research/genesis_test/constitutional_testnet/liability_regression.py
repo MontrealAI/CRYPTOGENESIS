@@ -55,6 +55,13 @@ def main():
         refuse("substitute_order", "signed order differs from the certified commitment",
                lambda: audit(cut, p, altered, restore=restore))
         drill.check(not (restore/"verified").exists(), "bad order published")
+        # The native H20 archive is valid, but the requested terminal state
+        # belongs to H22. A failed outer check must leave no verified store.
+        wrong_cut = {**p, "state": pins["settled"]["state"]}
+        mismatch = root/"different-height"
+        refuse("wrong_terminal_state", "state or history mismatch",
+               lambda: audit(cut, wrong_cut, order, restore=mismatch))
+        drill.check(not (mismatch/"verified").exists(), "failed terminal check published")
         # An independently chosen transfer on the same chain is not the funding receipt.
         other = {**p, "receipt": "0"*64}
         refuse("absent_funding_receipt", "missing receipt", lambda: audit(cut, other, order))

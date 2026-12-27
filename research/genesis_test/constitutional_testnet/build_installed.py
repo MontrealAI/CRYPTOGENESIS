@@ -50,7 +50,7 @@ def wheel(destination, *, stock=False):
                            input=checked(outbox/"wallet.patch", "d8ad7f7948130abf517c63859a23586e0c767e5ba5ef9842a85dec7b2f544a57"))
             project = staging/"pyproject.toml"
             original = 'name = "cryptogenesis-omega"\nversion = "3.3.3"'
-            renamed = 'name = "cryptogenesis-omega-constitutional-test"\nversion = "8.8.8rc6"'
+            renamed = 'name = "cryptogenesis-omega-constitutional-test"\nversion = "8.8.8rc7"'
             body = project.read_text(encoding="utf-8")
             if body.count(original) != 1:
                 raise ValueError("unexpected base distribution")

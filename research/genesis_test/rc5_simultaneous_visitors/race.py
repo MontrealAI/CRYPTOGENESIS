@@ -13,10 +13,11 @@ from playwright.sync_api import sync_playwright
 
 SOURCE, INPUT, SITE = [Path(x).resolve(strict=True) for x in sys.argv[1:]]
 sys.path.insert(0,str(SOURCE/"light_replay_display"))
-from build_display import build
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+from receipt_recovery import build
 import browser_restart_lab as b
 
-PIN = "8ffbc06c55926a323ce24bb74bbd9e77bf3c8a1fcbbc10d0f0235cf420df31cd"
+PIN = "6988a6efb2c1689a62e938b8d29248eb9447fe87590be4b91380975e5152096c"
 FOUND = {"en":"Verified through block ","fr":"Historique vérifié jusqu’au bloc "}
 PAID = {"en":"Verified on this device at block 7","fr":"Paiement vérifié sur cet appareil au bloc 7"}
 CANDIDATES = (1,3,5,7)
@@ -57,7 +58,7 @@ def trial(p,home,assets,ledger,lab,channel):
     tls = b.tls(home)
     late = LateReply(channel.api)
     servers = [b.serve(assets,tls,SimpleNamespace(api=late,publisher=channel.publisher),None)]
-    servers.extend(b.serve(assets,tls,channel,None) for _ in range(2))
+    servers.extend(b.serve(assets,tls,channel,None) for _ in range(4))
     origins = ["https://127.0.0.1:"+str(s.server_port) for s in servers]
     errors,posts,responses,senders,readers = [],[],[],[],[]
     post_paths = ["/operations/grant","/operations/pay"]
@@ -78,13 +79,13 @@ def trial(p,home,assets,ledger,lab,channel):
                 return r.abort()
         return r.continue_()
 
-    def visit(page,n,lang):
+    def visit(page,n,lang,height=5,variant=""):
         page.on("pageerror",lambda e:errors.append(e.name))
-        response = page.goto(origins[n]+"/"+lang+".html")
+        response = page.goto(origins[n]+"/"+variant+lang+".html")
         need(response.ok and response.security_details()["issuer"]=="Ephemeral TEST CA" and
              page.evaluate("isSecureContext"),"trusted loopback TLS")
         page.locator("button").first.wait_for(timeout=15000)
-        need(act(page,0)==FOUND[lang]+"5","discover H5")
+        need(act(page,0)==FOUND[lang]+str(height),"discover height")
 
     def field(page,i):
         return page.locator("input").nth(i)
@@ -239,6 +240,39 @@ def trial(p,home,assets,ledger,lab,channel):
              not late.timeouts and all(not s.audit for s in servers[1:]),"unexpected extra action")
         need(held(first,prefix+"0")==ref and held(first,prefix+"1") is None and
              held(first,grantkey)=="hold" and held(first,requestkey)==commitment,"journal changed")
+        # Two more origins have never received a reference, code or journal.
+        # Reopen each wallet on the exact parent and the candidate at H7.
+        for n,(page,lang) in enumerate(readers,3):
+            visit(page,n,lang,7,"parent-")
+            open_wallet(page)
+            need(not field(page,4).input_value(),"parent supplied an unexpected ID")
+            visit(page,n,lang,7)
+            open_wallet(page)
+            need(field(page,4).input_value()==ref and
+                 not page.locator("section section").nth(4).locator("p").text_content(),
+                 "recovered lookup missing or presented as a receipt")
+            need(act(page,7)==PAID[lang] and owner(page)==account+" · "+str(balance)+" TEST",
+                 "fresh return proof")
+            need(all(held(page,k) is None for k in (grantkey,requestkey,prefix+"0",prefix+"1")),
+                 "wallet recovery changed the journal")
+            # Model interrupted signing separately at the previous and current
+            # nonce. No lookup may supersede a reservation on either one.
+            key=prefix+str(n-3)
+            page.evaluate("k=>localStorage.setItem(k,'hold')",key)
+            visit(page,n,lang,7)
+            field(page,0).fill(secret)
+            held_note=act(page,3)
+            need(held_note.startswith("Signing is incomplete." if lang=="en" else "La signature est incomplète.") and
+                 not field(page,4).input_value() and held(page,key)=="hold" and
+                 all(page.locator("button").nth(i).is_disabled() for i in (4,5,6)),
+                 "local hold overwritten by history")
+            field(page,4).fill(ref)
+            need(act(page,7)==PAID[lang] and owner(page)==account+" · "+str(balance)+" TEST" and
+                 held(page,key)=="hold" and page.locator("button").nth(5).is_disabled(),
+                 "manual receipt verification released an unresolved hold")
+        need(not errors and len(posts)==2 and responses==[503,503] and
+             all(not s.audit for s in servers[1:]),"fresh return traffic")
+        print("PASS two fresh EN/FR stores, two parent controls, two recovered IDs and proofs, two holds retained")
         public = channel.fetch()
         replay = ledger.port.Reader(ledger.port.decode_parts(public),lab.reader_pins())
         proof = lab.payment(ref)
@@ -279,7 +313,16 @@ def main(home):
     spec.loader.exec_module(render)
     assets["entrance.mjs"] = render.revise_entrance((overlay/"public"/"entrance.mjs").read_text()).encode()
     need(render.revise_reader((SITE/"verify.js").read_text()).encode()==assets["verify.js"],"reader changed")
-    print("PASS RC5 inventory",digest,"entrance",b.sha(assets["entrance.mjs"]))
+    prior = home/"display"/"overlay"
+    spec = importlib.util.spec_from_file_location("parent_renderer",prior/"community_public_render.py")
+    parent = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(parent)
+    assets["parent.mjs"] = parent.revise_entrance((prior/"public"/"entrance.mjs").read_text()).encode()
+    need(b.sha(assets["parent.mjs"])=="b159d0923c58e40eeba54a9c8050397507fd34798ff2b5fa15a24d2f3203f4e1",
+         "parent renderer changed")
+    need(assets["lab.mjs"].count(b"'./entrance.mjs'")==1,"unexpected test bridge")
+    assets["parent-lab.mjs"]=assets["lab.mjs"].replace(b"'./entrance.mjs'",b"'./parent.mjs'")
+    print("PASS receipt lookup inventory",digest,"entrance",b.sha(assets["entrance.mjs"]))
     import lab_ledger as f
     from feed_lab import Channel
     import community_publication as pub
@@ -291,6 +334,7 @@ def main(home):
     for lang in ("en","fr"):
         assets[lang+".html"]=(f'<!doctype html><html lang="{lang}"><meta charset="utf-8">'
                               '<main></main><script type="module" src="lab.mjs"></script></html>').encode()
+        assets["parent-"+lang+".html"]=assets[lang+".html"].replace(b"lab.mjs",b"parent-lab.mjs")
     with sync_playwright() as p:
         trial(p,home,assets,f,lab,channel)
 

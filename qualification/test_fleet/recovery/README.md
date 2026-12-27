@@ -79,6 +79,25 @@ Une interruption après la réservation d’une signature bloque la reprise.
 La consigne STOP est vérifiée entre les signatures. Une signature déjà en
 cours peut se terminer.
 
+## Retiring a worker / Retrait d’un processus
+
+The first recovery expects `source`. Later calls must name the exact
+predecessor, for example `recover(root, key, "replacement-2", previous="replacement-1")`.
+Use strictly increasing positive decimal numbers without leading zeros.
+The authenticated pointer retains the highest committed number even if a
+retired directory disappears. An interrupted copy must remain untouched.
+Check the active worker and checkpoint under the same surviving guard before
+choosing a higher unused number. Never advance past a signing claim or STOP.
+
+La première reprise suppose que le processus actif est `source`. Ensuite,
+indiquez le prédécesseur exact dans `previous`. Les numéros de relève sont
+des entiers positifs strictement croissants, sans zéro initial. Le pointeur
+authentifié conserve le dernier numéro validé même si un ancien répertoire
+disparaît. Préservez toute copie interrompue. Vérifiez le processus actif
+et le point de contrôle sous le même verrou avant de choisir un numéro
+supérieur inutilisé. Toute réservation de signature ou consigne STOP bloque
+la reprise.
+
 ## Limits / Limites
 
 The parent, private guard directory, system clock and local filesystem are

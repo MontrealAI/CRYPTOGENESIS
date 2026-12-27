@@ -79,6 +79,26 @@ class RecoveryTests(unittest.TestCase):
         c.recover(r, key, "replacement-1")
         self.assertRaises(ValueError, c.tick, r, key, "source")
         self.assertRaises(ValueError, c.tick, r, key, "backup")
+        # A second request for the same predecessor cannot bump its successor.
+        self.assertRaises(ValueError, c.recover, r, key, "replacement-2")
+        self.assertFalse((r/"replacement-2").exists())
+        c.reserve_once(r, key, "replacement-1")
+        self.assertEqual(c.recover(r, key, "replacement-2", previous="replacement-1"), 1)
+        shutil.rmtree(r/"replacement-1")  # Loss of the retired disposable volume.
+        retained = (r/"guard"/"anchor.json").read_bytes()
+        for target in ("replacement-1", "replacement-2", "replacement-03", "replacement-0"):
+            with self.subTest(target=target):
+                self.assertRaises(ValueError, c.recover, r, key, target, previous="replacement-2")
+        self.assertFalse((r/"replacement-1").exists())
+        self.assertEqual((r/"guard"/"anchor.json").read_bytes(), retained)
+        self.assertTrue(c.tick(r, key, "replacement-2"))
+        # Leave an interrupted copy untouched and move to a fresh number.
+        (r/"replacement-3").mkdir(mode=0o700)
+        self.assertRaises(FileExistsError, c.recover, r, key, "replacement-3", previous="replacement-2")
+        self.assertEqual(c.recover(r, key, "replacement-4", previous="replacement-2"), 2)
+        self.assertFalse(any((r/"replacement-3").iterdir()))
+        self.assertRaises(ValueError, c.tick, r, key, "replacement-2")
+        self.assertEqual(c.observe(r, key, "replacement-4")["journal"], {"2": c.REQUEST})
 
     def test_interruption_leaves_spent_claim(self):
         r, key = self.root, self.key

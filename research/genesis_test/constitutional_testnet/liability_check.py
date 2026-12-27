@@ -54,6 +54,16 @@ def check_scope(opening):
 
 
 def audit(root, p, order, *, cold=False, restore=None):
+    """Keep restored files private through the funded order and terminal pin checks."""
+    if restore is None:
+        return _audit(root, p, order, cold=cold)
+    require(not cold, "choose restore or cold readback")
+    from replay_fixture import staged_recovery
+    with staged_recovery(restore) as staging:
+        return _audit(root, p, order, restore=staging)
+
+
+def _audit(root, p, order, *, cold=False, restore=None):
     rows, receipts, failures = [], {}, {}
     review = codec.digest("disposable-review-only", profile.evolving())
     initial_policies = {}
