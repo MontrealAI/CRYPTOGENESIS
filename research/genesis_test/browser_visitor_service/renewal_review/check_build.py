@@ -9,7 +9,7 @@ import tempfile
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from build_candidate import build, names, need, sha
 
-EXPECTED="fbdfa97a29781e2c099a9127dfbea730852b1ba498b9f23fc4c5bfc58e706b1a"
+EXPECTED="d9ce1f50cb61c048bb8f28f35acbd64fc2c3fa62d0915e0514c1a891ed5c1d54"
 
 
 def refused(source, output):

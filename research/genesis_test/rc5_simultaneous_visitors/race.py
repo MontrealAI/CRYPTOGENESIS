@@ -16,7 +16,7 @@ sys.path.insert(0,str(SOURCE/"light_replay_display"))
 from build_display import build
 import browser_restart_lab as b
 
-PIN = "433a4659b3953e58343e1add06cbd795e5ffa6a88b82620354e56b9c4f1d304e"
+PIN = "8ffbc06c55926a323ce24bb74bbd9e77bf3c8a1fcbbc10d0f0235cf420df31cd"
 FOUND = {"en":"Verified through block ","fr":"Historique vérifié jusqu’au bloc "}
 PAID = {"en":"Verified on this device at block 7","fr":"Paiement vérifié sur cet appareil au bloc 7"}
 CANDIDATES = (1,3,5,7)

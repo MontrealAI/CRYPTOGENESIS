@@ -132,7 +132,7 @@ python3 -ISB renewal_review/build_candidate.py "$work/original" "$work/build"
 ```
 
 Expected SHA-256 of `candidate.json` / Empreinte attendue  
-`fbdfa97a29781e2c099a9127dfbea730852b1ba498b9f23fc4c5bfc58e706b1a`
+`d9ce1f50cb61c048bb8f28f35acbd64fc2c3fa62d0915e0514c1a891ed5c1d54`
 
 The build checks all inputs and outputs and refuses overwrites. It writes
 the inactive manifest last. It preserves the original release pins. The
@@ -244,3 +244,9 @@ authentifiez l’ensemble, y compris les deux pages et leurs empreintes.
 Vérifiez la garde, la restauration, l’arrêt automatique, les quatre journaux,
 les témoins, HTTPS et le retour au portefeuille. Rapprochez la demande
 initiale du registre certifié et du journal du signataire avant tout versement.
+
+## Checkpoint timing revision · Révision de l’horodatage des points de contrôle
+
+The inactive manifest `fbdfa97a29781e2c099a9127dfbea730852b1ba498b9f23fc4c5bfc58e706b1a` belongs to the pre-repair source `d37e36e4130af21227073d7869d2114cdccaa4ed`. Preserve that evidence under its original revision. The revised manifest `d9ce1f50cb61c048bb8f28f35acbd64fc2c3fa62d0915e0514c1a891ed5c1d54` commits to the repaired owner module `066d0ee9796437087e4b51cc1b0e0168d7daeca170a330c7e8f30ba918355ebc`. All six builds keep their 37-member inventories and existing refusal checks. Comparing the two revisions showed that only `community_window.py` changed within the overlay at each stage. The revised builders refused the old owner and old manifest. The earlier builders also refused the revised inputs.
+
+L’inventaire antérieur demeure lié à sa révision d’origine. Le nouvel inventaire vérifie les octets du module corrigé. Les six assemblages conservent leurs 37 fichiers et leurs contrôles de refus. Aucun lancement ni nouvelle demande de 25 TEST.

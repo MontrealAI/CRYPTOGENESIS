@@ -8,7 +8,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent/"light_preflight_lock"))
 from build_lock import build as build_parent, names, need, read, sha
 
-PARENT = "283f77d7eb11c7695e6acc836959af07a88d7201cb0205ac5e418827a2d3be31"
+PARENT = "7b5140f703ed81efd647ce22f43b1b1073dcd8d2da9f2c8bf0ef44d8a6e100d3"
 
 
 def build(source, destination):
