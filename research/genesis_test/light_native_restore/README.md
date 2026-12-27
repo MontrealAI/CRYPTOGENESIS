@@ -41,3 +41,13 @@ l’écriture, puis lancent trois lecteurs concurrents. Le verrou et la généra
 doivent survivre. Ces essais locaux ne prouvent ni la garde indépendante,
 ni la résistance à une panne de courant ou à un retour intégral du disque
 à un état antérieur.
+
+
+A held guard now permits waiting readers to observe STOP and the original
+deadline. A frozen holder never authorizes takeover. The original source must
+already be absent, and a shared witness backup is refused before any claim.
+
+Les lecteurs en attente du verrou vérifient l’arrêt et l’échéance initiale.
+Un processus bloqué ne justifie aucune prise de contrôle. La source initiale
+doit déjà être absente. Un fichier de sauvegarde de témoin lié à un second
+nom est refusé avant toute réservation.

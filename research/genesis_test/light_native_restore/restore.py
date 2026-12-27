@@ -10,7 +10,7 @@ import stat
 import sys
 import tempfile
 import time
-from contextlib import closing
+from contextlib import closing, contextmanager
 from cryptography.exceptions import InvalidTag
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
@@ -149,8 +149,31 @@ def check_records(root,meta,payload,*,dest=None):
     return reader
 
 
+@contextmanager
+def guarded(root,meta):
+    # A stopped or frozen worker must not strand the next caller on flock.
+    # Never steal the guard or sign outside it, even on timeout.
+    private(root,directory=True)
+    private(root/"guard")
+    with (root/"guard").open("rb") as lock:
+        end = time.monotonic()+min(240,max(0,meta["stop"]-time.time()))
+        while not os.path.lexists(root/"STOP") and time.time()<meta["stop"] and time.monotonic()<end:
+            try:
+                fcntl.flock(lock,fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                time.sleep(.05)
+                continue
+            private(root,directory=True)
+            private(root/"guard")
+            need(os.path.samestat(os.fstat(lock.fileno()),(root/"guard").lstat()),"guard changed")
+            yield not os.path.lexists(root/"STOP") and time.time()<meta["stop"] and time.monotonic()<end
+            return
+        yield False
+
+
 def restore_allowed(root,meta):
     eligible(root,meta)
+    need(not os.path.lexists(root/"source"),"source retained")
     for name in ("epoch","anchor"):
         private(root/name)
     need((root/"epoch").read_bytes()==b"0" and
@@ -176,10 +199,8 @@ def finish_record(path,raw):
 def restore_files(root,meta,key):
     """Only the local disposable producer and readers share this private root."""
     dest,stage = root/"restored",root/"restore-pending"
-    private(root,directory=True)
-    private(root/"guard")
-    with (root/"guard").open("rb") as lock:
-        fcntl.flock(lock,fcntl.LOCK_EX)
+    with guarded(root,meta) as active:
+        need(active,"stopped")
         restore_allowed(root,meta)
         private(root/"backup",directory=True)
         def read(n):
@@ -221,12 +242,16 @@ def eligible(root,meta):
 def witness(root,meta,name,key,epoch,payload,issued,send):
     # A fresh process receives one disposable wrapping key and only public inputs.
     # The guard and its monotonic epoch survive source loss. No fallback to an old copy.
-    with (root/"guard").open("rb") as lock:
-        fcntl.flock(lock,fcntl.LOCK_EX)
-        current = (root/"epoch").read_text()
-        if os.path.lexists(root/"STOP") or time.time()>=meta["stop"]:
+    with guarded(root,meta) as active:
+        if not active:
             send.send("stopped")
             return
+        need(not os.path.lexists(root/"source"),"source retained")
+        need(name in W,"unknown role")
+        private(root/"backup",directory=True)
+        for path in (root/"epoch",root/"anchor",root/"backup"/name):
+            private(path)
+        current = (root/"epoch").read_text()
         if (str(epoch)!=current or epoch!=1 or sha(pack(payload))!=meta["public"] or
                 sha(pack(meta))!=(root/"anchor").read_text()):
             send.send("stale")
@@ -290,9 +315,8 @@ def pair(root,meta,keys,payload,issued):
 
 
 def advance(root,meta,payload):
-    private(root/"guard")
-    with (root/"guard").open("rb") as lock:
-        fcntl.flock(lock,fcntl.LOCK_EX)
+    with guarded(root,meta) as active:
+        need(active,"stopped")
         restore_allowed(root,meta)
         need(sha(pack(payload))==meta["public"],"wrong restored history")
         need(not os.path.lexists(root/"restore-pending"),"publication incomplete")

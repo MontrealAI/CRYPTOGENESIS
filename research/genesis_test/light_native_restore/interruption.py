@@ -104,6 +104,8 @@ def run(build,old,root):
     meta = r.run_one(r.create,root,keys,stop)
     key = keys["records"]
     r.exclusive(root/"anchor",r.sha(r.pack(meta)).encode())
+    refuse(lambda:r.restore_files(root,meta,key),"source retained")
+    need(not (root/"restore-pending").exists() and not (root/"restored").exists(),"premature copy")
     shutil.rmtree(root/"source")
     final,stage = root/"restored",root/"restore-pending"
     crash(root,meta,key,"baseline",old)
@@ -175,13 +177,43 @@ def run(build,old,root):
     refuse(recover,"not private")
     claim.chmod(0o600)
     print("PASS lost acknowledgement returned identical H7. Corrupt backup, expiry, sidecar, wrong claim and link refused")
+    root.chmod(0o750)
+    try:
+        refuse(lambda:r.advance(root,meta,payload),"not private")
+    finally:
+        root.chmod(0o700)
     r.exclusive(root/"incoming",b"1")
     r.advance(root,meta,payload)
     refuse(recover,"stale restore")
     refuse(lambda:r.advance(root,meta,payload),"stale restore")
     need((root/"epoch").read_bytes()==b"1" and not (root/"incoming").exists(),"epoch")
     need(not list(root.glob("spent-*")) and time.time()<stop,"late or signed")
-    r.exclusive(root/"STOP",b"")
+    # Attempt witness recovery after the wrapping file became shared.
+    name = r.W[0]
+    def vote():
+        r.witness(root,meta,name,keys[name],1,payload,int(time.time()),None)
+    wrapped = root/"backup"/name
+    os.link(wrapped,root/"extra-link")
+    refuse(vote,"private file required")
+    (root/"extra-link").unlink()
+    need(not list(root.glob("spent-*")),"bad path consumed a claim")
+    print("PASS retained source, shared root and linked witness backup refused before use")
+    # Keep a real guard locked. Inject STOP only after the other open file
+    # description has actually attempted the non-blocking acquisition.
+    guard = root/"guard"
+    number = guard.stat().st_ino
+    with guard.open("rb") as holder:
+        r.fcntl.flock(holder,r.fcntl.LOCK_EX)
+        def request_stop(_):
+            r.exclusive(root/"STOP",b"")
+        with patch.object(r.time,"sleep",side_effect=request_stop) as wait:
+            refuse(recover,"stopped")
+            wait.assert_called_once_with(.05)
+        refuse(lambda:r.advance(root,meta,payload),"stopped")
+        need(r.run_one(r.witness,root,meta,name,keys[name],1,payload,int(time.time()))=="stopped",
+             "waiting witness ignored STOP")
+        need(guard.stat().st_ino==number and not list(root.glob("spent-*")),"guard bypass")
+    print("PASS STOP interrupted a live guard wait without replacing the guard or claiming a vote")
     refuse(recover,"stopped")
     print("PASS retained epoch transition consumed once. STOP closed. No replacement signatures or live data")
 
