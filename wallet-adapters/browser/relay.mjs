@@ -13,6 +13,8 @@ const words = {
     enrollmentTitle: "Enroll a {asset} wallet", enrollmentGrant: "Signed funding grant",
     enrollmentProof: "Signed proof from your local wallet", getEnrollment: "Download enrollment offer",
     finishEnrollment: "Submit registration", enrollmentSaved: "Open the offer in your local wallet to authorize registration.",
+    enrollmentSending: "Submitting registration. Keep the original card and signed funding grant.",
+    error_enrollment_uncertain: "Registration status unknown. Do not submit again. Keep the original card and signed funding grant. Select “Verify and download proofs” for this account, then check the proof in your local wallet. If unavailable, wait for certification.",
     enrollmentReported: "The gateway reported registration. Verify a certified account proof before spending.",
     payment: "Submit a signed {asset} payment", signedFile: "Signed transaction file", submit: "Send to gateway",
     verifiedProfile: "The {asset} network profile matches your commitment.", proofSaved: "Witnessed proofs verified and downloaded.",
@@ -30,6 +32,8 @@ const words = {
     enrollmentTitle: "Inscrire un portefeuille {asset}", enrollmentGrant: "Autorisation de financement signée",
     enrollmentProof: "Preuve signée par votre portefeuille local", getEnrollment: "Télécharger l’offre d’inscription",
     finishEnrollment: "Soumettre l’inscription", enrollmentSaved: "Ouvrez l’offre dans votre portefeuille local pour autoriser l’inscription.",
+    enrollmentSending: "Envoi de l’inscription. Conservez la fiche d’origine et l’autorisation de financement signée.",
+    error_enrollment_uncertain: "État de l’inscription inconnu. Ne la soumettez pas de nouveau. Conservez la fiche d’origine et l’autorisation de financement signée. Sélectionnez « Vérifier et télécharger les preuves » pour ce compte, puis vérifiez la preuve dans votre portefeuille local. Si elle est indisponible, attendez la certification.",
     enrollmentReported: "La passerelle signale une inscription. Vérifiez une preuve de compte certifiée avant de dépenser.",
     payment: "Soumettre un paiement {asset} signé", signedFile: "Fichier de transaction signé", submit: "Envoyer à la passerelle",
     verifiedProfile: "Le profil du réseau {asset} correspond à votre empreinte.", proofSaved: "Les preuves attestées ont été vérifiées et téléchargées.",
@@ -273,10 +277,24 @@ if (window.top === window.self) {
     const proofs = await inputFile("enrollment-proof", 128 * 1024);
     if (selected !== operation) return;
     const { host, card, grant, request: quote } = enrollment;
-    const result = await request(host + "/v1/enrollment/complete", canonical({ card, grant, request: quote, proofs }));
-    if (selected !== operation) return;
-    showEnrollmentReceipt(result);
-    clearEnrollment();
+    const body = canonical({ card, grant, request: quote, proofs });
+    const test = network.symbol === "TEST";
+    // A lost response can follow a durable sponsor reservation. The offer
+    // endpoint can resubmit it, so direct the user to the read-only proof GET.
+    if (test) {
+      clearEnrollment();
+      showStatus("enrollmentSending");
+    }
+    try {
+      const result = await request(host + "/v1/enrollment/complete", body);
+      if (selected !== operation) return;
+      showEnrollmentReceipt(result);
+      if (!test) clearEnrollment();
+    } catch (error) {
+      if (!test) throw error;
+      if (selected === operation && matches(card.account, accountPattern)) get("accounts").value = card.account;
+      throw new Error("enrollment_uncertain");
+    }
   });
   bind("payment", async (selected) => {
     const host = gateway();

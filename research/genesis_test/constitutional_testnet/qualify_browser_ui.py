@@ -22,6 +22,50 @@ def exercise_ui(repo, root, chromium=None):
             "name": "disposable-public-proof.json", "mimeType": "application/json",
             "buffer": json.dumps(value, separators=(",", ":")).encode("ascii")})
 
+    def lost_registration(context, packet, lang):
+        # Keep all traffic offline. Only the checkpoint is native. An inert
+        # transport models an unanswered POST or a malformed success body.
+        relay, = build.glob("*-browser-relay.html")
+        page = context.new_page()
+        page.add_init_script("Date.now = () => 1000000;")
+        page.goto(relay.as_uri())
+        upload(page, "#profile", packet["profile"])
+        page.locator("#pin").fill(packet["profile_pin"])
+        page.locator("#network button").click()
+        expect(page.locator("#actions")).to_be_visible()
+        page.locator("#gateway").fill("https://fixture.invalid")
+        card = dict(schema="cryptogenesis.wallet.receive.v1",
+                    chain_id=packet["profile"]["chain_id"], account="ecosystem")
+        row = dict(chain_id=card["chain_id"], kind="sponsor_account",
+                   actor="founder", payload=dict(account=card["account"]))
+        offer = dict(schema="cryptogenesis.wallet.enrollment-offer.v1",
+                     request=dict(transaction=row), checkpoint=packet["checkpoint"])
+        page.evaluate("""([offer,drop]) => {
+            window.calls = [];
+            window.fetch = async (url, options) => {
+                const path = new URL(url).pathname;
+                calls.push([options.method, path]);
+                if (path === '/v1/enrollment/offer') return new Response(offer);
+                if (drop) throw new TypeError('reply lost');
+                return new Response('{}');
+            };
+        }""", [json.dumps(offer, separators=(",", ":")), lang == "en-CA"])
+        upload(page, "#enrollment-card", card)
+        upload(page, "#enrollment-grant", {})
+        with page.expect_download():
+            page.locator("#enrollment-offer button").click()
+        upload(page, "#enrollment-proof", [])
+        page.locator("#enrollment-complete button").click()
+        notice = "Do not submit again" if lang == "en-CA" else "Ne la soumettez pas de nouveau"
+        expect(page.locator("#status")).to_contain_text(notice)
+        expect(page.locator("#enrollment-complete")).to_be_hidden()
+        expect(page.locator("#accounts")).to_have_value("ecosystem")
+        expect(page.locator("#receipt-id")).to_be_hidden()
+        if page.evaluate("window.calls") != [["POST", "/v1/enrollment/offer"],
+                                             ["POST", "/v1/enrollment/complete"]]:
+            raise ValueError("unexpected enrollment dispatch")
+        page.close()
+
     successes = refusals = 0
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(executable_path=chromium)
@@ -32,6 +76,7 @@ def exercise_ui(repo, root, chromium=None):
             ):
                 context = browser.new_context(locale=lang, offline=True)
                 try:
+                    lost_registration(context, packets[0], lang)
                     page = context.new_page()
                     page.add_init_script("Date.now = () => 1000000;")  # synthetic TEST clock
                     page.goto(html.as_uri())
