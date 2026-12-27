@@ -1,0 +1,77 @@
+name: RC5 TEST · interrupted payments and checkpoint replay
+on:
+  push:
+    branches: ['review/rc5-wallet-checkpoint-d37e36e']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    if: github.repository == 'MontrealAI/CRYPTOGENESIS' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    container: python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
+    timeout-minutes: 12
+    env:
+      TRIAL: 169fafa50b254c6132cbfdf4ab0b215a9773b7d5
+      CRYPTOGENESIS_BUNDLED_LIBCRYPTO: /usr/lib/x86_64-linux-gnu/libcrypto.so.3
+      WHEEL: cryptogenesis_omega_constitutional_test-8.8.8rc5-py3-none-any.whl
+      HASH: dc740950a2ef6c606044b13aeca1a5591d414716cc8de8f9b132ce61b30eb825
+    steps:
+      - run: apt-get update && apt-get install -y --no-install-recommends openssl libsodium23 git nodejs
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          persist-credentials: false
+          ref: 169fafa50b254c6132cbfdf4ab0b215a9773b7d5
+          fetch-depth: 2
+      - name: Receive the reviewed TEST distribution
+        uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52046684398
+          artifact-ids: 17950943725
+          merge-multiple: true
+          path: delivery
+      - name: Verify the joined source and the original TEST distribution
+        run: |
+          set -eu
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "$TRIAL"
+          test "$(git rev-parse HEAD^1)" = "731ab224dbf94ca7974b90c1994379aef4d67ecb"
+          test "$(git rev-parse HEAD^2)" = "9c471adb00c5595839b7f8440c8ceccaf86cb711"
+          test "$(cat delivery/SOURCE)" = d37e36e4130af21227073d7869d2114cdccaa4ed
+          test "$(cat delivery/TREE)" = bb09d9889df96f013f027269a147a908c6c6b548
+          printf '%s  %s\n' "$HASH" "delivery/$WHEEL" | sha256sum -c -
+          python -m venv "$RUNNER_TEMP/clean"
+          "$RUNNER_TEMP/clean/bin/python" -I -m pip install --disable-pip-version-check --no-index --no-deps "delivery/$WHEEL"
+      - name: Check automatic discovery in the ordinary source tree
+        run: |
+          set -eu
+          umask 077
+          python -B -m unittest discover -s tests -p 'test_community_checkpoint_clock.py' -v
+          python -B research/genesis_test/browser_visitor_service/renewal_review/check_saved_same_second.py
+      - name: Check process loss, inherited permissions and concurrent sponsors against installed TEST
+        run: |
+          set -eu
+          ulimit -c 0
+          umask 077
+          unset PYTHONPATH
+          cd research/genesis_test/rc5_outbox_review
+          py="$RUNNER_TEMP/clean/bin/python"
+          "$py" -Bu -m unittest -v test_permissions test_inherited_group test_guard
+          "$py" -Bu cross_fee.py
+      - name: Check EN and FR in Chromium with disposable outbox files
+        run: |
+          set -eu
+          ulimit -c 0
+          unset PYTHONPATH
+          review="$GITHUB_WORKSPACE/research/genesis_test/rc5_outbox_review"
+          py="$RUNNER_TEMP/clean/bin/python"
+          "$py" -I -m pip install --disable-pip-version-check playwright==1.62.0
+          "$py" -I -m playwright install --with-deps chromium
+          umask 077
+          mkdir "$RUNNER_TEMP/preview"
+          cp -R "$("$py" -I -c 'import pathlib,cryptogenesis; print(pathlib.Path(cryptogenesis.__file__).parent)')" "$RUNNER_TEMP/preview/"
+          cd "$RUNNER_TEMP/preview"
+          git apply --check "$review/desktop.patch"
+          git apply "$review/desktop.patch"
+          PYTHONPATH="$PWD" "$py" -Bu "$review/check_desktop.py"
