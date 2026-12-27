@@ -8,7 +8,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE.parent/"light_expiry"))
 from compose import build as parent_build, names, need, read, sha
 
-PARENT = "37350565d30c0f4d12563bdde1f295c1f8a194c5acb545714fd3f7f3428b4309"
+PARENT = "a7b9687e9eef6bbafea0deb348ade83c98c8d241e5549a991d9dc5e3292e6e04"
 
 
 def build(source,path):
