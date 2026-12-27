@@ -238,6 +238,7 @@ jobs:
           python3 -IB -m venv --system-site-packages lab
           lab/bin/python -Im pip install --isolated --no-index --no-compile --no-deps ./*.whl
           lab/bin/python -IB "$LAB/check.py"
+          lab/bin/python -IB "$LAB/check_rotation.py"
           SH
 
   provenance:
@@ -263,7 +264,7 @@ jobs:
         run: |
           set -eu
           cd "$RUNNER_TEMP/receive"
-          echo "6a4bdcd8137a0bf893374693502e116213a89614d26351ba8bec9ec125511e34  $DESKTOP" | sha256sum --check -
+          echo "4c6b32d0b9af1c77908b4de2d8eaae454982a656cf7575cf29d89b8a160461a5  $DESKTOP" | sha256sum --check -
       - id: receipt
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8
         with:

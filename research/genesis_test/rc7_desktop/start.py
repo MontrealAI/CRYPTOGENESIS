@@ -13,7 +13,7 @@ from zipfile import ZipFile
 
 HERE = Path(__file__).resolve().parent
 PAIR = "SOVEREIGN-TEST-RC7-Pair"
-EXPECTED = "05a924fed37b51558a2788dd591d5a0d471d7cffab11c33dac78539da563dfaf"
+EXPECTED = "3cc5bd8cf766c579e244fdd6c60e4834eb8af89750e58a7c7e50a6a31517b875"
 WHEEL = "cryptogenesis_omega_constitutional_test-8.8.8rc7-py3-none-any.whl"
 WHEEL_SHA = "7e0c2d9f436876d6e5035138d6d1923edeaf324caf235c09a81cf601cca0643b"
 SOURCE = "629ff7ea3f0a60fb6fbcefb4d3803de4ae0be136"
@@ -26,7 +26,7 @@ def need(ok, en, fr):
 
 def read_pair():
     path = HERE / (PAIR + ".zip")
-    need(path.is_file() and not path.is_symlink() and path.stat().st_size == 23587926,
+    need(path.is_file() and not path.is_symlink() and path.stat().st_size == 23588796,
          "Missing or incomplete paired archive", "Archive absente ou incomplète")
     data = path.read_bytes()
     need(sha256(data).hexdigest() == EXPECTED, "Wrong archive", "Empreinte incorrecte")

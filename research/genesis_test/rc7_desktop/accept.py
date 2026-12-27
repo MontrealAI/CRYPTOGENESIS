@@ -50,6 +50,16 @@ def exercise(archive, work):
     invoke(kit / "nested", success=False)
     check(not (kit / "relative").exists() and not (kit / "nested").exists())
     check(b"Installation termin" in invoke("--fr", dest))
+    if sys.platform == "linux":
+        # Verify a separate launch after all installation processes exited.
+        env = dict(PATH=os.defpath, HOME=str(work), OMEGA_HOME=str(dest / "sample"), LANG="C.UTF-8")
+        restarted = subprocess.check_output(["/bin/bash", dest / "node/node", "verify"],
+                                             cwd=work, env=env, timeout=180)
+        proof = json.loads(restarted.partition(b"ARCHIVED TEST / ")[2].partition(b"\n")[2])
+        check(proof["height"] == 6 and proof["archive"] is True and proof["signing"] is False
+              and sum(proof["balances"].values()) == 10000)
+        subprocess.run([dest / "wallet/bin/sovereign-wallet", "--help"], env=env, cwd=work,
+                       check=True, timeout=30, stdout=subprocess.DEVNULL)
     raw = (dest / "installation.json").read_bytes()
     result = json.loads(raw)
     check(result["live"] is False and result["authority"] == "NONE")
