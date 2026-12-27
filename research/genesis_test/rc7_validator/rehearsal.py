@@ -11,7 +11,7 @@ from socketserver import UnixStreamServer
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
-from threading import Event, Thread
+from threading import Event
 import time
 from types import SimpleNamespace
 
@@ -140,7 +140,7 @@ def broker(path, initial, seat, key, directory, witness, *, first):
     with ThreadPoolExecutor(1) as pool:
         running = pool.submit(serve)
         try:
-            wait(lambda: ready.is_set() or running.result() if running.done() else ready.is_set(), "device", 10)
+            wait(lambda: running.result() if running.done() else ready.is_set(), "device", 10)
             with device_broker.SignerJournal(journal, initial.chain_id, seat, alg, public) as second:
                 def contend():
                     with second.exclusive_broker():
@@ -343,12 +343,14 @@ def play(fleet):
     fleet.start(a, b)
     bad = subprocess.run(fleet.command("validator", a), capture_output=True, timeout=15)
     need(bad.returncode and b"AlreadyLocked" in bad.stderr, "duplicate validator")
-    need(fleet.intake(a, first["envelope"])["accepted"], "valid wallet intake")
+    queued = fleet.intake(a, first["envelope"])
+    need(queued["accepted"] and queued["id"] == codec.digest("unified-live-transfer-v1", first["envelope"])
+         and first["id"] == wallet_sdk.transaction_id(first["envelope"]), "queue and WALLET bindings")
     wait(lambda: fleet.fetch(b, "/transfer-intake") == [first["envelope"]], "two-peer delivery")
     fleet.stop(a, crash=True)
     fleet.start(a)
     reply = fleet.intake(a, first["envelope"])
-    need(reply["duplicate"] and reply["id"] == first["id"] and
+    need(reply["duplicate"] and reply["id"] == queued["id"] and
          all(fleet.status(n)["height"] == 0 for n in (a, b)), "lost intake or minority finality")
     fleet.start(c, d)
     fleet.collect(first["envelope"], SEATS)
@@ -360,6 +362,15 @@ def play(fleet):
     need(old["block_id"] == fleet.witness.anchor["block_id"], "renewal changed finality")
     handover(fleet)
     fleet.stop(b)
+    # The replacement device session must retain the actual, separate signing journals.
+    # No new journal initialization is permitted, even on a fresh service process.
+    secret = secrets.token_hex(32)
+    sealed = backup._seal(codec.canonical(wallet.wallet_document(fleet.keys.pop(b))), secret)
+    fleet.devices[b].close()
+    refuse(lambda: backup._open(sealed, secrets.token_hex(32)), "foreign backup credential")
+    restored = wallet.validate_wallet(backup._open(sealed, secret), fleet.chain.crypto)
+    need(ledger.make_policy(restored.values()) == fleet.chain.state["validators"][b], "broker restore policy")
+    fleet.route(b, restored, first=False)
     current = (EXTRA, a, c)
     next_payment = pay(fleet, vault, phrase, 11)
     final = fleet.include(next_payment["envelope"], current)

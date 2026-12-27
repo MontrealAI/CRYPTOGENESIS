@@ -1,6 +1,6 @@
 """Linux TEST operator. No generation of operational credentials or financial launch."""
 import argparse
-from contextlib import closing, contextmanager
+from contextlib import closing
 from hashlib import sha256
 from ipaddress import ip_address
 import json
@@ -28,7 +28,7 @@ def digest(file):
 def integrity():
     need(sys.flags.isolated and sys.flags.no_site and sys.dont_write_bytecode and not sys.flags.optimize,
          "python3 -ISB node.py")
-    need(os.geteuid() != 0 and sys.version_info[:2] == (3, 12) and os.uname()[:1] == ("Linux",)
+    need(os.geteuid() != 0 and sys.version_info[:2] == (3, 12) and os.uname().sysname == "Linux"
          and os.uname().machine == "x86_64", "Linux x86-64, non-root CPython 3.12")
     os.umask(0o077)
     expected = json.loads((HERE / "inventory.json").read_bytes())
