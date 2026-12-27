@@ -1,0 +1,36 @@
+name: RC7 · Linux restart advisory for the unsigned TEST preview
+on:
+  push:
+    branches: ['test/rc7-offline-publish-629ff7ea3f0a']
+    paths: ['.github/workflows/rc7-preview-advisory.yml']
+permissions: {}
+jobs:
+  advisory:
+    if: github.repository == 'MontrealAI/CRYPTOGENESIS' && github.event.repository.private == false && github.run_attempt == 1
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - name: Add a bilingual Linux warning to the existing TEST notes only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: python
+        run: |
+          import json,subprocess
+          target='repos/MontrealAI/CRYPTOGENESIS/releases/499664175'
+          expected={"id":499664175,"tag_name":"sovereign-omega-8.8.8rc7-offline-test","target_commitish":"629ff7ea3f0a60fb6fbcefb4d3803de4ae0be136","author":"github-actions[bot]","body":"**Valueless offline TEST preview · Aperçu TEST hors ligne sans valeur**\n\nThis unsigned kit installs the v3.3.3 r11-stop1 Linux x86-64 archive observer and the separately guarded RC7 TEST wallet. The six-block sample is a separate archive. Windows x64 and both Mac architectures support the wallet check only. The two browser files have no network profile. Read START-HERE.md before extraction and compare the ZIP with an independent checksum. Use only a new private TEST folder. Never retry an outstanding request.\n\nCet ensemble non signé installe le lecteur d’archives Linux x86-64 et le portefeuille TEST RC7 dans des environnements séparés. Les six blocs de démonstration sont distincts du réseau LIGHT. Sous Windows x64 et macOS, seul le contrôle du portefeuille est proposé. Consultez START-HERE.md et vérifiez l’empreinte avant l’extraction. Utilisez un nouveau dossier TEST privé. Ne renvoyez aucune demande en attente.\n\nNo live access, no key migration, no new Genesis, no SOV. Aucun accès en direct, aucune migration de clés ni activation de SOV.\n\n[Protected source](https://github.com/MontrealAI/CRYPTOGENESIS/tree/629ff7ea3f0a60fb6fbcefb4d3803de4ae0be136) · [Packaging scripts](https://github.com/MontrealAI/CRYPTOGENESIS/tree/751313c1175ffefd21d96377148f55f4e8b0ea90/research/genesis_test/rc7_shipping) · [Fresh installation checks](https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/52125604126)\n\n**SHA-256**\n~~~\n460cdcaead57d310e65ea8651ba21573a489d888ba2a394d756e4f082443e1fc  SOVEREIGN-OMEGA-NODE-WALLET-8.8.8rc7-UNSIGNED-TEST.zip\n3dcb5dcc2b0e5fed5c989e0b493e0f96b65dbc7230e5f4b52ea7f90f848f11c7  START-HERE.md\n~~~\n","assets":[[952799883,"sha256:460cdcaead57d310e65ea8651ba21573a489d888ba2a394d756e4f082443e1fc"],[952800041,"sha256:0ebca993d88a3b55f25ceb355dff4f5e707d0ec829ae19afeef3407519743e7c"],[952800090,"sha256:3dcb5dcc2b0e5fed5c989e0b493e0f96b65dbc7230e5f4b52ea7f90f848f11c7"]],"name":"SOVEREIGN Ω NODE ∞ + WALLET ∞ · 8.8.8rc7 · UNSIGNED OFFLINE TEST"}
+          notice="> **Linux NODE installation withdrawn · Installation Linux du nœud retirée**\n>\n> The first ZIP reports success but Linux NODE fails after cleanup. Do not install the full Linux kit from this release. Keep prior installations and wallets intact. The wallet-only checks remain separate. [Confirmed regression and repair status](https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-8123382511) · [#390](https://github.com/MontrealAI/CRYPTOGENESIS/pull/390)\n>\n> La première archive indique une réussite, mais le nœud Linux ne redémarre pas après le nettoyage. N’utilisez pas cette archive pour une installation complète sous Linux. Conservez les portefeuilles et les installations existantes.\n\n"
+          def read():
+              data=json.loads(subprocess.check_output(['gh','api',target]))
+              assert data['prerelease'] and not data['draft'] and data['immutable']
+              assert all(data[k]==expected[k] for k in ('id','tag_name','target_commitish','name'))
+              assert data['author']['login']==expected['author']
+              assert sorted([a['id'],a['digest']] for a in data['assets'])==sorted(expected['assets'])
+              return data['body']
+          body=read()
+          assert body==expected['body'],'Release notes already changed, preserve the new version'
+          payload=json.dumps({'body':notice+body}).encode()
+          subprocess.run(['gh','api','-X','PATCH',target,'--input','-','--silent'],input=payload,check=True)
+          assert read()==notice+body
+          print('Verified Linux warning. Tag and all three immutable TEST files are unchanged.')
