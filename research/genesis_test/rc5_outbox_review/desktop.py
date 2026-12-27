@@ -52,6 +52,10 @@ class DesktopReview(ReviewWallet):
             if reply["certificate"] is not None:
                 chain = reply["certificate"]["chain_id"]
                 try:
+                    # A retained certificate remains viewable at expiry. Removal
+                    # still needs the current network and a fresh verified head.
+                    if self.history.ledger().chain_id != chain:
+                        return reply
                     row = inventory(self.local, chain).get(data["id"])
                 except (ValueError, OSError, TypeError, KeyError):
                     # A history result is still useful during offline inspection.

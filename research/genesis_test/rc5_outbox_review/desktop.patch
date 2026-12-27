@@ -84,33 +84,36 @@
    set("fee-registration", units(latest?.fees?.registration));
 -  get("submit-envelope").disabled = !latest?.gateway;
 +  const review = latest?.outbox_review;
-+  get("submit-envelope").disabled = !latest?.gateway || !review || review.incomplete;
++  get("submit-envelope").disabled = !latest?.gateway || !latest.verified || !review || review.incomplete;
 +  get("interrupted-outbox").hidden = !review?.incomplete && !latest?.pending?.length;
 +  get("outbox-incomplete").hidden = !review?.incomplete;
    const tracked = get("tracked-accounts");
    tracked.replaceChildren(new Option(translate("chooseAccount"), ""));
    for (const entry of latest?.accounts || []) {
-@@ -495,6 +505,7 @@
+@@ -495,6 +505,10 @@
    if (!overview || account !== selected) return;
    if (latest?.chain_id !== overview.chain_id) clearVerification();
    latest = overview;
-+  if (overview.outbox_review?.incomplete) get("forget-verified").hidden = true;
++  if (!overview.verified || overview.outbox_review?.incomplete) {
++    removableCopy = null;
++    get("forget-verified").hidden = true;
++  }
    if (!overview.verified || (displayedAddressChain && displayedAddressChain !== overview.chain_id)) clearReceiveAddress();
    get("agent-draft-panel").hidden = !overview.agent_drafts;
    get("agent-draft-list").replaceChildren();
-@@ -544,7 +555,10 @@
+@@ -544,7 +558,10 @@
      button.disabled = true;
      try { await effect(); }
      catch (error) { notice(error.message || translate("failure"), true); }
 -    finally { button.disabled = false; }
 +    finally {
 +      button.disabled = id === "submit-envelope" &&
-+        (!latest?.gateway || !latest?.outbox_review || latest.outbox_review.incomplete);
++        (!latest?.gateway || !latest.verified || !latest?.outbox_review || latest.outbox_review.incomplete);
 +    }
    });
  }
  function reviewFields() {
-@@ -711,15 +725,16 @@
+@@ -711,15 +728,16 @@
      const buttons = document.createElement("div");
      buttons.className = "actions";
      identifier.textContent = id;
@@ -136,7 +139,7 @@
      }));
      row.append(identifier, buttons);
      list.append(row);
-@@ -1341,7 +1356,10 @@
+@@ -1341,7 +1359,10 @@
    await loadActivity();
    notice(translate("archiveChecked"));
  });
@@ -147,12 +150,12 @@
    ++verificationRequest;
    get("verify-result").hidden = true;
    set("verify-result", "");
-@@ -1374,7 +1392,19 @@
+@@ -1374,7 +1395,19 @@
    if (result.gateway_report) output.push(translate("gatewayStatus") + " · " + result.gateway_report);
    set("verify-result", output.join("  "));
    get("verify-result").hidden = false;
 -}
-+  if (certificate && result.removable && !latest?.outbox_review?.incomplete) {
++  if (certificate && result.removable && latest?.verified && !latest.outbox_review?.incomplete) {
 +    removableCopy = {id, chain_id:chain};
 +    get("forget-verified").hidden = false;
 +  }
@@ -168,7 +171,7 @@
  register("create-form", async input => {
    if (input.get("password") !== input.get("repeat")) throw new Error(translate("equalPass"));
    await rpc("create", {name:input.get("name"),password:encoded(input.get("password"))});
-@@ -1489,7 +1519,13 @@
+@@ -1489,7 +1522,13 @@
  });
  action("export-envelope", () => download("sovereign-signed-transaction.json", signed.envelope));
  action("submit-envelope", async () => {
