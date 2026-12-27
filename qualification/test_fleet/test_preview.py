@@ -1,6 +1,7 @@
 import http.client
 import json
 import shutil
+import subprocess
 import tempfile
 import threading
 import unittest
@@ -49,6 +50,73 @@ class LockedPreview(unittest.TestCase):
             (self.root / ".console-volumes").unlink()
             with self.assertRaisesRegex(ValueError, "missing host record"):
                 fleet.readback(self.root)
+
+    def test_partial_up_is_stopped_and_checked(self):
+        for failure in (subprocess.CalledProcessError(1, "up"), KeyboardInterrupt()):
+            def launch(_root, _project, *args):
+                if args[0] == "up":
+                    raise failure
+            with self.subTest(failure=failure), patch.object(fleet, "compose", side_effect=launch) as calls, \
+                 patch.object(fleet.subprocess, "run", return_value=subprocess.CompletedProcess([], 0, b"exited\n")) as ps:
+                with self.assertRaises(type(failure)):
+                    fleet.start(self.root, "local-test")
+                self.assertEqual([x.args[2] for x in calls.call_args_list], ["config", "up", "stop"])
+                self.assertIn("label=com.docker.compose.project=local-test", ps.call_args.args[0])
+
+    def test_stop_requires_readback(self):
+        with patch.object(fleet, "compose"), patch.object(fleet.subprocess, "run") as ps:
+            for state in (b"running", b"paused", b"restarting"):
+                ps.return_value.stdout = b"exited\n"+state+b"\n"
+                with self.subTest(state=state), self.assertRaisesRegex(ValueError, "STOP unconfirmed"):
+                    fleet.stop(self.root, "local-test")
+
+    def test_host_record_held_through_observation(self):
+        import fcntl
+        import os
+        checked = []
+        def inspect(name):
+            fd = os.open(self.root, os.O_DIRECTORY | os.O_RDONLY)
+            try:
+                with self.assertRaises(BlockingIOError):
+                    fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            finally:
+                os.close(fd)
+            checked.append(name)
+            return dict(stop=False, volume=str(len(checked))*64)
+        with patch.object(fleet, "inspect", side_effect=inspect):
+            fleet.readback(self.root)
+        self.assertEqual(checked, list(fleet.PORTS))
+
+    def test_stop_waits_for_inflight_startup(self):
+        import fcntl
+        from concurrent.futures import ThreadPoolExecutor
+        stop_waiting = threading.Event()
+        startup_thread = threading.get_ident()
+        real_lock = fcntl.flock
+        history = []
+        def lock(fd, mode):
+            if threading.get_ident() != startup_thread:
+                stop_waiting.set()
+            return real_lock(fd, mode)
+        with ThreadPoolExecutor(max_workers=1) as tasks:
+            def compose(root, project, *args):
+                nonlocal shutdown
+                if args[0] == "up":
+                    shutdown = tasks.submit(fleet.stop, root, project)
+                    self.assertTrue(stop_waiting.wait(5))
+                    self.assertFalse(shutdown.done())
+                    with self.assertRaises(BlockingIOError):
+                        fleet.start(root, project)
+                    history.append("running")
+                if args[0] == "stop":
+                    history.append("stopped")
+            shutdown = None
+            with patch.object(fcntl, "flock", side_effect=lock), patch.object(fleet, "compose", side_effect=compose), \
+                 patch.object(fleet, "ready"), patch.object(fleet, "_readback"), patch.object(fleet.subprocess, "run") as ps:
+                ps.return_value.stdout = b"exited\n"
+                fleet.start(self.root, "local-test")
+                shutdown.result(timeout=5)
+            self.assertEqual(history, ["running", "stopped"])
 
     def test_control_pair(self):
         first = (self.light / "operator").read_bytes()

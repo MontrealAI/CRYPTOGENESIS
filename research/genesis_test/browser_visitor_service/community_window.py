@@ -225,7 +225,7 @@ class LocalOwner:
         cp = history.assemble(fragments)
         anchor,keys = history.authenticate(self.policy,self.profile["pin"],cp,backend=self.backend,
             minimum_height=head.height,previous=self.anchor,at_unix=self.window.guard())
-        check(anchor==stmt and len(cp["approvals"])==2)
+        check(cp["statement"]==stmt and anchor==history.retained_anchor(stmt) and set(cp["approvals"])==set(NAMES))
         if seal is not None:
             history._observes_history(keys,anchor)(head,seal["native_block"])
         self.proposed = head,anchor,keys,deepcopy(cp)
