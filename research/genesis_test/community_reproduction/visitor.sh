@@ -90,7 +90,7 @@ legacy="$BASE_SOURCE_DIR/research/genesis_test/browser_return"
 for module in exercise entrance journey local wallet ui_test; do
   install -m 600 "$legacy/$module.mjs" "$starter/$module.mjs"
 done
-install -m 600 "$ADAPTER_DIR/adapter.py" "$ADAPTER_DIR/test_fresh_adapter_native.py" "$ADAPTER_DIR/public_visitor_admission.py" "$starter/"
+install -m 600 "$ADAPTER_DIR/adapter.py" "$ADAPTER_DIR/test_fresh_adapter_native.py" "$ADAPTER_DIR/public_visitor_admission.py" "$ADAPTER_DIR/community_h5_policy.py" "$starter/"
 check 'native 25 TEST starter / cap, reserve and exact-ID replay' 'PASS finite 25 TEST starter' \
   env LD_LIBRARY_PATH="$STOCK/candidate/lib" \
   PYTHONPATH="$STOCK/candidate/baseline:$GRANTS_DIR:$starter:$Q/browser_visitor_field:$EDGE_SOURCE_DIR" \

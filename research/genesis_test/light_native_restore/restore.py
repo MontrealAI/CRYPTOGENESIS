@@ -6,10 +6,11 @@ import multiprocessing
 import os
 from pathlib import Path
 import shutil
+import stat
 import sys
 import tempfile
 import time
-from contextlib import closing
+from contextlib import closing, contextmanager
 from cryptography.exceptions import InvalidTag
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
@@ -114,10 +115,27 @@ def create(root,wrapping,stop,send):
     send.send(meta)
 
 
-def check_records(root,meta,payload):
-    m,_,_ = setup(root/"overlay")
-    dest = root/"restored"
+def private(path, *, directory=False):
+    info = path.lstat()
+    if directory:
+        need(stat.S_ISDIR(info.st_mode), "directory required")
+    else:
+        need(stat.S_ISREG(info.st_mode) and info.st_nlink==1, "private file required")
+    need(info.st_uid==os.geteuid() and info.st_mode & 0o077 == 0, "not private")
+
+
+def inventory(dest,meta):
+    private(dest,directory=True)
+    need({p.name for p in dest.iterdir()}==set(FILES), "unexpected files")
+    for n in FILES:
+        private(dest/n)
     need({n:sha((dest/n).read_bytes()) for n in FILES}==meta["records"],"store changed")
+
+
+def check_records(root,meta,payload,*,dest=None):
+    m,_,_ = setup(root/"overlay")
+    dest = root/"restored" if dest is None else dest
+    inventory(dest,meta)
     data = port.decode_parts(payload)
     reader = port.Reader(data,meta["head"])
     h = reader.current
@@ -127,23 +145,94 @@ def check_records(root,meta,payload):
          h.state["accounts"]["sponsor"]["nonce"]==3 and
          all(sum(a[0] for a in r["accounts"].values())==10000 for r in reader.rows),"history")
     m.match_certified_journals(dest,meta["scope"],h,data,set(approved))
+    inventory(dest,meta)
     return reader
 
 
+@contextmanager
+def guarded(root,meta):
+    # A stopped or frozen worker must not strand the next caller on flock.
+    # Never steal the guard or sign outside it, even on timeout.
+    private(root,directory=True)
+    private(root/"guard")
+    with (root/"guard").open("rb") as lock:
+        end = time.monotonic()+min(240,max(0,meta["stop"]-time.time()))
+        while not os.path.lexists(root/"STOP") and time.time()<meta["stop"] and time.monotonic()<end:
+            try:
+                fcntl.flock(lock,fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                time.sleep(.05)
+                continue
+            private(root,directory=True)
+            private(root/"guard")
+            need(os.path.samestat(os.fstat(lock.fileno()),(root/"guard").lstat()),"guard changed")
+            yield not os.path.lexists(root/"STOP") and time.time()<meta["stop"] and time.monotonic()<end
+            return
+        yield False
+
+
+def restore_allowed(root,meta):
+    eligible(root,meta)
+    need(not os.path.lexists(root/"source"),"source retained")
+    for name in ("epoch","anchor"):
+        private(root/name)
+    need((root/"epoch").read_bytes()==b"0" and
+         (root/"anchor").read_bytes()==sha(pack(meta)).encode(),"stale restore")
+    need(not any(root.glob("spent-*")), "spent restore")
+
+
+def finish_record(path,raw):
+    # Resume only a byte-for-byte prefix of the authenticated backup. A
+    # mismatch is evidence: retain it and refuse to append or replace it.
+    if not os.path.lexists(path):
+        exclusive(path,raw)
+        return
+    private(path)
+    prefix = path.read_bytes()
+    need(raw.startswith(prefix), "different partial record")
+    with path.open("ab") as out:
+        out.write(raw[len(prefix):])
+        out.flush()
+        os.fsync(out.fileno())
+
+
 def restore_files(root,meta,key):
-    dest = root/"restored"
-    dest.mkdir(mode=0o700)
-    def read(n):
-        return unseal(key,(root/"backup"/n).read_bytes(),pack([meta,n]))
-    for n in FILES:
-        raw = read(n)
-        need(sha(raw)==meta["records"][n],"record pin")
-        exclusive(dest/n,raw)
-    raw = read("history")
-    need(sha(raw)==meta["public"],"public pin")
-    payload = json.loads(raw)
-    check_records(root,meta,payload)
-    return payload
+    """Only the local disposable producer and readers share this private root."""
+    dest,stage = root/"restored",root/"restore-pending"
+    with guarded(root,meta) as active:
+        need(active,"stopped")
+        restore_allowed(root,meta)
+        private(root/"backup",directory=True)
+        def read(n):
+            path = root/"backup"/n
+            private(path)
+            raw = unseal(key,path.read_bytes(),pack([meta,n]))
+            expected = meta["public"] if n=="history" else meta["records"][n]
+            need(sha(raw)==expected,"record pin")
+            return raw
+        payload = json.loads(read("history"))
+        records = {name:read(name) for name in FILES}
+        if os.path.lexists(dest):
+            # A crash can occur after the rename and before acknowledgement.
+            need(not os.path.lexists(stage),"ambiguous restoration")
+            check_records(root,meta,payload)
+        else:
+            if not os.path.lexists(stage):
+                stage.mkdir(mode=0o700)
+                f.wallet.sync_directory(root)
+            private(stage,directory=True)
+            need({p.name for p in stage.iterdir()} <= set(FILES),"unexpected partial files")
+            for name,raw in records.items():
+                restore_allowed(root,meta)
+                finish_record(stage/name,raw)
+            f.wallet.sync_directory(stage)
+            check_records(root,meta,payload,dest=stage)
+            restore_allowed(root,meta)
+            need(not os.path.lexists(dest),"publication conflict")
+            stage.rename(dest)
+        f.wallet.sync_directory(root)
+        restore_allowed(root,meta)
+        return payload
 
 
 def eligible(root,meta):
@@ -153,12 +242,16 @@ def eligible(root,meta):
 def witness(root,meta,name,key,epoch,payload,issued,send):
     # A fresh process receives one disposable wrapping key and only public inputs.
     # The guard and its monotonic epoch survive source loss. No fallback to an old copy.
-    with (root/"guard").open("rb") as lock:
-        fcntl.flock(lock,fcntl.LOCK_EX)
-        current = (root/"epoch").read_text()
-        if os.path.lexists(root/"STOP") or time.time()>=meta["stop"]:
+    with guarded(root,meta) as active:
+        if not active:
             send.send("stopped")
             return
+        need(not os.path.lexists(root/"source"),"source retained")
+        need(name in W,"unknown role")
+        private(root/"backup",directory=True)
+        for path in (root/"epoch",root/"anchor",root/"backup"/name):
+            private(path)
+        current = (root/"epoch").read_text()
         if (str(epoch)!=current or epoch!=1 or sha(pack(payload))!=meta["public"] or
                 sha(pack(meta))!=(root/"anchor").read_text()):
             send.send("stale")
@@ -221,6 +314,20 @@ def pair(root,meta,keys,payload,issued):
         recv.close()
 
 
+def advance(root,meta,payload):
+    with guarded(root,meta) as active:
+        need(active,"stopped")
+        restore_allowed(root,meta)
+        need(sha(pack(payload))==meta["public"],"wrong restored history")
+        need(not os.path.lexists(root/"restore-pending"),"publication incomplete")
+        check_records(root,meta,payload)
+        restore_allowed(root,meta)
+        finish_record(root/"incoming",b"1")
+        restore_allowed(root,meta)
+        os.replace(root/"incoming",root/"epoch")
+        f.wallet.sync_directory(root)
+
+
 def main(build,root):
     need(assemble(build,root/"overlay")==PIN,"inventory pin")
     start = time.monotonic()
@@ -238,12 +345,7 @@ def main(build,root):
     print("PASS producer exited, original disposable source removed, backup and retained guard only")
     payload = restore_files(root,meta,keys["records"])
     print("PASS native H7, both SQLite files and claim restored, 25 TEST registration and 7 TEST transfer verified")
-    with (root/"guard").open("rb") as lock:
-        fcntl.flock(lock,fcntl.LOCK_EX)
-        eligible(root,meta)
-        exclusive(root/"incoming",b"1")
-        os.replace(root/"incoming",root/"epoch")
-        f.wallet.sync_directory(root)
+    advance(root,meta,payload)
     old = json.loads(payload["checkpoints"][-1])
     while int(time.time())<=old["statement"]["issued_at"]:
         time.sleep(.05)

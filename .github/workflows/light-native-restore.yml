@@ -39,6 +39,12 @@ jobs:
           sparse-checkout: |
             research/genesis_test/browser_visitor_service
             research/genesis_test/browser_visitor_field
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          ref: ddf3e5a74de14adf468c5d999337eebd84ceeef4
+          persist-credentials: false
+          path: previous
+          sparse-checkout: research/genesis_test/light_native_restore
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: '3.12.16'
@@ -104,4 +110,7 @@ jobs:
           sudo apt-get install -y --no-install-recommends libsodium23
           python -m pip install --disable-pip-version-check --only-binary=:all: cryptography==50.0.0
           cd review/research/genesis_test/light_native_restore
+          test "$(git -C "$GITHUB_WORKSPACE/previous" rev-parse HEAD)" = ddf3e5a74de14adf468c5d999337eebd84ceeef4
+          old="$GITHUB_WORKSPACE/previous/research/genesis_test/light_native_restore/restore.py"
+          timeout 8m python -IBu interruption.py "$work/build" "$old"
           timeout 8m python -IBu restore.py "$work/build"
