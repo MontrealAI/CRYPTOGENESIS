@@ -1,0 +1,59 @@
+name: RC5 TEST · reconcile interrupted desktop payments offline
+on:
+  push:
+    branches: ['review/rc5-interrupted-outbox-d37e36e']
+    paths:
+      - research/genesis_test/rc5_outbox/**
+      - .github/workflows/rc5-outbox-review.yml
+permissions:
+  contents: read
+jobs:
+  replay:
+    if: github.repository == 'MontrealAI/CRYPTOGENESIS' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    container: python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
+    timeout-minutes: 12
+    env:
+      BASE: d37e36e4130af21227073d7869d2114cdccaa4ed
+      TREE: bb09d9889df96f013f027269a147a908c6c6b548
+      WHEEL: cryptogenesis_omega_constitutional_test-8.8.8rc5-py3-none-any.whl
+      HASH: dc740950a2ef6c606044b13aeca1a5591d414716cc8de8f9b132ce61b30eb825
+    steps:
+      - run: apt-get update && apt-get install -y --no-install-recommends openssl libsodium23 git
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          ref: ${{ env.BASE }}
+          path: base
+          persist-credentials: false
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          path: review
+          persist-credentials: false
+          sparse-checkout: research/genesis_test/rc5_outbox
+      - name: Install only the byte-checked TEST wheel
+        run: |
+          set -eu
+          umask 077
+          for path in base review; do
+            git config --global --add safe.directory "$GITHUB_WORKSPACE/$path"
+          done
+          test "$(git -C base rev-parse HEAD)" = "$BASE"
+          test "$(git -C base rev-parse 'HEAD^{tree}')" = "$TREE"
+          test "$(git -C review rev-parse HEAD)" = "$GITHUB_SHA"
+          Q=base/research/genesis_test/constitutional_testnet
+          python -m pip install --disable-pip-version-check --force-reinstall --require-hashes --only-binary=:all: -r "$Q/requirements-build.txt"
+          python -B "$Q/build_installed.py" "$RUNNER_TEMP/built"
+          cd "$RUNNER_TEMP"
+          printf '%s  %s\n' "$HASH" "built/$WHEEL" | sha256sum -c -
+          python -m venv clean
+          clean/bin/python -I -m pip install --disable-pip-version-check --no-index --no-deps --no-compile "built/$WHEEL"
+      - name: Interrupt disposable processes and replay the original native rounds
+        env:
+          CRYPTOGENESIS_BUNDLED_LIBCRYPTO: /usr/lib/x86_64-linux-gnu/libcrypto.so.3
+        run: |
+          set -eu
+          umask 077
+          ulimit -c 0
+          unset PYTHONPATH
+          cd review/research/genesis_test/rc5_outbox
+          "$RUNNER_TEMP/clean/bin/python" -Bu trial.py
