@@ -1,0 +1,84 @@
+name: TEST operator · locked Compose recovery
+on:
+  pull_request:
+    paths:
+      - 'qualification/test_fleet/**'
+      - "research/genesis_test/browser_visitor_service/community_window.py"
+      - "research/genesis_test/browser_visitor_service/test_owner_anchor.py"
+      - "research/genesis_test/browser_visitor_service/renewal_review/**"
+      - '.github/workflows/test-fleet-preview.yml'
+permissions:
+  contents: read
+jobs:
+  locked-preview:
+    if: >-
+      github.repository == 'MontrealAI/CRYPTOGENESIS' &&
+      github.event.repository.private == false &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: qualification/test_fleet
+    steps:
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          persist-credentials: false
+      - name: Exercise disposable source signatures and deterministic packaging
+        run: |
+          set -euo pipefail
+          TEST_DISPOSABLE_GPG=1 python3 -B -m unittest -v
+          python3 -B -m unittest -v recovery.test_light
+          node --check app.js
+          node test_console.mjs
+      - name: Recreate both non-signing consoles and read back independent STOP state
+        run: python3 -ISB fleet.py smoke
+      - name: Launch and recover an isolated LIGHT drill from a disposable signed source
+        run: |
+          set -euo pipefail
+          export GNUPGHOME="$(mktemp -d)"
+          tool=recovery/light.py
+          trap 'python3 -ISB "$tool" STOP --fr; gpgconf --kill gpg-agent' EXIT
+          gpg --batch --pinentry-mode loopback --passphrase '' --quick-generate-key \
+            'Disposable LIGHT <test@example.invalid>' ed25519 sign 1d
+          signer=$(gpg --with-colons --list-keys | awk -F: '$1=="fpr"{print $10;exit}')
+          # A local, unreferenced test object only. No push or release signature.
+          source=$(git -c user.name=Disposable -c user.email=test@example.invalid \
+            commit-tree -S"$signer" -m "Disposable LIGHT" 'HEAD^{tree}')
+          python3 -ISB "$tool" LAUNCH --source "$source" --signer "$signer"
+          python3 -ISB "$tool" STATUS --fr
+          python3 -ISB "$tool" RECOVER --fr
+          python3 -ISB "$tool" STATUS
+          python3 -ISB "$tool" STOP
+          if python3 -ISB "$tool" RECOVER >"$RUNNER_TEMP/light-refusal.log" 2>&1; then exit 1; fi
+          grep -Fx "ValueError: STOP" "$RUNNER_TEMP/light-refusal.log"
+          python3 -ISB "$tool" STATUS --fr | tail -1 | python3 -ISB -c '
+          import json, sys
+          row = json.load(sys.stdin)
+          if not (row["stopped"] is True and row["tests"] == 0 and row["checked_checkpoints"] == 2):
+              raise SystemExit("STOP not confirmed")'
+  witness-restart:
+    if: >-
+      github.repository == 'MontrealAI/CRYPTOGENESIS' &&
+      github.event.repository.private == false &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    container: python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          persist-credentials: false
+      - name: Check disposable native witness continuity and H5 historical review
+        env:
+          CRYPTOGENESIS_BUNDLED_LIBCRYPTO: /usr/lib/x86_64-linux-gnu/libcrypto.so.3
+        run: |
+          set -eu
+          apt-get update
+          apt-get install -y --no-install-recommends openssl libsodium23
+          python -m pip install --disable-pip-version-check --only-binary=:all: cryptography==50.0.0
+          d=research/genesis_test/browser_visitor_service
+          PYTHONPATH=. python -B "$d/test_owner_anchor.py" -v
+          (cd "$d/renewal_review" && python -B -m unittest -v)
+          python -B -m unittest -v qualification.test_fleet.recovery.test_recovery
+          python -B -m qualification.test_fleet.recovery --fr

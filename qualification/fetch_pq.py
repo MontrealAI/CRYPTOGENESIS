@@ -2,12 +2,14 @@
 
 from hashlib import file_digest
 from html.parser import HTMLParser
+from http.client import IncompleteRead
 from pathlib import Path
 import re
 import stat
 import sys
 import tempfile
-from time import monotonic
+from time import monotonic, sleep
+from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode, urlsplit
 from urllib.request import urlopen
 
@@ -75,9 +77,14 @@ def _copy_download(response, output, deadline):
             destination.write(chunk)
 
 
-def _download(source, output):
-    deadline = monotonic() + TIMEOUT_SECONDS
-    with urlopen(source["url"], timeout=TIMEOUT_SECONDS) as response:
+def _download(source, output, deadline=None):
+    # Direct callers (SQIsign) get one budget. Retrying callers pass their shared deadline.
+    if deadline is None:
+        deadline = monotonic() + TIMEOUT_SECONDS
+    remaining = deadline - monotonic()
+    if remaining <= 0:
+        raise TimeoutError("submission download exceeded its time limit")
+    with urlopen(source["url"], timeout=remaining) as response:
         drive_file_id = source.get("drive_file_id")
         if drive_file_id is None or response.headers.get_content_type() != "text/html":
             _copy_download(response, output, deadline)
@@ -99,6 +106,39 @@ def _check_digest(path, candidate):
             raise ValueError(f"source digest mismatch for {candidate['id']}")
 
 
+def _retry_delay(error, backoff):
+    if isinstance(error, HTTPError):
+        error.close()
+        if error.code not in (408, 429, 500, 502, 503, 504):
+            return None
+        retry = (error.headers or {}).get("Retry-After")
+        if retry is not None:
+            # Skip a date, invalid header or an interval outside our budget.
+            if re.fullmatch(r"[0-9]{1,2}", retry.strip()) is None:
+                return None
+            return max(backoff, int(retry))
+        return backoff
+    reason = error.reason if isinstance(error, URLError) else error
+    return backoff if isinstance(reason, (TimeoutError, ConnectionResetError, IncompleteRead)) else None
+
+
+def _fetch_source(source, temporary, candidate):
+    # Share the original per-source time budget across transient retries.
+    deadline = monotonic() + TIMEOUT_SECONDS
+    for backoff in (1, 2, 4):
+        try:
+            _download(source, temporary, deadline)
+        except (OSError, IncompleteRead) as exc:
+            temporary.unlink(missing_ok=True)
+            delay = _retry_delay(exc, backoff)
+            if backoff == 4 or delay is None or monotonic() + delay >= deadline:
+                raise
+            sleep(delay)
+        else:
+            _check_digest(temporary, candidate)
+            return
+
+
 def _fetch_one(directory, candidate):
     path = directory / candidate["archive"]
     if path.exists() or path.is_symlink():
@@ -110,9 +150,8 @@ def _fetch_one(directory, candidate):
         temporary = Path(folder) / "download"
         for source in sources:
             try:
-                _download(source, temporary)
-                _check_digest(temporary, candidate)
-            except (OSError, ValueError) as exc:
+                _fetch_source(source, temporary, candidate)
+            except (OSError, IncompleteRead, ValueError) as exc:
                 errors.append(f"{urlsplit(source['url']).hostname}: {exc}")
                 temporary.unlink(missing_ok=True)
                 continue

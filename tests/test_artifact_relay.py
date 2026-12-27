@@ -175,6 +175,38 @@ class RateAwareRelayTests(unittest.TestCase):
         self.root = Path(folder.name)
         self.api = ScheduledResponses()
 
+    def test_partial_readiness_bounds_requests_and_sleep_without_shortening_cooldown(self):
+        cooldown = self.root / "provider-cooldown"
+        epoch = self.api.epoch
+        roles = ("v1", "v2", "w0")
+
+        def respond(request):
+            if "/runs/" in request.full_url:
+                rows = [dict(item(role), name="sv-1-7-ready-" + role) for role in roles[:2]]
+                return reply(json.dumps({"artifacts": rows}).encode())
+            if "/2/zip" in request.full_url:
+                return reply(make_archive("v1"))
+            # A backward UTC correction cannot lengthen the observed budget.
+            self.api.epoch -= 3
+            raise HTTPError(request.full_url, 429, "busy", {"Retry-After": "120"}, None)
+
+        self.api.handler = respond
+        with self.assertRaisesRegex(TimeoutError, "unsigned admission budget expired.*ready-w0"):
+            artifact_relay.receive("owner/repo", 17, 1, 7, "ready", roles, self.root, "test-token",
+                                   opener=self.api, clock=lambda: self.api.now, sleep=self.api.advance,
+                                   wall_clock=lambda: self.api.epoch + self.api.now, timeout=4500,
+                                   poll_interval=60, cooldown_file=cooldown,
+                                   ready_cutoff=lambda role, notice: epoch + 8)
+        self.assertEqual(self.api.now, 8)
+        self.assertEqual([call[-1] for call in self.api.calls], [12, 12, 8])
+        self.assertEqual(int(cooldown.read_text()), self.api.epoch + 120)
+
+    def test_readiness_cutoff_is_disallowed_for_signed_phases(self):
+        with self.assertRaisesRegex(ValueError, "outside admission"):
+            artifact_relay.receive("owner/repo", 17, 1, 7, "register", ("v1",), self.root, "test-token",
+                                   opener=self.api, ready_cutoff=lambda role, notice: 0)
+        self.assertEqual(self.api.calls, [])
+
     def test_unchanged_page_is_conditional_and_does_not_hide_new_page_two(self):
         unrelated = [{"name": "unrelated-" + str(i)} for i in range(99)]
         first = [item("v1"), *unrelated]

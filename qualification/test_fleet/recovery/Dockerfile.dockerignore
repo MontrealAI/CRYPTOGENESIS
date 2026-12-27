@@ -1,0 +1,12 @@
+**
+!cryptogenesis/*.py
+!qualification/*.py
+!qualification/test_fleet/recovery/custody.py
+!qualification/test_fleet/recovery/offline.py
+!qualification/test_fleet/recovery/__main__.py
+!qualification/test_fleet/recovery/test_recovery.py
+!research/genesis_test/browser_visitor_service/adapter.py
+!research/genesis_test/browser_visitor_service/community_window.py
+!research/genesis_test/browser_visitor_service/community_h5_policy.py
+!research/genesis_test/browser_visitor_service/public_visitor_admission.py
+!research/genesis_test/browser_visitor_service/test_owner_anchor.py

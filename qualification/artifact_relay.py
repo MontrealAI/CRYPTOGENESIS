@@ -55,6 +55,7 @@ class RelayRequests:
         self.opener = opener
         self.token = token
         self.deadline = deadline
+        self.expires_at = None
         self.clock = clock
         self.wall_clock = wall_clock
         self.cooldown_file = cooldown_file
@@ -109,9 +110,17 @@ class RelayRequests:
         self.pause(max(1, delay))
         print(f"artifact relay {label}; next request at or after UTC epoch {self.not_before}", flush=True)
 
+    def remaining(self):
+        now = self.clock()
+        if self.expires_at is not None:
+            # A peer's UTC cutoff can only shorten the local monotonic budget.
+            # Keep the shorter bound even if the wall clock moves backwards.
+            self.deadline = min(self.deadline, now + (self.expires_at - self.wall_clock()))
+        return self.deadline - now
+
     def get(self, url, limit, *, archive=False, etag=None):
         for hop in range(4):
-            remaining = self.deadline - self.clock()
+            remaining = self.remaining()
             if remaining <= 0:
                 raise Pending("phase deadline")
             if hop == 0 and self.cooldown() > 0:
@@ -161,7 +170,7 @@ class RelayRequests:
                     raise RuntimeError(f"artifact relay refused the request ({label})") from None
             except (OSError, URLError, IncompleteRead):
                 raise Pending(f"{stage} temporary transport error") from None
-            if self.clock() >= self.deadline:
+            if self.remaining() <= 0:
                 raise Pending("phase deadline")
             if len(raw) > limit:
                 raise ValueError("artifact relay response exceeds its size limit")
@@ -220,7 +229,7 @@ def api_root(repo, run):
 
 def receive(repo, run, attempt, count, phase, roles, directory, token, *, opener=None,
             clock=time.monotonic, sleep=time.sleep, timeout=None, poll_interval=6,
-            wall_clock=time.time, cooldown_file=None):
+            wall_clock=time.time, cooldown_file=None, ready_cutoff=None):
     """Return only when the named message for every expected role has been verified."""
     api = api_root(repo, run)
     if type(attempt) is not int or attempt < 1:
@@ -231,10 +240,28 @@ def receive(repo, run, attempt, count, phase, roles, directory, token, *, opener
         timeout = REGISTRATION_TIMEOUT if phase == "register" else PHASE_TIMEOUT
     deadline = clock() + timeout
     client = RelayRequests(opener, token, deadline, clock, wall_clock, cooldown_file)
+
+    def check_ready(role, notice):
+        cutoff = ready_cutoff(role, notice)
+        if client.expires_at is None or cutoff < client.expires_at:
+            client.expires_at = cutoff
+        if client.remaining() <= 0:
+            raise TimeoutError(f"unsigned admission budget expired at readiness notice for {role}")
+
+    if ready_cutoff is not None:
+        if phase != "ready":
+            raise ValueError("readiness cutoff outside admission")
+        # A resumed wait must respect a previously observed cutoff. Existing
+        # files still need a fresh match against the pinned artifact below.
+        for role in expected.values():
+            path = directory / (role + ".json")
+            if path.exists():
+                check_ready(role, wallet.read_json(path))
+
     pins = {}
     received = set()
     idle_delay = poll_interval
-    while clock() < deadline:
+    while client.remaining() > 0:
         progress = len(pins) + len(received)
         try:
             if pins.keys() != expected.keys():
@@ -266,6 +293,8 @@ def receive(repo, run, attempt, count, phase, roles, directory, token, *, opener
                     if client.cooldown() > 0:
                         break
                     continue
+                if ready_cutoff is not None:
+                    check_ready(expected[name], message)
                 path = directory / (expected[name] + ".json")
                 if path.is_symlink():
                     raise ValueError("relay destination is a symbolic link")
@@ -276,6 +305,8 @@ def receive(repo, run, attempt, count, phase, roles, directory, token, *, opener
                     wallet.write_json(path, message)
                 received.add(name)
             if received == expected.keys() and clock() <= deadline:
+                if ready_cutoff is not None and client.remaining() <= 0:
+                    break
                 print(f"artifact relay {phase}: {len(received)} verified; {client.diagnostics()}", flush=True)
                 return
         except Pending as exc:
@@ -284,10 +315,12 @@ def receive(repo, run, attempt, count, phase, roles, directory, token, *, opener
         if changed:
             idle_delay = poll_interval
         delay = max(idle_delay, client.minimum_listing_interval, client.cooldown())
-        sleep(min(delay, max(0, deadline - clock())))
+        sleep(min(delay, max(0, client.remaining())))
         if not changed:
             idle_delay = min(max(30, poll_interval), 2 * idle_delay)
     missing = sorted(expected.keys() - received)
     unlisted = sorted(expected.keys() - pins.keys())
     print(f"artifact relay {phase}: missing metadata: {unlisted}; {client.diagnostics()}", flush=True)
+    if ready_cutoff is not None:
+        raise TimeoutError(f"unsigned admission budget expired; missing verified messages: {missing}")
     raise TimeoutError(f"artifact relay deadline; missing verified messages: {missing}")

@@ -1,0 +1,41 @@
+# Locked local consoles. No runner mount, private keys, cloud permissions or host token.
+x-console: &console
+  platform: linux/amd64
+  build:
+    context: .
+    network: none
+  restart: unless-stopped
+  init: true
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  pids_limit: 128
+  ulimits:
+    core: 0
+services:
+  community-00001:
+    <<: *console
+    ports: ["127.0.0.1:8781:8080"]
+    networks: [light]
+    volumes:
+      - light-state:/state
+      - ./runtime/community-00001/operator.sha256:/run/operator.sha256:ro
+    environment:
+      NETWORK: community-00001
+      ORIGIN: http://127.0.0.1:8781
+  constitutional-v333:
+    <<: *console
+    ports: ["127.0.0.1:8782:8080"]
+    networks: [constitutional]
+    volumes:
+      - constitutional-state:/state
+      - ./runtime/constitutional-v333/operator.sha256:/run/operator.sha256:ro
+    environment:
+      NETWORK: constitutional-v333
+      ORIGIN: http://127.0.0.1:8782
+volumes:
+  light-state: {}
+  constitutional-state: {}
+networks:
+  light: {}
+  constitutional: {}
