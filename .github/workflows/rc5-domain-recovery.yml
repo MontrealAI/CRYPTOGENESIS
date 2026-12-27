@@ -1,0 +1,69 @@
+name: RC5 TEST · reconcile asynchronous domain histories
+on:
+  push:
+    branches: ['review/rc5-domain-recovery-d37e36e']
+    paths:
+      - research/genesis_test/rc5_domain_recovery/**
+      - .github/workflows/rc5-domain-recovery.yml
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    if: github.repository == 'MontrealAI/CRYPTOGENESIS' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    container: python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
+    timeout-minutes: 12
+    env:
+      WHEEL: cryptogenesis_omega_constitutional_test-8.8.8rc5-py3-none-any.whl
+      HASH: dc740950a2ef6c606044b13aeca1a5591d414716cc8de8f9b132ce61b30eb825
+    steps:
+      - run: apt-get update && apt-get install -y --no-install-recommends openssl libsodium23 git
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            research/genesis_test/rc5_domain_recovery
+            qualification/revm_prague_reader
+      - name: Receive the reviewed TEST distribution
+        uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52046684398
+          artifact-ids: 17950943725
+          merge-multiple: true
+          path: delivery
+      - name: Receive public components from three isolated TEST domains
+        uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52046683981
+          artifact-ids: 17949979949
+          merge-multiple: true
+          path: evidence
+      - name: Check the original pins and install the optional compute runtime
+        run: |
+          set -eu
+          umask 077
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(cat delivery/SOURCE)" = d37e36e4130af21227073d7869d2114cdccaa4ed
+          test "$(cat delivery/TREE)" = bb09d9889df96f013f027269a147a908c6c6b548
+          printf '%s  %s\n' "$HASH" "delivery/$WHEEL" | sha256sum -c -
+          lock=qualification/revm_prague_reader/linux-x86_64-cp312.lock.txt
+          test "$(git hash-object "$lock")" = 730920c6a9cc1ddd7da605315ff8c76b7585db3f
+          awk '/^wasmtime==/' "$lock" > "$RUNNER_TEMP/compute.txt"
+          test -s "$RUNNER_TEMP/compute.txt"
+          python -m venv "$RUNNER_TEMP/clean"
+          py="$RUNNER_TEMP/clean/bin/python"
+          "$py" -I -m pip install --disable-pip-version-check --require-hashes --only-binary=:all: --no-deps -r "$RUNNER_TEMP/compute.txt"
+          "$py" -I -m pip install --disable-pip-version-check --no-index --no-deps "delivery/$WHEEL"
+      - name: Verify full native rounds and all 1170 combinations in every order
+        env:
+          CRYPTOGENESIS_BUNDLED_LIBCRYPTO: /usr/lib/x86_64-linux-gnu/libcrypto.so.3
+        run: |
+          set -eu
+          umask 077
+          unset PYTHONPATH
+          cd research/genesis_test/rc5_domain_recovery
+          "$RUNNER_TEMP/clean/bin/python" -Bu sweep.py "$GITHUB_WORKSPACE/evidence"
