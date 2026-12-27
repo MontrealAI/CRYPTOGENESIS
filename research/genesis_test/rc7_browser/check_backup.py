@@ -2,8 +2,8 @@
 from pathlib import Path
 from secrets import token_urlsafe
 
-PIN = "986f428b94b223a26eeb25ed76408ffc160f7dcf39ac4b65461dd67830960690"
-ENTRY = "adeda1967818fb429207506e34d786dcb724a0a4fb999e33c8d48165de40ea32"
+PIN = "e64cb94bd17724d957c0cde9ec2ca814f506a7f2c01a38e3ccbce39152b1e851"
+ENTRY = "e33d93ea60601e9503d53c43a1b0b16467a058ed12982e967b4456a71ce37e9c"
 
 
 def need(ok):
@@ -46,7 +46,9 @@ def recover(page, backup, account, ref, balance, code, finished):
         panel.locator("button").click()
         status = finished(page)
         need(not panel.locator('input[type=password]').input_value())
-        need(not panel.locator("output").text_content())
+        need(page.get_by_role("status").count()==1)
+        secret = panel.locator('[data-recovery-code][aria-live="off"]')
+        need(secret.count()==1 and not secret.text_content())
         if not valid:
             need(not owner.text_content() and status.startswith("Ouverture impossible."))
             continue

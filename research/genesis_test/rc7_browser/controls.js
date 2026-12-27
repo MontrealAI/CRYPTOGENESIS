@@ -25,7 +25,10 @@
   }
   const reveal=input(loadPanel,t('Show my recovery code privately for 30 seconds',
     'Afficher mon code de récupération en privé pendant 30 secondes'),'checkbox')
-  const exposed=add(loadPanel,'output')
+  // Never announce a recovery secret as a status update.
+  const exposed=add(loadPanel,'span')
+  exposed.setAttribute('data-recovery-code','')
+  exposed.setAttribute('aria-live','off')
   const banner=add(recovery,'p')
   banner.setAttribute('aria-live','polite')
   const clearExposed=()=>{
