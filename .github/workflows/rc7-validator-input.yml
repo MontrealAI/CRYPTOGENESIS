@@ -1,0 +1,28 @@
+name: TEST validator · authenticate offline Kubo input
+on:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  kubo:
+    if: github.repository == 'MontrealAI/CRYPTOGENESIS' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - name: Check both release pins before accepting the self-hosted transport
+        run: |
+          set -euo pipefail
+          mkdir dependency
+          cd dependency
+          curl --disable -fLsS --retry 2 --max-time 150 https://github.com/ipfs/kubo/releases/download/v0.43.2/kubo_v0.43.2_linux-amd64.tar.gz -o kubo.tar.gz
+          echo "94b3199660350530438be8bebf51e1e995d0bfae57184294c2f35b9a128378ca  kubo.tar.gz" | sha256sum -c -
+          tar -xzf kubo.tar.gz kubo/ipfs
+          echo "1cdd3f5b915bdef2682aae49a14a15ee042c758d57b4d291758f269888c37941  kubo/ipfs" | sha256sum -c -
+          test "$(kubo/ipfs version)" = 'ipfs version 0.43.2'
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: kubo-0.43.2-linux-amd64
+          path: dependency/kubo.tar.gz
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 2
