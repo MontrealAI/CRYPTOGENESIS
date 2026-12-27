@@ -1,9 +1,7 @@
-name: SOVEREIGN wallet on Intel Macs
+name: RC5 isolated Intel wallet restoration
 on:
   push:
-    branches: [main]
-  pull_request:
-  workflow_dispatch:
+    branches: [review/rc5-intel-recovery-d37e36e]
 permissions:
   contents: read
 concurrency:
@@ -16,7 +14,7 @@ jobs:
     timeout-minutes: 40
     env:
       EXPECTED_ARCH: x86_64
-      EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+      EXPECTED_HEAD: 53470eb133491d5e7f3813cb2cedd38f9b127094
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
