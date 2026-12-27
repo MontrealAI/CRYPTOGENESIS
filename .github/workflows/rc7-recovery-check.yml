@@ -1,0 +1,43 @@
+name: TEST · cold RC7 journal and witness recovery
+on:
+  push:
+    branches: [review/rc7-cold-custody-f7e6fb61]
+    paths:
+      - .github/workflows/rc7-recovery-check.yml
+      - research/genesis_test/rc7_recovery/**
+permissions:
+  actions: read
+  contents: read
+jobs:
+  restore:
+    if: github.repository == 'MontrealAI/CRYPTOGENESIS' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 14
+    container: python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+    steps:
+      - run: apt-get update && apt-get install -y --no-install-recommends git openssl libsodium23 passwd util-linux
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          persist-credentials: false
+          sparse-checkout: research/genesis_test/rc7_recovery
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          run-id: 52175638403
+          github-token: ${{ github.token }}
+          name: native-validator-unsigned-TEST
+          path: input
+      - name: Reinstall from the exact accepted application and recover the encrypted fixture
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          ulimit -c 0
+          test "$(cat input/RECIPE)" = f7e6fb61636d066853a63b5ef92a6be8f757563b
+          app=SOVEREIGN-Validator-8.8.8rc7-Linux-TEST.pyz
+          echo "ce1970edc9618ae22be20550aa9330ca0ea140fc41078d6160bc9e77fe3a99a0  input/$app" | sha256sum -c -
+          useradd -m coldoperator
+          home=/home/coldoperator
+          install -m 0444 "input/$app" research/genesis_test/rc7_recovery/cold_restart.py "$home"
+          cd "$home"
+          runuser -u coldoperator -- env -i HOME="$home" PATH=/usr/local/bin:/usr/bin:/bin LANG=C.UTF-8 \
+            python3 -ISBu "$home/cold_restart.py" "$home/$app"
