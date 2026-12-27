@@ -12,6 +12,7 @@ import time
 HERE = Path(__file__).resolve()
 sys.path.insert(0, str(HERE.parents[1]/"browser_visitor_service"/"renewal_review"))
 import lab_ledger as f
+from qualification.distributed_peer import verify_timeout
 from lab_ledger import port, history, ledger, wire, require
 from qualification.wallet_journey import LiveRoutes, signed_message, leader, verify_certified, SUSTAINED_SEAL_FORMAT
 
@@ -38,8 +39,8 @@ def statement(h, profile, now):
                 issued_at=now, valid_until=now+1800)
 
 
-def proposal(height, link):
-    return dict(kind="proposal", validator=leader(V,0,height), round=0, proposal=link, prior=-1)
+def proposal(height, link, number):
+    return dict(kind="proposal", validator=leader(V,number,height), round=number, proposal=link, prior=-1)
 
 
 def worker(name):
@@ -55,7 +56,7 @@ def worker(name):
     require(profile["chain"] == h.chain_id == wp["chain_id"] and
             profile["pin"] == history.policy_digest(wp), "worker scope")
     known = set()
-    chosen = None
+    chosen = timed_out = None
     last = None
     emit(h.chain_id)
     while True:
@@ -65,16 +66,28 @@ def worker(name):
         if op == "observe" and name in V+W:
             h = verify_certified(h,arg)
             emit([h.height,h.tip,h.state_commitment()])
+        elif op == "timeout" and name in V:
+            require(arg == h.height+1 and chosen != arg and timed_out != arg and
+                    leader(V,0,arg) != name, "timeout scope")
+            rules = LiveRoutes(h,governed=True)
+            packet = dict(kind="timeout",validator=name,round=0)
+            timed_out = arg
+            emit(dict(packet,signatures=signed(signed_message(rules,packet))))
         elif op == "vote" and name in V:
+            arg, proofs = arg
             require(arg["height"] == h.height+1 and chosen != arg["height"],"one vote per height")
             rules = LiveRoutes(h,governed=True)
+            number = int(timed_out == arg["height"])
+            require(len(proofs) == number, "timeout progression")
+            if number:
+                verify_timeout(rules,0,proofs[0])
             link = rules.add(arg)
             chosen = arg["height"]
             parts = {}
             for kind in ("prevote","precommit"):
-                msg = dict(kind=kind,validator=name,round=0,proposal=link)
+                msg = dict(kind=kind,validator=name,round=number,proposal=link)
                 parts[kind] = signed(signed_message(rules,msg))
-            ann = proposal(chosen,link)
+            ann = proposal(chosen,link,number)
             if ann["validator"] == name:
                 parts["proposal"] = signed(signed_message(rules,ann))
             parts["certificate"] = signed(h.finality_message(arg))
@@ -154,14 +167,22 @@ def certify(h, envelope, seats, actors):
     body = h.prepare_block([envelope])
     rules = LiveRoutes(h,governed=True)
     link = rules.add(body)
-    ann = proposal(body["height"],link)
-    votes = {n:actors[n].call("vote",body) for n in seats}
+    missing = leader(V,0,body["height"]) not in actors
+    require(missing == (body["height"] in (6,10,14)), "unexpected leader loss")
+    proofs = []
+    if missing:
+        proof = [actors[n].call("timeout",body["height"]) for n in seats]
+        verify_timeout(rules,0,proof)
+        proofs.append(proof)
+    number = len(proofs)
+    ann = proposal(body["height"],link,number)
+    votes = {n:actors[n].call("vote",[body,proofs]) for n in seats}
     signed = lambda kind: {n:v[kind] for n,v in votes.items()}
-    phases = {k+"s":dict(round=0,phase=k,proposal=link,signatures=signed(k)) for k in ("prevote","precommit")}
+    phases = {k+"s":dict(round=number,phase=k,proposal=link,signatures=signed(k)) for k in ("prevote","precommit")}
     block = dict(body=body,certificate=signed("certificate"))
     seal = dict(format=SUSTAINED_SEAL_FORMAT,anchor=rules.anchor,
                 proposal=dict(ann,signatures=votes[ann["validator"]]["proposal"]),**phases,
-                timeouts=[],prior_prevotes=None,native_block=block,candidates=[body],lock_observations=[])
+                timeouts=proofs,prior_prevotes=None,native_block=block,candidates=[body],lock_observations=[])
     if h.height == 0:
         short = dict(block,certificate={n:block["certificate"][n] for n in seats[:2]})
         try:
@@ -170,7 +191,17 @@ def certify(h, envelope, seats, actors):
             print("PASS native refusal with two validator certificates")
         else:
             raise AssertionError("missing validator quorum")
+    if missing:
+        for incomplete in ([],[proof[:2]]):
+            try:
+                verify_certified(h,dict(seal,timeouts=incomplete))
+            except ledger.LedgerError:
+                pass
+            else:
+                raise AssertionError("missing timeout evidence")
     advanced = verify_certified(h,seal)
+    if missing:
+        print("PASS H%d absent proposer, zero and two timeout votes refused, three approved round 1" % advanced.height)
     for n in V+W:
         if n in actors:
             require(actors[n].call("observe",seal) ==
@@ -224,15 +255,15 @@ def produce():
                 j = i-8
                 body = h.transaction("transfer",ids[j],dict(to=ids[(j+1)%8],amount=7,fee=9))
                 tx = actors[U[j]].call("pay",body)
-            if i == 13:
-                for n in (V[0],W[0]):
+            if i == 5:
+                for n in (V[1],W[0]):
                     a = actors.pop(n)
                     a.p.kill()
                     require(a.p.wait(timeout=10) == -9, "expected process loss")
-                print("PASS terminated one validator and one witness after H13")
-            absent = (i+1)%4 if i < 13 else 0
+                print("PASS terminated next proposer and one witness after H5")
+            absent = (i+1)%4 if i < 5 else 1
             seats = tuple(n for n in V if n != V[absent])
-            pair = tuple(n for n in W if n != W[i%3 if i < 13 else 0])
+            pair = tuple(n for n in W if n != W[i%3 if i < 5 else 0])
             vs.add(seats)
             ws.add(pair)
             h,seal = certify(h,tx,seats,actors)
@@ -288,6 +319,13 @@ def replay():
             balances[dest] = [balances[dest][0]+7,balances[dest][1]]
             fee = 9
         balances["fees"][0] += fee
+        seal = data["seals"][i]
+        number = int(i+1 in (6,10,14))
+        require(seal["proposal"]["round"]==number and len(seal["timeouts"])==number and
+                seal["proposal"]["validator"]==leader(V,number,i+1), "replayed proposer")
+        if i >= 5:
+            require(set(seal["native_block"]["certificate"])==set(V)-{V[1]} and
+                    set(data["checkpoints"][i]["approvals"])==set(W)-{W[0]}, "removed participant")
         require(row["accounts"]==balances and sum(v[0] for v in row["accounts"].values())==10000,
                 "balance or supply")
         require(row["ids"]==[expected["txids"][i]] and row["settlements"]==
