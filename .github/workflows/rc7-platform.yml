@@ -1,0 +1,83 @@
+name: RC7 TEST · independent desktop wheel consumers
+on:
+  push:
+    branches: [test/rc7-platform-537fbcaf]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  consume:
+    if: github.repository == 'MontrealAI/CRYPTOGENESIS' && github.event.repository.private == false
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-2025
+            arch: x64
+          - os: macos-15
+            arch: arm64
+          - os: macos-15-intel
+            arch: x64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout: research/genesis_test/rc7_platform
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.14.10'
+          architecture: ${{ matrix.arch }}
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          github-token: ${{ github.token }}
+          run-id: '52109430176'
+          artifact-ids: '17976455805'
+          merge-multiple: true
+          path: ${{ runner.temp }}/input
+      - name: Verify the TEST wheel and recover a disposable outbox on a clean installation
+        env:
+          TARGET_ARCH: ${{ matrix.arch }}
+        shell: python
+        run: |
+          import hashlib, json, os, platform, subprocess as sp, sys
+          from pathlib import Path
+          root = Path(os.environ['RUNNER_TEMP']).resolve()
+          src = root/'input'
+          script = Path('research/genesis_test/rc7_platform/check.py').resolve(strict=True)
+          os.chdir(root)
+          if platform.machine().lower() not in {'arm64': ['arm64'], 'x64': ['amd64', 'x86_64']}[os.environ['TARGET_ARCH']]:
+              sys.exit('wrong architecture')
+          commit = '537fbcaf342c8ebf1c0f6b5d0cfc729007d0c077'
+          tree = '9248f280c5db87ac36f3e175dc55c988d6d58891'
+          wheel = src/'cryptogenesis_omega_constitutional_test-8.8.8rc7-py3-none-any.whl'
+          digest = 'cb63469915b3038662802011dc0c5d37512eef1c912ae20e9f3079875c508482'
+          manifest = (src/'SHA256SUMS').read_bytes()
+          def sha(path):
+              return hashlib.sha256(path.read_bytes()).hexdigest()
+          if hashlib.sha256(manifest).hexdigest() != 'ee96f83d905a3cf3d4be9bae4624adaabb0bffb6f22a38ff25c49ce9e072e129':
+              sys.exit('wrong delivery manifest')
+          if any(sha(src/line[66:]) != line[:64] for line in manifest.decode().splitlines()):
+              sys.exit('wrong delivery')
+          if sha(wheel) != digest or (src/'SOURCE').read_text().strip()!=commit or (src/'TREE').read_text().strip()!=tree:
+              sys.exit('wrong source')
+          if json.loads((src/'build.json').read_bytes())['authority'] != 'NONE':
+              sys.exit('expected inert TEST input')
+          env = root/'fresh-rc7'
+          env.mkdir(mode=0o700)
+          sp.check_call([sys.executable, '-I', '-m', 'venv', env])
+          py = env/('Scripts/python.exe' if os.name=='nt' else 'bin/python')
+          sp.check_call([py, '-I','-m','pip','--isolated','install','--no-index','--no-deps','--no-compile',wheel])
+          report = json.loads(sp.check_output([py,'-IB',script,wheel]))
+          report.update(source=commit,tree=tree,consumer=os.environ['GITHUB_SHA'],wheel_sha256=digest)
+          text = json.dumps(report,sort_keys=True)
+          print(text)
+          (root/'checked.json').write_text(text+'\n',encoding='utf-8')
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: installed-TEST-${{ matrix.os }}-${{ matrix.arch }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/checked.json
+          if-no-files-found: error
+          retention-days: 14
