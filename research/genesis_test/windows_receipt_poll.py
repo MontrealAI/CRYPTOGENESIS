@@ -46,13 +46,45 @@ class JourneyNetwork(wallet_journey.JourneyNetwork):
             raise self.error
         raise TimeoutError("native peers did not publish the exact transfer certificate") from last_busy
 
+_navigate = wallet_journey.go
+
+
+def _expect(locator):
+    from playwright.sync_api import expect
+    return expect(locator)
+
+
+def go(page, view):
+    # A /sync HTTP response precedes the completion of the wallet's
+    # refresh. Entering Activity also renders rows above the Verify form.
+    # Let that one navigation finish before targeting a moving button.
+    # Leave the deliberately held activity refresh in the French test alone.
+    if view != "activity" or not page.url.endswith("#settings"):
+        return _navigate(page, view)
+    _expect(page.locator("#sync-network")).to_be_enabled(timeout=30_000)
+    previous_row = page.query_selector("#activity-list > li")
+    with page.expect_response("**/api/activity", timeout=30_000) as response:
+        _navigate(page, view)
+    if not response.value.ok:
+        raise AssertionError(f"Activity refresh failed: HTTP {response.value.status}")
+    page.wait_for_function(
+        """old => {
+          const first = document.querySelector('#activity-list > li');
+          return !!first && first !== old && (!old || !old.isConnected);
+        }""", arg=previous_row, timeout=30_000)
+    print("Post-sync Activity rendered before manual receipt lookup", flush=True)
+
+
 def main(argv=None):
     # Only the single-use qualification process selects this fixture.
     previous = wallet_journey.JourneyNetwork
+    previous_go = wallet_journey.go
     try:
+        wallet_journey.go = go
         wallet_journey.JourneyNetwork = JourneyNetwork
         return wallet_journey.main(argv)
     finally:
+        wallet_journey.go = previous_go
         wallet_journey.JourneyNetwork = previous
 
 

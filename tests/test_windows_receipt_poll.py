@@ -1,5 +1,5 @@
 """Read-only receipt polling under a real writer lock. No signing or network."""
-from contextlib import closing
+from contextlib import closing, nullcontext
 from pathlib import Path
 import sqlite3
 from tempfile import TemporaryDirectory
@@ -28,9 +28,11 @@ def operational(code):
 
 class ReceiptPolling(unittest.TestCase):
     def test_original_entry_called_once_even_on_error(self):
+        original_go = journey.wallet_journey.go
         original = journey.wallet_journey.JourneyNetwork
         def run(argv):
             self.assertIs(journey.wallet_journey.JourneyNetwork, journey.JourneyNetwork)
+            self.assertIs(journey.wallet_journey.go, journey.go)
             self.assertEqual(argv, ["--certificate-fixture"])
             raise RuntimeError("stop")
         with patch.object(journey.wallet_journey, "main", side_effect=run) as entry:
@@ -38,6 +40,35 @@ class ReceiptPolling(unittest.TestCase):
                 journey.main(["--certificate-fixture"])
             entry.assert_called_once_with(["--certificate-fixture"])
         self.assertIs(journey.wallet_journey.JourneyNetwork, original)
+        self.assertIs(journey.wallet_journey.go, original_go)
+
+    def test_only_post_sync_activity_waits_for_fresh_rows(self):
+        page = Mock(url="http://localhost/#settings")
+        page.expect_response.return_value = nullcontext(
+            SimpleNamespace(value=SimpleNamespace(ok=True)))
+        with patch.object(journey, "_navigate") as navigate, patch.object(journey, "_expect") as expect:
+            journey.go(page, "activity")
+            expect.return_value.to_be_enabled.assert_called_once_with(timeout=30_000)
+            page.expect_response.assert_called_once_with("**/api/activity", timeout=30_000)
+            page.wait_for_function.assert_called_once()
+            self.assertIs(page.wait_for_function.call_args.kwargs["arg"], page.query_selector.return_value)
+            page.url = "http://localhost/#receive"
+            journey.go(page, "activity")
+            journey.go(page, "vault")
+            self.assertEqual(navigate.call_args_list,
+                             [call(page, "activity"), call(page, "activity"), call(page, "vault")])
+            page.expect_response.assert_called_once()
+            page.wait_for_function.assert_called_once()
+
+    def test_failed_activity_is_terminal(self):
+        page = Mock(url="http://localhost/#settings")
+        page.expect_response.return_value = nullcontext(
+            SimpleNamespace(value=SimpleNamespace(ok=False, status=503)))
+        with patch.object(journey, "_navigate") as navigate, patch.object(journey, "_expect"), \
+             self.assertRaisesRegex(AssertionError, "503"):
+            journey.go(page, "activity")
+        navigate.assert_called_once_with(page, "activity")
+        page.wait_for_function.assert_not_called()
 
     def test_actual_exclusive_writer_and_unchanged_record(self):
         with TemporaryDirectory() as tmp:
