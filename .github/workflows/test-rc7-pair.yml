@@ -1,0 +1,108 @@
+name: TEST RC7 paired Linux delivery
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - .github/workflows/test-rc7-pair.yml
+      - research/genesis_test/rc7_pair/**
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/test-rc7-pair.yml
+      - research/genesis_test/rc7_pair/**
+permissions:
+  contents: read
+env:
+  RECIPE: ${{ github.event.pull_request.head.sha || github.sha }}
+  SOFTWARE: '629ff7ea3f0a60fb6fbcefb4d3803de4ae0be136'
+  ZIP: SOVEREIGN-TEST-RC7-Pair.zip
+  PAIR: research/genesis_test/rc7_pair
+
+jobs:
+  build:
+    if: >-
+      github.repository == 'MontrealAI/CRYPTOGENESIS' &&
+      github.event.repository.private == false &&
+      (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    outputs:
+      artifact: ${{ steps.delivery.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          ref: ${{ env.RECIPE }}
+          persist-credentials: false
+          path: recipe
+          sparse-checkout: research/genesis_test/rc7_pair
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          ref: ${{ env.SOFTWARE }}
+          persist-credentials: false
+          path: software
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12.16'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.24.0'
+          package-manager-cache: false
+      - name: Verify both revisions and prepare locked build tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C recipe rev-parse HEAD)" = "$RECIPE"
+          test "$(git -C software rev-parse HEAD)" = "$SOFTWARE"
+          python -Im pip install --disable-pip-version-check --force-reinstall --no-deps --only-binary=:all: --require-hashes \
+            -r software/research/genesis_test/constitutional_testnet/requirements-build.txt
+          cd software/wallet-adapters/browser
+          npm ci --ignore-scripts --no-fund --no-audit
+      - name: Reproduce and compare the complete unsigned archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          python -IB "recipe/$PAIR/build.py" "$GITHUB_WORKSPACE/software" "$RUNNER_TEMP/$ZIP"
+          cd "$RUNNER_TEMP"
+          sha256sum --check "$GITHUB_WORKSPACE/recipe/$PAIR/PAIR.sha256"
+      - id: delivery
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: unsigned-TEST-pair-${{ env.RECIPE }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/SOVEREIGN-TEST-RC7-Pair.zip
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+
+  install:
+    needs: build
+    runs-on: ubuntu-24.04
+    container: python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+    timeout-minutes: 12
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - run: apt-get update && apt-get install -y --no-install-recommends git openssl libsodium23 passwd util-linux
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          ref: ${{ env.RECIPE }}
+          persist-credentials: false
+          sparse-checkout: research/genesis_test/rc7_pair
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          artifact-ids: ${{ needs.build.outputs.artifact }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/delivery
+      - name: Install as a new unprivileged account on the receiving runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -c safe.directory="$GITHUB_WORKSPACE" rev-parse HEAD)" = "$RECIPE"
+          useradd --create-home observer
+          home=/home/observer
+          install -m 0444 "$PAIR/accept.py" "$PAIR/PAIR.sha256" "$RUNNER_TEMP/delivery/$ZIP" "$home"
+          cd "$home"
+          sha256sum --check PAIR.sha256
+          runuser -u observer -- env -i HOME="$home" PATH=/usr/local/bin:/usr/bin:/bin LANG=C.UTF-8 \
+            python3 -IB accept.py "$home/$ZIP" "$(cut -c1-64 PAIR.sha256)"
