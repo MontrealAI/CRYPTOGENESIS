@@ -1,8 +1,9 @@
 name: LIGHT TEST · native settlement across sixteen processes
 on:
   push:
-    branches: ['review/light-process-quorums-5a65568']
+    branches: ['review/rc5-light-timed-handoff', 'review/light-process-quorums-5a65568']
     paths:
+      - research/genesis_test/light_handoff/**
       - .github/workflows/light-actor-trial.yml
       - research/genesis_test/light_actor_trial/**
   pull_request:
@@ -12,6 +13,7 @@ on:
       - research/genesis_test/light_actor_trial/**
       - research/genesis_test/browser_visitor_service/**
       - research/genesis_test/browser_visitor_field/**
+      - research/genesis_test/light_handoff/**
 permissions:
   contents: read
   attestations: read
@@ -33,6 +35,7 @@ jobs:
           sparse-checkout: |
             research/genesis_test/browser_visitor_service
             research/genesis_test/light_actor_trial
+            research/genesis_test/light_handoff
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: '3.12.16'
@@ -67,6 +70,8 @@ jobs:
           echo 'cbe7f9f46f4f5d1060e971c5b3e07770a73a2bc58754cd63344af3032d59e7f3  site/community/verify.js' | sha256sum -c -
       - name: Rotate quorums, stop the next proposer and witness, then end all signers
         id: export
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           umask 077
@@ -77,6 +82,8 @@ jobs:
           test -s "$CRYPTOGENESIS_BUNDLED_LIBCRYPTO"
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends libsodium23
+          python -ISB "$GITHUB_WORKSPACE/review/research/genesis_test/light_handoff/rendezvous.py" await-ready light-actor-observer-ready "$RUNNER_TEMP/light/observer-ready.json"
+          unset GH_TOKEN
           cd review/research/genesis_test/light_actor_trial
           timeout 10m python -ISBu actors.py
       - name: Export the disposable public records only
@@ -88,7 +95,9 @@ jobs:
           retention-days: 7
           if-no-files-found: error
   observer:
-    needs: actors
+    outputs:
+      digest: ${{ steps.fetch.outputs.digest }}
+      artifact: ${{ steps.fetch.outputs.id }}
     if: github.repository == 'MontrealAI/CRYPTOGENESIS' && github.event.repository.private == false && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -101,6 +110,7 @@ jobs:
           sparse-checkout: |
             research/genesis_test/browser_visitor_service
             research/genesis_test/light_actor_trial
+            research/genesis_test/light_handoff
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: '3.12.16'
@@ -133,18 +143,28 @@ jobs:
           tar xf "$outer" --no-same-owner site/community
           tar xzf "$inner" --no-same-owner SOVEREIGN-Validator-TEST/candidate/lib
           echo 'cbe7f9f46f4f5d1060e971c5b3e07770a73a2bc58754cd63344af3032d59e7f3  site/community/verify.js' | sha256sum -c -
-      - name: Retrieve exactly the public archive produced by this run
-        env:
-          GH_TOKEN: ${{ github.token }}
-          ARTIFACT: ${{ needs.actors.outputs.artifact }}
+      - name: Install the pinned native dependencies before signaling readiness
         run: |
           set -euo pipefail
-          umask 077
-          [[ "$ARTIFACT" =~ ^[0-9]+$ ]]
-          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT/zip" > "$RUNNER_TEMP/light/proofs.zip"
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libsodium23
+      - name: Create readiness record on the prepared observer
+        run: python -ISB "$GITHUB_WORKSPACE/review/research/genesis_test/light_handoff/rendezvous.py" ready light-actor-observer-ready "$RUNNER_TEMP/light/observer-ready.json"
+      - name: Signal readiness within the same workflow attempt
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: light-actor-observer-ready-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/light/observer-ready.json
+          if-no-files-found: error
+          retention-days: 1
+      - name: Retrieve the public proofs from this attempt
+        id: fetch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -ISB "$GITHUB_WORKSPACE/review/research/genesis_test/light_handoff/rendezvous.py" observe light-public-actors "$RUNNER_TEMP/light/proofs.zip" --member actor-public.json --limit 32 --zip
       - name: Authenticate both H16 checkpoints and replay all 16 settlements
         env:
-          EXPECTED: ${{ needs.actors.outputs.digest }}
+          EXPECTED: ${{ steps.fetch.outputs.digest }}
         run: |
           set -euo pipefail
           umask 077
@@ -153,7 +173,21 @@ jobs:
           export FIXTURE_RUNTIME="$work/site/community/runtime"
           export CRYPTOGENESIS_BUNDLED_LIBCRYPTO="$work/SOVEREIGN-Validator-TEST/candidate/lib/libcrypto.so.3"
           test -s "$CRYPTOGENESIS_BUNDLED_LIBCRYPTO"
-          sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends libsodium23
           cd review/research/genesis_test/light_actor_trial
           timeout 4m python -ISBu actors.py replay
+  bind-handoff:
+    needs: [actors, observer]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Compare independently observed proof with the producer outputs
+        env:
+          PRODUCED: ${{ needs.actors.outputs.digest }}
+          OBSERVED: ${{ needs.observer.outputs.digest }}
+          PRODUCER_ARTIFACT: ${{ needs.actors.outputs.artifact }}
+          OBSERVER_ARTIFACT: ${{ needs.observer.outputs.artifact }}
+        run: |
+          set -euo pipefail
+          [[ "$PRODUCED" =~ ^[0-9a-f]{64}$ && "$PRODUCED" == "$OBSERVED" ]]
+          [[ "$PRODUCER_ARTIFACT" =~ ^[1-9][0-9]*$ && "$PRODUCER_ARTIFACT" == "$OBSERVER_ARTIFACT" ]]
