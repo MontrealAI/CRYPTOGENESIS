@@ -1,0 +1,33 @@
+name: RC5 TEST · desktop interruption warning
+on:
+  push:
+    branches: ['review/rc5-desktop-warning-d37e36e']
+permissions:
+  contents: read
+jobs:
+  chromium:
+    if: github.repository == 'MontrealAI/CRYPTOGENESIS' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    container: python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
+    env:
+      CRYPTOGENESIS_BUNDLED_LIBCRYPTO: /usr/lib/x86_64-linux-gnu/libcrypto.so.3
+    steps:
+      - run: apt-get update && apt-get install -y --no-install-recommends openssl libsodium23 git
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          persist-credentials: false
+      - name: Check the uninstalled review source with synthetic TEST payments
+        run: |
+          set -eu
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python -m pip install --disable-pip-version-check playwright==1.62.0
+          python -m playwright install --with-deps chromium
+          umask 077
+          ulimit -c 0
+          export PYTHONPATH="$GITHUB_WORKSPACE"
+          python -B -u research/genesis_test/rc5_desktop_interruption/check.py
+      - name: Run the existing wallet and portability tests
+        if: always()
+        run: python -B -m unittest -v tests.test_wallet_final tests.test_wallet_portability

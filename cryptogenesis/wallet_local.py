@@ -31,7 +31,42 @@ class LocalWalletState:
         wallet.write_json(self._network(chain) / "accounts.json", entries, replace=True)
         return entries
 
+    def interrupted(self, chain):
+        """Return unverified lookup hints only. Never promote a temporary file."""
+        network = self._network(chain)
+        folder = network / "pending"
+        try:
+            if network.is_symlink() or getattr(network, "is_junction", lambda: False)():
+                raise ValueError("unsafe wallet network directory")
+            try:
+                folder.lstat()
+            except FileNotFoundError:
+                return None
+            private_directory(folder, "private outbox required", create=False)
+            fragments = [p for p in folder.iterdir() if p.name.startswith(".cryptogenesis-")]
+            if not fragments:
+                return None
+            # Keep the overview within the desktop outbox's existing capacity.
+            # Larger inventories still block dispatch and need offline review.
+            if len(fragments) > 128:
+                raise ValueError("offline inventory required")
+            hints = set()
+            for path in fragments:
+                item = wallet._read_regular(path, private=True)
+                if item["body"]["chain_id"] != chain:
+                    raise ValueError("wrong interrupted outbox")
+                hints.add(transaction_id(item))
+            return {"ids": sorted(hints)}
+        except (ValueError, OSError, KeyError, TypeError, RecursionError):
+            # Even one unreadable file rules out a complete list of hints.
+            return {"ids": []}
+
+    def require_clear(self, chain):
+        if self.interrupted(chain) is not None:
+            raise ValueError("interrupted outbox requires offline review")
+
     def stage(self, chain, envelope):
+        self.require_clear(chain)
         identity = transaction_id(envelope)
         path = self._network(chain) / "pending" / (identity + ".json")
         if path.exists() or path.is_symlink():
@@ -57,6 +92,7 @@ class LocalWalletState:
         return data
 
     def discard(self, chain, identity):
+        self.require_clear(chain)
         self.pending(chain, identity)
         folder = self._network(chain) / "pending"
         (folder / (identity + ".json")).unlink()

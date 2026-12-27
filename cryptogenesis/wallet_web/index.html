@@ -33,6 +33,11 @@
         <div class="network"><span class="tiny-dot" id="trust-dot"></span><span id="network-label" data-t="connecting">Reading verified history</span><span class="scope" id="network-scope" hidden></span></div>
         <button id="language" class="quiet" type="button" aria-label="Français">FR</button>
       </header>
+      <aside id="interrupted-outbox" class="notice" role="alert" data-error="true" hidden>
+        <strong data-t="outboxPause">Sending paused on this network</strong>
+        <span data-t="outboxHold">The wallet could not confirm a complete save. Keep all local files. Check receipts in Activity and review the outbox offline before sending again.</span>
+        <a href="#activity" data-t="outboxLink">Review activity</a>
+      </aside>
       <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
       <section id="overview" class="view">
         <div class="page-title"><h1 data-t="overview">Overview</h1></div>
@@ -423,6 +428,8 @@
         <article class="card form-card secondary" id="outbox" hidden>
           <h2 data-t="outbox">Signed outbox</h2>
           <p data-t="outboxGuide">When a connection drops, retry the retained transaction exactly as signed.</p>
+          <p data-t="outboxHints" hidden>These local IDs are unverified. A missing receipt does not mean the payment failed.</p>
+          <p data-t="outboxIncomplete" hidden>The temporary files could not be fully identified. Preserve the entire outbox for offline review.</p>
           <ul class="activity-list" id="outbox-list"></ul>
         </article>
       </section>

@@ -175,6 +175,11 @@ Object.assign(fr, {
   showAddress:"Afficher l’adresse et le code QR",receiveQr:"Code QR de réception",copyAddress:"Copier l’adresse de paiement",saveQr:"Enregistrer l’image QR",
   accountHistory:"Activité du compte",historyGuide:"Seules les transactions vérifiées sur cet appareil apparaissent ici.",
   olderActivity:"Afficher les opérations précédentes",outbox:"Transactions signées en attente",
+  outboxPause:"Envois suspendus sur ce réseau",
+  outboxHold:"Le portefeuille ne peut pas confirmer la sauvegarde complète. Conservez tous les fichiers. Vérifiez les reçus dans Activité et examinez les transactions hors ligne avant tout nouvel envoi.",
+  outboxLink:"Consulter l’activité",
+  outboxHints:"Ces identifiants locaux ne sont pas vérifiés. L’absence de reçu ne prouve pas que le paiement a échoué.",
+  outboxIncomplete:"Impossible d’identifier tous les fichiers temporaires. Conservez le dossier complet pour un examen hors ligne.",
   outboxGuide:"Si la connexion est interrompue, renvoyez exactement la transaction conservée.",
   openAccount:"Ouvrir un compte",openAccountGuide:"Choisissez un identifiant et une phrase secrète. Partagez ensuite la fiche avec un compte actif qui pourra parrainer l’inscription.",
   createAccount:"Créer le compte et la fiche de réception",networkStatus:"État du réseau",networkType:"Type de réseau",
@@ -399,6 +404,9 @@ async function request(action, fields, retryIfCurrent) {
     if (action === "overview" && retryIfCurrent && !retryIfCurrent()) return undefined;
     throw new Error(translate(action === "overview" ? "overviewBusy" : action === "address" ? "addressBusy" : "verifyBusy"));
   }
+  if (!response.ok && data.error === "interrupted outbox requires offline review") {
+    throw new Error(translate("outboxHold"));
+  }
   if (!response.ok) throw new Error(language === "fr" ? translate("failure") : data.error);
   return data;
 }
@@ -473,7 +481,8 @@ function updateOverview() {
   set("recovery-status", account?.active ? translate(account.recovery ? "configured" : "unset") : "—");
   set("fee-transfer", units(latest?.fees?.transfer));
   set("fee-registration", units(latest?.fees?.registration));
-  get("submit-envelope").disabled = !latest?.gateway;
+  get("submit-envelope").disabled = !latest?.gateway || Boolean(latest?.interrupted_outbox);
+  get("interrupted-outbox").hidden = !latest?.interrupted_outbox;
   const tracked = get("tracked-accounts");
   tracked.replaceChildren(new Option(translate("chooseAccount"), ""));
   for (const entry of latest?.accounts || []) {
@@ -705,13 +714,26 @@ async function loadActivity(older = false) {
 function renderOutbox() {
   const list = get("outbox-list");
   list.replaceChildren();
-  for (const id of latest?.pending || []) {
+  const held = latest?.interrupted_outbox;
+  const chain = latest?.chain_id;
+  const ids = new Set([...(latest?.pending || []), ...(held?.ids || [])]);
+  const box = get("outbox");
+  box.querySelector('[data-t="outboxGuide"]').hidden = Boolean(held);
+  box.querySelector('[data-t="outboxHints"]').hidden = !held || !ids.size;
+  box.querySelector('[data-t="outboxIncomplete"]').hidden = !held || Boolean(held.ids.length);
+  for (const id of ids) {
     const row = document.createElement("li");
     const identifier = document.createElement("code");
     const buttons = document.createElement("div");
     buttons.className = "actions";
     identifier.textContent = id;
-    buttons.append(smallButton("retry", async () => {
+    if (held) {
+      buttons.append(smallButton("verifyId", () => {
+        if (latest?.chain_id !== chain) return;
+        get("transaction-id").value = id;
+        return verifyTransaction(id);
+      }));
+    } else buttons.append(smallButton("retry", async () => {
       const result = await rpc("retry", {id});
       await refresh();
       notice(translate(deliveryMessage(result.delivery)));
@@ -724,7 +746,7 @@ function renderOutbox() {
     row.append(identifier, buttons);
     list.append(row);
   }
-  get("outbox").hidden = !latest?.pending?.length;
+  box.hidden = !held && !ids.size;
 }
 function deliveryMessage(state) {
   return state === "verified" ? "verified" : state === "unknown" ? "unknownDelivery" : "queued";

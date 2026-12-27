@@ -236,7 +236,11 @@ class WalletApplication:
         if network["chain_id"]:
             tracked = self.local.accounts(network["chain_id"])
             result["accounts"] = [{"name": name, "watch_only": vault is None} for name, vault in tracked.items()]
-            result["pending"] = self.local.pending(network["chain_id"])
+            interrupted = self.local.interrupted(network["chain_id"])
+            if interrupted is not None:
+                result["interrupted_outbox"] = interrupted
+            if interrupted is None or interrupted["ids"]:
+                result["pending"] = self.local.pending(network["chain_id"])
         if ledger is None:
             return result
         state = ledger.state
@@ -861,6 +865,7 @@ class WalletApplication:
             raise ValueError("set the wallet's authorized transaction gateway")
         envelope = loads(data["envelope"])
         ledger = self.history.ledger()
+        self.local.require_clear(ledger.chain_id)
         identity = transaction_id(envelope)
         if identity in self.local.pending(ledger.chain_id) and self.history.receipt(identity) is not None:
             return {"id": identity, "delivery": "verified"}
@@ -875,6 +880,7 @@ class WalletApplication:
     def retry(self, data):
         _object(data, {"id"}, "retained transaction retry")
         ledger = self.history.ledger()
+        self.local.require_clear(ledger.chain_id)
         envelope = self.local.pending(ledger.chain_id, data["id"])
         return self.submit({"envelope": canonical(envelope).decode("ascii")})
 
@@ -894,9 +900,11 @@ class WalletApplication:
                 raise ValueError("selected network changed; refresh the wallet")
         else:
             _object(data, {"id"}, "transaction receipt lookup")
+            chain = self.network.describe()["chain_id"] if self.network else getattr(self.history, "chain_id", None)
         verified = self.history.receipt(data["id"])
         reported = None
-        if verified is None and self.gateway:
+        # During an interruption even an unconfirmed lookup hint stays local.
+        if verified is None and self.gateway and chain and self.local.interrupted(chain) is None:
             try:
                 reported = self.gateway.receipt(data["id"])["state"]
             except (KeyError, ValueError):
