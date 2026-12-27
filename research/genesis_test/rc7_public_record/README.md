@@ -1,6 +1,6 @@
 # SOVEREIGN Ω · 8.8.8rc7
 
-[Français](FR.md)  ·  [Unsigned offline TEST](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-omega-8.8.8rc7-offline-test)  ·  [Publication record](https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-8123213389)
+[Français](FR.md)  ·  [Offline TEST](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-omega-8.8.8rc7-offline-test-desktop)  ·  [Publication record](https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-8128816462)
 
 **27 December 2026 · 28 of 28 canonical workflows passed. Public transactions remain on hold.**
 
@@ -9,19 +9,28 @@
 | [LIGHT 00001](https://montrealai.github.io/CRYPTOGENESIS/index.html#light-testnet) | Last documented replay at H5, supply 10,000 TEST. The 7 TEST payment and 9 TEST fee are unrelated to the outstanding 25 TEST. Do not resubmit. Preserve the original browser state, journals, holds and consumed restore. |
 | [Constitutional](https://montrealai.github.io/CRYPTOGENESIS/index.html#constitutional-testnet) | 0 of 29 field cases accepted. 0 of 72 independent hours evidenced. Confirm the adopted instrument and separate identity, four independent non-AWS validators, three witnesses and independent reviewers. |
 
-[Historical receipt](https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-8098266367) · [Sole controller handoff](https://github.com/MontrealAI/CRYPTOGENESIS/issues/184#issuecomment-8120689607) · [Operator call](https://github.com/MontrealAI/CRYPTOGENESIS/issues/184#issuecomment-8094245789)
+[Historical receipt](https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-8098266367) · [Sole controller handoff](https://github.com/MontrealAI/CRYPTOGENESIS/issues/184#issuecomment-8128600028) · [Operator call](https://github.com/MontrealAI/CRYPTOGENESIS/issues/184#issuecomment-8094245789)
 
-## Verified distribution
+## Current desktop release
 
-The Linux x86-64 installer checks the original 3.3.3 r11-stop1 archive observer against a separate six-block sample. Linux, Windows x64, Intel Macs and Apple Silicon Macs installed the wallet. All four platforms refused to overwrite a previous installation. The browser files contain no commissioned network profile. A checksum identifies bytes and does not authenticate an operator.
+Use the desktop ZIP below in a new private folder. Verify the published checksum and detached provenance first. The optional Linux recovery ZIP is separate. Keep all ongoing holds and earlier directories. The detailed Linux fix1 record further down describes the earlier installer.
 
-[Source](https://github.com/MontrealAI/CRYPTOGENESIS/tree/629ff7ea3f0a60fb6fbcefb4d3803de4ae0be136) · [#387](https://github.com/MontrealAI/CRYPTOGENESIS/pull/387) · [Canonical checks](https://github.com/MontrealAI/CRYPTOGENESIS/commit/629ff7ea3f0a60fb6fbcefb4d3803de4ae0be136/checks) · [Four installations and public downloads](https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/52125604126)
+[Download](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-omega-8.8.8rc7-offline-test-desktop) · [28/28](https://github.com/MontrealAI/CRYPTOGENESIS/commit/4a00e385e5cbab752546a9a5a5f81bd63c74bdc5/checks) · [Field status](https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-8127633272)
+
+**Desktop SHA-256** `4c6b32d0b9af1c77908b4de2d8eaae454982a656cf7575cf29d89b8a160461a5`
+
+## Linux fix1 · Unsigned offline TEST
+
+Use the corrected ZIP in a fresh private folder. The previous Linux installer lost its Python link after setup. Keep earlier folders and all pending records intact. The corrected Linux x86-64 installation replayed a separate six-block archive after cleanup. Windows x64, Intel Mac and Apple silicon Mac used wallet-only mode with separate native providers. Each desktop opened the installed wallet twice from the corrected download. No live network profile is included.
+
+[Software · 28/28](https://github.com/MontrealAI/CRYPTOGENESIS/commit/629ff7ea3f0a60fb6fbcefb4d3803de4ae0be136/checks) · [Installer · 27/27](https://github.com/MontrealAI/CRYPTOGENESIS/commit/887bff076cbccfd9175e05f02f5c06fac01152fc/checks) · [Linux](https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/52134402549) · [Windows + macOS](https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/52142746107) · [HTTPS](https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/52142657296) · [Instructions](https://github.com/MontrealAI/CRYPTOGENESIS/blob/887bff076cbccfd9175e05f02f5c06fac01152fc/research/genesis_test/rc7_restart/README.md)
 
 | Item | Identifier |
 | --- | --- |
 | Git | `629ff7ea3f0a60fb6fbcefb4d3803de4ae0be136` |
 | Git tree | `2437253fabcc9ff1dba876868f59692d82943d43` |
-| ZIP SHA-256 | `460cdcaead57d310e65ea8651ba21573a489d888ba2a394d756e4f082443e1fc` |
+| Git · Linux fix1 | `887bff076cbccfd9175e05f02f5c06fac01152fc` |
+| ZIP SHA-256 | `0c22b91841a9b5d1b93a25bd8e946a23e5c5f1faf26bb7b8e255fce07d540516` |
 | NODE SHA-256 | `d6432ca8eb558ba99dd910c7dc4d3b2c037524f83926cc4781fdcc5b72bab3a1` |
 | WALLET SHA-256 | `7e0c2d9f436876d6e5035138d6d1923edeaf324caf235c09a81cf601cca0643b` |
 
@@ -32,6 +41,12 @@ The Linux x86-64 installer checks the original 3.3.3 r11-stop1 archive observer 
 - [Witness trials](https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/52112558133) · Six checkpoints and 12 witness approvals in two earlier isolated trials. The guard volume survived. Exclusion of a separately copied guard on a replacement host is unproven.
 - [General qualification](https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/52119277463) · 1,710 tests reported with 12 skips and six additional transport checks passed. The 12 cases passed separately. Seven results were observed locally and five on dedicated runners. Local browser crashes and interrupted recovery attempts are excluded from passing results.
 - [Wallet recovery](https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/52126211556) · [QR review](https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/52126148284) · The restored disposable identity verified seven certificates without the original vaults. Obsolete recovery keys were refused.
+
+## Separate offline checks
+
+The desktop wrapper has its own build provenance. The Linux recovery companion preserved obligations across an interrupted import and loss of an overlapping native copy. Both language directions recovered the pending ID before delivery and verified one admission. These trials cannot rule out a coordinated rollback of the entire directory or separate active devices. Use complete encrypted exports in a fresh folder. Never use these exercises to retry LIGHT.
+
+[#394 desktop](https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/52155305160) · [#394 recovery](https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/52155304732) · [Linux fix1 / #394](delivery.json)
 
 ## Constitutional field register · All 29 remain open
 
@@ -69,4 +84,4 @@ The Linux x86-64 installer checks the original 3.3.3 r11-stop1 archive observer 
 | `productivity.replication` | Replicate independently and report uncertainty and adverse results. |
 | `productivity.rights` | Verify rights, consent and authority for reinvestment. |
 
-[Artifact sources and hashes](evidence.json) · Original public ZIPs are preserved without modification in the Actions artifact. Check SHA256SUMS after extraction. None of these records authorizes a payment, a retry, a custody change or a new Genesis.
+[Current delivery](delivery.json) · [Historical RC7 sources](evidence.json) · Original public ZIPs are preserved without modification in the Actions artifact. Check SHA256SUMS after extraction. None of these records authorizes a payment, a retry, a custody change or a new Genesis.

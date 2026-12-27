@@ -1,0 +1,873 @@
+{
+  "version": "RC7 Linux fix1",
+  "software": "629ff7ea3f0a60fb6fbcefb4d3803de4ae0be136",
+  "installer": "887bff076cbccfd9175e05f02f5c06fac01152fc",
+  "installer_tree": "4fcbafc5745a7a0b5a0b5e88d6d35abb78853e39",
+  "tag": "sovereign-omega-8.8.8rc7-offline-test-linux-fix1",
+  "release_id": 499796521,
+  "public_download": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-omega-8.8.8rc7-offline-test-linux-fix1",
+  "archive_sha256": "0c22b91841a9b5d1b93a25bd8e946a23e5c5f1faf26bb7b8e255fce07d540516",
+  "assets": [
+    {
+      "id": 953415453,
+      "name": "README.md",
+      "size": 3500,
+      "digest": "sha256:bca0dc072c7ba831c17669124895a26354ea396f6830bb3d72beb07e2fafe24d"
+    },
+    {
+      "id": 953415264,
+      "name": "SOVEREIGN-OMEGA-NODE-WALLET-8.8.8rc7-Linux-fix1-UNSIGNED-TEST.zip",
+      "size": 23587896,
+      "digest": "sha256:0c22b91841a9b5d1b93a25bd8e946a23e5c5f1faf26bb7b8e255fce07d540516"
+    },
+    {
+      "id": 953415410,
+      "name": "SOVEREIGN-OMEGA-NODE-WALLET-8.8.8rc7-Linux-fix1-UNSIGNED-TEST.zip.sha256",
+      "size": 132,
+      "digest": "sha256:4053a6ee446e7eb4df27999d01a8099006c35bf002c9e801a6806438dc669ed3"
+    }
+  ],
+  "verified_https": 52142657296,
+  "linux": 52134402549,
+  "desktops": {
+    "run": 52142746107,
+    "head": "7b0382831f18541b7a8774965f0582660fc31b01",
+    "mode": "Corrected public ZIP. Fresh installation with wallet-only option and separately provisioned native libraries. No live profile.",
+    "desktop": [
+      {
+        "job": 161235271415,
+        "platform": "win32",
+        "cpu": "AMD64",
+        "python": "3.14.10",
+        "software": "629ff7ea3f0a60fb6fbcefb4d3803de4ae0be136",
+        "kit": "0c22b91841a9b5d1b93a25bd8e946a23e5c5f1faf26bb7b8e255fce07d540516",
+        "wheel": "7e0c2d9f436876d6e5035138d6d1923edeaf324caf235c09a81cf601cca0643b",
+        "openssl": "OpenSSL 3.5.10 1 Dec 2026",
+        "suites": 3,
+        "launches": 2,
+        "loopback_asset_matches": 6,
+        "held": 5,
+        "network_configured": false,
+        "transactions": 0,
+        "authority": "NONE"
+      },
+      {
+        "job": 161235271760,
+        "platform": "darwin",
+        "cpu": "arm64",
+        "python": "3.14.10",
+        "software": "629ff7ea3f0a60fb6fbcefb4d3803de4ae0be136",
+        "kit": "0c22b91841a9b5d1b93a25bd8e946a23e5c5f1faf26bb7b8e255fce07d540516",
+        "wheel": "7e0c2d9f436876d6e5035138d6d1923edeaf324caf235c09a81cf601cca0643b",
+        "openssl": "OpenSSL 3.5.10 1 Dec 2026",
+        "suites": 3,
+        "launches": 2,
+        "loopback_asset_matches": 6,
+        "held": 5,
+        "network_configured": false,
+        "transactions": 0,
+        "authority": "NONE"
+      },
+      {
+        "job": 161235271770,
+        "platform": "darwin",
+        "cpu": "x86_64",
+        "python": "3.14.10",
+        "software": "629ff7ea3f0a60fb6fbcefb4d3803de4ae0be136",
+        "kit": "0c22b91841a9b5d1b93a25bd8e946a23e5c5f1faf26bb7b8e255fce07d540516",
+        "wheel": "7e0c2d9f436876d6e5035138d6d1923edeaf324caf235c09a81cf601cca0643b",
+        "openssl": "OpenSSL 3.6.3 9 Jun 2026",
+        "suites": 3,
+        "launches": 2,
+        "loopback_asset_matches": 6,
+        "held": 5,
+        "network_configured": false,
+        "transactions": 0,
+        "authority": "NONE"
+      }
+    ]
+  },
+  "main_workflows": [
+    {
+      "id": 52134402483,
+      "run_attempt": 1,
+      "name": "SOVEREIGN Ω Assets qualification",
+      "path": ".github/workflows/omega-assets.yml",
+      "head_sha": "887bff076cbccfd9175e05f02f5c06fac01152fc",
+      "head_branch": "main",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-27T16:02:04Z",
+      "updated_at": "2026-12-27T16:22:31Z",
+      "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/52134402483"
+    },
+    {
+      "id": 52134402714,
+      "run_attempt": 1,
+      "name": "SOVEREIGN Ω valueless integration",
+      "path": ".github/workflows/sovereign-omega.yml",
+      "head_sha": "887bff076cbccfd9175e05f02f5c06fac01152fc",
+      "head_branch": "main",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-27T16:02:04Z",
+      "updated_at": "2026-12-27T16:27:47Z",
+      "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/52134402714"
+    },
+    {
+      "id": 52134402710,
+      "run_attempt": 1,
+      "name": "Ordinary Job terminal-page research",
+      "path": ".github/workflows/ordinary-job-archive-research.yml",
+      "head_sha": "887bff076cbccfd9175e05f02f5c06fac01152fc",
+      "head_branch": "main",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-27T16:02:04Z",
+      "updated_at": "2026-12-27T16:27:15Z",
+      "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/52134402710"
+    },
+    {
+      "id": 52134402516,
+      "run_attempt": 1,
+      "name": "SOVEREIGN COMPUTE detached qualification",
+      "path": ".github/workflows/sovereign-compute-research.yml",
+      "head_sha": "887bff076cbccfd9175e05f02f5c06fac01152fc",
+      "head_branch": "main",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-27T16:02:04Z",
+      "updated_at": "2026-12-27T16:27:37Z",
+      "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/52134402516"
+    },
+    {
+      "id": 52134402512,
+      "run_attempt": 1,
+      "name": "SOVEREIGN native Compute qualification",
+      "path": ".github/workflows/sovereign-native-compute.yml",
+      "head_sha": "887bff076cbccfd9175e05f02f5c06fac01152fc",
+      "head_branch": "main",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-27T16:02:04Z",
+      "updated_at": "2026-12-27T16:29:49Z",
+      "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/52134402512"
+    },
+    {
+      "id": 52134402526,
+      "run_attempt": 1,
+      "name": "SOVEREIGN wallet on Intel Macs",
+      "path": ".github/workflows/wallet-macos-intel.yml",
+      "head_sha": "887bff076cbccfd9175e05f02f5c06fac01152fc",
+      "head_branch": "main",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-27T16:02:04Z",
+      "updated_at": "2026-12-27T16:31:17Z",
+      "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/52134402526"
+    },
+    {
+      "id": 52134402672,
+      "run_attempt": 1,
+      "name": "Portable institutional evidence assessment",
+      "path": ".github/workflows/portable-institutional-pilot.yml",
+      "head_sha": "887bff076cbccfd9175e05f02f5c06fac01152fc",
+      "head_branch": "main",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-27T16:02:04Z",
+      "updated_at": "2026-12-27T16:10:28Z",
+      "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/52134402672"
+    },
+    {
+      "id": 52134402518,
+      "run_attempt": 1,
+      "name": "Native Arm64 reserve qualification",
+      "path": ".github/workflows/native-arm-reserves.yml",
+      "head_sha": "887bff076cbccfd9175e05f02f5c06fac01152fc",
+      "head_branch": "main",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-27T16:02:04Z",
+      "updated_at": "2026-12-27T16:10:57Z",
+      "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/52134402518"
+    },
+    {
+      "id": 52134402490,
+      "run_attempt": 1,
+      "name": "Public libsodium compatibility replay",
+      "path": ".github/workflows/assurance-sodium-compatibility.yml",
+      "head_sha": "887bff076cbccfd9175e05f02f5c06fac01152fc",
+      "head_branch": "main",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-27T16:02:04Z",
+      "updated_at": "2026-12-27T16:12:15Z",
+      "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/52134402490"
+    },
+    {
+      "id": 52134402466,
+      "run_attempt": 1,
+      "name": "SOVEREIGN Ω Explorer",
+      "path": ".github/workflows/sovereign-explorer.yml",
+      "head_sha": "887bff076cbccfd9175e05f02f5c06fac01152fc",
+      "head_branch": "main",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-27T16:02:04Z",
+      "updated_at": "2026-12-27T16:05:08Z",
+      "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/52134402466"
+    },
+    {
+      "id": 52134402687,
+      "run_attempt": 1,
+      "name": "STELLAR funded state expansion",
+      "path": ".github/workflows/stellar-state-waves.yml",
+      "head_sha": "887bff076cbccfd9175e05f02f5c06fac01152fc",
+      "head_branch": "main",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-27T16:02:04Z",
+      "updated_at": "2026-12-27T16:06:03Z",
+      "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/52134402687"
+    },
+    {
+      "id": 52134402457,
+      "run_attempt": 1,
+      "name": "SOVEREIGN wallet on Windows",
+      "path": ".github/workflows/wallet-windows.yml",
+      "head_sha": "887bff076cbccfd9175e05f02f5c06fac01152fc",
+      "head_branch": "main",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-27T16:02:04Z",
+      "updated_at": "2026-12-27T16:06:44Z",
+      "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/52134402457"
+    },
+    {
+      "id": 52134402489,
+      "run_attempt": 1,
+      "name": "CIVILIZATION population atlas",
+      "path": ".github/workflows/civilization-population-atlas.yml",
+      "head_sha": "887bff076cbccfd9175e05f02f5c06fac01152fc",
+      "head_branch": "main",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-27T16:02:04Z",
+      "updated_at": "2026-12-27T16:03:06Z",
+      "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/52134402489"
+    },
+    {
+      "id": 52134402549,
+      "run_attempt": 1,
+      "name": "RC7 offline TEST Linux restart",
+      "path": ".github/workflows/rc7-linux-restart.yml",
+      "head_sha": "887bff076cbccfd9175e05f02f5c06fac01152fc",
+      "head_branch": "main",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-27T16:02:04Z",
+      "updated_at": "2026-12-27T16:32:19Z",
+      "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/52134402549"
+    },
+    {
+      "id": 52134402485,
+      "run_attempt": 1,
+      "name": "Public testnet productive and commercial qualification",
+      "path": ".github/workflows/testnet-lifecycle.yml",
+      "head_sha": "887bff076cbccfd9175e05f02f5c06fac01152fc",
+      "head_branch": "main",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-27T16:02:04Z",
+      "updated_at": "2026-12-27T16:24:06Z",
+      "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/52134402485"
+    },
+    {
+      "id": 52134402736,
+      "run_attempt": 1,
+      "name": "Assurance dependency routing",
+      "path": ".github/workflows/assurance-routing.yml",
+      "head_sha": "887bff076cbccfd9175e05f02f5c06fac01152fc",
+      "head_branch": "main",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-27T16:02:04Z",
+      "updated_at": "2026-12-27T16:16:19Z",
+      "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/52134402736"
+    },
+    {
+      "id": 52134402474,
+      "run_attempt": 1,
+      "name": "SOVEREIGN wallet on macOS",
+      "path": ".github/workflows/wallet-macos.yml",
+      "head_sha": "887bff076cbccfd9175e05f02f5c06fac01152fc",
+      "head_branch": "main",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-27T16:02:04Z",
+      "updated_at": "2026-12-27T16:17:00Z",
+      "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/52134402474"
+    },
+    {
+      "id": 52134402454,
+      "run_attempt": 1,
+      "name": "SOVEREIGN matched research qualification",
+      "path": ".github/workflows/sovereign-superiority-research.yml",
+      "head_sha": "887bff076cbccfd9175e05f02f5c06fac01152fc",
+      "head_branch": "main",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-27T16:02:04Z",
+      "updated_at": "2026-12-27T16:07:54Z",
+      "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/52134402454"
+    },
+    {
+      "id": 52134402662,
+      "run_attempt": 1,
+      "name": "STELLAR GENESIS bounded settlement",
+      "path": ".github/workflows/stellar-genesis-formal.yml",
+      "head_sha": "887bff076cbccfd9175e05f02f5c06fac01152fc",
+      "head_branch": "main",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-27T16:02:04Z",
+      "updated_at": "2026-12-27T16:10:04Z",
+      "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/52134402662"
+    },
+    {
+      "id": 52134402535,
+      "run_attempt": 1,
+      "name": "SOVEREIGN Ω isolated Compute qualification",
+      "path": ".github/workflows/sovereign-economic-genesis.yml",
+      "head_sha": "887bff076cbccfd9175e05f02f5c06fac01152fc",
+      "head_branch": "main",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-27T16:02:04Z",
+      "updated_at": "2026-12-27T16:18:37Z",
+      "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/52134402535"
+    },
+    {
+      "id": 52134402424,
+      "run_attempt": 1,
+      "name": "SOVEREIGN Proof of Frontier Capture",
+      "path": ".github/workflows/frontier-capture.yml",
+      "head_sha": "887bff076cbccfd9175e05f02f5c06fac01152fc",
+      "head_branch": "main",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-27T16:02:04Z",
+      "updated_at": "2026-12-27T16:18:16Z",
+      "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/52134402424"
+    },
+    {
+      "id": 52134402781,
+      "run_attempt": 1,
+      "name": "CIVILIZATION GENESIS public evidence",
+      "path": ".github/workflows/civilization-genesis.yml",
+      "head_sha": "887bff076cbccfd9175e05f02f5c06fac01152fc",
+      "head_branch": "main",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-27T16:02:04Z",
+      "updated_at": "2026-12-27T16:18:17Z",
+      "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/52134402781"
+    },
+    {
+      "id": 52134402522,
+      "run_attempt": 1,
+      "name": "STELLAR SCALE successor campaigns",
+      "path": ".github/workflows/stellar-scale.yml",
+      "head_sha": "887bff076cbccfd9175e05f02f5c06fac01152fc",
+      "head_branch": "main",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-27T16:02:04Z",
+      "updated_at": "2026-12-27T16:38:10Z",
+      "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/52134402522"
+    },
+    {
+      "id": 52134402548,
+      "run_attempt": 1,
+      "name": "Sponsor-bound Frontier Capture release qualification",
+      "path": ".github/workflows/sponsor-bound-frontier-capture.yml",
+      "head_sha": "887bff076cbccfd9175e05f02f5c06fac01152fc",
+      "head_branch": "main",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-27T16:02:04Z",
+      "updated_at": "2026-12-27T16:37:57Z",
+      "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/52134402548"
+    },
+    {
+      "id": 52134402509,
+      "run_attempt": 1,
+      "name": "SOVEREIGN universal programmability",
+      "path": ".github/workflows/universal-programmability.yml",
+      "head_sha": "887bff076cbccfd9175e05f02f5c06fac01152fc",
+      "head_branch": "main",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-27T16:02:04Z",
+      "updated_at": "2026-12-27T16:50:18Z",
+      "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/52134402509"
+    },
+    {
+      "id": 52134402528,
+      "run_attempt": 1,
+      "name": "SOVEREIGN qualification",
+      "path": ".github/workflows/qualification.yml",
+      "head_sha": "887bff076cbccfd9175e05f02f5c06fac01152fc",
+      "head_branch": "main",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-27T16:02:04Z",
+      "updated_at": "2026-12-27T17:03:04Z",
+      "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/52134402528"
+    },
+    {
+      "id": 52134402787,
+      "run_attempt": 1,
+      "name": "SOVEREIGN cross-host ceremony",
+      "path": ".github/workflows/host-ceremony.yml",
+      "head_sha": "887bff076cbccfd9175e05f02f5c06fac01152fc",
+      "head_branch": "main",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-27T16:02:04Z",
+      "updated_at": "2026-12-27T17:07:38Z",
+      "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/52134402787"
+    }
+  ],
+  "action_artifacts": [
+    {
+      "id": 17987627582,
+      "sha256": "fecec954ff21ea15feee00428877efb8614d2b78c12f7941a7d60edef8ca9267",
+      "name": "RC7-Linux-fix1-unsigned-TEST",
+      "run": 52134402549,
+      "source": "887bff076cbccfd9175e05f02f5c06fac01152fc",
+      "bytes": 23592263
+    },
+    {
+      "id": 17992969903,
+      "sha256": "e34d205af73ac433417f0262c9130ca2dbe011c6043290fec295d1804a4066c3",
+      "name": "offline-TEST-rc7-4a00e385e5cbab752546a9a5a5f81bd63c74bdc5-1",
+      "run": 52155305160,
+      "source": "4a00e385e5cbab752546a9a5a5f81bd63c74bdc5",
+      "bytes": 23601000
+    },
+    {
+      "id": 17993414760,
+      "sha256": "d8bce6503cb5d250b60e84ba9faa1c3b4e9e51820e9df8a9ba06bbf434d49b39",
+      "name": "proof-TEST-rc7-4a00e385e5cbab752546a9a5a5f81bd63c74bdc5-1",
+      "run": 52155305160,
+      "source": "4a00e385e5cbab752546a9a5a5f81bd63c74bdc5",
+      "bytes": 7010
+    },
+    {
+      "id": 17993244408,
+      "sha256": "91ef04e3020f60918592bcc128f189c5ec1099bbda5f4958f4d3fe379dc6d6a0",
+      "name": "rc7-linux-portable-unsigned-TEST",
+      "run": 52155304732,
+      "source": "4a00e385e5cbab752546a9a5a5f81bd63c74bdc5",
+      "bytes": 3324573
+    }
+  ],
+  "first_release": "Historical record only. Full Linux installation withdrawn. Do not use the original ZIP for NODE.",
+  "combined_release": {
+    "source": "4a00e385e5cbab752546a9a5a5f81bd63c74bdc5",
+    "job": 161293850028,
+    "workflow": 52161056933,
+    "script": "500d08dd7cc17cc0679d48f46ecae6480da64707",
+    "tag": "sovereign-omega-8.8.8rc7-offline-test-desktop",
+    "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-omega-8.8.8rc7-offline-test-desktop",
+    "release_id": 499933190,
+    "published_at": "2026-12-27T19:39:37Z",
+    "prerelease": true,
+    "assets": [
+      {
+        "name": "SHA256SUMS",
+        "id": 954073043,
+        "digest": "sha256:9219de4fdf4ab6cce5da0a772e1f5c62aff09b2d52cb64b4b89f7e97a803c9a4",
+        "browser_download_url": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/sovereign-omega-8.8.8rc7-offline-test-desktop/SHA256SUMS",
+        "size": 296,
+        "state": "uploaded"
+      },
+      {
+        "name": "SOVEREIGN-TEST-RC7-Recovery-post4.zip",
+        "id": 954072976,
+        "digest": "sha256:91ef04e3020f60918592bcc128f189c5ec1099bbda5f4958f4d3fe379dc6d6a0",
+        "browser_download_url": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/sovereign-omega-8.8.8rc7-offline-test-desktop/SOVEREIGN-TEST-RC7-Recovery-post4.zip",
+        "size": 3324573,
+        "state": "uploaded"
+      },
+      {
+        "name": "SOVEREIGN-TEST-RC7.zip",
+        "id": 954072034,
+        "digest": "sha256:4c6b32d0b9af1c77908b4de2d8eaae454982a656cf7575cf29d89b8a160461a5",
+        "browser_download_url": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/sovereign-omega-8.8.8rc7-offline-test-desktop/SOVEREIGN-TEST-RC7.zip",
+        "size": 23600842,
+        "state": "uploaded"
+      },
+      {
+        "name": "SOVEREIGN-TEST-RC7.zip.sigstore.json",
+        "id": 954072925,
+        "digest": "sha256:aea454cfa3bcc17daf0d9db84d59da01f8601cacce417e1f47a3322f9e7ef30d",
+        "browser_download_url": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/sovereign-omega-8.8.8rc7-offline-test-desktop/SOVEREIGN-TEST-RC7.zip.sigstore.json",
+        "size": 10985,
+        "state": "uploaded"
+      }
+    ],
+    "evidence": [
+      "2026-12-27T19:39:07.5604334Z PASS protected sources and all package checksums",
+      "2026-12-27T19:39:10.7343059Z PASS GitHub provenance for the exact protected desktop build",
+      "2026-12-27T19:39:33.8405132Z PASS draft download comparison",
+      "2026-12-27T19:39:38.9504745Z 4c6b32d0b9af1c77908b4de2d8eaae454982a656cf7575cf29d89b8a160461a5  SOVEREIGN-TEST-RC7.zip",
+      "2026-12-27T19:39:38.9505607Z aea454cfa3bcc17daf0d9db84d59da01f8601cacce417e1f47a3322f9e7ef30d  SOVEREIGN-TEST-RC7.zip.sigstore.json",
+      "2026-12-27T19:39:38.9529590Z 91ef04e3020f60918592bcc128f189c5ec1099bbda5f4958f4d3fe379dc6d6a0  SOVEREIGN-TEST-RC7-Recovery-post4.zip",
+      "2026-12-27T19:39:38.9530749Z 9219de4fdf4ab6cce5da0a772e1f5c62aff09b2d52cb64b4b89f7e97a803c9a4  SHA256SUMS",
+      "2026-12-27T19:39:38.9532680Z PASS public HTTPS byte comparison for all four assets"
+    ]
+  },
+  "integrated_runs": [
+    [
+      52155304839,
+      "SOVEREIGN matched research qualification",
+      "success"
+    ],
+    [
+      52155304795,
+      "Public libsodium compatibility replay",
+      "success"
+    ],
+    [
+      52155304720,
+      "Assurance dependency routing",
+      "success"
+    ],
+    [
+      52155304732,
+      "Portable RC7 TEST wallet on Linux",
+      "success"
+    ],
+    [
+      52155304717,
+      "STELLAR funded state expansion",
+      "success"
+    ],
+    [
+      52155305132,
+      "CIVILIZATION GENESIS public evidence",
+      "success"
+    ],
+    [
+      52155304824,
+      "Portable institutional evidence assessment",
+      "success"
+    ],
+    [
+      52155305087,
+      "SOVEREIGN Ω Explorer",
+      "success"
+    ],
+    [
+      52155304818,
+      "SOVEREIGN wallet on Windows",
+      "success"
+    ],
+    [
+      52155304684,
+      "SOVEREIGN native Compute qualification",
+      "success"
+    ],
+    [
+      52155304846,
+      "STELLAR GENESIS bounded settlement",
+      "success"
+    ],
+    [
+      52155304796,
+      "CIVILIZATION population atlas",
+      "success"
+    ],
+    [
+      52155305112,
+      "Native Arm64 reserve qualification",
+      "success"
+    ],
+    [
+      52155305136,
+      "SOVEREIGN Proof of Frontier Capture",
+      "success"
+    ],
+    [
+      52155305160,
+      "TEST RC7 paired Linux delivery",
+      "success"
+    ],
+    [
+      52155305028,
+      "SOVEREIGN wallet on macOS",
+      "success"
+    ],
+    [
+      52155304728,
+      "SOVEREIGN Ω isolated Compute qualification",
+      "success"
+    ],
+    [
+      52155305144,
+      "Public testnet productive and commercial qualification",
+      "success"
+    ],
+    [
+      52155305121,
+      "Ordinary Job terminal-page research",
+      "success"
+    ],
+    [
+      52155305175,
+      "SOVEREIGN COMPUTE detached qualification",
+      "success"
+    ],
+    [
+      52155304715,
+      "SOVEREIGN Ω Assets qualification",
+      "success"
+    ],
+    [
+      52155305029,
+      "SOVEREIGN Ω valueless integration",
+      "success"
+    ],
+    [
+      52155304682,
+      "STELLAR SCALE successor campaigns",
+      "success"
+    ],
+    [
+      52155304870,
+      "SOVEREIGN cross-host ceremony",
+      "success"
+    ],
+    [
+      52155305200,
+      "Sponsor-bound Frontier Capture release qualification",
+      "success"
+    ],
+    [
+      52155304782,
+      "SOVEREIGN wallet on Intel Macs",
+      "success"
+    ],
+    [
+      52155305057,
+      "SOVEREIGN universal programmability",
+      "success"
+    ],
+    [
+      52155305083,
+      "SOVEREIGN qualification",
+      "success"
+    ]
+  ],
+  "desktop_wrapper": {
+    "source": "4a00e385e5cbab752546a9a5a5f81bd63c74bdc5",
+    "run": 52155305160,
+    "core": "629ff7ea3f0a60fb6fbcefb4d3803de4ae0be136",
+    "artifact": 17992969903,
+    "transport": "sha256:e34d205af73ac433417f0262c9130ca2dbe011c6043290fec295d1804a4066c3",
+    "desktop": "4c6b32d0b9af1c77908b4de2d8eaae454982a656cf7575cf29d89b8a160461a5",
+    "pair": "3cc5bd8cf766c579e244fdd6c60e4834eb8af89750e58a7c7e50a6a31517b875",
+    "payload": {
+      "SOVEREIGN-TEST-RC7-Pair/SHA256SUMS": "8da3d1165080486cbe00867a587fb35337064550d5c484a47a1f46c2090b7c73",
+      "SOVEREIGN-TEST-RC7-Pair/SOURCE": "89dff1d4f967086c1c57d379077315d97770f0d32b02012cbd7a75775e7d0b8c",
+      "SOVEREIGN-TEST-RC7-Pair/SOVEREIGN-OMEGA-NODE-v3.3.3-TEST-r11-stop1-linux-x86_64.zip": "d6432ca8eb558ba99dd910c7dc4d3b2c037524f83926cc4781fdcc5b72bab3a1",
+      "SOVEREIGN-TEST-RC7-Pair/START.md": "428b608c52104c7f572cfa468d3ee0a4e230fae3eb0bd2e5eeb1f9bf7b2f44fe",
+      "SOVEREIGN-TEST-RC7-Pair/TREE": "9f7c69b17857c1ef8abf1b56027e7514ecedd6e5d94483dd2de7754d902d37ee",
+      "SOVEREIGN-TEST-RC7-Pair/WALLET-LICENCE.md": "b4949cf03f791f4adfdc65b9c0277222468ba8c5a5d0a4225d637346e5639207",
+      "SOVEREIGN-TEST-RC7-Pair/check_desktop.py": "ebef514c95ccb5ae29b6f2c70165285eb48756592da770438d6b3d6539a4e31b",
+      "SOVEREIGN-TEST-RC7-Pair/cryptogenesis_omega_constitutional_test-8.8.8rc7-py3-none-any.whl": "7e0c2d9f436876d6e5035138d6d1923edeaf324caf235c09a81cf601cca0643b",
+      "SOVEREIGN-TEST-RC7-Pair/install.py": "7b7c18ba4a58e817653fb22c9cc482d34240390c43099e65ed4b787f798b54b7",
+      "SOVEREIGN-TEST-RC7-Pair/relay.html": "67bcf9ea5996e86163b0bc45146606e5ffe0522a60e48562c17bd17519ca00a8",
+      "SOVEREIGN-TEST-RC7-Pair/wallet.html": "4edcc0f121d40acd8b9cbc2f8041bcc7922c8409e98788aa695c1dd7965ee69a"
+    },
+    "provenance_artifact": 17993414760,
+    "provenance_transport": "sha256:d8bce6503cb5d250b60e84ba9faa1c3b4e9e51820e9df8a9ba06bbf434d49b39",
+    "scope": "Protected main workflow verified the detached GitHub attestation. Local comparisons bound the attested subject, workflow, source, archive and nested pair. No operator or Founder signature, independent custody or live operation.",
+    "jobs": [
+      {
+        "name": "build",
+        "id": 161275488982,
+        "conclusion": "success",
+        "checks": []
+      },
+      {
+        "name": "custody",
+        "id": 161275855358,
+        "conclusion": "success",
+        "checks": [
+          "test_copied_guard_partition_and_automatic_handover (__main__.Fixture.test_copied_guard_partition_and_automatic_handover) ... ok",
+          "test_crash_after_first_approval_and_restart (__main__.Fixture.test_crash_after_first_approval_and_restart) ... ok",
+          "test_identity_replay_and_corrupt_copy (__main__.Fixture.test_identity_replay_and_corrupt_copy) ... ok",
+          "test_late_rejoin_cannot_undo_claim_or_roll_back (__main__.Fixture.test_late_rejoin_cannot_undo_claim_or_roll_back) ... ok",
+          "test_no_quorum_and_rejoin_after_stop (__main__.Fixture.test_no_quorum_and_rejoin_after_stop) ... ok",
+          "test_racing_replacements_and_lost_return (__main__.Fixture.test_racing_replacements_and_lost_return) ... ok",
+          "test_silent_process_cannot_stall_stop (__main__.Fixture.test_silent_process_cannot_stall_stop) ... ok",
+          "test_stop_after_first_approval (__main__.Fixture.test_stop_after_first_approval) ... ok",
+          "test_timer_expiry_prevents_claim (__main__.Fixture.test_timer_expiry_prevents_claim) ... ok",
+          "Ran 9 tests in 22.640s",
+          "OK",
+          "test_overlapping_replacements (__main__.Rotation.test_overlapping_replacements) ... ok",
+          "PASS 12 candidates, six races with one winner each, 18 matching reads, two current approvals and STOP on all three voter pairs",
+          "test_rotation (__main__.Rotation.test_rotation) ... ok",
+          "PASS 16 replacements, three rotating voter pairs, 32 retired requests held, two current approvals, preserved journal and STOP after restart",
+          "Ran 2 tests in 13.468s",
+          "OK",
+          "PASS three rotating pairs, original journal, two retired denials, timed renewal and durable STOP",
+          "PASS lost first approval, two durable claims, no retry and STOP after another cold start",
+          "PASS 7 supervisor boots and 21 voter boots, two separate disposable histories, one physical host"
+        ]
+      },
+      {
+        "name": "install",
+        "id": 161275855380,
+        "conclusion": "success",
+        "checks": [
+          "PASS · kit moved, fresh HOME, H6, 10000 TEST, signing disabled, two wallet starts, 8 matching assets",
+          "PASS · 6 refusals, new install, historical replay, cold wallet restart, launcher"
+        ]
+      },
+      {
+        "name": "desktop (macos-15-intel, x64)",
+        "id": 161275855394,
+        "conclusion": "success",
+        "checks": []
+      },
+      {
+        "name": "desktop (windows-2025, x64)",
+        "id": 161275855414,
+        "conclusion": "success",
+        "checks": []
+      },
+      {
+        "name": "desktop (macos-15, arm64)",
+        "id": 161275855463,
+        "conclusion": "success",
+        "checks": []
+      },
+      {
+        "name": "provenance",
+        "id": 161278113440,
+        "conclusion": "success",
+        "checks": []
+      }
+    ]
+  },
+  "portable": {
+    "recipe": "4a00e385e5cbab752546a9a5a5f81bd63c74bdc5",
+    "core": "629ff7ea3f0a60fb6fbcefb4d3803de4ae0be136",
+    "event": "push",
+    "workflow": 52155304732,
+    "job": 161275487314,
+    "artifact": 17993244408,
+    "expires": "2027-01-26T18:53:43Z",
+    "sha256": "91ef04e3020f60918592bcc128f189c5ec1099bbda5f4958f4d3fe379dc6d6a0",
+    "members": {
+      "sovereign_rc7_recovery_test-8.8.8rc7.post4-py3-none-any.whl": "4e3e90e0ceaebfeae309c1e29a61603ecf5055c5332f7b3dcc6fa7482eb1efff",
+      "README.md": "b036390b462a229360559f6d86236de99fbb69dbe75aebce9d72af7f573ac41b",
+      "SOURCE": "c4ea6d5b84ba06c9d7d0f949d8293fc08ea526541d08a48710454df71659b11d",
+      "cryptogenesis_omega_constitutional_test-8.8.8rc7-py3-none-any.whl": "7e0c2d9f436876d6e5035138d6d1923edeaf324caf235c09a81cf601cca0643b"
+    },
+    "observations": [
+      "PASS two offline builds, 11 verified wheel members, changed input and overwrite refused 4e3e90e0ceaebfeae309c1e29a61603ecf5055c5332f7b3dcc6fa7482eb1efff",
+      "PASS 989 RC7 TEST payload files, loopback only",
+      "PASS two offline builds, 11 verified wheel members, changed input and overwrite refused 6744ca4a7a78b88413a71b2298884004cc8f5012916c2ca4d2d1d507afe014f3",
+      "PASS sender prior encrypted export, missing and stale copies held, one POST, one certified payment",
+      "PASS fee sponsor prior encrypted export, missing and stale copies held, one POST, one certified payment",
+      "PASS 128 synthetic records, 256 distinct labels, interrupted import and safe restart 61838 bytes",
+      "PASS 127 holds after restart, older and partial inputs refused, subsequent loss refused",
+      "PASS pending new 128 overlapping holds after native loss",
+      "PASS linked new 128 overlapping holds after native loss",
+      "PASS staged new 128 overlapping holds after native loss",
+      "PASS 128 holds after restart, older and partial inputs refused, subsequent loss refused",
+      "PASS pending earlier 128 overlapping holds after native loss",
+      "PASS linked earlier 128 overlapping holds after native loss",
+      "PASS staged earlier 128 overlapping holds after native loss",
+      "PASS interrupted verified removal via same selection 127 other records retained, missing receipt and wrong selection held",
+      "PASS interrupted verified removal via sync 127 other records retained, missing receipt and wrong selection held",
+      "PASS stopped native export",
+      "PASS renamed to middle and re-exported",
+      "PASS simulated interruption after durable directory marker",
+      "PASS same export restored, interrupted removal completed, one submission and one certificate",
+      "PASS installed TEST command, duplicate launch refused, dropped reply, forced process exit",
+      "PASS three process starts of the installed entry, one admission, zero gateway lookups",
+      "PASS certified receipt after sync, held both crash layouts, all three file names unchanged",
+      "PASS sender encrypted recovery, renamed vault, restart, one POST, no receipt queries, certified removal",
+      "PASS fee sponsor encrypted recovery, renamed vault, restart, one POST, no receipt queries, certified removal",
+      "PASS native RC7 offline export with a private terminal",
+      "PASS overlapping native and imported holds, restart after native loss, verified dual removal",
+      "PASS fee sponsor encrypted recovery, renamed vault, restart, one POST, no receipt queries, certified removal",
+      "PASS installed Chromium en-CA signed and lost reply, fr-CA reopened and verified H2 without resending",
+      "PASS installed Chromium fr-CA signed and lost reply, en-CA reopened and verified H3 without resending",
+      "PASS four process starts, two local signatures, two native payments and no gateway receipt query",
+      "PASS portable TEST backup en-CA to fr-CA pending ID restored before delivery, H2 verified locally, one admission, no receipt queries",
+      "PASS portable TEST backup fr-CA to en-CA pending ID restored before delivery, H2 verified locally, one admission, no receipt queries",
+      "PASS 989 RC7 TEST payload files, loopback only"
+    ]
+  },
+  "delivery_merges": [
+    {
+      "pr": 389,
+      "candidate": "7ae27e5c34d443ea98cadc60d4e99eb2699df2a4",
+      "merged_at": "2026-12-27T17:25:29Z",
+      "sha": "21a1dd2119d7827b340891c6f7473179f43dcd98",
+      "tree": "b6883019366448436cb08998b829f673b25cbc70",
+      "parents": [
+        "887bff076cbccfd9175e05f02f5c06fac01152fc",
+        "7ae27e5c34d443ea98cadc60d4e99eb2699df2a4"
+      ],
+      "signature_verified": true
+    },
+    {
+      "pr": 394,
+      "candidate": "439b38d86f5eec664204923c44079e2583c6891e",
+      "merged_at": "2026-12-27T18:51:34Z",
+      "sha": "4a00e385e5cbab752546a9a5a5f81bd63c74bdc5",
+      "tree": "6fa445755df45888d0cad20d2e85bb20954f0b5c",
+      "parents": [
+        "21a1dd2119d7827b340891c6f7473179f43dcd98",
+        "439b38d86f5eec664204923c44079e2583c6891e"
+      ],
+      "signature_verified": true
+    }
+  ]
+}

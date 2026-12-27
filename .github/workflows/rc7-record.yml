@@ -28,7 +28,7 @@ jobs:
           root=Path('research/genesis_test/rc7_public_record')
           out=Path('public-record')
           (out/'receipts').mkdir(parents=True)
-          for name in ['README.md','FR.md','evidence.json']:
+          for name in ['README.md','FR.md','evidence.json','delivery.json']:
               shutil.copyfile(root/name,out/name)
           m=json.loads((out/'evidence.json').read_text())
           api='repos/MontrealAI/CRYPTOGENESIS/'
@@ -47,8 +47,22 @@ jobs:
           assert rel['prerelease'] and not rel['draft'] and rel['id']==m['release_id']
           assert {a['name']:a['digest'] for a in rel['assets']}=={a['name']:a['digest'] for a in m['assets']}
           assert len(m['main_workflows'])==28 and all(a['head_sha']==m['merge'] and a['conclusion']=='success' for a in m['main_workflows'])
-          rows=m['action_artifacts']
-          assert len(rows)==len({r['id'] for r in rows})==19
+          d=json.loads((out/'delivery.json').read_text())
+          assert d['software']==m['merge'] and d['installer']=='887bff076cbccfd9175e05f02f5c06fac01152fc'
+          assert json.loads(get('git/ref/tags/'+d['tag']))['object']['sha']==d['installer']
+          release=json.loads(get('releases/tags/'+d['tag']))
+          assert release['prerelease'] and not release['draft'] and release['id']==d['release_id']
+          assert {a['name']:a['digest'] for a in release['assets']}=={a['name']:a['digest'] for a in d['assets']}
+          assert len(d['main_workflows'])==27 and all(a['head_sha']==d['installer'] and a['conclusion']=='success' for a in d['main_workflows'])
+          assert d['archive_sha256']=='0c22b91841a9b5d1b93a25bd8e946a23e5c5f1faf26bb7b8e255fce07d540516'
+          current=d['combined_release']
+          assert current['source']=='4a00e385e5cbab752546a9a5a5f81bd63c74bdc5' and len(d['integrated_runs'])==28 and all(r[2]=='success' for r in d['integrated_runs'])
+          assert json.loads(get('git/ref/tags/'+current['tag']))['object']['sha']==current['source']
+          combined=json.loads(get('releases/tags/'+current['tag']))
+          assert combined['prerelease'] and not combined['draft'] and combined['immutable'] and combined['id']==499933190
+          assert {a['name']:a['digest'] for a in combined['assets']}=={a['name']:a['digest'] for a in current['assets']}
+          rows=m['action_artifacts']+d['action_artifacts']
+          assert len(rows)==len({r['id'] for r in rows})==23
           for item in rows:
               number=str(item['id'])
               assert number.isdigit()
@@ -68,13 +82,13 @@ jobs:
                       assert z.read('commit.txt').decode().strip()==m['merge'] and b'OK (skipped=12)' in z.read('unit-tests.log')
               print('Verified',number,item['name'])
           items=sorted(p for p in out.rglob('*') if p.is_file())
-          assert len(items)==22
+          assert len(items)==27
           (out/'SHA256SUMS').write_text(''.join(sha(f.read_bytes())+'  '+str(f.relative_to(out))+'\n' for f in items))
           subprocess.run(['sha256sum','-c','SHA256SUMS'],cwd=out,check=True)
-          print('PASS 19 original public receipts and 3 register files')
+          print('PASS 23 public receipts and 4 register files')
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
         with:
-          name: SOVEREIGN-TEST-RC7-Public-Evidence
+          name: SOVEREIGN-TEST-RC7-Fix1-Evidence
           path: public-record/
           compression-level: 0
           retention-days: 90
