@@ -16,7 +16,8 @@ busybox chmod 1777 /tmp
 busybox mkdir /work
 for i in 1 2 3 4 5; do [ -b /dev/vda ] && break; busybox sleep 1; done
 busybox chown 1001:1001 /work /unlock /pin /phase /dev/vda
-busybox chmod 600 /unlock /pin /phase /dev/vda
+busybox chmod 400 /unlock /pin /phase
+busybox chmod 600 /dev/vda
 export HOME=/work
 export LANG=C.UTF-8
 cd /work

@@ -49,7 +49,14 @@ jobs:
           ulimit -c 0
           script=research/genesis_test/rc7_guest_handoff/control.py
           # Use the same runner-local KVM setup as native-mobile-watch-qualification.
-          getfacl -p /dev/kvm > "$RUNNER_TEMP/kvm-before.acl"
-          trap 'sudo setfacl --restore="$RUNNER_TEMP/kvm-before.acl"' EXIT
-          sudo setfacl -m "u:$(id -un):rw" /dev/kvm
-          python3 -ISB "$script"
+          ram=$(mktemp -d /dev/shm/test-rc7-XXXXXXXX)
+          trap 'rm -rf -- "$ram"' EXIT
+          run_guest() (
+            set -eu
+            getfacl -p /dev/kvm > "$RUNNER_TEMP/kvm-before.acl"
+            trap 'sudo setfacl --restore="$RUNNER_TEMP/kvm-before.acl"' EXIT
+            sudo setfacl -m "u:$(id -un):rw" /dev/kvm
+            python3 -ISB "$script" "$1" "$ram"
+          )
+          run_guest first
+          run_guest second

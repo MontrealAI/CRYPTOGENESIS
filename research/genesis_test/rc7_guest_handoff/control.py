@@ -1,5 +1,5 @@
 """Single disposable TEST job. No guest key material may be logged or exported."""
-import hashlib,json,os,secrets,shutil,subprocess,sys,tempfile
+import hashlib,json,os,secrets,shutil,subprocess,sys
 from pathlib import Path
 def check(ok,label):
     if not ok:
@@ -39,20 +39,30 @@ def boot(stage,stage_dir,media,pin):
 def main():
     os.umask(0o077)
     check(os.geteuid()!=0 and os.access('/dev/kvm',os.R_OK|os.W_OK),'KVM user')
-    with tempfile.TemporaryDirectory(prefix='test-rc7-',dir='/dev/shm') as tmp:
-        ram=Path(tmp)
-        media=ram/'sealed.img'
+    stage,root=sys.argv[1:]
+    ram=Path(root).resolve(strict=True)
+    check(ram.parent==Path('/dev/shm') and ram.name.startswith('test-rc7-') and ram.is_dir()
+          and ram.stat().st_uid==os.getuid() and ram.stat().st_mode & 0o077==0,'temporary controller')
+    media=ram/'sealed.img'
+    if stage=='first':
+        check(not list(ram.iterdir()),'fresh source')
         with media.open('xb') as f:
             f.truncate(32*1024*1024)
         (ram/'key').write_text(secrets.token_hex(32))
         a=boot('first',ram,media,'')
-        # The authority to start the second VM is withheld until the first has exited.
-        with media.open('rb') as f:
-            size=int.from_bytes(f.read(8),'big')
-            check(0<size<=30000000 and hashlib.sha256(f.read(size)).hexdigest()==a['pin'],'external pin')
-        b=boot('second',ram,media,a['pin'])
-        check(a['boot']!=b['boot'] and {k:v for k,v in a.items() if k not in ('stage','boot')}==
-              {k:v for k,v in b.items() if k not in ('stage','boot')},'boot identity and state')
+        # Only a clean power-off creates the transition record.
+        with (ram/'stopped').open('x') as f:
+            json.dump(a,f)
+        return
+    check(stage=='second' and not (ram/'first').exists(),'cold takeover')
+    (ram/'claimed').touch(exist_ok=False)
+    a=json.loads((ram/'stopped').read_bytes())
+    with media.open('rb') as f:
+        size=int.from_bytes(f.read(8),'big')
+        check(0<size<=30000000 and hashlib.sha256(f.read(size)).hexdigest()==a['pin'],'external pin')
+    b=boot('second',ram,media,a['pin'])
+    check(a['boot']!=b['boot'] and {k:v for k,v in a.items() if k not in ('stage','boot')}==
+          {k:v for k,v in b.items() if k not in ('stage','boot')},'boot identity and state')
     print('PASS two cold Linux boots, original offline, same H1, one original pending settlement, zero resubmissions')
     print('TEST only. One hypervisor and volatile recovery controller. No operational custody or live authority.')
 if __name__=='__main__':
