@@ -16,7 +16,7 @@ import time
 from playwright.sync_api import sync_playwright
 
 HERE = Path(__file__).resolve().parent
-MANIFEST = "fbdfa97a29781e2c099a9127dfbea730852b1ba498b9f23fc4c5bfc58e706b1a"
+MANIFEST = "d9ce1f50cb61c048bb8f28f35acbd64fc2c3fa62d0915e0514c1a891ed5c1d54"
 COMPAT = "cbe7f9f46f4f5d1060e971c5b3e07770a73a2bc58754cd63344af3032d59e7f3"
 RUNTIME = "28127a09e839495dc194dc3f56b635df5aae52c7eeab5077d8125891ec00aa72"
 

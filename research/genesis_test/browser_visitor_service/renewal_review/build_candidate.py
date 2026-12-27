@@ -11,7 +11,7 @@ BASE = "1880f47b7bd5fec6040b7318529ce24f334f003fd6e46762b8388c819e9821d9"
 CHANGES = {
     "community_publication.py": "39beef58e401468cd8ef56a597a98d7f4f5cef8e361b571c5fafa5f15bea738e",
     "community_https.py": "06bddd9a99d624f47a60739b189a904bc221e8adab06d1f1702bbe3b56663302",
-    "community_window.py": "f778453fb71a98c86bbe7295e10a6eb6ea7d79f4c4bb7f15b42a0128cad7fc60",
+    "community_window.py": "066d0ee9796437087e4b51cc1b0e0168d7daeca170a330c7e8f30ba918355ebc",
     "community_edge_service.py": "3689a94f22d243c9fc9d112cd241fefd13a09ca3b68e7304a58b6d4ad12abd1c",
     "community_public_seat.py": "4bc89ca2728893ba3e341acec3e1285bb03fc9e48a2d3aea50a7313e5785861e",
     "community_public_relay.py": "2a1d3acd2a05dac063604d4c1025ff04155457c7d6ea423ee38dd879436894f7",
