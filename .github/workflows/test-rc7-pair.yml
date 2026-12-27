@@ -238,6 +238,7 @@ jobs:
           python3 -IB -m venv --system-site-packages lab
           lab/bin/python -Im pip install --isolated --no-index --no-compile --no-deps ./*.whl
           lab/bin/python -IB "$LAB/check.py"
+          lab/bin/python -IB "$LAB/check_rotation.py"
           SH
 
   provenance:
