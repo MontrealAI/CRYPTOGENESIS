@@ -1,0 +1,145 @@
+name: Offline NODE and WALLET · TEST RC7 · review
+on:
+  push:
+    branches: ['test/rc7-offline-review-b138de8383e7']
+    paths:
+      - '.github/workflows/offline-test-rc7.yml'
+      - 'research/genesis_test/rc7_shipping/**'
+permissions: {}
+concurrency: sovereign-offline-rc7-review
+env:
+  SRC: 'b138de8383e7f8e1edbdca0d9e6e2896ffb500cc'
+  TREE: '63f03f6429305ce5e40ea63e99a78b7b7e4077d1'
+  KIT: SOVEREIGN-OMEGA-NODE-WALLET-8.8.8rc7-UNSIGNED-TEST.zip
+  DIGEST: '37e18dfdbb8311de9c9ab32afca4b180b0b4a785303a8e2fd3bf9281f8418754'
+  GUIDE: '3dcb5dcc2b0e5fed5c989e0b493e0f96b65dbc7230e5f4b52ea7f90f848f11c7'
+  TOOLS: research/genesis_test/rc7_shipping
+jobs:
+  assemble:
+    if: github.repository == 'MontrealAI/CRYPTOGENESIS' && github.event.repository.private == false
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          ref: ${{ env.SRC }}
+          path: src
+          persist-credentials: false
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          ref: ${{ github.sha }}
+          path: pack
+          persist-credentials: false
+          sparse-checkout: research/genesis_test/rc7_shipping
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12.16'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.24.0'
+          package-manager-cache: false
+      - name: Compare three clean builds with independently recorded bytes
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          test "$(git -C src rev-parse HEAD)" = "$SRC"
+          test "$(git -C src rev-parse HEAD^{tree})" = "$TREE"
+          test "$(git -C pack rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(node --version)" = v24.24.0
+          p="$GITHUB_WORKSPACE/pack/$TOOLS"
+          q=src/research/genesis_test/constitutional_testnet
+          cmp "$p/check.py" src/research/genesis_test/rc5_outbox_review/check_desktop.py
+          stage="$RUNNER_TEMP/inputs"
+          out="$RUNNER_TEMP/kit"
+          mkdir "$stage"
+          python -m pip install --disable-pip-version-check --force-reinstall --require-hashes --only-binary=:all: -r "$q/requirements-build.txt"
+          python -B "$q/build_installed.py" "$stage/software"
+          python -IB "$p/rebuild_node.py" "$GITHUB_WORKSPACE/src" "$SRC" "$stage/node"
+          (cd src/wallet-adapters/browser && npm ci --ignore-scripts --no-audit --no-fund && node build.mjs "$stage/browser")
+          test -z "$(git -C src status --porcelain)"
+          python -IB "$p/assemble.py" "$stage" "$SRC" "$out"
+          cp "$p/START-HERE.md" "$out/"
+          cd "$out"
+          printf '%s  %s\n' "$DIGEST" "$KIT" | cmp - "$KIT.sha256"
+          sha256sum -c "$KIT.sha256"
+          printf '%s  START-HERE.md\n' "$GUIDE" | sha256sum -c -
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          path: ${{ runner.temp }}/kit/
+          name: offline-rc7-${{ github.run_attempt }}
+          compression-level: 0
+          retention-days: 14
+          if-no-files-found: error
+  linux:
+    needs: assemble
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    container: python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+    steps:
+      - run: apt-get update && apt-get install -y --no-install-recommends openssl libsodium23
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          name: offline-rc7-${{ github.run_attempt }}
+          path: /tmp/review
+      - name: Unprivileged installation and archived TEST replay
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd /tmp/review
+          printf '%s  %s\n' "$DIGEST" "$KIT" | sha256sum -c -
+          python -Im zipfile -e "$KIT" /tmp/extracted
+          cmp START-HERE.md /tmp/extracted/START-HERE.md
+          runuser -u nobody -- python -IB /tmp/extracted/install.py /tmp/installed --source "$SRC"
+          runuser -u nobody -- test -s /tmp/installed/INSTALLED.json
+          if runuser -u nobody -- python -IB /tmp/extracted/install.py /tmp/installed --source "$SRC"; then exit 1; fi
+          echo 'PASS Linux · existing installation refused'
+  desktop:
+    needs: assemble
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-2025
+            arch: x64
+          - os: macos-15
+            arch: arm64
+          - os: macos-15-intel
+            arch: x64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.14.10'
+          architecture: ${{ matrix.arch }}
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          name: offline-rc7-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/input
+      - name: Install from the exact end-user ZIP with a synthetic pending payment
+        env:
+          TARGET_ARCH: ${{ matrix.arch }}
+        shell: python
+        run: |
+          import hashlib, json, os, platform, subprocess as sp, sys
+          from pathlib import Path
+          from zipfile import ZipFile
+          root = Path(os.environ['RUNNER_TEMP']).resolve()
+          os.chdir(root)
+          p = root/'input'/os.environ['KIT']
+          if hashlib.sha256(p.read_bytes()).hexdigest() != os.environ['DIGEST']:
+              sys.exit('package hash mismatch')
+          if platform.machine().lower() not in {'x64': ['x86_64','amd64'], 'arm64': ['arm64']}[os.environ['TARGET_ARCH']]:
+              sys.exit('platform mismatch')
+          with ZipFile(p) as z:
+              z.extractall(root/'kit')
+          args = [sys.executable,'-IB',root/'kit'/'install.py',root/'fresh-rc7','--source',os.environ['SRC'],'--wallet-only']
+          report = json.loads(sp.check_output(args))
+          if report['node'] is not None or report['wallet']['held']!=5 or report['wallet']['stale_timestamp_refused'] is not True:
+              sys.exit('wrong installation report')
+          print(json.dumps(report, sort_keys=True))
+          if sp.run(args).returncode == 0:
+              sys.exit('installation reused')
