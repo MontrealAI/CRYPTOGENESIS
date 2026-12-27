@@ -178,4 +178,3 @@ if __name__ == "__main__":
             replay(fixture, json.load(sys.stdin))
     else:
         main(*(Path(arg).resolve(strict=True) for arg in sys.argv[1:]))
-

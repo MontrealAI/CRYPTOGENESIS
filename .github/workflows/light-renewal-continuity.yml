@@ -5,12 +5,14 @@ on:
     paths:
       - .github/workflows/light-renewal-continuity.yml
       - research/genesis_test/light_renewal_continuity/**
+      - research/genesis_test/light_protection/**
       - research/genesis_test/browser_visitor_service/renewal_review/check_h5_extensions.py
   pull_request:
     branches: [main]
     paths:
       - .github/workflows/light-renewal-continuity.yml
       - research/genesis_test/light_renewal_continuity/**
+      - research/genesis_test/light_protection/**
       - research/genesis_test/browser_visitor_service/renewal_review/check_h5_extensions.py
 permissions:
   contents: read
@@ -29,6 +31,13 @@ jobs:
           sparse-checkout: |
             research/genesis_test/browser_visitor_service
             research/genesis_test/light_renewal_continuity
+            research/genesis_test/light_protection
+            research/genesis_test/light_grant_match
+            research/genesis_test/light_expiry
+            research/genesis_test/light_preflight_lock
+            research/genesis_test/light_peer_receipts
+            research/genesis_test/light_replay_display
+            research/genesis_test/rc5_simultaneous_visitors
       - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
         with:
           ref: 2fff632ab8285651b07803c7ee37fee37e22c1f8
@@ -106,4 +115,7 @@ jobs:
           python -ISB browser_visitor_service/renewal_review/check_h5_extensions.py "$work/build" "$work/site/community"
           python -ISBu light_renewal_continuity/check_continuity.py
           python -ISBu light_renewal_continuity/check_public_view.py
+          python -ISBu light_renewal_continuity/check_delivery.py "$work/build"
+          python -ISBu light_protection/check_https.py "$work/build"
+          (cd light_protection && python -BSm unittest -v)
           echo 'Disposable TEST only. No operating authority or real settlement. / Essai isolé sans autorité opérationnelle.' >> "$GITHUB_STEP_SUMMARY"
