@@ -1,0 +1,230 @@
+name: RC7 repaired desktop and rotating TEST workers
+on:
+  push:
+    branches: ['review/rc7-desktop-rotation-cc753b8']
+permissions:
+  contents: read
+env:
+  RECIPE: b20e6d451cf0bf2ed9cecc49e29443229a870b5b
+  SOFTWARE: '629ff7ea3f0a60fb6fbcefb4d3803de4ae0be136'
+  ZIP: SOVEREIGN-TEST-RC7-Pair.zip
+  PAIR: research/genesis_test/rc7_pair
+  KIT: research/genesis_test/rc7_desktop
+  LAB: research/genesis_test/rc7_custody
+  DESKTOP: SOVEREIGN-TEST-RC7.zip
+
+jobs:
+  build:
+    if: >-
+      github.repository == 'MontrealAI/CRYPTOGENESIS' &&
+      github.event.repository.private == false &&
+      (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    outputs:
+      artifact: ${{ steps.delivery.outputs.artifact-id }}
+      desktop: ${{ steps.desktop.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          ref: ${{ env.RECIPE }}
+          persist-credentials: false
+          path: recipe
+          sparse-checkout: |
+            research/genesis_test/rc7_pair
+            research/genesis_test/rc7_desktop
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          ref: ${{ env.SOFTWARE }}
+          persist-credentials: false
+          path: software
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12.16'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.24.0'
+          package-manager-cache: false
+      - name: Verify both revisions and prepare locked build tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C recipe rev-parse HEAD)" = "$RECIPE"
+          test "$(git -C software rev-parse HEAD)" = "$SOFTWARE"
+          python -Im pip install --disable-pip-version-check --force-reinstall --no-deps --only-binary=:all: --require-hashes \
+            -r software/research/genesis_test/constitutional_testnet/requirements-build.txt
+          cd software/wallet-adapters/browser
+          npm ci --ignore-scripts --no-fund --no-audit
+      - name: Reproduce and compare the complete unsigned archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          python -IB "recipe/$PAIR/build.py" "$GITHUB_WORKSPACE/software" "$RUNNER_TEMP/$ZIP"
+          cd "$RUNNER_TEMP"
+          sha256sum --check "$GITHUB_WORKSPACE/recipe/$PAIR/PAIR.sha256"
+      - id: delivery
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: unsigned-TEST-pair-${{ env.RECIPE }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/SOVEREIGN-TEST-RC7-Pair.zip
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+
+      - name: Build and pin the bilingual wrapper around the repaired pair
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          python -IB "recipe/$KIT/bundle.py" "$RUNNER_TEMP/$ZIP" "$RUNNER_TEMP/$DESKTOP"
+          cd "$RUNNER_TEMP"
+          sha256sum --check "$GITHUB_WORKSPACE/recipe/$KIT/RC7.sha256"
+      - id: desktop
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: offline-TEST-rc7-${{ env.RECIPE }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/SOVEREIGN-TEST-RC7.zip
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+
+  install:
+    needs: build
+    runs-on: ubuntu-24.04
+    container: python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+    timeout-minutes: 12
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - run: apt-get update && apt-get install -y --no-install-recommends git openssl libsodium23 passwd util-linux
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          ref: ${{ env.RECIPE }}
+          persist-credentials: false
+          sparse-checkout: research/genesis_test/rc7_pair
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          artifact-ids: ${{ needs.build.outputs.artifact }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/delivery
+      - name: Install as a new unprivileged account on the receiving runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -c safe.directory="$GITHUB_WORKSPACE" rev-parse HEAD)" = "$RECIPE"
+          useradd --create-home observer
+          home=/home/observer
+          install -m 0444 "$PAIR/accept.py" "$PAIR/PAIR.sha256" "$RUNNER_TEMP/delivery/$ZIP" "$home"
+          cd "$home"
+          sha256sum --check PAIR.sha256
+          runuser -u observer -- env -i HOME="$home" PATH=/usr/local/bin:/usr/bin:/bin LANG=C.UTF-8 \
+            python3 -IB accept.py "$home/$ZIP" "$(cut -c1-64 PAIR.sha256)"
+
+  desktop:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: windows-2025, arch: x64}
+          - {os: macos-15, arch: arm64}
+          - {os: macos-15-intel, arch: x64}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          ref: ${{ env.RECIPE }}
+          persist-credentials: false
+          sparse-checkout: research/genesis_test/rc7_desktop
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.14.10'
+          architecture: ${{ matrix.arch }}
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          artifact-ids: ${{ needs.build.outputs.desktop }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/input
+      - name: Verify EN and FR and exercise the portable wallet installer
+        shell: python
+        env:
+          TARGET: ${{ matrix.arch }}
+        run: |
+          import os, pathlib, platform, subprocess, sys
+          env = os.environ
+          actual = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
+          if actual != env['RECIPE'] or platform.machine().lower() not in {'arm64': ['arm64'], 'x64': ['amd64','x86_64']}[env['TARGET']]:
+              sys.exit('revision or architecture mismatch')
+          package = pathlib.Path(env['RUNNER_TEMP']) / 'input' / env['DESKTOP']
+          subprocess.run([sys.executable, '-IB', env['KIT'] + '/accept.py', package], check=True)
+
+  custody:
+    needs: build
+    runs-on: ubuntu-24.04
+    container: python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+    timeout-minutes: 15
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - run: |
+          apt-get update && apt-get install -y --no-install-recommends git openssl libsodium23 passwd util-linux
+          python -Im pip install --disable-pip-version-check --only-binary=:all: cryptography==50.0.0
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          ref: ${{ env.RECIPE }}
+          persist-credentials: false
+          sparse-checkout: |
+            qualification/test_fleet/recovery
+            research/genesis_test/rc7_custody
+            research/genesis_test/rc7_desktop
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          artifact-ids: ${{ needs.build.outputs.desktop }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/kit
+      - name: Rehearse copied guards and quorum loss with the installed TEST wheel
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -c safe.directory="$GITHUB_WORKSPACE" rev-parse HEAD)" = "$RECIPE"
+          useradd --create-home observer
+          home=/home/observer
+          for file in "$LAB/"*.py "$KIT/RC7.sha256" "$KIT/accept.py" qualification/test_fleet/recovery/custody.py; do
+            install -D -m 0444 "$file" "$home/$file"
+          done
+          install -m 0444 "$RUNNER_TEMP/kit/$DESKTOP" "$home"
+          cd "$home"
+          sha256sum --check "$KIT/RC7.sha256"
+          runuser -u observer -- env -i HOME="$home" PATH=/usr/local/bin:/usr/bin:/bin LANG=C.UTF-8 \
+            CRYPTOGENESIS_BUNDLED_LIBCRYPTO=/usr/lib/x86_64-linux-gnu/libcrypto.so.3 \
+            KIT="$KIT" LAB="$LAB" DESKTOP="$DESKTOP" bash --noprofile --norc <<'SH'
+          set -euo pipefail
+          umask 077
+          python3 -IB "$KIT/accept.py" "$DESKTOP"
+          python3 -IB - "$DESKTOP" <<'PY'
+          from hashlib import sha256
+          from io import BytesIO
+          from pathlib import Path
+          import sys, zipfile
+          base = 'SOVEREIGN-TEST-RC7'
+          wheel = 'cryptogenesis_omega_constitutional_test-8.8.8rc7-py3-none-any.whl'
+          with zipfile.ZipFile(sys.argv[1]) as outer:
+              inner = outer.read(f'{base}/{base}-Pair.zip')
+          with zipfile.ZipFile(BytesIO(inner)) as pair:
+              data = pair.read(f'{base}-Pair/{wheel}')
+          if sha256(data).hexdigest() != '7e0c2d9f436876d6e5035138d6d1923edeaf324caf235c09a81cf601cca0643b':
+              sys.exit('wheel mismatch')
+          Path(wheel).write_bytes(data)
+          PY
+          python3 -IB -m venv --system-site-packages lab
+          lab/bin/python -Im pip install --isolated --no-index --no-compile --no-deps ./*.whl
+          lab/bin/python -IB "$LAB/check.py"
+          lab/bin/python -IB "$LAB/check_rotation.py"
+          SH
