@@ -152,11 +152,22 @@ def authenticate(scope, state, now, backend, previous=None):
     return result
 
 
-def recover(root, key, target):
-    """Rebind the external fence after authenticating the latest encrypted backup."""
-    require(re.fullmatch(r"replacement-[0-9]+", target))
+def replacement_number(name):
+    """The authenticated active name doubles as the highest committed handover."""
+    if name == "source":
+        return 0
+    require(isinstance(name, str) and re.fullmatch(r"replacement-[1-9][0-9]*", name))
+    return int(name.removeprefix("replacement-"))
+
+
+def recover(root, key, target, *, previous="source"):
+    """Replace exactly the expected worker. A retired name can never be reused."""
     with fence(root/"guard") as check:
         anchor, state, record = load(root, key, "backup", check)
+        # Directory loss cannot erase a retirement. Permit skipping a number
+        # when a failed publication left its candidate directory behind.
+        require(previous == anchor["active"]
+                and replacement_number(target) > replacement_number(previous))
         scope = anchor["scope"]
         if state["checkpoint"]:
             authenticate(scope, state, check(scope["stop"]), crypto.OpenSSLCrypto())
@@ -166,6 +177,7 @@ def recover(root, key, target):
         destination = new/(anchor["digest"]+".json")
         wallet.write_json(destination, record)
         require(read(destination) == record)
+        wallet.sync_directory(new)
         now = check(scope["stop"])
         require(not state["checkpoint"] or now < state["checkpoint"]["statement"]["valid_until"])
         publish(root, key, dict(anchor, active=target))
@@ -176,7 +188,7 @@ def load(root, key, name, check):
     obj = read(root/"guard"/"anchor.json")
     anchor = obj["anchor"]
     anchor_mac(anchor, key).verify(bytes.fromhex(obj["mac"]))
-    require(re.fullmatch(r"source|replacement-[0-9]+", anchor["active"]))
+    replacement_number(anchor["active"])
     scope = anchor["scope"]
     require(anchor["phase"] == "ready" and name in ("backup", anchor["active"]))
     require(len(key) == 32 and scope["domain"] == DOMAIN

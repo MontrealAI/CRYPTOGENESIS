@@ -31,9 +31,9 @@ class BuildPermissions(unittest.TestCase):
                         data = wheel.read_bytes()
                         self.assertEqual(info["sha256"], sha256(data).hexdigest())
                         self.assertEqual(info["sha256"], {
-                            "test": "400476863de579289ec2d144306b1373fdd73160da2d3a0a7d504b277501ed38",
-                            "ordinary": "c12f9d9e36958f299f84a3dac3fdf9df2c48340dfd63d8576d86cfd1de173d02",
-                        }[profile], "package inputs changed since the RC6 integration build")
+                            "test": "7e0c2d9f436876d6e5035138d6d1923edeaf324caf235c09a81cf601cca0643b",
+                            "ordinary": "3a5ad338b1fd80c44de6363a71309e793461c3e11b50b47708509b4650727223",
+                        }[profile], "package inputs changed since the RC7 integration build")
                         with ZipFile(wheel) as package:
                             for name, digest in pins.items():
                                 if name.endswith(".py"):
@@ -52,6 +52,24 @@ class BuildPermissions(unittest.TestCase):
                                         "install", "--no-index", "--no-deps", "--no-compile", wheel], check=True)
                         suite = builder.parent.parent/"rc5_outbox_review/test_guard.py"
                         subprocess.run([python, "-IB", suite, "-v"], cwd=tmp, check=True)
+                        if sys.platform == "linux" and os.uname().machine == "x86_64":
+                            self.check_funded_recovery(python, builder.parent, Path(tmp))
+
+    def check_funded_recovery(self, python, helpers, work):
+        """Exercise late refusal and successful recovery on the installed Linux TEST wheel."""
+        runtime = subprocess.check_output(
+            [python, "-IB", "-c", "import sysconfig; print(sysconfig.get_path('purelib'))"],
+            cwd=work, text=True).strip()
+        proof = work/"funded-proof"
+        report = json.loads(subprocess.check_output(
+            [python, "-IB", helpers/"liability_drill.py", "--runtime", runtime, "--output", proof],
+            cwd=work))
+        self.assertEqual(report["result"], "PASS")
+        checks = json.loads(subprocess.check_output(
+            [python, "-IB", helpers/"liability_regression.py", "--runtime", runtime,
+             "--verify", proof, "--pins-sha256", report["pins_sha256"]], cwd=work))
+        self.assertEqual(checks["result"], "PASS")
+        self.assertIn("wrong_terminal_state", checks["refused"])
 
 
 if __name__ == "__main__":

@@ -1,12 +1,12 @@
 # Linux amd64 offline observer only. Use a new context containing the three pinned files.
 FROM python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604 AS install
 WORKDIR /opt/observer
-COPY --chmod=0444 cryptogenesis_omega_constitutional_test-8.8.8rc6-py3-none-any.whl libcrypto.so.3 libsodium.so.23 ./
+COPY --chmod=0444 cryptogenesis_omega_constitutional_test-8.8.8rc7-py3-none-any.whl libcrypto.so.3 libsodium.so.23 ./
 ENV CRYPTOGENESIS_BUNDLED_LIBCRYPTO=/opt/observer/libcrypto.so.3 \
     CRYPTOGENESIS_LIBSODIUM=/opt/observer/libsodium.so.23 \
     PYTHONDONTWRITEBYTECODE=1 PIP_NO_INDEX=1
 RUN printf '%s\n' \
-    '400476863de579289ec2d144306b1373fdd73160da2d3a0a7d504b277501ed38  cryptogenesis_omega_constitutional_test-8.8.8rc6-py3-none-any.whl' \
+    '7e0c2d9f436876d6e5035138d6d1923edeaf324caf235c09a81cf601cca0643b  cryptogenesis_omega_constitutional_test-8.8.8rc7-py3-none-any.whl' \
     '95b6c56e628dbd98abd9b4a3c1b1e9784352d9209a05d29eb31e11aeb20178ab  libcrypto.so.3' \
     '85e2e494494f4f50c4b6d2b4ae90e885da1bfdefd52c4cc5767fd10abff62505  libsodium.so.23' \
     | sha256sum -c - \

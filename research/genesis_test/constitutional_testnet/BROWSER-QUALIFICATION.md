@@ -42,3 +42,32 @@ Require successful commands throughout, including the fresh native replay of bot
 Depuis la racine du dépôt, utilisez les commandes ci-dessus. Le contrôle hors ligne vérifie les langues et l’isolement du stockage de quatre contextes, puis la fermeture du navigateur. Les onglets du relais doivent retrouver le même journal après leur réouverture. Le processus Python et Chromium doivent tous deux se terminer normalement. Un signal, une fermeture non documentée ou une erreur invalide l’essai.
 
 Conservez les rapports des deux parcours et exigez la réussite de chaque relecture native. Les journaux bruts peuvent contenir des données de récupération temporaires. Évitez de les publier. Ces essais TEST ne confèrent aucune autorisation opérationnelle.
+
+## An interrupted TEST registration / Inscription TEST interrompue
+
+The TEST relay checks the local file before dispatch. Once completion starts,
+the button closes. If the reply is missing or malformed, registration may
+already be recorded. Keep the original card, signed grant, wallet and local
+store. Do not submit again or request another offer. The offer endpoint can
+return a receipt **or resubmit a retained envelope**.
+
+Use **Verify and download proofs** with the original account and trusted
+gateway. This reads a witnessed account proof with GET. Check the original
+account ID, chain, policy, balance and verified height. A balance is not
+a transaction receipt. Verify the original transaction ID separately when
+available. A missing proof or receipt does not clear a hold. Preserve the
+original request for operator reconciliation.
+
+Le relais TEST vérifie le fichier local avant l’envoi. Le bouton se ferme
+au début de la transmission. Si la réponse manque ou est illisible,
+l’inscription a pu être enregistrée. Conservez la fiche, l’autorisation
+signée, le portefeuille et son dossier local. Ne soumettez rien de nouveau
+et ne demandez pas une autre offre. La demande d’offre peut renvoyer
+une enveloppe déjà signée.
+
+Utilisez **Vérifier et télécharger les preuves** avec le compte et la
+passerelle de confiance d’origine. Cette lecture par GET vérifie une preuve
+de compte attestée. Contrôlez le compte, le réseau, la politique, le solde
+et la hauteur. Vérifiez séparément l’identifiant de la transaction initiale
+dès qu’il est disponible. Un solde ne constitue pas un reçu. Une preuve
+manquante ne lève pas le blocage. Conservez la demande pour rapprochement.

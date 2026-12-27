@@ -4,19 +4,30 @@
 
 Utilisez un nouveau dossier privé. Gardez le réseau Light, les bases actives et toutes les clés à l’extérieur. Aucun compte, aucun transfert de clé, aucune nouvelle émission et aucune activation ne sont nécessaires. Ne relancez jamais la demande initiale d’attribution de 25 TEST en attente.
 
-## RC6 · Integrated TEST build / Version d’essai intégrée
+## RC7 · Integrated TEST build / Version d’essai intégrée
 
-RC6 includes the LIGHT operator tools and the offline planner in the build
+RC7 prevents a delayed recovery from reactivating a retired disposable
+worker and holds restored funded orders until the terminal checks pass.
+See [the recovery limits](../../../qualification/test_fleet/recovery/README.md)
+and [the order exercise](LIABILITY.md). Keep [the RC6 pins](https://github.com/MontrealAI/CRYPTOGENESIS/blob/03bdee2ee0aa1fd859cf6df199dfec11105eea48/research/genesis_test/constitutional_testnet/INSTALLED.md)
+with the earlier artifact. The two versions use different wheel bytes.
+
+RC7 includes the LIGHT operator tools and the offline planner in the build
 inputs. The [historical RC5 input measurement](https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/52038913285/job/160902794974)
 compares two clean builds of each profile under different creation masks.
 The ordinary comparison wheel has SHA-256
-`c12f9d9e36958f299f84a3dac3fdf9df2c48340dfd63d8576d86cfd1de173d02`.
+`3a5ad338b1fd80c44de6363a71309e793461c3e11b50b47708509b4650727223`.
 It is a local control. Never distribute it as a replacement for 3.3.3.
 The TEST wheel below has 995 members excluding RECORD. For the full working
 directory, use the exact reviewed Git revision. The wheel alone does not
 contain the LIGHT web assets.
 
-RC6 comprend les outils d’exploitation LIGHT et le planificateur hors ligne.
+RC7 interdit de réactiver un processus retiré lors de la reprise locale.
+La restauration d’un ordre provisionné reste en attente jusqu’à la
+validation de l’état final. Conservez les empreintes de RC6 avec le
+paquet antérieur.
+
+RC7 comprend les outils d’exploitation LIGHT et le planificateur hors ligne.
 L’essai de référence RC5 compare deux compilations propres par profil avec des masques de
 création différents. Le paquet ordinaire sert uniquement de témoin local.
 Conservez la distribution 3.3.3 d’origine. Le paquet TEST ci-dessous comprend
@@ -51,7 +62,7 @@ python3 -m venv "$WORK/builder"
   --require-hashes --only-binary=:all: -r "$Q/requirements-build.txt"
 "$WORK/builder/bin/python" -B "$Q/build_installed.py" "$WORK/wheels"
 cd "$WORK"
-printf '%s  %s\n' 400476863de579289ec2d144306b1373fdd73160da2d3a0a7d504b277501ed38 wheels/*.whl | sha256sum -c -
+printf '%s  %s\n' 7e0c2d9f436876d6e5035138d6d1923edeaf324caf235c09a81cf601cca0643b wheels/*.whl | sha256sum -c -
 export CRYPTOGENESIS_BUNDLED_LIBCRYPTO=/usr/lib/x86_64-linux-gnu/libcrypto.so.3
 export CRYPTOGENESIS_LIBSODIUM=/usr/lib/x86_64-linux-gnu/libsodium.so.23
 printf '%s  %s\n' 95b6c56e628dbd98abd9b4a3c1b1e9784352d9209a05d29eb31e11aeb20178ab "$CRYPTOGENESIS_BUNDLED_LIBCRYPTO" \
@@ -61,9 +72,9 @@ env/bin/python -I -m pip install --no-index --no-deps --no-compile wheels/*.whl
 env/bin/python -IB -c 'from importlib.metadata import version; print(version("cryptogenesis-omega-constitutional-test"))'
 ```
 
-Expected distribution version **8.8.8rc6**. If a hash differs, stop and identify the change. Never generate a replacement approval from the download. These hashes identify the review fixture, with no publisher signature or adoption. Use the private evidence package only after verifying its separately retained hash.
+Expected distribution version **8.8.8rc7**. If a hash differs, stop and identify the change. Never generate a replacement approval from the download. These hashes identify the review fixture, with no publisher signature or adoption. Use the private evidence package only after verifying its separately retained hash.
 
-Version attendue **8.8.8rc6**. En cas d’écart, arrêtez et identifiez la différence. Ne remplacez pas une empreinte approuvée par celle du téléchargement. Ces empreintes identifient l’essai sans attester une signature de l’éditeur ou une adoption. Vérifiez séparément l’archive privée avant de l’utiliser.
+Version attendue **8.8.8rc7**. En cas d’écart, arrêtez et identifiez la différence. Ne remplacez pas une empreinte approuvée par celle du téléchargement. Ces empreintes identifient l’essai sans attester une signature de l’éditeur ou une adoption. Vérifiez séparément l’archive privée avant de l’utiliser.
 
 ## 2 · Recover / Restaurer
 
@@ -161,7 +172,7 @@ Sous Linux, gardez `umask 077`. Seul le sous-processus de compilation hors ligne
 
 This build incorporates the reviewed #374 field changes into the actual
 qualification modules. The unchanged RC3 distributions remain separate.
-The installed TEST wheel is version 8.8.8rc6. Use its exact digest above.
+The installed TEST wheel is version 8.8.8rc7. Use its exact digest above.
 The ordinary build retains the original ledger rules and version label.
 Its evidence modules also changed. Identify both builds by digest and
 commit. Do not replace a retained release or accept an earlier Docker receipt.
@@ -171,7 +182,7 @@ With the TEST installation above, run the following command outside a
 checkout. The test script locates the installed modules and checks all
 reviewed source digests before loading the cases. It reads no live data.
 
-Cette version intègre les contrôles de #374. L’édition TEST est 8.8.8rc6.
+Cette version intègre les contrôles de #374. L’édition TEST est 8.8.8rc7.
 Le paquet ordinaire conserve le nom et la version du registre initial.
 Les modules de contrôle changent aussi dans ce paquet. Vérifiez la révision
 et les empreintes de chaque fichier. Ne remplacez aucune version conservée.
