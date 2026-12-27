@@ -1,0 +1,84 @@
+name: Portable RC7 TEST wallet on Linux
+on:
+  push:
+    branches: ['review/rc7-portable-transfer-f6a0974']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  wallet:
+    if: github.repository == 'MontrealAI/CRYPTOGENESIS' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    container: python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+    timeout-minutes: 14
+    env:
+      SOURCE: ba949b94bb43e94006be5cf4e94168414f0e0240
+      BASE: 629ff7ea3f0a60fb6fbcefb4d3803de4ae0be136
+      WHEEL: cryptogenesis_omega_constitutional_test-8.8.8rc7-py3-none-any.whl
+      HASH: 7e0c2d9f436876d6e5035138d6d1923edeaf324caf235c09a81cf601cca0643b
+      CRYPTOGENESIS_BUNDLED_LIBCRYPTO: /usr/lib/x86_64-linux-gnu/libcrypto.so.3
+      CRYPTOGENESIS_LIBSODIUM: /usr/lib/x86_64-linux-gnu/libsodium.so.23
+    steps:
+      - run: apt-get update && apt-get install -y --no-install-recommends openssl libsodium23 git
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          ref: ${{ env.SOURCE }}
+          persist-credentials: false
+          sparse-checkout: research/genesis_test/rc7_portable
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52119277521
+          artifact-ids: 17979323573
+          merge-multiple: true
+          path: delivery
+      - name: Build twice and install with the original RC7 wallet
+        run: |
+          set -eu
+          umask 077
+          unset PYTHONPATH
+          test "$(git -c safe.directory="$PWD" rev-parse HEAD)" = "$SOURCE"
+          test "$(cat delivery/SOURCE)" = "$BASE"
+          test "$(cat delivery/TREE)" = 2437253fabcc9ff1dba876868f59692d82943d43
+          printf '%s  %s\n' "$HASH" "delivery/$WHEEL" | sha256sum -c -
+          root="$PWD/research/genesis_test/rc7_portable"
+          python -Bu "$root/check_build.py" "delivery/$WHEEL" "$RUNNER_TEMP/output"
+          python -m venv "$RUNNER_TEMP/installed"
+          py="$RUNNER_TEMP/installed/bin/python"
+          "$py" -Im pip install --no-index --no-deps --no-compile "delivery/$WHEEL" "$RUNNER_TEMP"/output/*.whl
+          "$RUNNER_TEMP/installed/bin/sovereign-rc7-recovery" --check
+          mkdir "$RUNNER_TEMP/probes"
+          cp "$root"/check_*.py "$RUNNER_TEMP/probes/"
+          cp "$root/README.md" "$RUNNER_TEMP/output/"
+          cd "$RUNNER_TEMP/output"
+          printf '%s\n' "$SOURCE" > SOURCE
+          sha256sum *.whl README.md SOURCE > SHA256SUMS
+      - name: Recover stopped native wallets, sender and sponsor reservations
+        run: |
+          set -eu
+          umask 077
+          ulimit -c 0
+          unset PYTHONPATH
+          cd "$RUNNER_TEMP/probes"
+          py="$RUNNER_TEMP/installed/bin/python"
+          "$py" -Bu check_console.py
+          "$py" -Bu check_portable.py
+      - name: Restart and restore in both language directions
+        run: |
+          set -eu
+          ulimit -c 0
+          unset PYTHONPATH
+          cd "$RUNNER_TEMP/probes"
+          py="$RUNNER_TEMP/installed/bin/python"
+          "$py" -Im pip install --disable-pip-version-check playwright==1.62.0
+          "$py" -Im playwright install --with-deps chromium
+          umask 077
+          "$py" -Bu check_browser.py
+          "$py" -Bu check_portable_browser.py
+          "$RUNNER_TEMP/installed/bin/sovereign-rc7-recovery" --check
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: rc7-linux-portable-unsigned-TEST
+          path: ${{ runner.temp }}/output/
+          if-no-files-found: error
+          retention-days: 30
