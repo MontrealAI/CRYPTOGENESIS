@@ -8,7 +8,7 @@ No marker is deleted. No notification sends a request.
 
 [Hosted procedure](../../../.github/workflows/light-peer-receipts.yml) · [Browser test](exercise.py) · [Assembly](build_peer.py)
 
-Run the workflow steps with public pinned inputs in a disposable Linux workspace. The expected review manifest is `d21dd9516fbb2d26327462aa057b58745d18e2d59680be01ffbe1190071c62fa`.
+Run the workflow steps with public pinned inputs in a disposable Linux workspace. The expected review manifest is `4b541f211071ee6e8fb5e4e713fd54cc0e6cf3c0249b93387ee106ef5267cc60`.
 The build recreates the 37-file parent twice and changes only its renderer copy. The history reader, original journal entries, worker, native verifier, ledger and deployed assets are unchanged. The trial uses a trusted loopback TLS origin and compares the parent entrance against the candidate in the same Chromium profile. It withholds both replies after registration and after a single 2 TEST transfer with a 9 TEST fee. A separate browser profile checks a legacy hold and a mismatched reference against the same certified registration. Other checks cover a second wallet, stale forms, missed events, browser restart, an interrupted subsequent nonce and STOP.
 
 The [state test](check_peers.mjs) runs the same slot observer in 64 simulated wallet views. It checks eight scenarios including missed events, a busy worker, an unreadable store, a malformed entry, disappearance of a hold and substitution of an ID. Each wake checks the other 63 views for unintended clearing. These are deterministic state transitions with mocked storage. The browser test separately interrupts a local write after the marker is saved and requires zero HTTP submissions for that wallet.

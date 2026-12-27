@@ -4,7 +4,6 @@ from types import SimpleNamespace
 from tempfile import TemporaryDirectory
 import multiprocessing as mp
 import os
-import shutil
 from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier
 import unittest
@@ -17,7 +16,7 @@ from cryptogenesis.wallet_local import LocalWalletState
 from cryptogenesis.wallet_sdk import certify
 from cryptogenesis.wallet_storage import private_lock
 from qualification.wallet_journey import StandardCrypto, StandardNativeLedger, SealingFixture, verify_certified
-from guard import ReviewWallet, slots
+from cryptogenesis.wallet_outbox import slots
 
 
 def crash(path, chain, item, after):
@@ -67,10 +66,10 @@ class Sink:
         raise OSError("disposable lost acknowledgement")
 
 
-def application(root,net,sink,cls=ReviewWallet):
+def application(root,net,sink):
     history = SimpleNamespace(ledger=lambda:net.ledger,
         receipt=lambda i:certify([s["native_block"] for s in net.seals],i))
-    return cls(history,SimpleNamespace(root=root),sink)
+    return WalletApplication(history,SimpleNamespace(root=root),sink)
 
 
 class TestRecovery(unittest.TestCase):
@@ -100,17 +99,7 @@ class TestRecovery(unittest.TestCase):
             identity = transaction_id(item)
             expected[identity] = ("linked" if after else "staged", item)
         self.assertEqual(len(app.local.pending(chain)),4)
-        # Reproduce the competing-nonce problem on a separate disposable copy.
-        with TemporaryDirectory() as control:
-            clone = Path(control)
-            shutil.copytree(root/"local-state",clone/"local-state")
-            control_sink = Sink()
-            original = application(clone,net,control_sink,WalletApplication)
-            rival = signed(net,"actor-0",8)
-            with private_lock(clone/"instance.lock"):
-                self.assertEqual(original.submit(request(rival))["delivery"],"unknown")
-            self.assertEqual(control_sink.calls,[transaction_id(rival)])
-            print("CONTROL original dispatched competing nonce to isolated sink",n)
+        self.assertEqual(set(app._outbox_ids(chain)),set(expected))
         self.assertEqual(len(expected),8)
         before = {p.name:p.read_bytes() for p in folder.iterdir()}
         with private_lock(root/"instance.lock"):
@@ -121,10 +110,9 @@ class TestRecovery(unittest.TestCase):
                 rival = signed(net,item["body"]["actor"],8)
                 with self.assertRaises(ValueError):
                     app.submit(request(rival))
-                if location=="linked":
-                    for route in ("retry","forget"):
-                        with self.assertRaises(ValueError):
-                            app.routes[route]({"id":ident})
+                for route in ("retry","forget"):
+                    with self.assertRaises(ValueError):
+                        app.routes[route]({"id":ident})
             self.assertEqual(sink.calls,[])
             self.assertEqual(before,{p.name:p.read_bytes() for p in folder.iterdir()})
             with self.assertRaises(ValueError):
@@ -137,6 +125,17 @@ class TestRecovery(unittest.TestCase):
                 app.retry({"id":txid})
             with self.assertRaises(ValueError):
                 app.forget({"id":txid})
+            # Neither a gateway response nor a different chain's receipt can release a hold.
+            original = app.history.receipt
+            for wrong in (dict(id=txid, chain_id="other", state="verified"),
+                          dict(id="0"*64, chain_id=chain, state="verified"),
+                          dict(id=txid, chain_id=chain, state="queued")):
+                app.history.receipt = lambda identity: wrong
+                for route in ("retry","forget"):
+                    with self.assertRaises(ValueError):
+                        app.routes[route]({"id":txid})
+                self.assertEqual(sink.calls,[txid])
+            app.history.receipt = original
             # The only admission is explicit and local to the disposable fixture.
             net.include(fresh)
             replay = verify_certified(start,net.seals[-1])
@@ -151,6 +150,10 @@ class TestRecovery(unittest.TestCase):
             self.refusals(root,app,folder,net,txid,sink)
             self.race(app,net,sink)
             self.full(net,app,folder,sink)
+            self.assertEqual(app.forget({"id":txid}), {"id":txid})
+            self.assertNotIn(txid,app._outbox_ids(chain))
+            for name, raw in before.items():
+                self.assertEqual((folder/name).read_bytes(),raw)
 
     def race(self,app,net,sink):
         # Both authentic intents have the same actor and nonce, different amounts.
@@ -197,7 +200,7 @@ class TestRecovery(unittest.TestCase):
             with self.assertRaises((ValueError,OSError)):
                 app.submit(proposal)
             self.assertEqual(sink.calls,[txid])
-        with private_lock(app.local.root/"review.lock"):
+        with private_lock(app.local.root/"outbox.lock"):
             reject()
         test.symlink_to(path)
         reject()
@@ -222,6 +225,22 @@ class TestRecovery(unittest.TestCase):
         reject()
         test.unlink()
         self.assertEqual(len(sink.calls),1)
+
+    def test_sponsor_conflict(self):
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            sink = Sink()
+            ledger_view = SimpleNamespace(chain_id="fixture", genesis={})
+            app = WalletApplication(SimpleNamespace(ledger=lambda:ledger_view),SimpleNamespace(root=root),sink)
+            item = ledger.envelope(dict(chain_id="fixture",kind="transfer",actor="payer",nonce=1,
+                                  payload=dict(fee_sponsor=dict(account="sponsor",nonce=3))))
+            folder = app.local._network("fixture")/"pending"
+            folder.mkdir(mode=0o700,parents=True)
+            wallet.write_json(folder/".cryptogenesis-unknown",item)
+            peer = ledger.envelope(dict(chain_id="fixture",kind="transfer",actor="sponsor",nonce=3,payload={}))
+            with self.assertRaisesRegex(ValueError,"retained payment"):
+                app.submit(request(peer))
+            self.assertFalse(sink.calls)
 
     def test_sponsor_slot(self):
         item = ledger.envelope(dict(chain_id="fixture",kind="transfer",actor="payer",nonce=1,

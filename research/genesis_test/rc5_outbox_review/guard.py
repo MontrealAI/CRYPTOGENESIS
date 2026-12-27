@@ -1,4 +1,4 @@
-"""Inactive RC5 TEST adapter. Caller retains the normal exclusive wallet lock."""
+"""Private TEST outbox. Inspect retained bytes without publishing crash residue."""
 from dataclasses import dataclass
 import os
 import re
@@ -6,7 +6,6 @@ import stat
 
 from cryptogenesis.codec import canonical, loads, MAX_BYTES
 from cryptogenesis.submission import reserved_nonces, transaction_id
-from cryptogenesis.wallet_app import WalletApplication
 from cryptogenesis.wallet_storage import private_directory, private_lock, regular_fd
 
 HOLD = ("Check the retained payment before continuing. Do not submit again. / "
@@ -35,8 +34,10 @@ def entries(directory):
     for path in directory.iterdir():
         require(len(out) < 256)
         info = path.lstat()
-        require(stat.S_ISREG(info.st_mode) and info.st_uid == os.geteuid()
-                and info.st_mode & 0o077 == 0 and info.st_nlink in (1, 2)
+        # On Windows the opened handle is checked against the private ACL by regular_fd.
+        if os.name == "posix":
+            require(info.st_uid == os.geteuid() and info.st_mode & 0o077 == 0)
+        require(stat.S_ISREG(info.st_mode) and info.st_nlink in (1, 2)
                 and 0 < info.st_size <= MAX_BYTES + 1)
         out[path] = fingerprint(info)
     return out
@@ -72,7 +73,7 @@ def slots(item, chain):
 
 def inventory(local, chain):
     """Call with both locks held. Inventory is local evidence only, never finality."""
-    require(os.name == "posix")
+    require(os.name in ("posix", "nt"))
     network = local._network(chain)
     folder = network / "pending"
     for directory in (local.root, network, folder):
@@ -111,47 +112,66 @@ def inventory(local, chain):
     return result
 
 
-class ReviewWallet(WalletApplication):
-    """TEST only. Preserve native checks. Never promote or discard crash residue."""
+def verified(history, chain, identity):
+    receipt = history.receipt(identity)
+    return (type(receipt) is dict and receipt.get("id") == identity
+            and receipt.get("chain_id") == chain and receipt.get("state") == "verified")
 
-    def _lock(self):
-        require(os.name == "posix")
-        return private_lock(self.local.root / "review.lock")
+
+class GuardedOutbox:
+    """Used directly by the installed TEST WalletApplication and its HTTP handlers."""
+
+    def _outbox_lock(self):
+        private_directory(self.local.root, HOLD, create=False)
+        return private_lock(self.local.root / "outbox.lock")
+
+    def _outbox_ids(self, chain):
+        with self._outbox_lock():
+            return sorted(inventory(self.local, chain))
 
     def inspect_original(self, expected_id):
-        """Operator supplies an independently retained ID. Report metadata only."""
-        with self._lock():
-            ledger = self.history.ledger()
-            rows = inventory(self.local, ledger.chain_id)
+        with self._outbox_lock():
+            chain = self.history.ledger().chain_id
+            rows = inventory(self.local, chain)
             require(expected_id in rows)
             return rows[expected_id]
 
     def submit(self, data):
-        with self._lock():
-            require(type(data) is dict and set(data) == {"envelope"})
-            item = loads(data["envelope"])
+        require(type(data) is dict and set(data) == {"envelope"})
+        item = loads(data["envelope"])
+        with self._outbox_lock():
             ledger = self.history.ledger()
+            chain = ledger.chain_id
+            requested = slots(item, chain)
             identity = transaction_id(item)
-            requested = slots(item, ledger.chain_id)
-            rows = inventory(self.local, ledger.chain_id)
+            rows = inventory(self.local, chain)
             if identity in rows:
-                if self.history.receipt(identity) is not None:
-                    return {"id": identity, "delivery": "verified"}
-                raise ValueError(HOLD)
-            # A pre-publication file occupies one slot even without a .json name.
+                require(verified(self.history, chain, identity))
+                return {"id": identity, "delivery": "verified"}
             require(len(rows) < 128)
             require(all(requested.isdisjoint(row.slots) for row in rows.values()))
-            # The installed wallet independently reads the current chain, runs
-            # preview_at_head, stages exact bytes and handles an unknown response.
-            # Freeze the parsed bytes across the transition to the native handler.
-            private_directory(self.local._network(ledger.chain_id), HOLD)
-            return super().submit({"envelope": canonical(item).decode("ascii")})
+            require("financial_authority" not in ledger.genesis
+                    and ledger.genesis.get("native_asset", {}).get("symbol", "TEST") == "TEST")
+            private_directory(self.local._network(chain), HOLD)
+            return self._publish_new(ledger, item)
+
+    def retry(self, data):
+        # This route has no gateway or submission path, even after a crash.
+        require(type(data) is dict and set(data) == {"id"})
+        identity = data["id"]
+        with self._outbox_lock():
+            chain = self.history.ledger().chain_id
+            require(identity in inventory(self.local, chain))
+            require(verified(self.history, chain, identity))
+            return {"id": identity, "delivery": "verified"}
 
     def forget(self, data):
-        with self._lock():
-            require(type(data) is dict and set(data) == {"id"})
-            ledger = self.history.ledger()
-            row = inventory(self.local, ledger.chain_id).get(data["id"])
+        require(type(data) is dict and set(data) == {"id"})
+        identity = data["id"]
+        with self._outbox_lock():
+            chain = self.history.ledger().chain_id
+            row = inventory(self.local, chain).get(identity)
             require(row is not None and row.location == "pending")
-            require(self.history.receipt(row.identity) is not None)
-            return super().forget(data)
+            require(verified(self.history, chain, identity))
+            self.local.discard(chain, identity)
+            return {"id": identity}

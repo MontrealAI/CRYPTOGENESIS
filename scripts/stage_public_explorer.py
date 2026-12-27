@@ -229,6 +229,35 @@ def test_room(lang):
             f'</div><p>{warning}</p></section>')
 
 
+def testnet_language(lang, anchor):
+    other, code, label = ('fr.html', 'fr', 'Français') if lang == 'en' else ('index.html', 'en', 'English')
+    return f'<a class="button secondary" href="{other}#{anchor}" lang="{code}" hreflang="{code}">{label}</a>'
+
+
+def light_testnet_preview(lang):
+    """Keep Community TEST 00001 distinct from the retired single-host room."""
+    en = lang == 'en'
+    status = 'Public participation on hold' if en else 'Participation publique suspendue'
+    description = (
+        'Community TEST 00001 has its own history and 10,000 TEST with no monetary value. '
+        'The archived room belongs to a different network. Its receipts cannot confirm a LIGHT payment.'
+        if en else
+        'Community TEST 00001 possède son propre historique et 10 000 TEST sans valeur monétaire. '
+        'La salle archivée appartient à un autre réseau. Ses reçus ne confirment aucun paiement LIGHT.')
+    pending = (
+        'Waiting for a grant or payment? Keep the original request ID and your wallet data. '
+        'Do not submit again. Never share your recovery code.'
+        if en else
+        'Vous attendez un versement ou un paiement ? Conservez l’identifiant de la demande initiale et les données '
+        'du portefeuille. Ne répétez pas la demande. Ne communiquez jamais votre code de récupération.')
+    evidence = 'Follow qualification' if en else 'Suivre la qualification'
+    return (f'<section id="light-testnet" class="vision-card" aria-labelledby="light-testnet-title">'
+            f'<p class="eyebrow">{status}</p><h2 id="light-testnet-title">SOVEREIGN Ω · LIGHT TESTNET</h2>'
+            f'<p>{description}</p><p>{pending}</p><div class="actions">'
+            f'<a class="button secondary" href="https://github.com/MontrealAI/CRYPTOGENESIS/issues/188">{evidence}</a>'
+            + testnet_language(lang, 'light-testnet') + '</div></section>')
+
+
 def constitutional_testnet_preview(lang):
     """Display the final TESTnet's approved name without a live-network action."""
     en = lang == 'en'
@@ -259,8 +288,8 @@ def constitutional_testnet_preview(lang):
             f'<p class="eyebrow">{status}</p><h2 id="constitutional-testnet-title">{title}</h2>'
             f'<p>{description}</p><p><strong>{standard}</strong> {requirements}</p>'
             f'<p>{vision}</p><p>{motto}</p><div class="actions">'
-            f'<a class="button secondary" href="https://github.com/MontrealAI/CRYPTOGENESIS/pull/341">{evidence}</a>'
-            f'</div></section>')
+            f'<a class="button secondary" href="https://github.com/MontrealAI/CRYPTOGENESIS/issues/188">{evidence}</a>'
+            + testnet_language(lang, 'constitutional-testnet') + '</div></section>')
 
 
 def founding_edition_hero(page, home, lang, old_release, stable_release=None):
@@ -279,10 +308,11 @@ def founding_edition_hero(page, home, lang, old_release, stable_release=None):
                        f'<a class="button secondary" href="genesis/{home}">{read}</a>')
     verify = 'Verify SOVEREIGN yourself' if lang == 'en' else 'Vérifiez SOVEREIGN vous-même'
     new_actions += f'<a class="button secondary" href="continuity/{home}">{verify}</a>'
-    room_label = 'Community TESTnet' if lang == 'en' else 'Réseau TEST communautaire'
-    new_actions += f'<a class="button secondary" href="#test-room">{room_label}</a>'
+    new_actions += '<a class="button secondary" href="#light-testnet">LIGHT TESTNET</a>'
     constitutional_label = 'Constitutional TESTnet' if lang == 'en' else 'TESTnet constitutionnel'
     new_actions += f'<a class="button secondary" href="#constitutional-testnet">{constitutional_label}</a>'
+    room_label = 'Archived TEST room' if lang == 'en' else 'Salle TEST archivée'
+    new_actions += f'<a class="button secondary" href="#test-room">{room_label}</a>'
     check(page.count(old_actions) == 1, 'expected the opening vision actions')
     page = page.replace(old_actions, new_actions, 1)
     archived_title = ('SOVEREIGN Ω Blockchain — A Civilization of Possibility' if lang == 'en'
@@ -315,7 +345,7 @@ def founding_edition_hero(page, home, lang, old_release, stable_release=None):
                    f'<figure class="vision-art">{image}</figure><div class="home-reading">'
                    f'{match["tagline"]}<div class="actions">{match["actions"]}</div></div>'
                    f'<div class="home-support">{match["support"]}</div></div>')
-    replacement += test_room(lang) + constitutional_testnet_preview(lang)
+    replacement += light_testnet_preview(lang) + constitutional_testnet_preview(lang) + test_room(lang)
     page = page[:match.start()] + replacement + page[match.end():]
     page = page.replace('<link rel="stylesheet" href="style.css">',
                         '<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="genesis/home.css">', 1)
@@ -536,7 +566,10 @@ def expected(root=ROOT):
             old_release = 'https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.13'
             page = founding_edition_hero(page, lab["home"], lang, old_release, primary_release if stable_published else None)
             page = founding_navigation(page, lab["home"], lang, primary_release, stable_published)
-            page = page.replace('</div></section>', f'<p class="edition-entry">{edition_link}</p></div></section>', 1)
+            # Keep the founding edition link outside both TEST status cards.
+            support = '<div class="home-support">'
+            check(page.count(support) == 1, 'expected one founding support panel')
+            page = page.replace(support, support + f'<p class="edition-entry">{edition_link}</p>', 1)
             marker = '<aside class="vision-status"'
             check(page.count(marker) == 1, 'expected one historical release panel')
             stable = public_gateway.founding_download_section(state, lang, prefix='ecosystem/')

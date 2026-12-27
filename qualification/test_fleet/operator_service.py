@@ -1,5 +1,5 @@
 """One network per container. Supervises a separately authenticated, self-contained TEST runner."""
-import hashlib, hmac, json, os, re, signal, subprocess, tempfile, threading, time
+import fcntl, hashlib, hmac, json, os, re, signal, subprocess, tempfile, threading, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -43,6 +43,19 @@ def persist(path,data):
     try: os.fsync(fd)
     finally: os.close(fd)
 
+def mark_stop(state):
+    """Existence alone signals STOP. Never replace an existing marker."""
+    directory=os.open(state,os.O_DIRECTORY|os.O_NOFOLLOW|os.O_RDONLY)
+    try:
+        try: marker=os.open("STOP",os.O_CREAT|os.O_EXCL|os.O_WRONLY,0o600,dir_fd=directory)
+        except FileExistsError: pass
+        else:
+            try: os.fsync(marker)
+            finally: os.close(marker)
+        os.fsync(directory)
+    finally:
+        os.close(directory)
+
 class Supervisor:
     def __init__(self,network,release,state,expected,*,preview=False):
         check(network in (LIGHT,CONSTITUTIONAL))
@@ -50,6 +63,8 @@ class Supervisor:
         self.preview=preview
         self.intent=state/"intent"
         self.lock=threading.RLock()
+        self.owner=None
+        self.pid=os.getpid()
         self.child=None
         self.deadline=None
         self.reason="STOPPED"
@@ -57,6 +72,35 @@ class Supervisor:
         self.draining=False
         self.attempts=0
         self.next_check=0
+
+    def claim(self):
+        """Linux, one retained volume. Contenders never rewrite the owner's intent."""
+        check(self.pid==os.getpid())
+        if self.owner is not None:
+            check(os.path.samestat(os.fstat(self.owner),self.state.lstat()))
+            return True
+        fd=os.open(self.state,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW)
+        try:
+            try: fcntl.flock(fd,fcntl.LOCK_EX|fcntl.LOCK_NB)
+            except BlockingIOError: return False
+            check(os.path.samestat(os.fstat(fd),self.state.lstat()))
+            self.owner=fd
+            return True
+        finally:
+            if self.owner is None: os.close(fd)
+
+    def release_owner(self):
+        if self.owner is not None:
+            # Don't LOCK_UN. A surviving runner must retain its inherited lock.
+            os.close(self.owner)
+            self.owner=None
+
+    def still_owner(self):
+        try:
+            return (self.owner is not None and self.pid==os.getpid()
+                    and os.path.samestat(os.fstat(self.owner), self.state.lstat()))
+        except OSError:
+            return False
 
     def stop_requested(self):
         with self.lock:
@@ -76,6 +120,7 @@ class Supervisor:
         return m
 
     def terminate(self):
+        check(self.pid==os.getpid())
         if self.child:
             if self.child.poll() is None:
                 self.child.terminate()
@@ -84,22 +129,39 @@ class Supervisor:
                     self.child.kill()
                     self.child.wait()
             self.child=None
+        self.release_owner()
 
     def command(self,action):
         with self.lock:
             if action=="stop":
                 self.draining=True
-                try: persist(self.intent,b"STOP")
+                try:
+                    if not self.claim() or (self.child and self.child.poll() not in (None,75)) or (
+                            os.path.lexists(self.intent) and (
+                            self.intent.is_symlink() or not self.intent.is_file() or
+                            self.intent.read_bytes() not in (b"STOP", self.expected.encode()))):
+                        # Preserve a HOLD or another supervisor's intent. The owner
+                        # will see the independent STOP on its next policy check.
+                        mark_stop(self.state)
+                        self.reason="LOCKED"
+                        return
+                    persist(self.intent,b"STOP")
                 finally: self.terminate()
                 self.reason="STOPPED"
                 return
-            check(action in ("launch","recover") and self.child is None)
-            self.policy()
-            if action=="recover":
-                check(self.intent.read_text()==self.expected)
-            else:
-                check(not os.path.lexists(self.intent) or self.intent.read_bytes()==b"STOP")
-            persist(self.intent,self.expected.encode())
+            check(action in ("launch","recover") and self.child is None and self.owner is None)
+            check(not self.preview and self.claim())
+            try:
+                self.policy()
+                check(not self.intent.is_symlink())
+                if action=="recover":
+                    check(self.intent.read_bytes()==self.expected.encode())
+                else:
+                    check(not os.path.lexists(self.intent) or self.intent.read_bytes()==b"STOP")
+                persist(self.intent,self.expected.encode())
+            except BaseException:
+                self.release_owner()
+                raise
             self.draining=False
             self.attempts=0
             self.next_check=0
@@ -113,6 +175,10 @@ class Supervisor:
                     self.terminate()
                     self.reason="LOCKED"
                     return
+                if not self.claim():
+                    self.reason="BUSY"
+                    return
+                check(not self.intent.is_symlink())
                 if self.draining or not self.intent.exists() or self.intent.read_text()=="STOP":
                     self.terminate()
                     self.reason="STOPPED"
@@ -140,14 +206,18 @@ class Supervisor:
                     self.child=subprocess.Popen([str(self.release/"runner"),"resume",
                         "--network",self.n,"--manifest-sha256",self.expected,
                         "--deadline",str(m["stop"])],cwd=self.state,stdin=subprocess.DEVNULL,
-                        env={"PATH":"/usr/bin:/bin","LANG":"C.UTF-8"},close_fds=True)
+                        env={"PATH":"/usr/bin:/bin","LANG":"C.UTF-8"},close_fds=True,
+                        pass_fds=(self.owner,))
                 self.reason="PROCESS_RUNNING"
             except (OSError,ValueError,KeyError,TypeError):
-                self.terminate()
                 self.reason="HOLD"
-                if not self.draining:
+                if self.still_owner() and not self.draining and not self.intent.is_symlink():
                     try: persist(self.intent,b"HOLD")
                     except OSError: self.draining=True
+                self.terminate()
+            finally:
+                if self.child is None and self.reason!="RETRY":
+                    self.release_owner()
 
     def status(self):
         with self.lock:

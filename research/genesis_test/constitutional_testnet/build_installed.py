@@ -40,9 +40,17 @@ def wheel(destination, *, stock=False):
                            input=checked(HERE/"native/evolution.patch", PATCH))
             for name, pin in OUTPUTS.items():
                 checked(staging/"cryptogenesis"/name, pin)
+            outbox = HERE.parent/"rc5_outbox_review"
+            with (staging/"cryptogenesis/wallet_outbox.py").open("xb") as target:
+                target.write(checked(outbox/"guard.py", "1f1bfcc7a48eb4fd0364ac29c8a8551ee4063d2f850a5f4b104de26030566c17"))
+            # The wheel preserves package-data modes. Keep the two patched web
+            # assets private under either caller mask in this disposable archive.
+            subprocess.run(["git", "apply", "--no-index", "-"], cwd=staging, check=True,
+                           umask=0o077 if os.name == "posix" else -1,
+                           input=checked(outbox/"wallet.patch", "d8ad7f7948130abf517c63859a23586e0c767e5ba5ef9842a85dec7b2f544a57"))
             project = staging/"pyproject.toml"
             original = 'name = "cryptogenesis-omega"\nversion = "3.3.3"'
-            renamed = 'name = "cryptogenesis-omega-constitutional-test"\nversion = "8.8.8rc5"'
+            renamed = 'name = "cryptogenesis-omega-constitutional-test"\nversion = "8.8.8rc6"'
             body = project.read_text(encoding="utf-8")
             if body.count(original) != 1:
                 raise ValueError("unexpected base distribution")

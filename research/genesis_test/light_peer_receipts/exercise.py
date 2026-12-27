@@ -288,7 +288,7 @@ def main(parent,site,home):
         digest = build(parent,path)
         if name=="one":
             first = digest
-    need(first==digest=="d21dd9516fbb2d26327462aa057b58745d18e2d59680be01ffbe1190071c62fa",
+    need(first==digest=="4b541f211071ee6e8fb5e4e713fd54cc0e6cf3c0249b93387ee106ef5267cc60",
          "unexpected or non-reproducible assembly")
     print("PASS two inactive builds",first)
     parent_overlay = home/"one"/"parent"/"overlay"

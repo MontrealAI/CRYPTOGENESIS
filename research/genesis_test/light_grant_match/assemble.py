@@ -8,7 +8,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE.parent/"browser_visitor_service"/"renewal_review"))
 from build_candidate import read, names, need, sha
 
-BASE = "fbdfa97a29781e2c099a9127dfbea730852b1ba498b9f23fc4c5bfc58e706b1a"
+BASE = "d9ce1f50cb61c048bb8f28f35acbd64fc2c3fa62d0915e0514c1a891ed5c1d54"
 
 
 def assemble(build, dest):

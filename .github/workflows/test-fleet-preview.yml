@@ -5,6 +5,7 @@ on:
       - 'qualification/test_fleet/**'
       - "research/genesis_test/browser_visitor_service/community_window.py"
       - "research/genesis_test/browser_visitor_service/test_owner_anchor.py"
+      - "research/genesis_test/browser_visitor_service/check_checkpoint_clock.py"
       - "research/genesis_test/browser_visitor_service/renewal_review/**"
       - '.github/workflows/test-fleet-preview.yml'
 permissions:
@@ -85,6 +86,7 @@ jobs:
           test "$(node --version)" = v24.24.0
           d=research/genesis_test/browser_visitor_service
           PYTHONPATH=. python -B "$d/test_owner_anchor.py" -v
+          PYTHONPATH=. python -B "$d/check_checkpoint_clock.py" -v
           (cd "$d/renewal_review" && python -B -m unittest -v)
           (cd "$d" && python -B test_public_tls_identity.py &&
             python -B -m unittest -v test_ipv4_handoff test_edge_handoff test_relay_response)

@@ -22,7 +22,7 @@ from tip_renewal import verify_extension
 CTX = multiprocessing.get_context("spawn")
 W = tuple("lab-witness-"+str(i) for i in range(3))
 FILES = ("public.sqlite","public-00001.sqlite","sponsor-2.claim")
-PIN = "9530e75441e0cbb6e02428244c9033fe718458cd8e6efd8bf2b7c2c6cd4e66d3"
+PIN = "d6bd028d1ccfecb9b37f2f4d06633f90b58cfca21e72c8c56895f9ecf5b5fed1"
 
 
 def need(ok,label):

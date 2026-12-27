@@ -75,3 +75,22 @@ les deux volumes. Exécuter toutes les commandes depuis le même dossier. STOP a
 fin du démarrage en cours avant de vérifier Docker. Un démarrage simultané
 est refusé. Les lectures sont sérialisées pour préserver le dernier arrêt observé. Ces commandes s’appliquent
 uniquement aux conteneurs locaux de l’aperçu.
+
+### Concurrent recovery / Reprise simultanée
+
+The Linux supervisor test uses eight competing processes and one local state
+directory. Only the lock holder can resume a runner. A cooperating runner
+must keep the inherited directory descriptor open until it exits, including
+after parent loss. A different supervisor can record STOP without changing the
+owner's intent. Confirm the runner has exited separately. STOP preserves an
+unresolved HOLD. These checks cover one filesystem and a disposable process.
+Copies on other hosts still require independent signer exclusion. The packaged
+consoles remain locked.
+
+L’essai Linux met huit processus en concurrence sur un seul dossier local.
+Seul le détenteur du verrou peut reprendre le programme. Le programme doit
+conserver le descripteur du dossier jusqu’à sa fin, même si le processus
+parent disparaît. Un autre superviseur peut inscrire une consigne d’arrêt
+sans modifier la demande initiale. Vérifier séparément l’arrêt effectif.
+La consigne préserve tout blocage en attente. L’exclusion des signataires
+sur d’autres machines reste à vérifier. Les consoles demeurent verrouillées.
