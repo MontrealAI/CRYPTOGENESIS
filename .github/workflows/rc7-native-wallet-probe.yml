@@ -1,0 +1,163 @@
+name: RC7 TEST native wallet readiness
+on:
+  push:
+    branches: ['test/rc7-native-wallet-probe-629ff7ea']
+    paths: ['.github/workflows/rc7-native-wallet-probe.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  wallet:
+    if: github.repository == 'MontrealAI/CRYPTOGENESIS' && github.event.repository.private == false
+    name: Native wallet (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 16
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: windows-2025, arch: x64, cpu: amd64}
+          - {os: macos-15, arch: arm64, cpu: arm64}
+          - {os: macos-15-intel, arch: x64, cpu: x86_64}
+    steps:
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.14.10'
+          architecture: ${{ matrix.arch }}
+      - name: Install the published TEST wallet and verify real local startup after cleanup
+        shell: python
+        env:
+          CPU: ${{ matrix.cpu }}
+        run: |
+          from hashlib import sha256
+          from http.client import HTTPConnection
+          from pathlib import Path
+          from queue import Queue
+          from tempfile import TemporaryDirectory
+          from threading import Thread
+          from urllib.parse import urlsplit
+          from zipfile import ZipFile
+          import json, os, platform, subprocess, sys
+
+          SOURCE = '629ff7ea3f0a60fb6fbcefb4d3803de4ae0be136'
+          ZIP = '460cdcaead57d310e65ea8651ba21573a489d888ba2a394d756e4f082443e1fc'
+          WHEEL = '7e0c2d9f436876d6e5035138d6d1923edeaf324caf235c09a81cf601cca0643b'
+          RELEASE = 'https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/sovereign-omega-8.8.8rc7-offline-test/'
+          windows = sys.platform == 'win32'
+          os.umask(0o077)
+
+          def require(ok):
+              if not ok:
+                  raise ValueError("TEST validation failed")
+
+          def run(*cmd, env=None, timeout=120):
+              return subprocess.run(cmd, check=True, capture_output=True, env=env, timeout=timeout,
+                                    stdin=subprocess.DEVNULL).stdout
+
+          def fetch(url, digest, target):
+              run('curl.exe' if windows else 'curl', '--disable', '--silent', '--fail', '--location',
+                  '--retry', '3', '--proto', '=https', '--proto-redir', '=https', '--output', target, url)
+              require(sha256(target.read_bytes()).hexdigest() == digest)
+
+          def providers(root):
+              if windows:
+                  # qualification/wallet_desktop.py and qualification/wallet_package.py at SOURCE
+                  crypto = root / 'libcrypto-3.dll'
+                  sodium = root / 'libsodium.dll'
+                  fetch('https://raw.githubusercontent.com/python/cpython-bin-deps/'
+                        'ef8a8d56d8eb5285bef39a1c6c9887f48b9b9d58/amd64/libcrypto-3.dll',
+                        '2e9c9fc7863e9eeb8bc5a75b6e149425fe89e55bd6215928daeedba495baa01a', crypto)
+                  fetch('https://download.libsodium.org/libsodium/releases/libsodium-1.0.22-msvc.zip',
+                        '3e03a726fac4bc09cb61d8f29d658ef7a5eca0811de59082130414f7ca2e4279', root / 'sodium.zip')
+                  with ZipFile(root / 'sodium.zip') as z:
+                      sodium.write_bytes(z.read('libsodium/x64/Release/v143/dynamic/libsodium.dll'))
+              else:
+                  # .github/actions/qualify-macos-wallet plus the desktop in-memory backend
+                  ssl = Path(run('brew', '--prefix', 'openssl@3').decode().strip())
+                  crypto = ssl / 'lib/libcrypto.3.dylib'
+                  sodium = Path(run('brew', '--prefix', 'libsodium').decode().strip()) / 'lib/libsodium.dylib'
+                  if not (crypto.is_file() and sodium.is_file() and
+                          b'SLH-DSA-SHA2-128f' in run(ssl / 'bin/openssl', 'list', '-signature-algorithms')):
+                      run('brew', 'install', 'openssl@3', 'libsodium', timeout=540)
+              return crypto.resolve(strict=True), sodium.resolve(strict=True)
+
+          def local_wallet(py, data, env, assets):
+              # No --launch, no browser, no profile import. Discard the generated fragment in memory.
+              with subprocess.Popen([py, '-IB', '-m', 'cryptogenesis.wallet_app', '--data-dir', data],
+                                    stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                                    stderr=subprocess.DEVNULL, env=env) as child:
+                  try:
+                      ready = Queue()
+                      def origin():
+                          ready.put(child.stdout.readline(1024).split(b'#', 1)[0].strip())
+                      Thread(target=origin, daemon=True).start()
+                      url = urlsplit(ready.get(timeout=40).decode('ascii'))
+                      require(url.scheme == 'http' and url.hostname == '127.0.0.1' and url.port and url.path == '/')
+                      for route, expected in assets.items():
+                          client = HTTPConnection('127.0.0.1', url.port, timeout=8)
+                          try:
+                              client.request('GET', route)
+                              response = client.getresponse()
+                              require(response.status == 200 and response.read() == expected)
+                              require(response.getheader('Cache-Control') == 'no-store')
+                          finally:
+                              client.close()
+                      require(child.poll() is None and (data / 'vault').is_dir() and (data / 'network').is_dir())
+                  finally:
+                      if child.poll() is None:
+                          child.terminate()
+                      child.wait(timeout=15)
+
+          phase = 'platform'
+          try:
+              require(platform.machine().lower() == os.environ['CPU'] and sys.version_info[:3] == (3,14,10))
+              require(windows or sys.platform == 'darwin' and os.geteuid() != 0)
+              with TemporaryDirectory() as scratch:
+                  root = Path(scratch).resolve()
+                  phase = 'public archive'
+                  package = root / 'release.zip'
+                  fetch(RELEASE + 'SOVEREIGN-OMEGA-NODE-WALLET-8.8.8rc7-UNSIGNED-TEST.zip', ZIP, package)
+                  phase = 'provider inputs'
+                  crypto, sodium = providers(root)
+                  env = {k:v for k,v in os.environ.items() if not k.upper().startswith(('CRYPTOGENESIS_', 'OMEGA_', 'PYTHON', 'PIP_'))}
+                  env['CRYPTOGENESIS_LIBCRYPTO' if windows else 'CRYPTOGENESIS_BUNDLED_LIBCRYPTO'] = str(crypto)
+                  env['CRYPTOGENESIS_LIBSODIUM'] = str(sodium)
+                  dest = root / 'installed'
+                  phase = 'offline installation'
+                  with TemporaryDirectory(dir=root) as source:
+                      with ZipFile(package) as z:
+                          z.extractall(source)
+                      run(sys.executable, '-IB', Path(source) / 'install.py', dest, '--source', SOURCE,
+                          '--wallet-only', env=env, timeout=300)
+                  phase = 'wallet receipt'
+                  record = json.loads((dest / 'INSTALLED.json').read_bytes())
+                  require(record['source'] == SOURCE and record['live'] is False and record['authority'] == 'NONE')
+                  require(record['node'] is None and not (dest / 'node').exists())
+                  info = record['wallet']
+                  require(info['held'] == 5 and info['cold_restart'] and info['wheel_sha256'] == WHEEL)
+                  wheel, = (dest / 'software').glob('*.whl')
+                  require(sha256(wheel.read_bytes()).hexdigest() == WHEEL)
+                  with ZipFile(wheel) as z:
+                      assets = {route:z.read('cryptogenesis/wallet_web/' + name) for route,name in
+                                [('/', 'index.html'), ('/wallet.js', 'wallet.js'), ('/wallet.css', 'wallet.css')]}
+                  py = dest / ('wallet/Scripts/python.exe' if windows else 'wallet/bin/python')
+                  phase = 'in-memory provider self-test'
+                  # The stock doctor uses ephemeral keys and a fixed local self-test message only.
+                  doctor = json.loads(run(py, '-IB', '-c',
+                      'import json; from cryptogenesis.crypto import OpenSSLCrypto; '
+                      'print(json.dumps(OpenSSLCrypto().doctor()))', env=env))
+                  require(doctor['ok'] and {row['algorithm'] for row in doctor['algorithms'] if row['ok']} ==
+                          {'ed25519', 'ml-dsa-65', 'slh-dsa-sha2-128f'})
+                  phase = 'new local wallet'
+                  data = root / 'empty-test-profile'
+                  local_wallet(py, data, env, assets)
+                  phase = 'cold restart'
+                  local_wallet(py, data, env, assets)
+                  phase = 'disposable cleanup'
+              print('RC7 TEST PASS', json.dumps(dict(platform=sys.platform, cpu=platform.machine(),
+                    python=platform.python_version(), software=SOURCE, kit=ZIP, wheel=WHEEL,
+                    openssl=doctor['openssl'], suites=3, launches=2, loopback_asset_matches=6,
+                    held=5, network_configured=False, transactions=0, authority='NONE')))
+          except Exception as exc:
+              sys.exit('RC7 TEST HOLD at ' + phase + ' (' + type(exc).__name__ + ')')
