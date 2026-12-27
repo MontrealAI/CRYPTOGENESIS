@@ -30,6 +30,10 @@ class BuildPermissions(unittest.TestCase):
                         self.assertEqual(info["authority"], "NONE")
                         data = wheel.read_bytes()
                         self.assertEqual(info["sha256"], sha256(data).hexdigest())
+                        self.assertEqual(info["sha256"], {
+                            "test": "dc740950a2ef6c606044b13aeca1a5591d414716cc8de8f9b132ce61b30eb825",
+                            "ordinary": "49f8c11dc5ce2145796345a30a4255fe9993ecdd5ea26374f9b1b375c4708ef0",
+                        }[profile], "package inputs changed since the RC5 integration build")
                         with ZipFile(wheel) as package:
                             for name, digest in pins.items():
                                 if name.endswith(".py"):

@@ -1,3 +1,13 @@
+> **Historical record only · Archive uniquement**
+>
+> The private H3 to H5 sequence is spent. Do not run the procedures below.
+> Preserve certified H5 and the unresolved 25 TEST. Follow the
+> [incident record](../research/genesis_test/browser_visitor_service/renewal_review/INCIDENT.md).
+>
+> La séquence privée de H3 à H5 est terminée. N’exécutez aucune des procédures
+> ci-dessous. Préservez le bloc H5 certifié et la demande de 25 TEST en attente.
+> Consultez le [dossier d’incident](../research/genesis_test/browser_visitor_service/renewal_review/INCIDENT.md).
+
 # Community TEST 00001 private settlement window
 
 ## December 23, 2026

@@ -5,6 +5,13 @@ on:
     paths:
       - .github/workflows/light-actor-trial.yml
       - research/genesis_test/light_actor_trial/**
+  pull_request:
+    branches: [main]
+    paths:
+      - .github/workflows/light-actor-trial.yml
+      - research/genesis_test/light_actor_trial/**
+      - research/genesis_test/browser_visitor_service/**
+      - research/genesis_test/browser_visitor_field/**
 permissions:
   contents: read
   attestations: read
@@ -14,12 +21,13 @@ jobs:
     outputs:
       digest: ${{ steps.export.outputs.digest }}
       artifact: ${{ steps.upload.outputs.artifact-id }}
-    if: github.repository == 'MontrealAI/CRYPTOGENESIS' && github.event.repository.private == false
+    if: github.repository == 'MontrealAI/CRYPTOGENESIS' && github.event.repository.private == false && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
         with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
           path: review
           sparse-checkout: |
@@ -35,7 +43,7 @@ jobs:
         run: |
           set -euo pipefail
           umask 077
-          test "$(git -C review rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C review rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
           mkdir -m 700 "$RUNNER_TEMP/light"
           cd "$RUNNER_TEMP/light"
           repo=MontrealAI/CRYPTOGENESIS
@@ -81,12 +89,13 @@ jobs:
           if-no-files-found: error
   observer:
     needs: actors
-    if: github.repository == 'MontrealAI/CRYPTOGENESIS' && github.event.repository.private == false
+    if: github.repository == 'MontrealAI/CRYPTOGENESIS' && github.event.repository.private == false && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
         with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
           path: review
           sparse-checkout: |
@@ -102,7 +111,7 @@ jobs:
         run: |
           set -euo pipefail
           umask 077
-          test "$(git -C review rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C review rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
           mkdir -m 700 "$RUNNER_TEMP/light"
           cd "$RUNNER_TEMP/light"
           repo=MontrealAI/CRYPTOGENESIS

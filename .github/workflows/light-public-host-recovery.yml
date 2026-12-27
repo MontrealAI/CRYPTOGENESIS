@@ -5,6 +5,13 @@ on:
     paths:
       - .github/workflows/light-public-host-recovery.yml
       - research/genesis_test/light_public_recovery/**
+  pull_request:
+    branches: [main]
+    paths:
+      - .github/workflows/light-public-host-recovery.yml
+      - research/genesis_test/light_public_recovery/**
+      - research/genesis_test/browser_visitor_service/**
+      - research/genesis_test/browser_visitor_field/**
 permissions:
   contents: read
   attestations: read
@@ -14,12 +21,13 @@ jobs:
     outputs:
       commitment: ${{ steps.export.outputs.commitment }}
       artifact: ${{ steps.upload.outputs.artifact-id }}
-    if: github.repository == 'MontrealAI/CRYPTOGENESIS' && github.event.repository.private == false
+    if: github.repository == 'MontrealAI/CRYPTOGENESIS' && github.event.repository.private == false && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
         with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
           path: review
           sparse-checkout: |
@@ -47,7 +55,7 @@ jobs:
         run: |
           set -euo pipefail
           umask 077
-          test "$(git -C review rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C review rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
           test "$(git -C inputs rev-parse HEAD)" = 2fff632ab8285651b07803c7ee37fee37e22c1f8
           mkdir -m 700 "$RUNNER_TEMP/light"
           cd "$RUNNER_TEMP/light"
@@ -109,12 +117,13 @@ jobs:
           retention-days: 7
   replace-test:
     needs: publish-test
-    if: github.repository == 'MontrealAI/CRYPTOGENESIS' && github.event.repository.private == false
+    if: github.repository == 'MontrealAI/CRYPTOGENESIS' && github.event.repository.private == false && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
         with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
           path: review
           sparse-checkout: |
@@ -142,7 +151,7 @@ jobs:
         run: |
           set -euo pipefail
           umask 077
-          test "$(git -C review rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C review rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
           test "$(git -C inputs rev-parse HEAD)" = 2fff632ab8285651b07803c7ee37fee37e22c1f8
           mkdir -m 700 "$RUNNER_TEMP/light"
           cd "$RUNNER_TEMP/light"
