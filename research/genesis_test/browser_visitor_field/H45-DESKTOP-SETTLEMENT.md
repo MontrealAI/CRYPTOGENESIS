@@ -1,0 +1,37 @@
+# Community TEST 00001 desktop settlement
+
+## Status on 23 December 2026
+
+The [live four-seat reconciliation](H45-LIVE-RECONCILIATION.md) is the latest certified starting point. The historical record digest is 995205b51b638019abf956bea46c8122d3848fb6791d10b90d0f1719ae46191c. No signed Block 4 or Block 5 receipt was obtained here.
+
+The Mac CloudShell controller loaded 32 H45 modules after checking the 18-file source delta. Its compressed transfer unpacked to JSON with SHA-256 be90beaf4b11dec0f63cd94d4b017ad8b5fc2657053f32da8deb53ef2415d97e. The separate timer bridge was loaded by both runtimes. An isolated STS identity read succeeded. These are import and access results only. No live control handoff, renewal or transaction occurred. No extra AWS resources were launched. An isolated Ubuntu-stage replica loaded the pinned owner modules and correctly refused a non-interactive invocation before vault access.
+
+The live launcher still needs the independent initial transport decision for the actual approved window, followed by its matching post-renewal record. Neither an expired Mac verdict nor a read-only reconciliation grants that authority. The protected controller directory contained no saved matching JSON decision at inspection. The owner and operator must never exchange a recovery code, a passphrase, a vault or a private key.
+
+## Install the delta
+
+Use this revision with the existing verified private layout and frozen v3.3.3 runtime. Keep the original private inventory, device pins, 0700 claim directories, roster, journals, original browser inputs, encrypted stores and custody workstation. A public checkout alone cannot reconstruct those inputs.
+
+1. Place the reviewed field sources before the original controller sources on the private controller import path. Preserve the authenticated native baseline. In the SDK parent import fresh_h45_timer_pipe, fresh_h45_timer_handoff and fresh_h45_closeout. In the isolated native child import fresh_h45_desk, fresh_h45_decisions, fresh_h45_timer_pipe and fresh_h45_instance_connect. The gateway configuration needs the same account, operator digest, endpoint and ephemeral identity as the seat transport, with a separate gateway host key pin.
+2. On the owner machine keep the existing authenticated stage. The three adjacent files H45-Attend.sh, fresh_h45_attestation.py and fresh_h45_terminal.py are the only additional launcher files. Independently authenticate the wrapper SHA-256 1a9bdb70178c45d295a3c81a12fbfa9855d6d965fef364b51e3e834f6adaf9a5. It verifies the stock inventory and the other two sources before use. Invoke it with the original private stage as the sole argument only when the current authenticated descriptor and its separate digest exist. The operator supplies no vault path. An independent terminal, disabled core dumps and a zero swap limit are mandatory.
+3. To reproduce the focused checks from this directory, set BASELINE to the authenticated stock candidate/baseline directory and use the measured Python interpreter with its matching native libraries.
+
+```sh
+"$PYTHON" -ISB -c 'import sys,unittest;sys.path[:0]=[".",sys.argv[1]];unittest.main(module=None,argv=["check",*sys.argv[2:]])' "$BASELINE" test_fresh_h45_attestation test_fresh_h45_instance_connect test_fresh_h45_field_run test_fresh_h45_gateway_connection test_fresh_h45_streams test_fresh_h45_desk test_fresh_h45_measure test_fresh_h45_timer_pipe test_fresh_h45_decisions
+```
+
+These checks use fixtures and local sockets. A passing run is insufficient to claim live acceptance.
+
+## Operator integration contract
+
+1. Keep the existing [private safeguards](H45-PRIVATE-TRANSPORT.md). Use one protected desktop browser and no cellular route. Confirm original inventory and credit coverage. Create a new bounded run with the five exact STOP targets and permission-specific cleanup fallback before any opening. Verify exact temporary rule removals and actual schedule targets. Obtain independent TLS verification on the same boot. Remove certificate validation exposure. The private administrative path stays restricted. Public visitors must never be routed to it.
+2. Use fresh_h45_timer_pipe.supervise in the authenticated parent with the independently pinned scope, cleanup backups and approved active and closed observer configurations. Supply inherited observer and timer descriptors only. The outer controller must retain independent shutdown on parent failure. Allow closeout observation through the cleanup deadline. Keep the signing deadline fixed. Use RemoteTimers and the existing Observer in the native child.
+3. After validating the fresh leaf and inactive preview, use fresh_h45_measure.measure with stage=True once for those new bytes. Provide fresh_h45_desk.execute with the verified private originals, matched provider and gateway inputs, one-shot gateway edge, fresh page, and a Decisions instance as transport_decision. The independent reader receives only phase, run and deadline. It must return the exact canonical decision bytes and their separately authenticated SHA-256. No code in this reader grants approval. Reject any transport, host, action or deadline change across renewal. The controller consumes the verified live state reports in the current session. Prior evidence is historical only.
+4. Release the owner descriptor only after the controlled gateway is listening. Compare the locked packet independently. Only the local owner authorizes witness renewal through the original measured unlock module. Require the independently reconstructed build, two enrolled history witnesses, the native three-of-four certificate, four durable records, HTTPS proof reads for heights 3 through 5, and independent browser IDs. The phase reader binds the occupied exclusive grant slot at registration and both occupied slots at payment. Never accept an earlier readiness message as a payment observation.
+5. Require one new sponsor operation at nonce 1, amount 100 and fee 14. Require payment of 7 to Alice with fee 9 and new wallet balance 84. Independently check the original wallet at 100 with unchanged nonce, total 10,000 and every certificate, parent and state commitment from Genesis. Retain signed originals privately. End with confirmed five stopped hosts, original firewall, encrypted attachments and retired temporary schedules.
+
+## Recovery and release boundary
+
+On a disconnect preserve every claim and journal. The timer parent requests immediate shutdown on EOF. Uncertain shutdown must be reconciled by readback without blind retries. Keep fallback controls until closure is verified. Reconcile original records, pending IDs, commitments, checkpoint sequence, sponsor journal and all four acceptance receipts by exact ID. A finalized registration rules out another grant. A finalized payment rules out another send. An incomplete cohort requires the original recovery protocol with exclusive signer custody. Do not initialize fresh stores, copy a live signer or erase WAL files. Restore from separately authenticated encrypted media only with the original writers fenced. Prove the restored vote records, history and pending IDs agree before allowing writes. Independent backup restoration remains unverified.
+
+This is a bounded desktop demonstration path. Public funding on the original chain, durable service without an attended signer, abuse control, C$0 coverage, bilingual public access and the final opening decision remain separate. The disposable visitor profile has no authority to issue original-chain grants.

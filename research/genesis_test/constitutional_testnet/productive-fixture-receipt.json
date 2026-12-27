@@ -1,0 +1,28 @@
+{
+  "actual_meter_inputs": 2,
+  "conserved_supply_atoms": "1000000000000000000",
+  "constitutional_authority": "HOLD",
+  "external_customers": 0,
+  "external_revenue": 0,
+  "financial_activation": false,
+  "first_award_atoms": 25,
+  "historical_daily_watt_minutes": [
+    1504820,
+    1923254
+  ],
+  "independent_custodians": false,
+  "independent_sql_comparisons": 2,
+  "native_finality": "3-of-4",
+  "native_height": 16,
+  "negative_or_invalid_attempts_refused": 6,
+  "public_deployment": false,
+  "realized_profit": null,
+  "retained_instrument_source_digest": "db558cd69143d767241621c1db5eb23b3802466590d300eec2eea6fbe046b2d5",
+  "schema": "sovereign.constitutional-testnet.productive-fixture.v1",
+  "scope": "disposable native TEST, public historical data, synthetic separately keyed roles",
+  "source_revision": "f7cd5edd2b927041df41a9d539f809f12424e3ea",
+  "stock_archive_sha256": "ae27198282303346de8bc21d186046f700063f1ed7df349403425d482e65855d",
+  "successor_award_atoms": 10,
+  "successor_funded_from_prior_test_award": true,
+  "verified_native_job_settlements": 2
+}

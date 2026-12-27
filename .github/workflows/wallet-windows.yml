@@ -41,7 +41,9 @@ jobs:
           $inputs = python -c "from qualification.wallet_package import WINDOWS_INPUTS; import json; print(json.dumps(WINDOWS_INPUTS))" | ConvertFrom-Json
           foreach ($part in $inputs.PSObject.Properties) {
             $file = Join-Path $runtime $part.Name
-            Invoke-WebRequest -Uri $part.Value[0] -OutFile $file
+            Write-Host "Fetching locked input $($part.Name)"
+            curl.exe --disable --fail --silent --show-error --location --retry 3 --proto '=https' --proto-redir '=https' --output $file $($part.Value[0])
+            if ($LASTEXITCODE -ne 0) { throw 'Runtime download failed' }
             if ((Get-FileHash $file -Algorithm SHA256).Hash.ToLower() -ne $part.Value[1]) {
               throw 'A runtime input differs from the source lock'
             }

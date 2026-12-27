@@ -1,0 +1,47 @@
+name: TEST RC5 reproducible wheel inputs
+on:
+  push:
+    branches: ['integration/v888-rc5-light-constitutional']
+    paths:
+      - .github/workflows/v888-rc5-inputs.yml
+      - research/genesis_test/constitutional_testnet/build_installed.py
+permissions:
+  contents: read
+jobs:
+  rebuild:
+    if: github.repository == 'MontrealAI/CRYPTOGENESIS' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12.16'
+      - name: Compare clean builds and verify recorded timing constraints
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          q=research/genesis_test/constitutional_testnet
+          python -m pip install --disable-pip-version-check --force-reinstall --require-hashes --only-binary=:all: -r "$q/requirements-build.txt"
+          python -B -m unittest discover -s "$q" -p test_recovery_regression.py -v
+          python -B "$q/test_build_installed.py" -v
+          t=$(mktemp -d)
+          trap 'rm -rf -- "$t"' EXIT
+          python -B "$q/build_installed.py" "$t/wheels"
+          python -IB - "$t"/wheels/*.whl <<'PY'
+          from pathlib import Path
+          import hashlib, sys, zipfile
+          path = Path(sys.argv[1])
+          with zipfile.ZipFile(path) as archive:
+              members = [n for n in archive.namelist() if not n.endswith(".dist-info/RECORD")]
+              assert len(set(members)) == len(members)
+              assert archive.testzip() is None
+              for name in ("qualification/native_archive.py", "cryptogenesis/test_recovery.py",
+                           "qualification/test_fleet/fleet.py", "qualification/frontier_resilience/planner.py"):
+                  assert name in members, name
+          print("TEST BUILD ONLY", path.name, hashlib.sha256(path.read_bytes()).hexdigest(), len(members))
+          PY

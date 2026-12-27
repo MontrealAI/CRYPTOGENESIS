@@ -68,15 +68,16 @@ def announce_runner(directory, role, session, source, admission_until):
             raise ValueError("local readiness conflicts with this runner") from None
 
 
+def verify_ready_notice(role, notice, session, source):
+    cutoff = notice.get("admission_until") if type(notice) is dict else None
+    if notice != readiness_notice(role, session, source, cutoff):
+        raise ValueError(f"runner readiness differs from the expected session, source or role: {role}")
+    return cutoff
+
+
 def verify_ready_cohort(directory, roles, session, source):
-    cutoffs = []
-    for role in roles:
-        notice = wallet.read_json(directory / "ready" / (role + ".json"))
-        cutoff = notice.get("admission_until") if type(notice) is dict else None
-        if notice != readiness_notice(role, session, source, cutoff):
-            raise ValueError(f"runner readiness differs from the expected session, source or role: {role}")
-        cutoffs.append(cutoff)
-    return min(cutoffs)  # A peer can shorten availability, never extend another VM's local clock.
+    return min(verify_ready_notice(role, wallet.read_json(directory / "ready" / (role + ".json")), session, source)
+               for role in roles)
 
 
 def start_clock(directory, name, seconds, session, source, *, clock=time.monotonic, wall_clock=time.time):
@@ -457,7 +458,8 @@ def main():
             timeout = remaining_time(admission, "admission", session, source)
             if args.action == "await-ready":
                 artifact_relay.receive(*relay, "ready", roles, admission / "ready", token,
-                                       timeout=timeout, poll_interval=60, cooldown_file=cooldown_file)
+                                       timeout=timeout, poll_interval=60, cooldown_file=cooldown_file,
+                                       ready_cutoff=lambda role, notice: verify_ready_notice(role, notice, session, source))
                 verify_ready_cohort(admission, roles, session, source)
                 return
             cutoff = verify_ready_cohort(admission, roles, session, source)

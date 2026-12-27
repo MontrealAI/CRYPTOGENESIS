@@ -1,0 +1,9 @@
+# Public browser candidate · Community TEST 00001
+
+Build from the public/ copies of entrance.mjs, journey.mjs and wallet.mjs. Do not replace historical browser_return modules. Retain the reviewed local worker and PQ integrity pin. The candidate profile uses wallet community-00001-public-h5-v1, readMode public-single-test, one measured same-origin HTTPS endpoint, certified-history mode, authenticated H5 or later pins and funding.ttlBlocks 12. The exact application profile digest must be independently pinned. A public routable IPv4 origin needs trusted TLS and a fresh window binding. A temporary address is not a durable wallet URL. Never reuse an expired link.
+
+Run node public/check.mjs for UI projection fixtures. For native admission use node public/check_possession.mjs with the pinned pq.js path and private reference map from h5_recovery_reference.py. Pipe directly to check_possession.py with the archive path using the pinned stock interpreter and verified field and service import roots. This generates a disposable possession proof in memory only. Never submit its output or reuse its identity. The controller screens canonical transaction bodies against the reconciled head before owner dispatch. Schedule and grant controls still apply on Ubuntu.
+
+Results on 23 December 2026 Montréal: the new worker's proof for a 25 TEST grant with 14 fee was accepted by the native admission screen against certified H5. Immediate duplicate and missing proof refused. H5 commitment unchanged. Canonical global IPv4 origin accepted in a local routing fixture. Private, malformed and substituted hosts refused. No public route, sponsor signature or settlement. No public quota consumed.
+
+A single gateway does not demonstrate failover. A spending cap and pacing do not prevent wallet farming. Keep opening disabled pending full protected provider integration, abuse controls, a fresh witness window and live independent browser verification.
