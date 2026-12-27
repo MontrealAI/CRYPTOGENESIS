@@ -117,11 +117,11 @@ def create(root,wrapping,stop,send):
 
 def private(path, *, directory=False):
     info = path.lstat()
-    need(info.st_uid==os.geteuid() and info.st_mode & 0o077 == 0, "not private")
     if directory:
         need(stat.S_ISDIR(info.st_mode), "directory required")
     else:
         need(stat.S_ISREG(info.st_mode) and info.st_nlink==1, "private file required")
+    need(info.st_uid==os.geteuid() and info.st_mode & 0o077 == 0, "not private")
 
 
 def inventory(dest,meta):
