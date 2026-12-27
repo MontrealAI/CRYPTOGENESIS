@@ -155,8 +155,9 @@ def replay(f, commitments):
 
 def main(build, site):
     env = {"PATH": os.environ["PATH"], "FIXTURE_RUNTIME": str(site / "runtime")}
-    if "CRYPTOGENESIS_BUNDLED_LIBCRYPTO" in os.environ:
-        env["CRYPTOGENESIS_BUNDLED_LIBCRYPTO"] = os.environ["CRYPTOGENESIS_BUNDLED_LIBCRYPTO"]
+    for provider in ("CRYPTOGENESIS_BUNDLED_LIBCRYPTO", "CRYPTOGENESIS_LIBSODIUM"):
+        if provider in os.environ:
+            env[provider] = os.environ[provider]
     with tempfile.TemporaryDirectory() as work:
         cmd = [sys.executable, "-ISB", str(Path(__file__).resolve())]
         supplied = subprocess.run([*cmd, "--produce", str(build)], cwd=work, env=env,
