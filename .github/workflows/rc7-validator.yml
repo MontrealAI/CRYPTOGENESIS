@@ -1,0 +1,105 @@
+name: TEST validator · offline installation and native succession
+on:
+  push:
+    branches: [review/rc7-native-validator-ac1ad01b, main]
+    paths:
+      - .github/workflows/rc7-validator.yml
+      - research/genesis_test/rc7_validator/**
+permissions:
+  contents: read
+env:
+  RECIPE: ${{ github.sha }}
+  SOFTWARE: 629ff7ea3f0a60fb6fbcefb4d3803de4ae0be136
+  KIT: research/genesis_test/rc7_validator
+  ARCHIVE: SOVEREIGN-Validator-8.8.8rc7-Linux-TEST.pyz
+jobs:
+  kubo:
+    uses: ./.github/workflows/rc7-validator-input.yml
+  wheel:
+    if: github.repository == 'MontrealAI/CRYPTOGENESIS' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          ref: ${{ env.RECIPE }}
+          persist-credentials: false
+          path: recipe
+          sparse-checkout: research/genesis_test/rc7_pair
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          ref: ${{ env.SOFTWARE }}
+          persist-credentials: false
+          path: software
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12.16'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.24.0'
+          package-manager-cache: false
+      - name: Reconstruct locked wheel and browser assets
+        run: |
+          set -euo pipefail
+          umask 077
+          test "$(git -C recipe rev-parse HEAD)" = "$RECIPE"
+          test "$(git -C software rev-parse HEAD)" = "$SOFTWARE"
+          python -Im pip install --disable-pip-version-check --force-reinstall --no-deps --only-binary=:all: --require-hashes -r software/research/genesis_test/constitutional_testnet/requirements-build.txt
+          (cd software/wallet-adapters/browser && npm ci --ignore-scripts --no-fund --no-audit)
+          pair=recipe/research/genesis_test/rc7_pair
+          python -IB "$pair/build.py" "$GITHUB_WORKSPACE/software" "$RUNNER_TEMP/SOVEREIGN-TEST-RC7-Pair.zip"
+          (cd "$RUNNER_TEMP" && sha256sum -c "$GITHUB_WORKSPACE/$pair/PAIR.sha256")
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: pinned-pair
+          path: ${{ runner.temp }}/SOVEREIGN-TEST-RC7-Pair.zip
+          retention-days: 2
+          if-no-files-found: error
+  accept:
+    needs: [wheel, kubo]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 16
+    container: python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+    steps:
+      - run: apt-get update && apt-get install -y --no-install-recommends git openssl libsodium23 passwd util-linux
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          ref: ${{ env.RECIPE }}
+          persist-credentials: false
+          sparse-checkout: |
+            research/genesis_test/rc7_validator
+            research/genesis_test/constitutional_testnet
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          name: pinned-pair
+          path: inputs
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          name: kubo-0.43.2-linux-amd64
+          path: inputs
+      - name: Build twice and run installed services with a clean home
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          ulimit -c 0
+          mkdir delivery
+          python3 -ISB "$KIT/build.py" inputs/*.zip inputs/kubo.tar.gz "delivery/$ARCHIVE" | tee delivery/SHA256SUMS
+          python3 -ISB "$KIT/build.py" inputs/*.zip inputs/kubo.tar.gz again.pyz
+          cmp "delivery/$ARCHIVE" again.pyz
+          useradd -m operator
+          home=/home/operator
+          install -m 0444 "delivery/$ARCHIVE" "$home"
+          printf '%s\n' "$RECIPE" > delivery/RECIPE
+          runuser -u operator -- env -i HOME="$home" PATH=/usr/local/bin:/usr/bin:/bin LANG=C.UTF-8 \
+            python3 -ISB "$home/$ARCHIVE" "$home/installed" --qualify | tee delivery/acceptance.jsonl
+          mv "$home/$ARCHIVE" "$home/removed"
+          runuser -u operator -- env -i HOME="$home" PATH=/usr/local/bin:/usr/bin:/bin LANG=C.UTF-8 \
+            python3 -ISB "$home/installed/node.py" doctor
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: native-validator-unsigned-TEST
+          path: delivery
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
