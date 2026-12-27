@@ -1,0 +1,147 @@
+name: RC7 · Verify and publish Linux restart correction · Offline TEST
+on:
+  push:
+    branches: ['test/rc7-linux-publish-887bff07']
+    paths: ['.github/workflows/rc7-linux-publish.yml']
+permissions: {}
+concurrency: sovereign-offline-rc7-linux-fix1
+env:
+  SRC: '887bff076cbccfd9175e05f02f5c06fac01152fc'
+  TREE: '4fcbafc5745a7a0b5a0b5e88d6d35abb78853e39'
+  RECIPE: 'f02bd837d45c55870c8ac5b51c3c0c04dce5f70d'
+  CORE: '629ff7ea3f0a60fb6fbcefb4d3803de4ae0be136'
+  KIT: SOVEREIGN-OMEGA-NODE-WALLET-8.8.8rc7-Linux-fix1-UNSIGNED-TEST.zip
+  DIGEST: 0c22b91841a9b5d1b93a25bd8e946a23e5c5f1faf26bb7b8e255fce07d540516
+  GUIDE: bca0dc072c7ba831c17669124895a26354ea396f6830bb3d72beb07e2fafe24d
+  PRODUCER: '52134402549'
+  ARTIFACT: '17987627582'
+  ARCHIVE: 'fecec954ff21ea15feee00428877efb8614d2b78c12f7941a7d60edef8ca9267'
+jobs:
+  publish:
+    if: >-
+      github.repository == 'MontrealAI/CRYPTOGENESIS' &&
+      github.ref == 'refs/heads/test/rc7-linux-publish-887bff07' &&
+      github.event.repository.private == false &&
+      github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      actions: read
+      pull-requests: read
+    steps:
+      - name: Read the pinned artifact of the canonical Linux fix job
+        shell: python
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          from hashlib import sha256
+          from io import BytesIO
+          from pathlib import Path
+          from zipfile import ZipFile
+          import json,os,subprocess
+          env=os.environ
+          def gh(path):
+              return subprocess.check_output(['gh','api','repos/MontrealAI/CRYPTOGENESIS/'+path])
+          run=json.loads(gh('actions/runs/'+env['PRODUCER']))
+          assert run['head_sha']==env['SRC'] and run['head_branch']=='main' and run['event']=='push'
+          assert run['path']=='.github/workflows/rc7-linux-restart.yml' and run['conclusion']=='success'
+          route='actions/artifacts/'+env['ARTIFACT']
+          info=json.loads(gh(route))
+          assert info['name']=='RC7-Linux-fix1-unsigned-TEST' and info['workflow_run']['id']==int(env['PRODUCER'])
+          assert info['workflow_run']['head_sha']==env['SRC'] and info['digest']=='sha256:'+env['ARCHIVE']
+          raw=gh(route+'/zip')
+          assert sha256(raw).hexdigest()==env['ARCHIVE']
+          root=Path(env['RUNNER_TEMP'])/'kit'
+          root.mkdir(mode=0o700)
+          kit=env['KIT']
+          with ZipFile(BytesIO(raw)) as z:
+              assert sorted(z.namelist())==sorted([kit,kit+'.sha256','README.md','RECIPE'])
+              assert z.read('RECIPE')==(env['SRC']+'\n').encode()
+              for n in (kit,kit+'.sha256','README.md'):
+                  (root/n).write_bytes(z.read(n))
+          assert sha256((root/kit).read_bytes()).hexdigest()==env['DIGEST']
+          assert sha256((root/'README.md').read_bytes()).hexdigest()==env['GUIDE']
+          print('PASS independently pinned installer and instructions')
+      - name: Verify canonical CI, draft downloads and public HTTPS bytes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/kit"
+          tag=sovereign-omega-8.8.8rc7-offline-test-linux-fix1
+          title='SOVEREIGN Ω NODE ∞ + WALLET ∞ · 8.8.8rc7 · Linux fix1 · UNSIGNED OFFLINE TEST'
+          api="repos/$GITHUB_REPOSITORY"
+          assets=("$KIT" "$KIT.sha256" README.md)
+          printf '%s  %s\n' "$DIGEST" "$KIT" | cmp - "$KIT.sha256"
+          sha256sum -c "$KIT.sha256"
+          printf '%s  README.md\n' "$GUIDE" | sha256sum -c -
+          verify_main() {
+            gh api "$api/compare/$SRC...main" --jq .status | grep -Ex '(identical|ahead)' >/dev/null
+            gh api "$api/commits/$SRC" | jq -e --arg tree "$TREE" --arg sha "$SRC" '
+              .sha==$sha and .commit.verification.verified and .commit.tree.sha==$tree' >/dev/null
+            gh api "$api/pulls/390" | jq -e --arg sha "$SRC" '
+              .merged and .base.ref=="main" and .merge_commit_sha==$sha and .head.sha=="f02bd837d45c55870c8ac5b51c3c0c04dce5f70d"' >/dev/null
+            gh api "$api/actions/runs?event=push&branch=main&head_sha=$SRC&per_page=100" |
+              jq -e --arg sha "$SRC" --argjson expected '[52134402424,52134402454,52134402457,52134402466,52134402474,52134402483,52134402485,52134402489,52134402490,52134402509,52134402512,52134402516,52134402518,52134402522,52134402526,52134402528,52134402535,52134402548,52134402549,52134402662,52134402672,52134402687,52134402710,52134402714,52134402736,52134402781,52134402787]' '
+                .total_count==($expected|length) and
+                ([.workflow_runs[].id]|sort)==$expected and
+                all(.workflow_runs[]; .head_sha==$sha and .event=="push" and .head_branch=="main" and .status=="completed" and .conclusion=="success")' >/dev/null
+            gh api "$api/git/matching-refs/tags/$tag" | jq -e 'length==0' >/dev/null
+          }
+          verify_main
+          gh api --paginate "$api/releases?per_page=100" |
+            jq -se --arg tag "$tag" 'all(.[][]; .tag_name!=$tag)' >/dev/null
+          cat > "$RUNNER_TEMP/notes.md" <<NOTES
+          **Linux x86-64 · Unsigned offline TEST · Essai hors ligne non signé**
+
+          This ZIP corrects the failed Linux restart in the original RC7 installer. The four software components are unchanged. Compare the checksum before extraction, keep previous installations intact, and select a new private folder. Use the [installation and restart instructions](https://github.com/$GITHUB_REPOSITORY/blob/$SRC/research/genesis_test/rc7_restart/README.md). The public asset is the inner ZIP described there. Begin with the checksum step.
+
+          L’archive corrige le redémarrage du nœud Linux. Les quatre composants restent identiques. Conservez les installations existantes. Vérifiez l’empreinte et choisissez un nouveau dossier privé. L’archive publiée ici est le ZIP intérieur du guide. Commencez par la vérification de l’empreinte.
+
+          Disposable six-block replay only. No live profile, signing authority, SOV or new Genesis. Never retry an outstanding request. Exemple indépendant de six blocs. Aucun profil actif, pouvoir de signature, SOV ou nouvelle Genèse. Ne renvoyez aucune demande en attente.
+
+          [Software](https://github.com/$GITHUB_REPOSITORY/tree/$CORE) · [Protected installer](https://github.com/$GITHUB_REPOSITORY/tree/$SRC/research/genesis_test/rc7_restart) · [Linux regression](https://github.com/$GITHUB_REPOSITORY/actions/runs/$PRODUCER) · [Publication](https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)
+
+          **SHA-256**
+          ~~~
+          $(cat "$KIT.sha256")
+          $GUIDE  README.md
+          ~~~
+          NOTES
+          id=$(gh api -X POST "$api/releases" -f tag_name="$tag" -f target_commitish="$SRC" -f name="$title" -F draft=true -F prerelease=true -f make_latest=false -F body=@"$RUNNER_TEMP/notes.md" --jq .id)
+          [[ "$id" =~ ^[1-9][0-9]*$ ]]
+          echo "New offline TEST draft $id" >> "$GITHUB_STEP_SUMMARY"
+          draft() {
+            gh api "$api/releases/$id" | jq -e --arg tag "$tag" --arg sha "$SRC" --arg title "$title" '
+              .tag_name==$tag and .target_commitish==$sha and .name==$title and .author.login=="github-actions[bot]" and .prerelease and .draft' >/dev/null
+          }
+          draft
+          for n in "${assets[@]}"; do
+            gh api -X POST "https://uploads.github.com/$api/releases/$id/assets?name=$n" -H 'Content-Type: application/octet-stream' --input "$n" --jq .name
+          done
+          mkdir "$RUNNER_TEMP/reread" "$RUNNER_TEMP/public"
+          gh api "$api/releases/$id/assets" > "$RUNNER_TEMP/assets.json"
+          test "$(jq length "$RUNNER_TEMP/assets.json")" = 3
+          for n in "${assets[@]}"; do
+            asset=$(jq -r --arg n "$n" '.[]|select(.name==$n and .state=="uploaded")|.id' "$RUNNER_TEMP/assets.json")
+            [[ "$asset" =~ ^[1-9][0-9]*$ ]]
+            gh api -H 'Accept: application/octet-stream' "$api/releases/assets/$asset" > "$RUNNER_TEMP/reread/$n"
+            cmp "$n" "$RUNNER_TEMP/reread/$n"
+          done
+          echo 'PASS draft download comparison'
+          verify_main
+          draft
+          gh api -X PATCH "$api/releases/$id" -F draft=false -F prerelease=true -f make_latest=false --jq .html_url
+          gh api "$api/releases/$id" | jq -e --arg t "$tag" '.tag_name==$t and .prerelease and (.draft|not) and (.assets|length)==3' >/dev/null
+          test "$(gh api "$api/git/ref/tags/$tag" --jq .object.sha)" = "$SRC"
+          for n in "${assets[@]}"; do
+            curl --proto '=https' --proto-redir '=https' -fsSL --retry 5 --retry-all-errors --max-time 180 \
+              "https://github.com/$GITHUB_REPOSITORY/releases/download/$tag/$n" -o "$RUNNER_TEMP/public/$n"
+            cmp "$n" "$RUNNER_TEMP/public/$n"
+          done
+          cd "$RUNNER_TEMP/public"
+          sha256sum -c "$KIT.sha256"
+          sha256sum "${assets[@]}"
+          echo 'PASS public HTTPS byte comparison for all three assets'
