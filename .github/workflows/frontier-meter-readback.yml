@@ -1,0 +1,88 @@
+name: FRONTIER TEST · independent offline meter readback
+on:
+  push:
+    branches: ['qualification/frontier-meter-3b64957']
+    paths: ['.github/workflows/frontier-meter-readback.yml']
+permissions:
+  contents: read
+jobs:
+  check:
+    if: github.repository == 'MontrealAI/CRYPTOGENESIS' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          ref: 3b649572381c32f3e7c6ce4923e1c9f5d94ebd6d
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/frontier-meter
+            qualification/frontier_uncertain/envelope
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Run the Node CLI and verify intervals against all 54720 raw minutes
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 3b649572381c32f3e7c6ce4923e1c9f5d94ebd6d
+          node -v
+          sha256sum scripts/frontier-meter/*.cjs
+          /usr/bin/time -f 'suite elapsed=%es user=%Us system=%Ss rss=%MKiB' node scripts/frontier-meter/test.cjs
+          python3 -ISB - <<'PY'
+          import csv, decimal, json, pathlib, resource, subprocess, tempfile, time
+          d = pathlib.Path("qualification/frontier_uncertain/envelope")
+          raw = []
+          for name in sorted(d.glob("week-*.csv")):
+              with name.open() as f:
+                  raw.extend(decimal.Decimal(row["watts"]) for row in csv.DictReader(f))
+          assert len(raw) == 54720
+          def invoke(path, cap, ok=True):
+              before = time.perf_counter()
+              result = subprocess.run(["node", "scripts/frontier-meter/audit.cjs", path, str(cap)],
+                                      capture_output=True, text=True, timeout=20)
+              elapsed = time.perf_counter() - before
+              if not ok:
+                  assert result.returncode != 0 and not result.stdout and "Aucun résultat" in result.stderr
+                  return
+              assert result.returncode == 0, result.stderr
+              obj = json.loads(result.stdout)
+              assert obj["query_watts"] == cap and obj["blocks"] == 5472
+              high = [x - cap for x in raw if x > cap]
+              n, excess = len(high), sum(high)
+              m, e = obj["minutes_over"], obj["excess_wmin"]
+              assert m["min"] <= n <= m["max"]
+              assert decimal.Decimal(e["min"]) <= excess <= decimal.Decimal(e["max"])
+              if cap in obj["stored_watts"]:
+                  assert m["min"] == m["max"] and e["min"] == e["max"]
+              print(json.dumps(dict(limit=cap, stored=obj["stored_watts"], minutes=m, actual=n,
+                                    excess=e, actual_wmin=str(excess), cli_ms=round(elapsed*1000, 2))))
+              return m["max"]-m["min"]
+          with tempfile.TemporaryDirectory() as folder:
+              summary = d/"envelope.csv"
+              lines = summary.read_text().splitlines()
+              reduced = []
+              for i, cols in enumerate(((0,1,2,3,4,5), (0,1,2,3,6,7))):
+                  path = pathlib.Path(folder)/f"one-{i}.csv"
+                  path.write_text("".join(",".join(row.split(",")[j] for j in cols)+"\n" for row in lines))
+                  reduced.append(path)
+              for cap in (2200, 2250, 2300, 2350, 2400, 2450, 2500):
+                  both = invoke(summary,cap)
+                  single = [invoke(path,cap) for path in reduced]
+                  assert both <= min(single)
+                  if cap == 2350:
+                      assert both == 110
+                      print("2350 W width vs strongest single limit",both,min(single))
+              for cap in (0, "2.5", "01", 1000001):
+                  invoke(summary,cap,False)
+              invoke(d,2350,False)
+              invoke(d/"missing.csv",2350,False)
+              bad = pathlib.Path(folder)/"bad.csv"
+              bad.write_bytes(summary.read_bytes()+b"\xff")
+              invoke(bad,2350,False)
+              bad.write_bytes(b"0"*2500001)
+              invoke(bad,2350,False)
+          print("PASS 21 real CLI comparisons, 8 CLI refusals. Historical data only.")
+          print(resource.getrusage(resource.RUSAGE_CHILDREN))
+          PY
