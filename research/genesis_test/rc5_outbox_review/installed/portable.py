@@ -1,0 +1,194 @@
+"""Valueless TEST only. Carry unresolved reservations with a vault, never signed wire data."""
+import os
+import re
+import stat
+
+from cryptogenesis import backup as native_backup, wallet
+from cryptogenesis.codec import canonical, loads, MAX_STRING
+from cryptogenesis.ledger import _identifier, _object, block_id
+from cryptogenesis.wallet_app import _password
+from cryptogenesis.wallet_storage import sync_directory
+from .desktop import DesktopReview
+from .guard import Record, _network_directory, fingerprint, inventory, read, require
+
+SCHEMA = "sovereign.rc5.test.wallet-with-reservations.v1"
+STATE = "restored-reservations.json"
+
+
+def encode(rows):
+    return [{"id": i, "slots": [list(slot) for slot in sorted(rows[i].slots)]} for i in sorted(rows)]
+
+
+def decode(rows):
+    require(type(rows) is list and len(rows) <= 128)
+    records, used = {}, set()
+    for row in rows:
+        _object(row, {"id", "slots"}, "restored payment")
+        identity, slots = row["id"], row["slots"]
+        require(type(identity) is str and re.fullmatch("[0-9a-f]{64}", identity) and identity not in records)
+        require(type(slots) is list and 1 <= len(slots) <= 2)
+        held = set()
+        for slot in slots:
+            require(type(slot) is list and len(slot) == 2)
+            actor, nonce = slot
+            _identifier(actor, "account")
+            require(type(nonce) is int and nonce >= 0 and (actor, nonce) not in used)
+            used.add((actor, nonce))
+            held.add((actor, nonce))
+        records[identity] = Record(identity, frozenset(held), "imported")
+    require(encode(records) == rows)
+    return records
+
+
+def union(left, right):
+    result = dict(left)
+    occupied = {slot for record in left.values() for slot in record.slots}
+    for identity, record in right.items():
+        if identity in result:
+            require(result[identity].slots == record.slots)
+            continue
+        require(occupied.isdisjoint(record.slots))
+        occupied.update(record.slots)
+        result[identity] = record
+    require(len(result) <= 128)
+    return result
+
+
+class PortableWallet(DesktopReview):
+    """Serialize the reservation snapshot and import with native outbox operations."""
+
+    def _state(self, head, rows):
+        selected = self.network.describe()
+        require(selected["scope"] == "research" and selected["chain_id"] == head.chain_id)
+        return dict(schema=SCHEMA, chain=head.chain_id, pin=selected["pin"],
+                    height=head.height, tip=head.tip, payments=encode(rows))
+
+    def _validate(self, chain, state):
+        _object(state, {"schema", "chain", "pin", "height", "tip", "payments"}, "recovery snapshot")
+        selected = self.network.describe()
+        require(state["schema"] == SCHEMA and state["chain"] == chain == selected["chain_id"]
+                and selected["scope"] == "research" and state["pin"] == selected["pin"])
+        height = state["height"]
+        # Accept a newer head only if its local verified history actually
+        # proves the previously saved block. No gateway is queried here.
+        with self.history._load(fresh=False) as follower:
+            head = follower.ledger
+            require(type(height) is int and 1 <= height <= head.height and chain == head.chain_id)
+            if head.height == height:
+                expected = head.tip
+            elif follower.base_height == height:
+                expected = follower.base_tip
+            else:
+                with follower.certified_blocks(newest=True, include_archive=True) as blocks:
+                    expected = next((block_id(b["body"]) for b in blocks
+                                     if b["body"]["height"] == height), None)
+            require(expected is not None and state["tip"] == expected)
+        return decode(state["payments"])
+
+    def _imported(self, chain):
+        folder = _network_directory(self.local, chain)
+        if folder is None:
+            return {}
+        path = folder / STATE
+        try:
+            info = path.lstat()
+        except FileNotFoundError:
+            return {}
+        require(stat.S_ISREG(info.st_mode) and info.st_uid == os.geteuid()
+                and info.st_mode & 0o077 == 0 and info.st_nlink == 1)
+        stamp = fingerprint(info)
+        result = self._validate(chain, read(path, stamp))
+        require(fingerprint(path.lstat()) == stamp)
+        return result
+
+    def records(self, chain):
+        return union(super().records(chain), self._imported(chain))
+
+    def _persist(self, head, rows):
+        directory = _network_directory(self.local, head.chain_id, create=True)
+        sync_directory(self.local.root)
+        state = self._state(head, rows)
+        wallet.write_json(directory / STATE, state, replace=True)
+        require(self._imported(head.chain_id) == rows)
+
+    def backup(self, data):
+        with self._lock():
+            if type(data) is dict and set(data) == {"name"}:
+                # Stale clients cannot silently leave an active outbox behind.
+                selected = self.network.describe()["chain_id"]
+                require(selected and not self.records(selected))
+                return super().backup(data)
+            _object(data, {"name", "password", "chain_id"}, "portable TEST backup")
+            head = self.history.ledger()
+            require(data["chain_id"] == head.chain_id)
+            password = _password(data["password"])
+            encrypted = self.vault.extract(data["name"])
+            self.vault.check_backup(encrypted, password)
+            state = self._state(head, self.records(head.chain_id))
+            packet = dict(schema=SCHEMA, state=state, vault=encrypted)
+            result = {"schema": SCHEMA, "sealed": native_backup._seal(canonical(packet), password)}
+            require(len(canonical(result)) <= MAX_STRING)
+            return result
+
+    def _unpack(self, data):
+        raw = loads(data["backup"])
+        if type(raw) is not dict or raw.get("schema") != SCHEMA:
+            return None
+        _object(raw, {"schema", "sealed"}, "portable TEST backup")
+        packet = native_backup._open(raw["sealed"], _password(data["password"]))
+        _object(packet, {"schema", "state", "vault"}, "portable TEST content")
+        require(packet["schema"] == SCHEMA)
+        return packet
+
+    def check_backup(self, data):
+        _object(data, {"account", "chain_id", "backup", "password"}, "backup check")
+        with self._lock():
+            packet = self._unpack(data)
+            if packet is None:
+                return super().check_backup(data)
+            head = self.history.ledger()
+            incoming = self._validate(head.chain_id, packet["state"])
+            union(self.records(head.chain_id), incoming)
+            reply = super().check_backup({**data, "backup": canonical(packet["vault"]).decode("ascii")})
+            return {**reply, "saved_payments": len(incoming)}
+
+    def restore(self, data):
+        _object(data, {"name", "backup", "password"}, "wallet restoration")
+        with self._lock():
+            packet = self._unpack(data)
+            if packet is None:
+                return super().restore(data)
+            name, password = _identifier(data["name"], "vault"), _password(data["password"])
+            head = self.history.ledger()
+            rows = self._validate(head.chain_id, packet["state"])
+            self.vault.check_backup(packet["vault"], password)
+            existing = self.vault._path(name)
+            present = existing.exists() or existing.is_symlink()
+            if present:
+                require(self.vault.extract(name) == packet["vault"])
+            local = inventory(self.local, head.chain_id)
+            merged = union(union(local, self._imported(head.chain_id)), rows)
+            stored = {i: record for i, record in merged.items() if i not in local}
+            # Always persist and reread all reservations before exposing the
+            # encrypted vault. A crash in between leaves a conservative hold.
+            self._persist(head, stored)
+            if not present:
+                self.vault.restore(name, packet["vault"], password)
+            return {"name": name, "saved_payments": len(rows)}
+
+    def forget(self, data):
+        # Keep the selector and confirmation under the same lock as inventory.
+        _object(data, {"id", "chain_id"}, "local outbox removal")
+        with self._lock():
+            head = self.history.ledger()
+            require(data["chain_id"] == head.chain_id and type(data["id"]) is str)
+            row = self.records(head.chain_id).get(data["id"])
+            require(row is not None and row.location in ("pending", "imported"))
+            require(self._receipt(head.chain_id, row.identity) is not None)
+            if row.location == "imported":
+                stored = self._imported(head.chain_id)
+                del stored[row.identity]
+                self._persist(head, stored)
+            else:
+                self.local.discard(head.chain_id, row.identity)
+            return {"id": row.identity}
