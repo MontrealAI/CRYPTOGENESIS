@@ -33,7 +33,7 @@ jobs:
           test -c /dev/kvm
           test "$(cat input/RECIPE)" = f7e6fb61636d066853a63b5ef92a6be8f757563b
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends qemu-system-x86 cpio
+          sudo apt-get install -y --no-install-recommends qemu-system-x86 cpio acl
           mkdir image src
           cp research/genesis_test/rc7_guest_handoff/{init,guest.py,image.sh} src/
           cp research/genesis_test/rc7_recovery/cold_restart.py src/
@@ -48,9 +48,8 @@ jobs:
           set -euo pipefail
           ulimit -c 0
           script=research/genesis_test/rc7_guest_handoff/control.py
-          if [[ -r /dev/kvm && -w /dev/kvm ]]; then
-            python3 -ISB "$script"
-          else
-            test "$(stat -c %G /dev/kvm)" = kvm
-            sudo -u "$(id -un)" -g kvm python3 -ISB "$script"
-          fi
+          # Use the same runner-local KVM setup as native-mobile-watch-qualification.
+          getfacl -p /dev/kvm > "$RUNNER_TEMP/kvm-before.acl"
+          trap 'sudo setfacl --restore="$RUNNER_TEMP/kvm-before.acl"' EXIT
+          sudo setfacl -m "u:$(id -un):rw" /dev/kvm
+          python3 -ISB "$script"
