@@ -1,0 +1,56 @@
+name: CHRONOS ∞ · A Thousand Possible Futures · vertical film
+on:
+  push:
+    branches: ['film/chronos-possibility-v888']
+    paths:
+      - 'films/chronos/**'
+      - '.github/workflows/chronos-vertical-film.yml'
+permissions:
+  contents: read
+jobs:
+  screen:
+    if: github.repository == 'MontrealAI/CRYPTOGENESIS' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 19
+    steps:
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          persist-credentials: false
+          sparse-checkout: films/chronos
+      - name: Install the media tools
+        run: |
+          sudo apt-get -qq update
+          sudo apt-get -y -qq --no-install-recommends install ffmpeg fontconfig libpangocairo-1.0-0 fonts-dejavu-core
+      - name: Render and decode all 816 frames of the portrait trailer
+        working-directory: films/chronos
+        run: bash render.sh
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: CHRONOS-Vertical-${{ github.sha }}
+          path: films/chronos/output/
+          if-no-files-found: error
+          retention-days: 3
+          compression-level: 0
+  picture:
+    if: github.repository == 'MontrealAI/CRYPTOGENESIS' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 24
+    steps:
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          persist-credentials: false
+          sparse-checkout: films/chronos
+      - name: Install the media tools
+        run: |
+          sudo apt-get -qq update
+          sudo apt-get -y -qq --no-install-recommends install ffmpeg fontconfig libpangocairo-1.0-0 fonts-dejavu-core
+      - name: Render the remaining UHD picture reels
+        working-directory: films/chronos
+        run: bash reels.sh
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: CHRONOS-Picture-${{ github.sha }}
+          path: films/chronos/output/
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
