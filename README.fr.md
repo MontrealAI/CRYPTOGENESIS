@@ -16,6 +16,8 @@
 
 **La qualification est non négociable.** Démontrer l’intégrité constitutionnelle, la résilience cryptographique, la continuité opérationnelle et la qualification complète de SOVEREIGN Ω NODE ∞ et de SOVEREIGN Ω WALLET ∞ avant toute mise en production autorisée.
 
+[Portefeuille Web LIGHT · récupération chiffrée TEST](research/genesis_test/rc7_browser/README.md) est une version inactive pour les essais avec des portefeuilles jetables. Gardez la demande initiale de 25 TEST en attente. Ne la renvoyez pas.
+
 L’objectif à long terme est une économie souveraine qui accroît la capacité de créer une valeur utile et vérifiable : invention scientifique, infrastructures productives, efficacité énergétique et utilisation des ressources, réinvestissement responsable. La qualification doit mesurer les résultats, les coûts, la reproductibilité, la propriété et l’autorité légitime; les gains simulés ne constituent pas une richesse réalisée. Préserver l’historique certifié et le règlement vérifiable indépendamment lors des évolutions technologiques.
 
 *Au-delà de la résistance quantique. Vers une résilience cryptographique superintelligente.*

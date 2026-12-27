@@ -16,6 +16,8 @@
 
 **Qualification is non-negotiable.** Demonstrate constitutional integrity, cryptographic resilience, operational continuity, and full qualification of SOVEREIGN Ω NODE ∞ and SOVEREIGN Ω WALLET ∞ before any authorized production release.
 
+[LIGHT browser wallet · encrypted TEST recovery](research/genesis_test/rc7_browser/README.md) is an inactive qualification build for disposable wallets. Keep the original 25 TEST request on hold. Do not resubmit.
+
 The long-term objective is a sovereign economy that expands the capacity to create useful, verifiable value: scientific invention, productive infrastructure, energy and resource efficiency, and accountable reinvestment. Qualification must measure outcomes, costs, reproducibility, ownership and lawful authority; simulated gains are not realized wealth. Preserve certified history and independently verifiable settlement through technological succession. 
 
 *Beyond Quantum Resistance. Toward Superintelligent Cryptographic Resilience.*

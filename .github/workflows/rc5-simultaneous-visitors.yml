@@ -5,6 +5,7 @@ on:
     paths:
       - .github/workflows/rc5-simultaneous-visitors.yml
       - research/genesis_test/rc5_simultaneous_visitors/**
+      - research/genesis_test/rc7_browser/**
       - research/genesis_test/light_*/**
       - research/genesis_test/browser_visitor_service/**
       - research/genesis_test/browser_visitor_field/**
@@ -17,7 +18,7 @@ jobs:
     env:
       EXACT_SOURCE: ${{ github.event.pull_request.head.sha }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
         with:
@@ -26,6 +27,7 @@ jobs:
           path: trial
           sparse-checkout: |
             research/genesis_test/rc5_simultaneous_visitors
+            research/genesis_test/rc7_browser
       - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
         with:
           ref: ${{ env.EXACT_SOURCE }}
@@ -121,3 +123,18 @@ jobs:
           "$CHROMIUM" --version
           timeout 12m python -IBu race.py "$GITHUB_WORKSPACE/review/research/genesis_test" "$work/build" "$work/site/community"
           echo 'RC5 disposable EN/FR controls and independent reads. No public receipt or deployment. / Essai isolé uniquement.' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Recover the same LIGHT wallet on another origin and decode its backup in two more engines
+        run: |
+          set -euo pipefail
+          umask 077
+          ulimit -c 0
+          cd trial/research/genesis_test/rc5_simultaneous_visitors
+          node --test ../rc7_browser/test_vault.mjs
+          python -m playwright install --with-deps firefox webkit
+          work="$RUNNER_TEMP/light"
+          export CRYPTOGENESIS_BUNDLED_LIBCRYPTO="$work/SOVEREIGN-Validator-TEST/candidate/lib/libcrypto.so.3"
+          mapfile -t shells < <(find "$HOME/.cache/ms-playwright" -type f \( -name chrome-headless-shell -o -name headless_shell \) -executable)
+          test "${#shells[@]}" -eq 1
+          export CHROMIUM="${shells[0]}"
+          timeout 12m python -IBu race.py "$GITHUB_WORKSPACE/review/research/genesis_test" "$work/build" "$work/site/community" --backup
