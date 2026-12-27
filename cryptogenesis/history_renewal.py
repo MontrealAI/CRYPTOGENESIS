@@ -156,17 +156,17 @@ def _verify_evidence(record, evidence, at_unix, backend):
         raise history.HistoryError("retained anchor differs from its verified evidence")
 
 
-def audit(state_directory, archive_path, initial_digest, *, required_anchors=(), independent_keys=()):
+def audit(state_directory, archive_path, initial_digest, *, required_anchors=(), independent_keys=(), snapshot=None):
     """Replay retained handovers and any independently authenticated ancestry requirements."""
     directory = Path(state_directory)
     backend = crypto.OpenSSLCrypto()
     current = _read_state(directory / STATE_NAME, backend)
     return _audit(directory, archive_path, initial_digest, current, backend,
-                  required_anchors=required_anchors, independent_keys=independent_keys)
+                  required_anchors=required_anchors, independent_keys=independent_keys, snapshot=snapshot)
 
 
 def _audit(directory, archive_path, initial_digest, current, backend, *, required_anchors=(),
-           independent_keys=(), pending=None):
+           independent_keys=(), pending=None, snapshot=None):
     history._commitment(initial_digest, "independently trusted initial policy digest")
     if pending is not None and codec.digest("history-verification-evidence", pending) != current["evidence_digest"]:
         raise history.HistoryError("proposed evidence does not match the proposed trust state")
@@ -217,6 +217,7 @@ def _audit(directory, archive_path, initial_digest, current, backend, *, require
     ledger = archive.verify_archive(
         archive_path, expected_chain_id=previous["chain_id"], expected_tip=previous["block_id"],
         crypto=backend, observe_state=history._observes_history(all_keys | independent_keys, *anchors),
+        **({"snapshot": snapshot} if snapshot is not None else {}),
     )
     if ledger.height != previous["height"]:
         raise history.HistoryError("audited archive does not end at the protected trust height")
@@ -532,6 +533,7 @@ def _commands():
     check.add_argument("archive", type=Path)
     check.add_argument("--state", type=Path, required=True)
     check.add_argument("--initial-policy-digest", required=True)
+    check.add_argument("--snapshot", nargs=3, metavar=("SHA256", "BYTES", "HEIGHT"))
     fixture = commands.add_parser("demo")
     fixture.add_argument("archive", type=Path)
     fixture.add_argument("--output", type=Path, required=True)
@@ -587,7 +589,8 @@ def main(argv=None):
                 "fresh": record["last_verified_at"] <= now < record["valid_until"],
             }
         elif args.command == "audit":
-            result = audit(args.state, args.archive, args.initial_policy_digest)
+            result = audit(args.state, args.archive, args.initial_policy_digest,
+                           snapshot=archive.ArchivePin.parse(args.snapshot) if args.snapshot else None)
         else:
             result = demo(args.archive, args.output, at_unix=now)
         print(codec.canonical(result).decode("ascii"))

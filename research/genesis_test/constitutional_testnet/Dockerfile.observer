@@ -1,0 +1,28 @@
+# Linux amd64 offline observer only. Use a new context containing the three pinned files.
+FROM python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604 AS install
+WORKDIR /opt/observer
+COPY --chmod=0444 cryptogenesis_omega_constitutional_test-8.8.8rc5-py3-none-any.whl libcrypto.so.3 libsodium.so.23 ./
+ENV CRYPTOGENESIS_BUNDLED_LIBCRYPTO=/opt/observer/libcrypto.so.3 \
+    CRYPTOGENESIS_LIBSODIUM=/opt/observer/libsodium.so.23 \
+    PYTHONDONTWRITEBYTECODE=1 PIP_NO_INDEX=1
+RUN printf '%s\n' \
+    'dc740950a2ef6c606044b13aeca1a5591d414716cc8de8f9b132ce61b30eb825  cryptogenesis_omega_constitutional_test-8.8.8rc5-py3-none-any.whl' \
+    '95b6c56e628dbd98abd9b4a3c1b1e9784352d9209a05d29eb31e11aeb20178ab  libcrypto.so.3' \
+    '85e2e494494f4f50c4b6d2b4ae90e885da1bfdefd52c4cc5767fd10abff62505  libsodium.so.23' \
+    | sha256sum -c - \
+    && umask 022 \
+    && python -IB -m pip install --root=/stage --no-index --no-deps --no-compile --no-cache-dir ./*.whl \
+    && mkdir -p /stage/opt/observer \
+    && install -m 0444 ./*.whl libcrypto.so.3 libsodium.so.23 /stage/opt/observer/ \
+    && find /stage -depth -exec touch -h -d '@1704067200' {} +
+
+# Only the timestamp-normalized offline installation enters the final image.
+FROM python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
+COPY --from=install /stage/ /
+WORKDIR /opt/observer
+ENV CRYPTOGENESIS_BUNDLED_LIBCRYPTO=/opt/observer/libcrypto.so.3 \
+    CRYPTOGENESIS_LIBSODIUM=/opt/observer/libsodium.so.23 \
+    PYTHONDONTWRITEBYTECODE=1 PIP_NO_INDEX=1
+USER 10001:10001
+ENTRYPOINT ["python", "-IB", "-m", "cryptogenesis", "recover-test"]
+CMD ["--help"]

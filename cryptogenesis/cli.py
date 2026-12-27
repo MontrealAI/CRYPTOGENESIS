@@ -52,6 +52,18 @@ def parser():
     verify.add_argument("archive", type=Path)
     verify.add_argument("--expected-chain-id")
     verify.add_argument("--expected-tip")
+    verify.add_argument("--snapshot", nargs=3, metavar=("SHA256", "BYTES", "HEIGHT"),
+                        help="independently approved exact snapshot and resource limits")
+    recover = commands.add_parser("recover-test", help="verify and restore historical TEST evidence")
+    recover.add_argument("profile", choices=("transfers", "seals"))
+    recover.add_argument("source", type=Path)
+    recover.add_argument("--manifest", type=Path, required=True)
+    recover.add_argument("--sha256", required=True, help="externally trusted manifest digest")
+    recover.add_argument("--expect-unsettled", metavar="ENVELOPE_SHA256",
+                         help="v1 only, require the pinned deferred envelope to be absent from this prefix")
+    mode = recover.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--restore", type=Path, help="new private destination")
+    mode.add_argument("--cold", action="store_true", help="replay the verified directory")
     verify.add_argument("--checkpoint", type=Path, help="independently trusted recent checkpoint, not untrusted archive metadata")
     research = commands.add_parser("research", help="create and evaluate bounded advisory research proposals")
     research_commands = research.add_subparsers(dest="research_command", required=True)
@@ -170,12 +182,17 @@ def main(argv=None):
             result = run_modelcheck()
         elif args.command == "research":
             result = research_command(args)
+        elif args.command == "recover-test":
+            from .test_recovery import recover
+            result, _ = recover(args.profile, args.source, args.manifest, args.sha256,
+                                restore=args.restore, cold=args.cold, expect_unsettled=args.expect_unsettled)
         elif args.command == "verify":
-            from .archive import verify_archive
+            from .archive import ArchivePin, verify_archive
             from .wallet import read_json
             checkpoint = read_json(args.checkpoint) if args.checkpoint else None
             ledger = verify_archive(args.archive, expected_chain_id=args.expected_chain_id,
-                expected_tip=args.expected_tip, checkpoint=checkpoint)
+                expected_tip=args.expected_tip, checkpoint=checkpoint,
+                snapshot=ArchivePin.parse(args.snapshot) if args.snapshot else None)
             result = {"verified": True, "chain_id": ledger.chain_id, "height": ledger.height, "tip": ledger.tip,
                       **anchor_status(ledger, expected_chain_id=args.expected_chain_id,
                                       expected_tip=args.expected_tip, checkpoint=checkpoint)}

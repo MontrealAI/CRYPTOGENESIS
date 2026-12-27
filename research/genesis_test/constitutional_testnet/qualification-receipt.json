@@ -1,0 +1,28 @@
+{
+  "allocation_atoms": {
+    "ecosystem": "150000000000000000",
+    "founder": "52200000000000000",
+    "frontier-reserve": "500000000000000000",
+    "network-security": "200000000000000000",
+    "treasury": "97800000000000000"
+  },
+  "asset": "TEST",
+  "certified_fixture_height": 1,
+  "cross_chain_transaction": "REFUSED",
+  "decimals": 9,
+  "duplicate_transaction": "REFUSED",
+  "financial_activation": false,
+  "full_constitutional_test_profile": "HOLD: stock founder authority requires financial SOV denomination",
+  "keyless_replay": "PASS",
+  "native_finality": "3-of-4",
+  "native_supply_conservation": "PASS",
+  "private_keys_exported": false,
+  "public_launch": false,
+  "schema": "sovereign.constitutional-testnet.qualification.v1",
+  "scope": "disposable in-memory TEST monetary fixture only; not deployment authority",
+  "source_revision": "f7cd5edd2b927041df41a9d539f809f12424e3ea",
+  "stock_archive_sha256": "ae27198282303346de8bc21d186046f700063f1ed7df349403425d482e65855d",
+  "supply_atoms": "1000000000000000000",
+  "test_founder_with_disposable_pin": "REFUSED",
+  "test_founder_without_financial_authority": "REFUSED"
+}

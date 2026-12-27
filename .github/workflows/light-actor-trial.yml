@@ -1,0 +1,192 @@
+name: LIGHT TEST · native settlement across sixteen processes
+on:
+  push:
+    branches: ['review/light-process-quorums-5a65568']
+    paths:
+      - .github/workflows/light-actor-trial.yml
+      - research/genesis_test/light_actor_trial/**
+  pull_request:
+    branches: [main]
+    paths:
+      - .github/workflows/light-actor-trial.yml
+      - research/genesis_test/light_actor_trial/**
+      - research/genesis_test/browser_visitor_service/**
+      - research/genesis_test/browser_visitor_field/**
+      - research/genesis_test/light_handoff/**
+permissions:
+  contents: read
+  attestations: read
+  actions: read
+jobs:
+  actors:
+    outputs:
+      digest: ${{ steps.export.outputs.digest }}
+      artifact: ${{ steps.upload.outputs.artifact-id }}
+    if: github.repository == 'MontrealAI/CRYPTOGENESIS' && github.event.repository.private == false && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+          path: review
+          sparse-checkout: |
+            research/genesis_test/browser_visitor_service
+            research/genesis_test/light_actor_trial
+            research/genesis_test/light_handoff
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12.16'
+      - name: Authenticate public TEST source and both release archives
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          test "$(git -C review rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
+          mkdir -m 700 "$RUNNER_TEMP/light"
+          cd "$RUNNER_TEMP/light"
+          repo=MontrealAI/CRYPTOGENESIS
+          outer=community-00001-TEST.tar
+          inner=sovereign-validator-TEST.tar.gz
+          gh release download community-00001-test-b1fe8530f7ee -R "$repo" -p "$outer" -p "$inner"
+          sha256sum -c <<'PINS'
+          69f116de1b1074b375feb47b5bb2b069e3a868fdca39e30756b659be6fcaf2ef  community-00001-TEST.tar
+          a46cd79931027cbcff6e66806cf6071e1d745dd64dcdc06fb74480bd5df6ec33  sovereign-validator-TEST.tar.gz
+          PINS
+          for archive in "$outer" "$inner"; do
+            gh attestation verify "$archive" -R "$repo" --deny-self-hosted-runners \
+              --signer-workflow "$repo/.github/workflows/v333-public-input-qualification.yml" \
+              --source-ref refs/heads/test/v333-operational-publisher \
+              --source-digest b1fe8530f7eef851bd5a357429ed060aa12da6da
+          done
+          unset GH_TOKEN
+          tar -xOf "$outer" "$inner" | cmp - "$inner"
+          tar xf "$outer" --no-same-owner site/community
+          tar xzf "$inner" --no-same-owner SOVEREIGN-Validator-TEST/candidate/lib
+          echo 'cbe7f9f46f4f5d1060e971c5b3e07770a73a2bc58754cd63344af3032d59e7f3  site/community/verify.js' | sha256sum -c -
+      - name: Rotate quorums, stop the next proposer and witness, then end all signers
+        id: export
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          umask 077
+          ulimit -c 0
+          work="$RUNNER_TEMP/light"
+          export FIXTURE_RUNTIME="$work/site/community/runtime"
+          export CRYPTOGENESIS_BUNDLED_LIBCRYPTO="$work/SOVEREIGN-Validator-TEST/candidate/lib/libcrypto.so.3"
+          test -s "$CRYPTOGENESIS_BUNDLED_LIBCRYPTO"
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libsodium23
+          python -ISB "$GITHUB_WORKSPACE/review/research/genesis_test/light_handoff/rendezvous.py" await-ready light-actor-observer-ready "$RUNNER_TEMP/light/observer-ready.json"
+          unset GH_TOKEN
+          cd review/research/genesis_test/light_actor_trial
+          timeout 10m python -ISBu actors.py
+      - name: Export the disposable public records only
+        id: upload
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: light-public-actors-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/light/actor-public.json
+          retention-days: 7
+          if-no-files-found: error
+  observer:
+    outputs:
+      digest: ${{ steps.fetch.outputs.digest }}
+      artifact: ${{ steps.fetch.outputs.id }}
+    if: github.repository == 'MontrealAI/CRYPTOGENESIS' && github.event.repository.private == false && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+          path: review
+          sparse-checkout: |
+            research/genesis_test/browser_visitor_service
+            research/genesis_test/light_actor_trial
+            research/genesis_test/light_handoff
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12.16'
+      - name: Authenticate public TEST source and both release archives
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          test "$(git -C review rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
+          mkdir -m 700 "$RUNNER_TEMP/light"
+          cd "$RUNNER_TEMP/light"
+          repo=MontrealAI/CRYPTOGENESIS
+          outer=community-00001-TEST.tar
+          inner=sovereign-validator-TEST.tar.gz
+          gh release download community-00001-test-b1fe8530f7ee -R "$repo" -p "$outer" -p "$inner"
+          sha256sum -c <<'PINS'
+          69f116de1b1074b375feb47b5bb2b069e3a868fdca39e30756b659be6fcaf2ef  community-00001-TEST.tar
+          a46cd79931027cbcff6e66806cf6071e1d745dd64dcdc06fb74480bd5df6ec33  sovereign-validator-TEST.tar.gz
+          PINS
+          for archive in "$outer" "$inner"; do
+            gh attestation verify "$archive" -R "$repo" --deny-self-hosted-runners \
+              --signer-workflow "$repo/.github/workflows/v333-public-input-qualification.yml" \
+              --source-ref refs/heads/test/v333-operational-publisher \
+              --source-digest b1fe8530f7eef851bd5a357429ed060aa12da6da
+          done
+          unset GH_TOKEN
+          tar -xOf "$outer" "$inner" | cmp - "$inner"
+          tar xf "$outer" --no-same-owner site/community
+          tar xzf "$inner" --no-same-owner SOVEREIGN-Validator-TEST/candidate/lib
+          echo 'cbe7f9f46f4f5d1060e971c5b3e07770a73a2bc58754cd63344af3032d59e7f3  site/community/verify.js' | sha256sum -c -
+      - name: Install the pinned native dependencies before signaling readiness
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libsodium23
+      - name: Create readiness record on the prepared observer
+        run: python -ISB "$GITHUB_WORKSPACE/review/research/genesis_test/light_handoff/rendezvous.py" ready light-actor-observer-ready "$RUNNER_TEMP/light/observer-ready.json"
+      - name: Signal readiness within the same workflow attempt
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: light-actor-observer-ready-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/light/observer-ready.json
+          if-no-files-found: error
+          retention-days: 1
+      - name: Retrieve the public proofs from this attempt
+        id: fetch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -ISB "$GITHUB_WORKSPACE/review/research/genesis_test/light_handoff/rendezvous.py" observe light-public-actors "$RUNNER_TEMP/light/proofs.zip" --member actor-public.json --limit 32 --zip
+      - name: Authenticate both H16 checkpoints and replay all 16 settlements
+        env:
+          EXPECTED: ${{ steps.fetch.outputs.digest }}
+        run: |
+          set -euo pipefail
+          umask 077
+          ulimit -c 0
+          work="$RUNNER_TEMP/light"
+          export FIXTURE_RUNTIME="$work/site/community/runtime"
+          export CRYPTOGENESIS_BUNDLED_LIBCRYPTO="$work/SOVEREIGN-Validator-TEST/candidate/lib/libcrypto.so.3"
+          test -s "$CRYPTOGENESIS_BUNDLED_LIBCRYPTO"
+          cd review/research/genesis_test/light_actor_trial
+          timeout 4m python -ISBu actors.py replay
+  bind-handoff:
+    needs: [actors, observer]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Compare independently observed proof with the producer outputs
+        env:
+          PRODUCED: ${{ needs.actors.outputs.digest }}
+          OBSERVED: ${{ needs.observer.outputs.digest }}
+          PRODUCER_ARTIFACT: ${{ needs.actors.outputs.artifact }}
+          OBSERVER_ARTIFACT: ${{ needs.observer.outputs.artifact }}
+        run: |
+          set -euo pipefail
+          [[ "$PRODUCED" =~ ^[0-9a-f]{64}$ && "$PRODUCED" == "$OBSERVED" ]]
+          [[ "$PRODUCER_ARTIFACT" =~ ^[1-9][0-9]*$ && "$PRODUCER_ARTIFACT" == "$OBSERVER_ARTIFACT" ]]

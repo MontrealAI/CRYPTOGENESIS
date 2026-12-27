@@ -1,0 +1,101 @@
+--- a/cryptogenesis/constitutional_test.py
++++ b/cryptogenesis/constitutional_test.py
+@@ -20,14 +20,47 @@
+             "parity_register_sha256": REGISTER, "scope": "isolated-valueless-test"}
+
+
++def evolving():
++    return {**instrument(), "schema": "sovereign.constitutional-test.rehearsal.v888.2",
++            "admission": "prior-permit-and-exact-founder-cosignature-v1"}
++
++
+ def check(genesis):
+     from . import reserve_mandates
+
+-    _object(genesis, FIELDS, "isolated constitutional TEST")
++    evolution = "evolution_registry" in genesis
++    _object(genesis, FIELDS | ({"evolution_registry"} if evolution else set()), "isolated constitutional TEST")
+     entry = _object(genesis["founder_authority"], label="TEST authority")
+-    if (genesis["constitutional_test"] != instrument() or genesis["name"] != NAME
++    if (genesis["constitutional_test"] != (evolving() if evolution else instrument()) or genesis["name"] != NAME
+             or genesis["native_asset"] != {"symbol": "TEST", "decimals": 9}
+             or entry.get("schema") != reserve_mandates.SCHEMA
+             or entry.get("allocation_accounts") != {role: role for role, _ in ALLOCATION_BPS}
+             or len(_object(genesis["validators"])) != 4 or len(_object(genesis["governors"])) != 4):
+         raise LedgerError("invalid constitutional TEST rehearsal")
++
++
++def consent(ledger, body):
++    from .codec import digest
++    from .ledger import _TX_FIELDS
++    from .evolution_registry import KIND, TRANSITION_FIELDS
++
++    _object(body, _TX_FIELDS, "reviewed TEST capability")
++    payload = _object(body["payload"], TRANSITION_FIELDS, "TEST capability transition")
++    component = payload["component"]
++    if (ledger._genesis.get("constitutional_test") != evolving()
++            or component not in ("cryptography", "consensus", "storage")
++            or body["kind"] != KIND or body["actor"] != "governance"
++            or body["chain_id"] != ledger.chain_id or body["protocol"] != ledger._genesis["protocol"]
++            or body["valid_until"] != payload["height"]):
++        raise LedgerError("invalid TEST capability admission")
++    # Vetoes follow the component. Permit only a single successor at a single height.
++    # Parent and root are knowable only AFTER the permit is certified. The
++    # holder also signs the completed body, including those two fields.
++    effect = {"category": "governance", "kind": KIND, "component": component}
++    intent = {**body, "payload": {**payload, "parent": None, "state_root": None}}
++    return effect, digest("constitutional-test-next-capability-v1", intent)
++
++
++def approve_message(body):
++    from .codec import canonical
++    return b"SOVEREIGN/TEST/v888.2/authorize-capability\x00" + canonical(body)
+--- a/cryptogenesis/founder_authority.py
++++ b/cryptogenesis/founder_authority.py
+@@ -162,6 +162,12 @@
+     kind = _identifier(body["kind"], "reviewed transaction kind")
+     actor = _identifier(body["actor"], "reviewed actor")
+     _object(body["payload"], label="reviewed payload")
++    if kind == "admit_capability" and "constitutional_test" in genesis:
++        from .constitutional_test import consent
++        if (body["payload"].get("parent") is not None or body["payload"].get("state_root") is not None
++                or body["valid_until"] != ledger.height + 2):
++            raise LedgerError("TEST capability permit must target the next execution block")
++        return consent(ledger, body)
+     if kind == SOV_DYNAMIC_ROSTER_OPERATION and not ledger.dynamic_sov_roster:
+         raise LedgerError("the dynamic SOV roster profile is not enrolled")
+     if not (kind in GOVERNED_ACTIONS and kind in governance and actor == "governance"
+@@ -511,6 +517,16 @@
+     kind, actor = body["kind"], body["actor"]
+     if kind == KIND or not (governed or actor in institutional):
+         return False
++    if governed and kind == "admit_capability" and "constitutional_test" in ledger._genesis:
++        from .constitutional_test import consent, approve_message
++        effect, exact = consent(ledger, body)
++        authority = state[FIELD]
++        _require(authority, effect, exact, height)
++        _object(item["proof"], {"founder", "reviewer"}, "TEST dual approval")
++        ledger._authorize(authority["policy"], item["proof"]["founder"], approve_message(body),
++                          state["retired_families"], all_keys=True)
++        # The registry must compare the intact outgoing state root, including the permit.
++        return False
+     if governed and kind not in GOVERNED_ACTIONS:
+         raise LedgerError("governance action has no enrolled constitutional authorization path")
+     if not governed and kind not in SPENDING | CUSTODY:
+--- a/cryptogenesis/ledger.py
++++ b/cryptogenesis/ledger.py
+@@ -1471,8 +1471,13 @@
+                 from .evolution_registry import activate
+                 from .upgrade_review import check_signers
+                 check_signers(state, payload, item["approvals"])
+-                self._authorize(replacement, item["proof"], proof_message(body), retired, all_keys=True)
++                test = "constitutional_test" in self._genesis
++                proof = item["proof"]["reviewer"] if test else item["proof"]
++                self._authorize(replacement, proof, proof_message(body), retired, all_keys=True)
+                 activate(self, state, payload)
++                if test:
++                    from .constitutional_test import consent
++                    del state["founder_authority"]["permits"][consent(self, body)[1]]
+             elif kind in ("treasury_disbursement", "budget_disbursement"):
+                 from .monetary_treasury import source_account
+                 self._authorize(replacement, item["proof"], proof_message(body), retired)

@@ -98,7 +98,9 @@ class RunnerAdmissionTests(unittest.TestCase):
         self.assertEqual(schedule.now, relay.REGISTRATION_TIMEOUT)
         # The revised workflow uses the same arrival offsets to publish readiness first.
         schedule.now, schedule.phase, schedule.duplicate = 0, "ready", True
-        schedule.receive(self.admission / "ready", timeout=runner.ADMISSION_TIMEOUT, poll_interval=60)
+        schedule.receive(self.admission / "ready", timeout=runner.ADMISSION_TIMEOUT, poll_interval=60,
+                         wall_clock=schedule.clock,
+                         ready_cutoff=lambda role, notice: runner.verify_ready_notice(role, notice, SESSION, SOURCE))
         self.assertGreaterEqual(schedule.now, max(schedule.arrivals.values()))
         runner.start_clock(self.admission, "admission", runner.ADMISSION_TIMEOUT, SESSION, SOURCE, clock=lambda: 0)
         self.prepare_marker(self.admission, PHASES, SESSION, wall_clock=schedule.clock)
@@ -139,6 +141,72 @@ class RunnerAdmissionTests(unittest.TestCase):
             schedule.receive(self.admission / "ready")
         with self.assertRaises(wallet.WalletError):
             runner.admit_runners(self.admission, PHASES, SESSION, SOURCE)
+
+    def test_expired_notice_stops_a_partial_cohort_before_the_next_download_or_sleep(self):
+        schedule = RecordedSchedule()
+        schedule.phase = "ready"
+        schedule.now = runner.ADMISSION_TIMEOUT
+        schedule.arrivals["w2"] = schedule.now + 100
+        with patch.object(schedule, "open", wraps=schedule.open) as request, \
+                self.assertRaisesRegex(TimeoutError, "unsigned admission budget expired.*v0"):
+            schedule.receive(self.admission / "ready", timeout=runner.ADMISSION_TIMEOUT, poll_interval=60,
+                             wall_clock=schedule.clock,
+                             ready_cutoff=lambda role, notice: runner.verify_ready_notice(role, notice, SESSION, SOURCE))
+        self.assertEqual(request.call_count, 2)  # One listing and the first verified notice.
+        self.assertEqual(schedule.now, runner.ADMISSION_TIMEOUT)
+        self.assertFalse((self.admission / "protocol-clock.json").exists())
+
+    def test_restarted_ten_role_wait_cannot_sign_after_a_partial_notice_expires(self):
+        session = "123-2-7"
+        env = {"CEREMONY_ROLE": "v0", "GITHUB_RUN_ID": "123", "GITHUB_RUN_ATTEMPT": "2",
+               "CEREMONY_VALIDATORS": "7", "CEREMONY_HEAD": SOURCE, "CEREMONY_HOSTED_ARCHITECTURES": "1",
+               "GITHUB_REPOSITORY": "MontrealAI/CRYPTOGENESIS", "GH_TOKEN": "test"}
+        with chdir(self.root), patch.dict(os.environ, env), patch.object(relay, "build_opener") as opener:
+            directory = Path("runs/runner-admission")
+            runner.start_clock(directory, "admission", runner.ADMISSION_TIMEOUT, session, SOURCE)
+            runner.announce_runner(directory, "w2", session, SOURCE, int(runner.time.time()) - 1)
+            with patch("sys.argv", ["runner", "await-ready"]), \
+                    self.assertRaisesRegex(TimeoutError, "unsigned admission budget expired.*w2"):
+                runner.main()
+            opener.return_value.open.assert_not_called()
+            with patch("sys.argv", ["runner", "register"]), self.assertRaises(wallet.WalletError):
+                runner.main()
+            self.assertFalse((directory / "protocol-clock.json").exists())
+            self.assertFalse(Path("runs/runner-private").exists())
+
+    def test_ten_role_wait_ends_at_first_cutoff_with_three_runners_still_missing(self):
+        schedule = RecordedSchedule()
+        session = "123-2-7"
+        roles = runner.phase_roles(7)["register"]
+        missing = {"v0", "v5", "w1"}
+        rows, payloads = [], {}
+        for i, role in enumerate(roles, 1):
+            if role in missing:
+                continue
+            # w2 started first. Its cutoff is inside the next polling period.
+            cutoff = 1017 if role == "w2" else 5500
+            notice = runner.readiness_notice(role, session, SOURCE, cutoff)
+            out = io.BytesIO()
+            with zipfile.ZipFile(out, "w") as archive:
+                archive.writestr(role + ".json", codec.canonical(notice) + b"\n")
+            data = payloads[str(i)] = out.getvalue()
+            rows.append({"name": f"sv-2-7-ready-{role}", "id": i, "expired": False,
+                         "size_in_bytes": len(data), "digest": "sha256:" + hashlib.sha256(data).hexdigest()})
+
+        def respond(request, timeout):
+            if "/runs/" in request.full_url:
+                return io.BytesIO(json.dumps({"artifacts": rows}).encode())
+            return io.BytesIO(payloads[request.full_url.rsplit("/", 2)[-2]])
+
+        with patch.object(schedule, "open", side_effect=respond) as request, \
+                self.assertRaisesRegex(TimeoutError, "expired.*ready-v0.*ready-v5.*ready-w1"):
+            relay.receive("owner/repo", 123, 2, 7, "ready", roles, self.admission / "ready", "test",
+                          opener=schedule, timeout=runner.ADMISSION_TIMEOUT, poll_interval=60,
+                          clock=schedule.clock, wall_clock=lambda: 1000 + schedule.now, sleep=schedule.advance,
+                          ready_cutoff=lambda role, notice: runner.verify_ready_notice(role, notice, session, SOURCE))
+        self.assertEqual(schedule.now, 17)
+        self.assertEqual(request.call_count, 8)
+        self.assertFalse((self.admission / "protocol-clock.json").exists())
 
     def test_interrupted_admission_preserves_deadline_checks_source_and_attempt(self):
         cutoff = int(runner.time.time()) + runner.ADMISSION_TIMEOUT
@@ -192,6 +260,13 @@ class RunnerAdmissionTests(unittest.TestCase):
                                                      directory / "ready", "test"))
             self.assertTrue(0 < receive.call_args.kwargs["timeout"] <= runner.ADMISSION_TIMEOUT)
             self.assertEqual(receive.call_args.kwargs["poll_interval"], 60)
+            check = receive.call_args.kwargs["ready_cutoff"]
+            notice = runner.readiness_notice("w2", session, SOURCE, cutoff)
+            self.assertEqual(check("w2", notice), cutoff)
+            for change in ({"source": "0" * 40}, {"session": "123-1-7"}, {"role": "w1"},
+                           {"admission_until": True}, {"other": 1}):
+                with self.subTest(change=change), self.assertRaisesRegex(ValueError, "readiness"):
+                    check("w2", dict(notice, **change))
             self.assertFalse((directory / "protocol-clock.json").exists())
             with patch("sys.argv", ["runner", "await-admission"]):
                 with self.assertRaises(wallet.WalletError):

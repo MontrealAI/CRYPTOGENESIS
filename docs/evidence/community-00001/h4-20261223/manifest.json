@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "network": "Community TEST 00001",
+  "base": "f88a19420896d465ba56cae6a3a478ff43c034b8",
+  "continuity_sha256": "0e4bba5d7b7de83ea63f510c385b4410a08b398c80abeb190db18aa58df669c4",
+  "inactive_source_sha256": "4b0d1500492fcab1a877de7c34d1ed3e32b19b9788c41419d53ebac5649818ff",
+  "runtime_manifest_sha256": "37f2353edfda06836a31ecbe85010a95e59892dd131a18ef1edb5b5642a15626",
+  "historical_feed_manifest_sha256": "3beac355efae5afd7d34e330b8d1f552da50584dbeb3e2476c37e8f645316eba",
+  "certified_height": 3,
+  "grant_count": 1,
+  "supply_test": 10000,
+  "private_gateway_pass": true,
+  "stopped": 5,
+  "temporary_schedules_remaining": 0,
+  "current_witness": false,
+  "physical_h4": false,
+  "public_open": false
+}

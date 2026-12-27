@@ -13,7 +13,7 @@ import sqlite3
 from cryptogenesis import ledger, submission
 from cryptogenesis.codec import canonical, loads
 from cryptogenesis.certified_time import preview_at_head
-from trial_grants import FAMILIES, checked_message
+FAMILIES = frozenset({"ml-dsa-65", "slh-dsa-sha2-128f"})
 
 
 from dataclasses import asdict, dataclass
@@ -159,6 +159,7 @@ class Journal:
         intent = canonical({"roster": list(map(list, roster)), "body": body, "proof": proof})
 
         def build():
+            from trial_grants import checked_message
             message = checked_message(self._test_view(), self.chain_id, roster, body, proof)
             return ledger.envelope(body, sign_sponsor(message), proof=proof)
 

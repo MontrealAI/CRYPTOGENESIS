@@ -41,7 +41,9 @@ jobs:
           $inputs = python -c "from qualification.wallet_package import WINDOWS_INPUTS; import json; print(json.dumps(WINDOWS_INPUTS))" | ConvertFrom-Json
           foreach ($part in $inputs.PSObject.Properties) {
             $file = Join-Path $runtime $part.Name
-            Invoke-WebRequest -Uri $part.Value[0] -OutFile $file
+            Write-Host "Fetching locked input $($part.Name)"
+            curl.exe --disable --fail --silent --show-error --location --retry 3 --proto '=https' --proto-redir '=https' --output $file $($part.Value[0])
+            if ($LASTEXITCODE -ne 0) { throw 'Runtime download failed' }
             if ((Get-FileHash $file -Algorithm SHA256).Hash.ToLower() -ne $part.Value[1]) {
               throw 'A runtime input differs from the source lock'
             }
@@ -94,7 +96,8 @@ jobs:
           $env:CRYPTOGENESIS_LIBSODIUM = "$installed/native/libsodium.dll"
           $env:SOV_KEY_TEST_LIBCRYPTO = $env:CRYPTOGENESIS_LIBCRYPTO
           python -m unittest -v tests.test_wallet_final tests.test_wallet_portability tests.test_sovereign_key_recovery
-          python -m qualification.wallet_journey --wallet-launcher $launcher --wallet-entry $entry `
+          python -B -m unittest -v tests.test_windows_receipt_poll
+          python -B -m research.genesis_test.windows_receipt_poll --wallet-launcher $launcher --wallet-entry $entry `
             --certificate-fixture --output qualification-output/journey
           python -m qualification.windows_wallet_controls $installed $env:SOVEREIGN_TEST_ARCHIVE qualification-output/windows-controls.json
       - name: Install beside the published v1 wallet and verify vault recovery

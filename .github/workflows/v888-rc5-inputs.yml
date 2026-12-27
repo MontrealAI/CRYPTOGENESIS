@@ -1,0 +1,143 @@
+name: TEST RC5 clean installation on a second runner
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - .github/workflows/v888-rc5-inputs.yml
+      - research/genesis_test/constitutional_testnet/**
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/v888-rc5-inputs.yml
+      - research/genesis_test/constitutional_testnet/build_installed.py
+
+permissions:
+  contents: read
+env:
+  SOURCE: ${{ github.event.pull_request.head.sha || github.sha }}
+  WHEEL: cryptogenesis_omega_constitutional_test-8.8.8rc5-py3-none-any.whl
+  SHA256: dc740950a2ef6c606044b13aeca1a5591d414716cc8de8f9b132ce61b30eb825
+  Q: research/genesis_test/constitutional_testnet
+
+jobs:
+  stage:
+    if: >-
+      github.repository == 'MontrealAI/CRYPTOGENESIS' &&
+      github.event.repository.private == false &&
+      (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    outputs:
+      artifact: ${{ steps.upload.outputs.artifact-id }}
+      manifest: ${{ steps.package.outputs.manifest }}
+      archive: ${{ steps.upload.outputs.artifact-digest }}
+    steps:
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          ref: ${{ env.SOURCE }}
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12.16'
+      - name: Package only the inert TEST wheel and its build evidence
+        id: package
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          python -m pip install --disable-pip-version-check --force-reinstall --require-hashes --only-binary=:all: -r "$Q/requirements-build.txt"
+          out="$RUNNER_TEMP/rc5"
+          mkdir -m 700 "$out"
+          python -B "$Q/build_installed.py" "$RUNNER_TEMP/build" > "$out/build.json"
+          mv "$RUNNER_TEMP/build/$WHEEL" "$out/"
+          git rev-parse HEAD > "$out/SOURCE"
+          git rev-parse 'HEAD^{tree}' > "$out/TREE"
+          git ls-files -z -- qualification/test_fleet qualification/frontier_resilience \
+            research/genesis_test/light_* | LC_ALL=C sort -z | xargs -0 sha256sum > "$out/SOURCE-FILES.sha256"
+          test -s "$out/SOURCE-FILES.sha256"
+          cd "$out"
+          printf '%s  %s\n' "$SHA256" "$WHEEL" | sha256sum -c -
+          sha256sum "$WHEEL" SOURCE TREE SOURCE-FILES.sha256 build.json > SHA256SUMS
+          cat build.json SHA256SUMS
+          echo "manifest=$(sha256sum SHA256SUMS | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - id: upload
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: constitutional-TEST-rc5-candidate-${{ env.SOURCE }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/rc5/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+  consume:
+    needs: stage
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          ref: ${{ env.SOURCE }}
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12.16'
+      - name: Fetch the ZIP directly by artifact ID before extraction
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ needs.stage.outputs.artifact }}
+        run: |
+          set -euo pipefail
+          [[ "$ARTIFACT_ID" =~ ^[1-9][0-9]*$ ]]
+          gh api "/repos/MontrealAI/CRYPTOGENESIS/actions/artifacts/$ARTIFACT_ID/zip" > "$RUNNER_TEMP/review.zip"
+      - name: Verify the raw ZIP, its Git inventory and refusal of altered records
+        env:
+          ARCHIVE_SHA256: ${{ needs.stage.outputs.archive }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          python -ISB "$Q/check_delivery_mutations.py" "$RUNNER_TEMP/review.zip" "$ARCHIVE_SHA256" "$SOURCE" "$GITHUB_WORKSPACE"
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          artifact-ids: ${{ needs.stage.outputs.artifact }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/received
+      - name: Verify the delivery, rebuild from source and check the installed modules
+        shell: bash
+        env:
+          MANIFEST: ${{ needs.stage.outputs.manifest }}
+        run: |
+          set -euo pipefail
+          umask 077
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          tree=$(git rev-parse 'HEAD^{tree}')
+          git ls-files -z -- qualification/test_fleet qualification/frontier_resilience \
+            research/genesis_test/light_* | LC_ALL=C sort -z | xargs -0 sha256sum | cmp - "$RUNNER_TEMP/received/SOURCE-FILES.sha256"
+          root="$GITHUB_WORKSPACE/$Q"
+          (
+            cd "$RUNNER_TEMP/received"
+            printf '%s  SHA256SUMS\n' "$MANIFEST" | sha256sum -c -
+            printf '%s  %s\n' "$SHA256" "$WHEEL" | sha256sum -c -
+            sha256sum "$WHEEL" SOURCE TREE SOURCE-FILES.sha256 build.json | cmp - SHA256SUMS
+            test "$(cat SOURCE)" = "$SOURCE"
+            test "$(cat TREE)" = "$tree"
+            python -IB - "$tree" <<'PY'
+          import json, os, pathlib, sys
+          row = json.loads(pathlib.Path('build.json').read_bytes())
+          assert (row['commit'], row['tree']) == (os.environ['SOURCE'], sys.argv[1])
+          assert (row['file'], row['sha256']) == (os.environ['WHEEL'], os.environ['SHA256'])
+          assert (row['authority'], row['profile']) == ('NONE', 'constitutional-TEST-only')
+          assert pathlib.Path(row['file']).stat().st_size == row['bytes'] == 3319694
+          PY
+          )
+          python -m pip install --disable-pip-version-check --force-reinstall --require-hashes --only-binary=:all: -r "$root/requirements-build.txt"
+          python -B "$root/build_installed.py" "$RUNNER_TEMP/rebuild"
+          cd "$RUNNER_TEMP"
+          cmp "received/$WHEEL" "rebuild/$WHEEL"
+          python -m venv clean
+          clean/bin/python -I -m pip install --disable-pip-version-check --no-index --no-deps --no-compile "received/$WHEEL"
+          python -m pip install --disable-pip-version-check --only-binary=:all: cryptography==50.0.0
+          python -IB "$root/field_review/check_installed.py" "$RUNNER_TEMP/clean/bin/python"
+          echo 'Same repository, separate hosted runners. TEST only. No custody or deployment.' >> "$GITHUB_STEP_SUMMARY"
