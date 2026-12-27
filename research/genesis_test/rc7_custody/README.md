@@ -37,11 +37,13 @@ Use the [paired workflow](../../../.github/workflows/test-rc7-pair.yml) or a
 clean Linux x86-64 account with CPython 3.12, OpenSSL 3.5, libsodium,
 cryptography 50.0.0 and the verified RC7 TEST wheel installed in a dedicated
 environment. Keep the workflow's paths for the reviewed custody module and
-these files. From the checkout root run the following command.
+these files. From the checkout root run both commands.
 
 ```sh
 CRYPTOGENESIS_BUNDLED_LIBCRYPTO=/usr/lib/x86_64-linux-gnu/libcrypto.so.3 \
   python3 -IB research/genesis_test/rc7_custody/check.py
+CRYPTOGENESIS_BUNDLED_LIBCRYPTO=/usr/lib/x86_64-linux-gnu/libcrypto.so.3 \
+  python3 -IB research/genesis_test/rc7_custody/check_rotation.py
 ```
 
 The nine checks cover two intersecting partitions, real witness approvals,
@@ -51,6 +53,12 @@ a SIGKILL after the first approval, STOP after one approval, a silent voter,
 an unavailable majority, stale recovery, certificate substitution, different
 identities, corrupt data and the clock boundary. The unresolved reservation
 is synthetic. There is no dispatch function.
+
+The second command runs two further trials. In the first, two candidates race
+with different pairs of voters. Each of the six ordered combinations must
+produce exactly one winner. All three pairs must agree after rejoining.
+The second trial rotates through 16 successive workers. Both trials verify
+the held journal, two current approvals and STOP after a restart.
 
 ## Trust boundary
 
@@ -77,10 +85,21 @@ retour vérifie deux signatures distinctes, chacune issue des deux familles,
 ainsi que l’historique. Une réservation interrompue reste bloquée. Deux
 confirmations durables sont nécessaires pour constater l’arrêt.
 
-Exécutez la commande ci-dessus sur un hôte Linux jetable avec la distribution
-TEST vérifiée. Les neuf contrôles utilisent des processus séparés sur la même
+Exécutez les deux commandes sur un hôte Linux jetable avec la distribution
+TEST vérifiée. La seconde ajoute six courses entre douze candidats puis seize
+remplacements successifs. Chaque course doit désigner un seul gagnant. Après
+resynchronisation, les trois paires doivent être d’accord. L’arrêt doit
+persister après redémarrage. Ces essais utilisent des processus séparés sur la même
 machine, sous un seul compte. La clé de chiffrement reste hors des copies.
 La reprise après la perte d’un dossier ne démontre ni une garde indépendante
 ni le remplacement physique de l’hôte. Ne copiez jamais le quorum des votants
 et n’importez aucun secret réel. Conservez la demande LIGHT d’origine sans
 la relancer. Aucune autorisation de déploiement.
+
+## Loss of the supervisor / Perte du superviseur
+
+Run `python3 -IB research/genesis_test/rc7_custody/check_cold.py` in the same installed TEST environment. The enroller exits first. A disposable test harness retains only four random unlock inputs and checks the outcomes. It starts a new supervisor and three new voter processes at each boot. Each voter reads its own encrypted fixture. No prior head, checkpoint or worker name is passed back to the supervisor. All four processes are killed between boots.
+
+The first history requires recovery from the voters after taking each worker offline, one scheduled renewal, refusal of the retired worker, and STOP after a second loss. The second loses the supervisor after the first witness approval. A claim must survive and keep all replacements on hold. Seven supervisor starts and 21 voter starts share one Linux host, one administrator and one external fixture harness. There is no host independence, live signing or payment. These synthetic unlock inputs are never written into worker directories.
+
+Exécutez la commande ci-dessus dans le même environnement TEST. Après chaque arrêt forcé, trois nouveaux votants et un nouveau superviseur doivent retrouver leur état sans recevoir le dernier bloc du banc d’essai. Le premier scénario vérifie le remplacement, le renouvellement et l’arrêt durable. Le second interrompt le superviseur après la première approbation et exige le maintien du blocage. Les quatre moyens de déverrouillage fictifs restent en mémoire dans le banc d’essai. Les sept démarrages du superviseur et les 21 démarrages des votants partagent une seule machine et une seule administration. Aucun paiement réel.
