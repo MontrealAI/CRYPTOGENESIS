@@ -1,0 +1,157 @@
+name: RC5 TEST · isolate the native starter policy dependency
+on:
+  push:
+    branches: ['review/probe-rc5-simultaneous-visitors-ddf3e5a']
+    paths:
+      - .github/workflows/rc5-starter-closure.yml
+      - research/genesis_test/community_reproduction/visitor.sh
+permissions:
+  contents: read
+  attestations: read
+jobs:
+  dependency:
+    if: github.repository == 'MontrealAI/CRYPTOGENESIS' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+          path: trial
+          sparse-checkout: |
+            research/genesis_test/community_reproduction
+            research/genesis_test/browser_visitor_service
+            research/genesis_test/browser_visitor_field
+            research/genesis_test/browser_visitor_edge
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          ref: 92a843838ae37264a742b490461d5cfd46fef15e
+          persist-credentials: false
+          path: legacy
+          sparse-checkout: |
+            research/genesis_test/browser_return
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.24.0'
+          package-manager-cache: false
+      - name: Authenticate pinned inactive runtime for the original starter fixture
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          repo=MontrealAI/CRYPTOGENESIS
+          release=community-00001-test-b1fe8530f7ee
+          source=b1fe8530f7eef851bd5a357429ed060aa12da6da
+          outer=community-00001-TEST.tar
+          inner=sovereign-validator-TEST.tar.gz
+          tmp="$RUNNER_TEMP/starter-rc5"
+          mkdir -m 700 "$tmp"
+          cd "$tmp"
+          gh release download "$release" -R "$repo" -p "$outer" -p "$inner"
+          sha256sum -c <<'PINS'
+          69f116de1b1074b375feb47b5bb2b069e3a868fdca39e30756b659be6fcaf2ef  community-00001-TEST.tar
+          a46cd79931027cbcff6e66806cf6071e1d745dd64dcdc06fb74480bd5df6ec33  sovereign-validator-TEST.tar.gz
+          PINS
+          for archive in "$inner" "$outer"; do
+            gh attestation verify "$archive" -R "$repo" \
+              --signer-workflow "$repo/.github/workflows/v333-public-input-qualification.yml" \
+              --source-digest "$source" --source-ref refs/heads/test/v333-operational-publisher \
+              --deny-self-hosted-runners
+          done
+          unset GH_TOKEN GITHUB_TOKEN
+          echo 'PASS both publisher attestations'
+          tar -xOf "$outer" "$inner" | cmp - "$inner"
+          tar xf "$outer" --no-same-owner SOFTWARE.json adapters/trial_grants.py site/community
+          tar xzf "$inner" --no-same-owner
+          stock=$tmp/SOVEREIGN-Validator-TEST
+          manifest=37f2353edfda06836a31ecbe85010a95e59892dd131a18ef1edb5b5642a15626
+          sha256sum -c <<PINS
+          5b5a160ffc44413e89f9ba9fcd07f24a8fb565f25ec516f7de024aaa8c91898b  SOFTWARE.json
+          e5013e7beeaa49094a445b4578f1c47943656e110fdf7f138709978b7719796b  adapters/trial_grants.py
+          $manifest  SOVEREIGN-Validator-TEST/MANIFEST.json
+          b5209a94c06ecdffb3b46e02cda4b23f089c0a4d79c3eaaa8c77213ce9803984  SOVEREIGN-Validator-TEST/candidate/runtime.json
+          a6420012a483678f59ff33f634c95014a092a31569602425834d9eae6e98d8f1  SOVEREIGN-Validator-TEST/DEPENDENCIES.json
+          4be250e6778d3de2a6b090a9a3cb01ad7761de5d8f8f0031f1317cd6c5f5c380  SOVEREIGN-Validator-TEST/candidate/web/core.zip
+          be434653832542e15b488c373112c2d26d7c4820a474124ef771e9e8792e738f  SOVEREIGN-Validator-TEST/candidate/web/pq.js
+          279f547a798cff51b9d24e4f8e7c1553e648f82e759ab80f5c1d8631e7721b01  SOVEREIGN-Validator-TEST/candidate/web/worker.js
+          d74455537cf926dfe975f53113b992e99c90f44ee765529fdc9428d352b21658  SOVEREIGN-Validator-TEST/candidate/web/port.py
+          7cce1c07999eddbeaa7abc028fcd18d8eff0f22934a650cebddd4d8457502e19  SOVEREIGN-Validator-TEST/candidate/web/field.py
+          PINS
+          (cd "$stock"; env -i PATH=/usr/bin:/bin ./python/bin/python3.12 -ISB verify.py "$manifest") > verified.json
+          python3 -ISB - <<'PY'
+          import json
+          v = json.load(open("verified.json"))
+          s = json.load(open("SOFTWARE.json"))
+          if (v.get("activation") is not False or v.get("authority") is not False
+              or (v["status"], v["modules"], v["verified_files"], v["loaded"], v["runtime"])
+              != ("verified", 770, 1448, 42, s["runtime"])):
+              raise SystemExit("Unexpected installed inventory or authority")
+          print("PASS inactive 770 modules / 1448 files / 42 loaded")
+          PY
+      - name: Isolate the failed native starter block on both source versions
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          ulimit -c 0
+          test "$(git -C trial rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C legacy rev-parse HEAD)" = 92a843838ae37264a742b490461d5cfd46fef15e
+          test "$(git -C legacy rev-parse HEAD:research/genesis_test/browser_return)" = 7a2fa3a94ec4f6393397d633792e42ffdcc69a4e
+          test "$(node --version)" = v24.24.0
+          tmp="$RUNNER_TEMP/starter-rc5"
+          export Q="$GITHUB_WORKSPACE/trial/research/genesis_test"
+          export STOCK="$tmp/SOVEREIGN-Validator-TEST" GRANTS_DIR="$tmp/adapters"
+          export ADAPTER_DIR="$Q/browser_visitor_service" EDGE_SOURCE_DIR="$Q/browser_visitor_edge"
+          export BASE_SOURCE_DIR="$GITHUB_WORKSPACE/legacy"
+          export CRYPTOGENESIS_BUNDLED_LIBCRYPTO="$STOCK/candidate/lib/libcrypto.so.3"
+          export CRYPTOGENESIS_LIBSODIUM="$STOCK/candidate/lib/libsodium.so.23"
+          visitor=research/genesis_test/community_reproduction/visitor.sh
+          git -C trial show "HEAD^:$visitor" > "$tmp/before.sh"
+          test "$(git hash-object "$tmp/before.sh")" = 087b019122f599efa9708aa4f51065e087105e50
+          bash -n "$GITHUB_WORKSPACE/trial/$visitor"
+          cp "$GITHUB_WORKSPACE/trial/$visitor" "$tmp/after.sh"
+          cd "$tmp"
+          python3 -ISB - <<'PY'
+          from pathlib import Path
+          a,b = [Path(k+".sh").read_text() for k in ("before","after")]
+          needle = '"$ADAPTER_DIR/public_visitor_admission.py" "$starter/"'
+          expected = '"$ADAPTER_DIR/public_visitor_admission.py" "$ADAPTER_DIR/community_h5_policy.py" "$starter/"'
+          assert a.count(needle)==1 and a.replace(needle,expected)==b
+          for name,text in (("before",a),("after",b)):
+              start = text.index('starter="$PWD/native-starter-fixture"')
+              stop = text.index('# The guided overlay',start)
+              Path(name+"-only.sh").write_text(text[start:stop])
+          PY
+          # Only fixed names and line numbers from private diagnostics may reach this log.
+          check() {
+            local marker=$2 result=0
+            shift 2
+            "$@" > diagnostics 2>&1 || result=$?
+            if [[ "$case_name" == before ]]; then
+              test "$result" -ne 0
+              grep -Fq "$marker" diagnostics
+              grep -Fq "ModuleNotFoundError: No module named 'community_h5_policy'" diagnostics
+              echo 'PASS control reproduced the missing policy import after the finite starter checks'
+            else
+              if [[ "$result" != 0 ]]; then
+                sed -nE 's/^  File ".*\/(test_fresh_adapter_native|adapter|public_visitor_admission|community_h5_policy)\.py", line ([0-9]+),.*$/fixture location \1.py line \2/p' diagnostics
+                exit 1
+              fi
+              grep -Fq "$marker" diagnostics
+              grep -Fq "PASS inactive public admission" diagnostics
+              grep -Fq "PASS disposable native TEST" diagnostics
+              echo 'PASS corrected legacy flow, finite starter, exact-ID replay and inactive public admission'
+            fi
+            rm diagnostics
+          }
+          for case_name in before after; do
+            mkdir -m 700 "$case_name"
+            (
+              cd "$case_name"
+              export TMPDIR=$PWD HOME=$PWD PYTHONDONTWRITEBYTECODE=1
+              source "$tmp/$case_name-only.sh"
+            )
+          done
