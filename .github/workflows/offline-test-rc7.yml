@@ -1,0 +1,245 @@
+name: Offline NODE and WALLET · TEST RC7 · publish
+on:
+  push:
+    branches: ['test/rc7-offline-publish-629ff7ea3f0a']
+    paths:
+      - '.github/workflows/offline-test-rc7.yml'
+      - 'research/genesis_test/rc7_shipping/**'
+permissions: {}
+concurrency: sovereign-offline-rc7-publish
+env:
+  SRC: '629ff7ea3f0a60fb6fbcefb4d3803de4ae0be136'
+  TREE: '2437253fabcc9ff1dba876868f59692d82943d43'
+  KIT: SOVEREIGN-OMEGA-NODE-WALLET-8.8.8rc7-UNSIGNED-TEST.zip
+  DIGEST: '460cdcaead57d310e65ea8651ba21573a489d888ba2a394d756e4f082443e1fc'
+  GUIDE: '3dcb5dcc2b0e5fed5c989e0b493e0f96b65dbc7230e5f4b52ea7f90f848f11c7'
+  TOOLS: research/genesis_test/rc7_shipping
+jobs:
+  assemble:
+    if: github.repository == 'MontrealAI/CRYPTOGENESIS' && github.event.repository.private == false
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          ref: ${{ env.SRC }}
+          path: src
+          persist-credentials: false
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          ref: ${{ github.sha }}
+          path: pack
+          persist-credentials: false
+          sparse-checkout: research/genesis_test/rc7_shipping
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12.16'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.24.0'
+          package-manager-cache: false
+      - name: Compare three clean builds with independently recorded bytes
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          test "$(git -C src rev-parse HEAD)" = "$SRC"
+          test "$(git -C src rev-parse HEAD^{tree})" = "$TREE"
+          test "$(git -C pack rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(node --version)" = v24.24.0
+          p="$GITHUB_WORKSPACE/pack/$TOOLS"
+          q=src/research/genesis_test/constitutional_testnet
+          cmp "$p/check.py" src/research/genesis_test/rc5_outbox_review/check_desktop.py
+          stage="$RUNNER_TEMP/inputs"
+          out="$RUNNER_TEMP/kit"
+          mkdir "$stage"
+          python -m pip install --disable-pip-version-check --force-reinstall --require-hashes --only-binary=:all: -r "$q/requirements-build.txt"
+          python -B "$q/build_installed.py" "$stage/software"
+          python -IB "$p/rebuild_node.py" "$GITHUB_WORKSPACE/src" "$SRC" "$stage/node"
+          (cd src/wallet-adapters/browser && npm ci --ignore-scripts --no-audit --no-fund && node build.mjs "$stage/browser")
+          test -z "$(git -C src status --porcelain)"
+          python -IB "$p/assemble.py" "$stage" "$SRC" "$out"
+          cp "$p/START-HERE.md" "$out/"
+          cd "$out"
+          printf '%s  %s\n' "$DIGEST" "$KIT" | cmp - "$KIT.sha256"
+          sha256sum -c "$KIT.sha256"
+          printf '%s  START-HERE.md\n' "$GUIDE" | sha256sum -c -
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          path: ${{ runner.temp }}/kit/
+          name: offline-rc7-${{ github.run_attempt }}
+          compression-level: 0
+          retention-days: 14
+          if-no-files-found: error
+  linux:
+    needs: assemble
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    container: python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+    steps:
+      - run: apt-get update && apt-get install -y --no-install-recommends openssl libsodium23
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          name: offline-rc7-${{ github.run_attempt }}
+          path: /tmp/review
+      - name: Unprivileged installation and archived TEST replay
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd /tmp/review
+          printf '%s  %s\n' "$DIGEST" "$KIT" | sha256sum -c -
+          python -Im zipfile -e "$KIT" /tmp/extracted
+          cmp START-HERE.md /tmp/extracted/START-HERE.md
+          runuser -u nobody -- python -IB /tmp/extracted/install.py /tmp/installed --source "$SRC"
+          runuser -u nobody -- test -s /tmp/installed/INSTALLED.json
+          if runuser -u nobody -- python -IB /tmp/extracted/install.py /tmp/installed --source "$SRC"; then exit 1; fi
+          echo 'PASS Linux · existing installation refused'
+  desktop:
+    needs: assemble
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-2025
+            arch: x64
+          - os: macos-15
+            arch: arm64
+          - os: macos-15-intel
+            arch: x64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.14.10'
+          architecture: ${{ matrix.arch }}
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          name: offline-rc7-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/input
+      - name: Install from the exact end-user ZIP with a synthetic pending payment
+        env:
+          TARGET_ARCH: ${{ matrix.arch }}
+        shell: python
+        run: |
+          import hashlib, json, os, platform, subprocess as sp, sys
+          from pathlib import Path
+          from zipfile import ZipFile
+          root = Path(os.environ['RUNNER_TEMP']).resolve()
+          os.chdir(root)
+          p = root/'input'/os.environ['KIT']
+          if hashlib.sha256(p.read_bytes()).hexdigest() != os.environ['DIGEST']:
+              sys.exit('package hash mismatch')
+          if platform.machine().lower() not in {'x64': ['x86_64','amd64'], 'arm64': ['arm64']}[os.environ['TARGET_ARCH']]:
+              sys.exit('platform mismatch')
+          with ZipFile(p) as z:
+              z.extractall(root/'kit')
+          args = [sys.executable,'-IB',root/'kit'/'install.py',root/'fresh-rc7','--source',os.environ['SRC'],'--wallet-only']
+          report = json.loads(sp.check_output(args))
+          if report['node'] is not None or report['wallet']['held']!=5 or report['wallet']['stale_timestamp_refused'] is not True:
+              sys.exit('wrong installation report')
+          print(json.dumps(report, sort_keys=True))
+          if sp.run(args).returncode == 0:
+              sys.exit('installation reused')
+  publish:
+    needs: [linux, desktop]
+    if: >-
+      github.repository == 'MontrealAI/CRYPTOGENESIS' &&
+      github.ref == 'refs/heads/test/rc7-offline-publish-629ff7ea3f0a' &&
+      github.event.repository.private == false &&
+      github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      actions: read
+      pull-requests: read
+    steps:
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          name: offline-rc7-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/kit
+      - name: Verify canonical CI, draft downloads and public HTTPS bytes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/kit"
+          tag=sovereign-omega-8.8.8rc7-offline-test
+          title='SOVEREIGN Ω NODE ∞ + WALLET ∞ · 8.8.8rc7 · UNSIGNED OFFLINE TEST'
+          api="repos/$GITHUB_REPOSITORY"
+          assets=("$KIT" "$KIT.sha256" START-HERE.md)
+          printf '%s  %s\n' "$DIGEST" "$KIT" | cmp - "$KIT.sha256"
+          sha256sum -c "$KIT.sha256"
+          printf '%s  START-HERE.md\n' "$GUIDE" | sha256sum -c -
+          verify_main() {
+            test "$(gh api "$api/git/ref/heads/main" --jq .object.sha)" = "$SRC"
+            gh api "$api/commits/$SRC" | jq -e --arg tree "$TREE" --arg sha "$SRC" '
+              .sha==$sha and .commit.verification.verified and .commit.tree.sha==$tree' >/dev/null
+            gh api "$api/pulls/387" | jq -e --arg sha "$SRC" '
+              .merged and .base.ref=="main" and .merge_commit_sha==$sha and .head.sha=="625c60ccd87f3a7ceb8ab36353c539a7690cdcb9"' >/dev/null
+            gh api "$api/actions/runs?event=push&branch=main&head_sha=$SRC&per_page=100" |
+              jq -e --arg sha "$SRC" --argjson expected '[52119277359,52119277384,52119277387,52119277388,52119277391,52119277401,52119277404,52119277406,52119277414,52119277425,52119277431,52119277447,52119277455,52119277458,52119277460,52119277463,52119277464,52119277471,52119277473,52119277491,52119277501,52119277502,52119277511,52119277514,52119277521,52119277548,52119277557,52119277635]' '
+                .total_count==($expected|length) and
+                ([.workflow_runs[].id]|sort)==$expected and
+                all(.workflow_runs[]; .head_sha==$sha and .event=="push" and .head_branch=="main" and .status=="completed" and .conclusion=="success")' >/dev/null
+            gh api "$api/git/matching-refs/tags/$tag" | jq -e 'length==0' >/dev/null
+          }
+          verify_main
+          gh api --paginate "$api/releases?per_page=100" |
+            jq -se --arg tag "$tag" 'all(.[][]; .tag_name!=$tag)' >/dev/null
+          cat > "$RUNNER_TEMP/notes.md" <<NOTES
+          **Valueless offline TEST preview · Aperçu TEST hors ligne sans valeur**
+
+          This unsigned kit installs the v3.3.3 r11-stop1 Linux x86-64 archive observer and the separately guarded RC7 TEST wallet. The six-block sample is a separate archive. Windows x64 and both Mac architectures support the wallet check only. The two browser files have no network profile. Read START-HERE.md before extraction and compare the ZIP with an independent checksum. Use only a new private TEST folder. Never retry an outstanding request.
+
+          Cet ensemble non signé installe le lecteur d’archives Linux x86-64 et le portefeuille TEST RC7 dans des environnements séparés. Les six blocs de démonstration sont distincts du réseau LIGHT. Sous Windows x64 et macOS, seul le contrôle du portefeuille est proposé. Consultez START-HERE.md et vérifiez l’empreinte avant l’extraction. Utilisez un nouveau dossier TEST privé. Ne renvoyez aucune demande en attente.
+
+          No live access, no key migration, no new Genesis, no SOV. Aucun accès en direct, aucune migration de clés ni activation de SOV.
+
+          [Protected source](https://github.com/$GITHUB_REPOSITORY/tree/$SRC) · [Packaging scripts](https://github.com/$GITHUB_REPOSITORY/tree/$GITHUB_SHA/$TOOLS) · [Fresh installation checks](https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)
+
+          **SHA-256**
+          ~~~
+          $(cat "$KIT.sha256")
+          $GUIDE  START-HERE.md
+          ~~~
+          NOTES
+          id=$(gh api -X POST "$api/releases" -f tag_name="$tag" -f target_commitish="$SRC" -f name="$title" -F draft=true -F prerelease=true -f make_latest=false -F body=@"$RUNNER_TEMP/notes.md" --jq .id)
+          [[ "$id" =~ ^[1-9][0-9]*$ ]]
+          echo "New offline TEST draft $id" >> "$GITHUB_STEP_SUMMARY"
+          draft() {
+            gh api "$api/releases/$id" | jq -e --arg tag "$tag" --arg sha "$SRC" --arg title "$title" '
+              .tag_name==$tag and .target_commitish==$sha and .name==$title and .author.login=="github-actions[bot]" and .prerelease and .draft' >/dev/null
+          }
+          draft
+          for n in "${assets[@]}"; do
+            gh api -X POST "https://uploads.github.com/$api/releases/$id/assets?name=$n" -H 'Content-Type: application/octet-stream' --input "$n" --jq .name
+          done
+          mkdir "$RUNNER_TEMP/reread" "$RUNNER_TEMP/public"
+          gh api "$api/releases/$id/assets" > "$RUNNER_TEMP/assets.json"
+          test "$(jq length "$RUNNER_TEMP/assets.json")" = 3
+          for n in "${assets[@]}"; do
+            asset=$(jq -r --arg n "$n" '.[]|select(.name==$n and .state=="uploaded")|.id' "$RUNNER_TEMP/assets.json")
+            [[ "$asset" =~ ^[1-9][0-9]*$ ]]
+            gh api -H 'Accept: application/octet-stream' "$api/releases/assets/$asset" > "$RUNNER_TEMP/reread/$n"
+            cmp "$n" "$RUNNER_TEMP/reread/$n"
+          done
+          echo 'PASS draft download comparison'
+          verify_main
+          draft
+          gh api -X PATCH "$api/releases/$id" -F draft=false -F prerelease=true -f make_latest=false --jq .html_url
+          gh api "$api/releases/$id" | jq -e --arg t "$tag" '.tag_name==$t and .prerelease and (.draft|not) and (.assets|length)==3' >/dev/null
+          test "$(gh api "$api/git/ref/tags/$tag" --jq .object.sha)" = "$SRC"
+          for n in "${assets[@]}"; do
+            curl --proto '=https' --proto-redir '=https' -fsSL --retry 5 --retry-all-errors --max-time 180 \
+              "https://github.com/$GITHUB_REPOSITORY/releases/download/$tag/$n" -o "$RUNNER_TEMP/public/$n"
+            cmp "$n" "$RUNNER_TEMP/public/$n"
+          done
+          cd "$RUNNER_TEMP/public"
+          sha256sum -c "$KIT.sha256"
+          sha256sum "${assets[@]}"
+          echo 'PASS public HTTPS byte comparison for all three assets'
