@@ -1,0 +1,81 @@
+name: RC7 · Preserve public TEST evidence
+on:
+  push:
+    branches: ['test/rc7-evidence-629ff7ea3f0a']
+    paths:
+      - '.github/workflows/rc7-record.yml'
+      - 'research/genesis_test/rc7_public_record/**'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  preserve:
+    if: github.repository == 'MontrealAI/CRYPTOGENESIS' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          persist-credentials: false
+          sparse-checkout: research/genesis_test/rc7_public_record
+      - name: Verify public archive digests, tag and source without running archive contents
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: python
+        run: |
+          import hashlib,json,os,shutil,subprocess,time,zipfile
+          from pathlib import Path
+          root=Path('research/genesis_test/rc7_public_record')
+          out=Path('public-record')
+          (out/'receipts').mkdir(parents=True)
+          for name in ['README.md','FR.md','evidence.json']:
+              shutil.copyfile(root/name,out/name)
+          m=json.loads((out/'evidence.json').read_text())
+          api='repos/MontrealAI/CRYPTOGENESIS/'
+          def get(path):
+              for i in range(3):
+                  try:
+                      return subprocess.check_output(['gh','api',api+path],timeout=60)
+                  except (subprocess.CalledProcessError,subprocess.TimeoutExpired):
+                      if i==2:raise
+                      time.sleep(5)
+          def sha(data):
+              return hashlib.sha256(data).hexdigest()
+          assert m['merge']=='629ff7ea3f0a60fb6fbcefb4d3803de4ae0be136'
+          assert json.loads(get('git/ref/tags/'+m['tag']))['object']['sha']==m['merge']
+          rel=json.loads(get('releases/tags/'+m['tag']))
+          assert rel['prerelease'] and not rel['draft'] and rel['id']==m['release_id']
+          assert {a['name']:a['digest'] for a in rel['assets']}=={a['name']:a['digest'] for a in m['assets']}
+          assert len(m['main_workflows'])==28 and all(a['head_sha']==m['merge'] and a['conclusion']=='success' for a in m['main_workflows'])
+          rows=m['action_artifacts']
+          assert len(rows)==len({r['id'] for r in rows})==19
+          for item in rows:
+              number=str(item['id'])
+              assert number.isdigit()
+              base='actions/artifacts/'+number
+              details=json.loads(get(base))
+              assert details['workflow_run']['id']==item['run'] and details['workflow_run']['head_sha']==item['source']
+              assert details['name']==item['name'] and details['digest']=='sha256:'+item['sha256']
+              raw=get(base+'/zip')
+              assert len(raw)==item['bytes'] and sha(raw)==item['sha256']
+              p=out/'receipts'/(number+'.zip')
+              p.write_bytes(raw)
+              with zipfile.ZipFile(p) as z:
+                  assert z.testzip() is None
+                  if item['run'] in (52126148284,52126211556):
+                      assert z.read('source.txt').decode().strip()==m['merge'] and z.read('tests.txt').decode().strip().endswith('OK')
+                  if number=='17982426622':
+                      assert z.read('commit.txt').decode().strip()==m['merge'] and b'OK (skipped=12)' in z.read('unit-tests.log')
+              print('Verified',number,item['name'])
+          items=sorted(p for p in out.rglob('*') if p.is_file())
+          assert len(items)==22
+          (out/'SHA256SUMS').write_text(''.join(sha(f.read_bytes())+'  '+str(f.relative_to(out))+'\n' for f in items))
+          subprocess.run(['sha256sum','-c','SHA256SUMS'],cwd=out,check=True)
+          print('PASS 19 original public receipts and 3 register files')
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: SOVEREIGN-TEST-RC7-Public-Evidence
+          path: public-record/
+          compression-level: 0
+          retention-days: 90
+          if-no-files-found: error
