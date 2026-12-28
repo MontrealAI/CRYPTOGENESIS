@@ -19,9 +19,10 @@ assert.equal(version, '6.15.0');
 const ANVIL_SHA256 = '9c2a7370a788ea175e37f7958f164991c9eae612f6c965dd85d1b5392eef6ac2';
 assert.equal(sha256(fs.readFileSync(anvil)), ANVIL_SHA256);
 
-const compiled = {token: artifact.compiled.QualificationMultiToken, receiver: artifact.compiled.QualificationBatchHolder};
-const abi = new Interface(compiled.token.abi);
-const interfaces = {token: abi, receiver: new Interface(compiled.receiver.abi)};
+const compiled = plan.contracts
+  ? Object.fromEntries(Object.entries(plan.contracts).map(([role, name]) => [role, artifact.compiled[name]]))
+  : {token: artifact.compiled.QualificationMultiToken, receiver: artifact.compiled.QualificationBatchHolder};
+const interfaces = Object.fromEntries(Object.entries(compiled).map(([role, item]) => [role, new Interface(item.abi)]));
 const keys = mode === 'signed' ? {alice: Wallet.createRandom(), bob: Wallet.createRandom()} : {};
 const roles = ['alice', 'bob'];
 const prefixed = input => `0x${input}`;
@@ -39,7 +40,7 @@ async function freePort() {
 function mapAddress(address) {
   const role = Object.keys(addresses).find(key => addresses[key] === address.toLowerCase());
   if (role) return prefixed(native.addresses[role]);
-  assert.equal(address.toLowerCase(), '0x' + '0'.repeat(40), 'unexpected address in ERC-1155 comparison');
+  assert.equal(address.toLowerCase(), '0x' + '0'.repeat(40), 'unexpected address in token comparison');
   return address;
 }
 
@@ -54,6 +55,7 @@ function mapToNative(parameters, values) {
 }
 
 function normalizeLog(log) {
+  const abi = interfaces[Object.keys(interfaces).find(role => addresses[role] === log.address.toLowerCase())];
   const parsed = abi.parseLog(log);
   assert.ok(parsed, 'unknown token log in an executed scenario');
   const normalized = abi.encodeEventLog(parsed.fragment, mapToNative(parsed.fragment.inputs, parsed.args));

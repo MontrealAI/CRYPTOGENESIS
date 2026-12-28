@@ -5,10 +5,10 @@ const path = require('node:path');
 const solc = require('./toolchain/node_modules/solc');
 
 const root = __dirname;
-const sourceName = 'QualificationMultiToken.sol';
-const source = fs.readFileSync(path.join(root, sourceName), 'utf8');
 const registration = fs.readFileSync(path.join(root, 'protocol.json'));
 const plan = JSON.parse(registration);
+const sourceName = plan.schema === 'sovereign.launch-assets.v1' ? 'LaunchAssets.sol' : 'QualificationMultiToken.sol';
+const source = fs.readFileSync(path.join(root, sourceName), 'utf8');
 const hash = value => createHash('sha256').update(value).digest('hex');
 const lock = fs.readFileSync(path.join(root, 'toolchain/package-lock.json'));
 assert.deepEqual(lock, fs.readFileSync(path.join(root, 'source/qualification/prague/toolchain/package-lock.json')));
@@ -31,6 +31,11 @@ const compiled = {};
 for (const [name, value] of Object.entries(output.contracts[sourceName])) {
   compiled[name] = {abi: value.abi, creation: value.evm.bytecode.object,
     runtime: value.evm.deployedBytecode.object, selectors: value.evm.methodIdentifiers};
+}
+if (plan.contracts?.variance === 'Variance') {
+  const vyper = JSON.parse(fs.readFileSync(path.join(root, 'source/qualification/prague/variance-vyper.json')));
+  assert.equal(vyper.source_sha256, hash(fs.readFileSync(path.join(root, 'source/qualification/prague/Variance.vy'))));
+  compiled.Variance = {...vyper, creation: vyper.create};
 }
 const report = {compiler: solc.version(), package: `@openzeppelin/contracts@${plan.openzeppelin}`,
   source_sha256: hash(source), registration_sha256: hash(registration), lock_sha256: hash(lock),

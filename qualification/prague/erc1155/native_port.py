@@ -1,4 +1,4 @@
-"""Produce and independently replay the native half of the ERC-1155 journey."""
+"""Produce and independently replay the native half of registered token journeys."""
 
 from argparse import ArgumentParser
 from hashlib import sha256
@@ -25,9 +25,11 @@ from sovereign_compute import batch_campaign, evm, native_sdk, omega_campaign, p
 
 
 PLAN = ROOT / "protocol.json"
-CONTRACTS = {"token": "QualificationMultiToken", "receiver": "QualificationBatchHolder"}
+SCENARIO = json.loads(PLAN.read_bytes())
+ASSETS = SCENARIO["schema"] == "sovereign.launch-assets.v1"
+CONTRACTS = SCENARIO["contracts"] if ASSETS else {"token": "QualificationMultiToken", "receiver": "QualificationBatchHolder"}
 GAS = evm.MAX_GAS
-READS = {
+READS = SCENARIO["reads"] if ASSETS else {
     "alice-11": ("token", "balanceOf(address,uint256)", ["alice", 11]),
     "alice-22": ("token", "balanceOf(address,uint256)", ["alice", 22]),
     "bob-11": ("token", "balanceOf(address,uint256)", ["bob", 11]),
@@ -69,12 +71,12 @@ def word(value):
 
 def static_word(kind, value, addresses):
     if kind == "address":
-        return addresses[value].rjust(64, "0")
+        return ("0" * 40 if value == "zero" else addresses[value]).rjust(64, "0")
     if kind == "bytes4":
         payload = bytes.fromhex(value.removeprefix("0x"))
         need(len(payload) == 4, "bytes4 fixture value has the wrong length")
         return payload.hex().ljust(64, "0")
-    need(kind in {"bool", "uint256"}, f"unsupported scalar fixture type {kind}")
+    need(kind in {"bool", "uint8", "uint256"}, f"unsupported scalar fixture type {kind}")
     return word(value)
 
 
@@ -117,11 +119,15 @@ def compiler_material(compiled_path):
          "native checkout is outside the registered source")
     need(not check_output(["git", "status", "--porcelain", "--untracked-files=no"], cwd=SOURCE),
          "native checkout contains unreviewed tracked changes")
-    for key, path in (("registration_sha256", PLAN), ("source_sha256", ROOT / "QualificationMultiToken.sol"),
+    for key, path in (("registration_sha256", PLAN), ("source_sha256", ROOT / ("LaunchAssets.sol" if ASSETS else "QualificationMultiToken.sol")),
                       ("lock_sha256", ROOT / "toolchain/package-lock.json")):
         need(artifact[key] == sha256(path.read_bytes()).hexdigest(), "compiled artifact source pin differs")
     need(artifact["compiler"] == plan["compiler"] and artifact["package"] == "@openzeppelin/contracts@" + plan["openzeppelin"],
          "compiled application toolchain differs from the registration")
+    if ASSETS:
+        vyper = read(SOURCE / "qualification/prague/variance-vyper.json")
+        need(artifact["compiled"]["Variance"] == {**vyper, "creation": vyper["create"]},
+             "Vyper bytes differ from the registered source")
     return plan, artifact["compiled"], artifact["registration_sha256"]
 
 
@@ -234,7 +240,7 @@ def inspect_checkpoint(chain, compiled, addresses, plan, label, checkpoints):
 def certify(root, compiled_path, library):
     begin = perf_counter_ns()
     plan, compiled, registration = compiler_material(compiled_path)
-    campaign = NativeCampaign(root, plan, digest("erc1155-portability-registration-v1", registration),
+    campaign = NativeCampaign(root, plan, digest("launch-assets-v1" if ASSETS else "erc1155-portability-registration-v1", registration),
                               StandardCrypto(memory_library=library))
     campaign.activate(evm.PROFILE, evm.specification())
     campaign.activate(prague.PROFILE, prague.specification())
@@ -256,7 +262,7 @@ def certify(root, compiled_path, library):
     out(root / "pins.json", pins)
     for target in CONTRACTS:
         out(root / f"proof-{target}.json", native_sdk.record_proof(final, "evm", addresses[target]))
-    evidence = {"schema": "sov.erc1155-native-portability.v1", "status": "PASS_NATIVE_VALUELESS", "source": plan["base"],
+    evidence = {"schema": "sov.launch-assets-native.v1" if ASSETS else "sov.erc1155-native-portability.v1", "status": "PASS_NATIVE_VALUELESS", "source": plan["base"],
                 "registration_sha256": registration, "head": pins, "starting_nonces": starting, "addresses": addresses,
                 "supply": campaign.supply, "steps": steps, "checkpoints": checkpoints, "final": checks,
                 "wall_ms": (perf_counter_ns() - begin) // 1_000_000}
