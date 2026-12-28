@@ -100,7 +100,7 @@ def recover(root, pin, destination, *, discontinue_at=None):
         return observer.ledger
 
 
-def create(root, source):
+def create(root, source, *, stress=False):
     session, domain_reviewer, choice = fixture(source)
     starting = session.ledger
     crypto, keys = starting.crypto, session.keys
@@ -208,6 +208,9 @@ def create(root, source):
     execute(signed_before_cutover, "transfer_signed_before_cutover", changes={PAYER: -10, RECIPIENT: 10})
     anchor = checkpoint(session.ledger)
     good_terms = terms(NEW_JOB, NEW_ESCROW, 32)
+    if stress:
+        reject(job(PAYER, "job_commission", NEW_JOB, terms(NEW_JOB, SUPPLY, 32)),
+               "unfunded_service", "escrow amount")
     invalid_terms = {**good_terms, "amount": NEW_ESCROW + 1}
     reject(job(PAYER, "job_commission", NEW_JOB, invalid_terms), "different_funded_terms", "differs from the funded terms")
     outsider = terms(NEW_JOB, NEW_ESCROW, 32, worker=RECIPIENT)
@@ -233,6 +236,9 @@ def create(root, source):
     denial = digest("tokenogenesis-r3-provisional-refusal-v1", [new_evidence, "recovery requires independent repeat"])
     success = digest("tokenogenesis-r3-adjudicated-result-v1", [denial, review_receipt])
     execute(job(WORKER, "job_submit", NEW_JOB, evidence(NEW_JOB)), "submit_verified_restore_evidence")
+    if stress:
+        conflicting = {**evidence(NEW_JOB), "evidence": old_evidence, "verdict": success, "approve": True}
+        reject(job(REVIEWER, "job_review", NEW_JOB, conflicting), "substituted_claim", "exact Job evidence")
     execute(job(REVIEWER, "job_review", NEW_JOB, {**evidence(NEW_JOB), "verdict": denial, "approve": False}),
             "reject_pending_independent_repeat")
     challenge = digest("tokenogenesis-r3-signed-challenge-v1", [new_evidence, review_receipt])
@@ -254,9 +260,43 @@ def create(root, source):
         raise ValueError("the producer restarted from a different checkpoint")
 
     execute(job(PAYER, "job_refund", REFUND_JOB), "refund_expired_successor_escrow", changes={PAYER: REFUND_ESCROW})
+    if stress:
+        # Resolve the appeal against the original full checkpoint, independently of the worker.
+        with TemporaryDirectory() as scratch:
+            adjudicated = checkpoint(recover(root, anchor, Path(scratch) / "arbiter"))
+        if not verifies_restore(good_terms["spec"], adjudicated, new_evidence) or adjudicated != anchor:
+            raise ValueError("unproven restore")
+        if verifies_restore(good_terms["spec"], {**adjudicated, "height": 0}, new_evidence):
+            raise ValueError("false restore accepted")
     execute(job(ARBITER, "job_review", NEW_JOB, {**evidence(NEW_JOB), "verdict": success, "approve": True}), "uphold_dispute")
     execute(job(PAYER, "job_accept", NEW_JOB, {**evidence(NEW_JOB), "verdict": success}), "sponsor_accepts_contracted_result")
-    execute(job(WORKER, "job_settle", NEW_JOB), "pay_successor_worker", changes={WORKER: NEW_ESCROW})
+    def pay():
+        execute(job(WORKER, "job_settle", NEW_JOB), "pay_successor_worker", changes={WORKER: NEW_ESCROW})
+
+    if stress:
+        from concurrent.futures import ThreadPoolExecutor
+        from threading import Barrier, Lock
+
+        gate, writer = Barrier(8), Lock()
+
+        def redeem(_):
+            gate.wait(timeout=30)
+            with writer:
+                before = snapshot(session.ledger)
+                try:
+                    pay()
+                except ledger.LedgerError as error:
+                    if "Job escrow already resolved" not in str(error) or snapshot(session.ledger) != before:
+                        raise
+                    return False
+                return True
+
+        with ThreadPoolExecutor(8) as pool:
+            wins = sum(pool.map(redeem, range(8)))
+        if wins != 1:
+            raise ValueError("settlement race")
+    else:
+        pay()
     reject(job(WORKER, "job_settle", NEW_JOB), "duplicate_successor_payment", "Job escrow already resolved")
     execute(job(WORKER, "job_submit", OLD_JOB, evidence(OLD_JOB)), "submit_legacy_job_after_cutover")
     old_verdict = digest("tokenogenesis-r3-legacy-job-verdict-v1", old_evidence)
@@ -278,12 +318,18 @@ def create(root, source):
                "role_scope": "distinct ephemeral keys in one fixture environment; scripted adjudication",
                "r1_budget_refusal": {"budget": 480, "fully_costed": 484, "decision": "ABSTAIN"},
                "financial_activation": False}
+    if stress:
+        receipt["r6"] = {"serialized_requests": 8, "paid": wins, "arbiter_replayed": True}
     wallet.write_json(root / "evolution.json", receipt)
     wallet.write_json(root / "checkpoint.json", terminal)
     return terminal
 
 
-def verify(root, pin, destination):
+def verifies_restore(spec, restored, claim):
+    return digest("tokenogenesis-r3-fulfilled-recovery-v1", [spec, restored]) == claim
+
+
+def verify(root, pin, destination, *, stress=False):
     receipt = wallet.read_json(root / "evolution.json")
     chain = recover(root, pin, destination)
     transitions = chain.state[registry.FIELD]["transitions"]
@@ -293,6 +339,14 @@ def verify(root, pin, destination):
             or receipt["activation"]["height"] != transitions[0]["height"]
             or receipt["source"] != transitions[0]["successor"]["source"]):
         raise ValueError("certified Job terms and economic lineage disagree with the receipt")
+    if stress:
+        job = chain.state["compute"]["jobs"][NEW_JOB]
+        with TemporaryDirectory() as scratch:
+            observed = checkpoint(recover(root, receipt["received_service"]["pinned_restore"], Path(scratch) / "audit"))
+        if (observed["height"] != 4 or not verifies_restore(job["spec"], observed, job["evidence"])
+                or receipt["received_service"] != {"commission": NEW_JOB, "pinned_restore": observed, "spec": job["spec"]}
+                or job["status"] != "settled" or job["amount"] != NEW_ESCROW or pin["escrow"]):
+            raise ValueError("unverified recovery service")
     return {"scope": SCOPE, "keyless": True, "verified": True, "activated_at": transitions[0]["height"],
             "consenting_payees": len(transitions[0][compensation.CONSENTS]),
             "source": receipt["source"], "terminal": checkpoint(chain)}
@@ -308,9 +362,11 @@ def main(argv=None):
     check.add_argument("archive", type=Path)
     check.add_argument("--pin", type=Path, required=True)
     check.add_argument("--restore", type=Path, required=True)
+    for mode in (make, check):
+        mode.add_argument("--stress", action="store_true")
     args = parser.parse_args(argv)
-    result = (create(args.output, args.source) if args.action == "create" else
-              verify(args.archive, wallet.read_json(args.pin), args.restore))
+    result = (create(args.output, args.source, stress=args.stress) if args.action == "create" else
+              verify(args.archive, wallet.read_json(args.pin), args.restore, stress=args.stress))
     print(canonical(result).decode("ascii"))
 
 
