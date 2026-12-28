@@ -1,0 +1,111 @@
+"""Private R3.4 review. No document content in the output."""
+import io
+import json
+from pathlib import Path
+import re
+import sys
+from zipfile import ZipFile
+
+from bind import pair, sha
+from bind32 import clauses, need, rows
+
+
+def inventory(raw, expected):
+    need(sha(raw) == expected, "archive digest")
+    with ZipFile(io.BytesIO(raw)) as z:
+        names = z.namelist()
+        need(len(names) == len(set(names)) == 17 and "SHA256SUMS.txt" in names, "inventory")
+        need(sum(i.file_size for i in z.infolist()) < 16 * 1024**2, "review size")
+        manifest = z.read("SHA256SUMS.txt")
+        lines = manifest.decode().splitlines()
+        hashes = {n: h for h, n in (line.split("  ", 1) for line in lines)}
+        need(len(lines) == len(hashes) == 16 and set(hashes) == set(names) - {"SHA256SUMS.txt"}, "manifest")
+        data = {n: z.read(n) for n in hashes}
+        need(all(sha(data[n]) == h for n, h in hashes.items()), "member digest")
+        return data, manifest
+
+
+def qualify(package, expected):
+    data, manifest = inventory(package.read_bytes(), expected)
+
+    def src(name):
+        need("source/" + name in data, "edition or missing source")
+        return data["source/" + name]
+
+    names = ["01-Constitution-R3.4.md", "02-Dynasty-Charter-R3.4.md",
+             "03-Adoption-and-Assurance-R3.4.md", "04-TESTNET-Supplement-R3.4.md"]
+    commitment = src("R3.4-source-commitments.json")
+    spec = json.loads(commitment)
+    need((spec["schema"], spec["edition"], spec["status"]) ==
+         ("constitution-omega-review-source/1", "8.8.8-R3.4", "unsigned proposed review"), "edition")
+    need(spec["exact_source_sha256"] == {n: sha(src(n)) for n in names}, "source commitments")
+    constitution, charter, assurance, supplement = map(src, names)
+    book = src("R3.4-consolidated-clause-register.csv")
+    register = src("R3.4-unified-acceptance-register.csv")
+    minimum = src("historical-R3.3-unified-acceptance-register.csv")
+    previous = data["R3.3-original-review.zip"]
+    need(sha(previous) == spec["predecessor_zip_sha256"], "predecessor")
+    inventory(previous, spec["predecessor_zip_sha256"])
+    with ZipFile(io.BytesIO(previous)) as old:
+        prior = {i: b.strip() for n in old.namelist() if n.startswith(("source/01-", "source/02-"))
+                 for i, _, b in clauses(old.read(n))}
+        for n, b in data.items():
+            if n.startswith("source/historical-"):
+                need(b == old.read(n.replace("historical-", "")), "historical record")
+    need(len(prior) == 178, "prior clauses")
+    parsed = [(i, title, n, b.strip()) for n in names[:2] for i, title, b in clauses(src(n))]
+    actual = {i: b for i, _, _, b in parsed}
+    need(len(actual) == len(parsed) == 183 and set(actual) == set(prior) | {"5.6", "6.6", "12.6", "15.7", "19.8"},
+         "clause identifiers")
+    need([i for i in prior if actual[i] != prior[i]] == ["3.5"], "predecessor changes")
+    for row, (i, title, n, b) in zip(rows(book), parsed, strict=True):
+        need((row["clause"], row["title"], row["source"], row["canonical_body_sha256"]) ==
+             (i, title, n, sha(b.encode())) and row["disposition"] == "HOLD", "clause " + i)
+    a, q = assurance.decode(), supplement.decode()
+    sections = re.findall(r"^## (A\d+) · ([^\n]+)\n(.*?)(?=^## |\Z)", a, re.M | re.S)
+    need([s[0] for s in sections] == [f"A{i}" for i in range(1, 24)]
+         and all(b.strip() for _, _, b in sections), "schedules")
+    cases = rows(register)
+    ids = [f"Q10/{i:02}" for i in range(1, 30)] + [f"R3.1/F{i:02}" for i in range(1, 12)]
+    ids += [f"R32-{i:02}" for i in range(1, 13)]
+    ids += [f"R33-{i:02}" for i in range(1, 9)] + [f"R34-{i:02}" for i in range(1, 13)]
+    need([r["case_id"] for r in cases] == ids, "case identifiers")
+    need(cases[:60] == rows(minimum), "inherited cases")
+    for j, row in enumerate(cases):
+        i = ids[j]
+        subject, test, refs = (row[k] for k in ("subject", "minimum_demonstration", "references"))
+        group = 10 + sum(j >= k for k in (29, 40, 52, 60))
+        need(row["disposition"] == "HOLD" and row["schedule"] == f"Q{group}"
+             and all((subject, test, refs)) and not any(list(row.values())[6:]), "decision " + i)
+        if j < 29:
+            need(f"**{subject}**  {test}  Review links: {refs}" in q, i)
+        elif j < 40:
+            if i == "R3.1/F11":  # A11 qualifies this historical label more precisely.
+                subject = subject.replace("R3 ", "R3.1 ")
+            need(f"| {i.split('/')[-1]} · {subject} | {test} | {refs} |" in a, i)
+        else:
+            need(f"### {i} · {subject}\n\n{test}\n\nReferences: {refs}." in q, i)
+    return dict(package=expected, pdf=sha(data["Constitution-Omega-v8.8.8-R3.4.pdf"]),
+                constitution=pair(constitution), charter=pair(charter), assurance=pair(assurance),
+                supplement=sha(supplement), register=sha(book), cases=sha(register), minimum=sha(minimum),
+                scope=sha(src("R3.4-revision-record.md")), manifest=sha(manifest),
+                sources=sha(commitment), predecessor=sha(previous),
+                schedules=sha(json.dumps(sections, separators=(",", ":")).encode()))
+
+
+if __name__ == "__main__":
+    package = Path(sys.argv[1])
+    result = qualify(package, sys.argv[2])
+    # Differentiate archive mismatch from wrong edition even with a matching old digest.
+    from tempfile import TemporaryDirectory
+    with TemporaryDirectory() as tmp, ZipFile(package) as current:
+        previous = Path(tmp) / "previous.zip"
+        previous.write_bytes(current.read("R3.3-original-review.zip"))
+        for digest in (result["package"], result["predecessor"]):
+            try:
+                qualify(previous, digest)
+            except ValueError as exc:
+                print("Predecessor refused:", exc, file=sys.stderr)
+            else:
+                raise ValueError("wrong edition accepted")
+    print(json.dumps(result, sort_keys=True, indent=2))

@@ -1,6 +1,7 @@
 #!/bin/sh
 # Hosted smoke run. Synthetic commitments only. Run inside the isolated container.
 set -eu
+python -B research/restoration_trial/checks34.py
 export PYTHONDONTWRITEBYTECODE=1
 suite=research/restoration_trial
 tmp=$(mktemp -d)

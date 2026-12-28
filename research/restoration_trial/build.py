@@ -4,10 +4,14 @@ from hashlib import sha256
 from base64 import urlsafe_b64encode
 import json, re, sys, tempfile, zipfile, subprocess
 here=Path(__file__).resolve().parent
-forward = sys.argv[1:2] == ['--forward32']
-review = forward or sys.argv[1:2] == ['--review32']
+edition34 = sys.argv[1:2] in (['--review34'], ['--forward34'])
+forward = sys.argv[1:2] in (['--forward34'], ['--forward32'])
+review = edition34 or forward or sys.argv[1:2] == ['--review32']
 if review:
-    from bind32 import qualify
+    if edition34:
+        from bind34 import qualify
+    else:
+        from bind32 import qualify
     base, patch, archive, dest = map(Path, sys.argv[2:6])
     expected, = sys.argv[6:]
     pins = qualify(archive, expected)
@@ -16,7 +20,7 @@ else:
     pins=json.loads(target.read_text())
 def check(ok):
     if not ok: raise ValueError('input mismatch')
-for file,h in [(base,'4e011b1d3fb3ac2762f7893d18d838850de55a5e2c8958ac8ed3c884b1d61ea5'),(patch,'8c98e934976bfee6cbb80d39881f45d50fe35319166fe85bb4c20aedaeb60717')]:
+for file,h in [(base,'785925266c7e47f359e506531ecd0d9a6faed6cf8995e5cb2e149cbc4dd3ceaa'),(patch,'8c98e934976bfee6cbb80d39881f45d50fe35319166fe85bb4c20aedaeb60717')]:
     check(sha256(file.read_bytes()).hexdigest()==h)
 extra = {'sources','manifest','predecessor','schedules'} if review else set()
 check(set(pins)==extra | set('package pdf constitution charter assurance supplement register scope cases minimum'.split()))
@@ -27,6 +31,9 @@ dest.mkdir(exist_ok=True)
 version='8.8.8rc9+r32.test1' if review else '8.8.8rc9+r31.test3'
 if forward:
     version='8.8.8rc9+r32.forward1'
+if edition34:
+    version=version.replace('r32','r34')
+version += '.kit413'
 stem='cryptogenesis_omega_constitutional_test-'+version
 with tempfile.TemporaryDirectory() as tmp:
     root=Path(tmp)
@@ -88,6 +95,12 @@ with tempfile.TemporaryDirectory() as tmp:
             if r31.admit(self, state, item, height):''')
         (app/'forward_review.py').write_bytes((here/'forward_review.py').read_bytes())
         live.write_text(live.read_text().replace('("r31-finding",', '("forward-review", "r31-finding",'))
+    if edition34:
+        edit('constitutional_test','R3.2 isolated experiment','R3.4 isolated experiment')
+        profile = 'forward' if forward else 'isolated'
+        edit(r,'sovereign.r32.'+profile,'sovereign.r34.'+profile)
+        for label in ('opening','TEST origin','TEST instruments'):
+            edit(r,'R3.2 '+label,'R3.4 '+label)
     # Keep provenance, licence and key-derivation identifiers intact.
     for name,old in [('cryptogenesis/operator_web/index.html','MONTREAL.AI'),
                      ('cryptogenesis/dashboard.html','MONTREAL.AI · CRYPTOGENESIS Ω'),

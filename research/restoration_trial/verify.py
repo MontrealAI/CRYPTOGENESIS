@@ -28,6 +28,7 @@ g=codec.loads((root/'origin').read_bytes())
 cfg=g['opening_continuity']
 p=cfg['panel_recovery']
 r=p['restoration']
+check(set(r['pins']) == set(pins) | {'distribution'} and 'distribution' not in pins, 'complete target')
 check(cfg['admission_host']==installed_host(),'application')
 check(cfg['candidate_text']==pins['constitution'] and g['founder_authority']['continuity_charter']==pins['charter']
       and all(r['pins'][k]==v for k,v in pins.items()),'instrument')
@@ -53,6 +54,12 @@ for i in range(1,34):
     q=x['payload']
     def panel(label):return b'SOVEREIGN/TEST/panels/v1\0'+canonical([label,x])
     def custom(role):return b'SOVEREIGN/TEST/r31/v1\0'+canonical([x,role])
+    if i==2:
+        check(x['actor']=='treasury' and x['kind']=='transfer' and q['amount']==100 and q['fee']==9,'debit terms')
+        debit=b'CRYPTOGENESIS/transaction/v1\0'+canonical(x)
+        signatures(g['accounts']['treasury']['policy'],tx['signatures'],debit)
+        votes(gov,tx['approvals'],debit)
+        print('PASS treasury custody and governor quorum',digest('block',body))
     if i==3:
         for role,s in [('pause',tx['signatures']),('restore',tx['proof']['restore'])]:
             signatures(g['founder_authority']['policy'],s,panel(role))
