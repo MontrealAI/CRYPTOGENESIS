@@ -75,3 +75,9 @@ Utilisez les commandes ci-dessus sur une machine de test. Le programme crée tro
 **Pour un agent**, transmettez uniquement la demande JSON au service de signature isolé. Le propriétaire finance un contrat distinct par délégataire. Il fixe l’opération, la cible, les données, les blocs de validité, le montant cumulé, le plafond par opération, le nombre d’appels et le gaz. La commande replace renouvelle explicitement le budget. La commande stop invalide les demandes en attente dès sa certification. Utilisez reclaim pour récupérer le solde. Une nouvelle délégation exige l’accord du propriétaire.
 
 Après une interruption, restaurez le coffre et son journal privé ensemble. Consultez le reçu avant toute nouvelle tentative. Conservez une seule instance de signature. Le verrou local ne protège pas contre la duplication sur une autre machine. Les essais utilisent un seul opérateur. Ils ne démontrent ni la garde indépendante, ni la disponibilité publique le lendemain, ni un droit financier.
+
+## Historical verification / Vérification historique
+
+Run `python -m qualification.prague.participants.archive` for an eviction regression. After 32 newer executions, reconcile uses RetainedHistory to replay public seals through the original certified block and returns its proof_height and root. Authenticate that root at the specified height. The current observer stays at its latest head. A checkpoint-only client without the original seals must obtain the archive (ARCHIVE_REQUIRED). Never interpret missing history as permission to resubmit.
+
+Après 32 exécutions supplémentaires, la relecture retrouve la racine du bloc d’inclusion sans faire reculer le portefeuille. Vérifiez la preuve à la hauteur indiquée. Si les archives manquent, récupérez-les avant de décider du sort de l’opération.

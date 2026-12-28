@@ -194,9 +194,24 @@ def reconcile(history, chain_id, key):
     if (cert["chain_id"] != chain_id or cert["state"] != "verified" or cert["id"] != key
             or cert["height"] > chain.height):
         raise ValueError("STALE_HEAD")
+    if key not in chain.state["compute"]["receipts"]:
+        # Receipt eviction does not invalidate a historical settlement. Rebuild the
+        # inclusion state from public seals, pinned to the already certified block.
+        from qualification.native_history import NativeHistory
+        source = getattr(history, "history", None)
+        if not isinstance(source, NativeHistory):
+            raise ValueError("ARCHIVE_REQUIRED")
+        if source.tip_at(cert["height"]) != cert["block_id"]:
+            raise ValueError("STALE_HEAD")
+        replay = NativeHistory(chain.genesis, chain_id, source.read_seal,
+                               retain_blocks=False, witness_keys=source.witness_keys)
+        try:
+            chain, _ = replay.advance(cert["height"], cert["block_id"])
+        finally:
+            replay.close()
     proof = native_sdk.record_proof(chain, "receipts", key)
     receipt = native_sdk.verify_record_proof(proof, chain.state_commitment(), "receipts", key)
     if receipt["height"] != cert["height"]:
         raise ValueError("STALE_HEAD")
     return {"schema": VERSION, "id": key, "status": receipt["status"], "certificate": cert,
-            "root": chain.state_commitment(), "proof": proof}
+            "proof_height": chain.height, "root": chain.state_commitment(), "proof": proof}
