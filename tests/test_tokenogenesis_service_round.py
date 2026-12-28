@@ -35,3 +35,8 @@ class ServiceRound(unittest.TestCase):
         self.assertEqual(result, (STUDIO / "challenge.json").read_bytes())
         successor = subprocess.check_output(["node", "coalition.cjs"], cwd=STUDIO)
         self.assertEqual(successor, (STUDIO / "coalition.json").read_bytes())
+
+    @unittest.skipUnless(shutil.which("node"), "Node required for R6")
+    def test_fixed_slate_censorship(self):
+        report = subprocess.check_output(["node", "fixed-slate.cjs"], cwd=STUDIO)
+        self.assertEqual(report, (STUDIO / "fixed-slate.json").read_bytes())
