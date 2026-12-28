@@ -1,0 +1,9 @@
+# Installed recovery experiment
+
+Run `sh research/restoration_trial/offline.sh` from a clean checkout in the isolated environment defined by .github/workflows/installed-restoration.yml. The public job uses **synthetic document commitments only**. Never send real review materials, identities, custody data or keys to CI.
+
+This produces a separate experimental wheel from the pinned TEST base, verifies the prerequisite research patch, embeds a selected target and installs the result before generating a new disposable history. The replay uses the installed packages without the source checkout on its import path. No change to the stock ledger, existing chains, release designation or authorization.
+
+The test models one first-generation case with prior office and personal owner enrollment. The public envelope uses the office as the subject. A community petition authenticates the sender and recipient panel without an office signature. It neither increments the office nonce nor changes office state. There are separate findings, certifications, appointment-only consents, intervening appeal and resolution, office rekey, and account rekey. The account policy cannot be replaced by office action alone. One unavailable seat remains in each four-seat body. Absence of the required independent authorities or prior consents means hold.
+
+The demonstration includes limited consent records, service units with no monetary rights, three governed decisions in existing adapters and terminal retirement. It does not implement a general claims tribunal, real identity adjudication, a source of independent legal or medical evidence, service settlement, remote custody fencing, general migration, perpetual coverage or a live network. No person is represented by a disposable key. Underlying independent control and clocks are assumed. Hosted success gives no authority to adopt, deploy or spend.
