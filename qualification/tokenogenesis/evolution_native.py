@@ -303,6 +303,9 @@ def create(root, source, *, stress=False):
     execute(job(REVIEWER, "job_review", OLD_JOB, {**evidence(OLD_JOB), "verdict": old_verdict, "approve": True}), "review_legacy_job")
     execute(job(PAYER, "job_accept", OLD_JOB, {**evidence(OLD_JOB), "verdict": old_verdict}), "accept_legacy_job")
     execute(job(WORKER, "job_settle", OLD_JOB), "pay_original_legacy_terms", changes={WORKER: OLD_ESCROW})
+    if stress:
+        from .service_round import provision
+        provision(root, anchor, terms, execute, reject, job, (PAYER, REVIEWER))
     terminal = checkpoint(session.ledger)
     jobs = session.ledger.state["compute"]["jobs"]
     if terminal["escrow"] or [(jobs[name]["status"], jobs[name]["amount"]) for name in (OLD_JOB, NEW_JOB, REFUND_JOB)] != [
@@ -343,6 +346,8 @@ def verify(root, pin, destination, *, stress=False):
         job = chain.state["compute"]["jobs"][NEW_JOB]
         with TemporaryDirectory() as scratch:
             observed = checkpoint(recover(root, receipt["received_service"]["pinned_restore"], Path(scratch) / "audit"))
+        from .service_round import audit
+        audit(root, observed, chain.state["compute"]["jobs"])
         if (observed["height"] != 4 or not verifies_restore(job["spec"], observed, job["evidence"])
                 or receipt["received_service"] != {"commission": NEW_JOB, "pinned_restore": observed, "spec": job["spec"]}
                 or job["status"] != "settled" or job["amount"] != NEW_ESCROW or pin["escrow"]):
