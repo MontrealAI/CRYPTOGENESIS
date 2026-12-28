@@ -9,7 +9,7 @@ import json
 
 from eth_hash.auto import keccak
 from cryptogenesis import backup, ledger, submission, wallet, wallet_sdk
-from cryptogenesis.codec import canonical, digest, loads
+from cryptogenesis.codec import CodecError, canonical, digest, loads
 from cryptogenesis.wallet_app import WalletApplication
 from qualification.ethereum_wallet_handoff import RetainedHistory, account_alias, put, serving
 from qualification.checkpoint_sync import state_head
@@ -83,7 +83,158 @@ class Index:
                                   logs=logs, logsBloom=bloom(logs))
 
 
-class LocalTest:
+class ReplayReads:
+    """Retained read surface. No wallet, filter cursors or signing routes."""
+    def __init__(self, index, chain):
+        self.index = index
+        self.history = SimpleNamespace(ledger=lambda: chain)
+        self.chain_id = chain.chain_id
+        self.account = account_alias(chain, OWNER)
+
+    # Only explicitly reviewed, side-effect-free extensions enter a batch.
+    # Other methods go to the existing read-only checkpoint dispatcher.
+    BATCH_READS = frozenset({
+        'eth_accounts', 'eth_gasPrice', 'eth_getTransactionReceipt', 'eth_getTransactionByHash',
+        'eth_getBlockByHash', 'eth_getBlockByNumber', 'eth_getBlockReceipts',
+        'eth_getBlockTransactionCountByHash', 'eth_getBlockTransactionCountByNumber',
+        'eth_getTransactionByBlockHashAndIndex', 'eth_getTransactionByBlockNumberAndIndex',
+        'eth_getTransactionCount', 'eth_getBalance', 'eth_getCode', 'eth_getStorageAt',
+        'eth_call', 'eth_estimateGas', 'sovereign_quote',
+    })
+
+    def dispatch(self, raw):
+        if len(raw) > rpc.MAX_REQUEST:
+            return rpc.error_response(None, rpc.RpcError(-32005, 'request too large'))
+        try:
+            req = loads(raw)
+        except ValueError:
+            return self.index.view.dispatch(raw)
+        if type(req) is not list:
+            return self._one(req, single=True)
+        if not req or len(req) > rpc.MAX_BATCH_REQUESTS:
+            return self.index.view.dispatch(raw)
+        costs = dict(rpc.BATCH_EXECUTION_COST, eth_estimateGas=2, sovereign_quote=1)
+        if sum(costs.get(r['method'], 0) for r in req
+               if type(r) is dict and type(r.get('method')) is str) > rpc.MAX_BATCH_EXECUTIONS:
+            return rpc.error_response(None, rpc.RpcError(-32005, 'Read batch execution budget exceeded'))
+        answers = [self._one(r) if type(r) is dict and type(r.get('method')) is str
+                   and r['method'] in self.BATCH_READS else self.index.view._dispatch_request(r)
+                   for r in req]
+        try:
+            canonical(answers)
+        except CodecError:
+            return rpc.error_response(None, rpc.RpcError(-32005, 'Read batch response is too large'))
+        return answers
+
+    def _one(self, req, *, single=False):
+        if type(req) is not dict or req.get('jsonrpc') != '2.0' or type(req.get('id')) not in (str, int) or (
+                type(req.get('params', [])) is not list or type(req.get('method')) is not str or
+                set(req) - {'jsonrpc', 'method', 'params', 'id'}):
+            return self.index.view._dispatch_request(req)
+        method, params = req['method'], req.get('params', [])
+        try:
+            result = self.handle(method, params, req) if single else self.read(method, params, req)
+            if result is NotImplemented:
+                return self.index.view._dispatch_request(req)
+            return {'jsonrpc':'2.0', 'id':req['id'], 'result':result}
+        except rpc.RpcError as e:
+            return rpc.error_response(req['id'], e)
+        except (KeyError, ValueError, TypeError) as e:
+            return rpc.error_response(req['id'], rpc.RpcError(-32000, str(e)[:180]))
+
+    def handle(self, method, params, req):
+        return self.read(method, params, req)
+
+    def read(self, method, params, req):
+        chain = self.history.ledger()
+        block_methods = {
+            'eth_getBlockByHash', 'eth_getBlockByNumber', 'eth_getBlockReceipts',
+            'eth_getBlockTransactionCountByHash', 'eth_getBlockTransactionCountByNumber',
+            'eth_getTransactionByBlockHashAndIndex', 'eth_getTransactionByBlockNumberAndIndex',
+        }
+        if method in block_methods:
+            tag, *options = params
+            by_hash = 'Hash' in method or (method == 'eth_getBlockReceipts'
+                                           and isinstance(tag, str) and len(tag) == 66)
+            if by_hash:
+                height = self.index.events.hashes.get(rpc.word(tag))
+            else:
+                height = chain.height if tag in ('latest','safe','finalized') else rpc.quantity(tag)
+            block = self.index.blocks.get(height)
+            if method.startswith('eth_getTransactionByBlock'):
+                index, = options
+                offset = rpc.quantity(index)
+                if not block or offset >= len(block['transactions']):
+                    return None
+                return self.index.transactions[block['transactions'][offset]]
+            if method.startswith('eth_getBlockTransactionCount') or method == 'eth_getBlockReceipts':
+                need(not options, 'unexpected block arguments')
+                if not block:
+                    return None
+                if method == 'eth_getBlockReceipts':
+                    return [self.index.receipts[k] for k in block['transactions']]
+                return hex(len(block['transactions']))
+            full, = options
+            need(type(full) is bool, 'choose transaction detail')
+            if block and full:
+                return {**block, 'transactions':[self.index.transactions[k] for k in block['transactions']]}
+            return block
+        if method == 'eth_accounts' and not params:
+            return [self.account]
+        if method == 'eth_gasPrice' and not params:
+            return '0x0'
+        if method in ('eth_getTransactionReceipt', 'eth_getTransactionByHash'):
+            key, = params
+            table = self.index.receipts if method.endswith('Receipt') else self.index.transactions
+            return table.get(rpc.word(key))
+        if method in ('eth_estimateGas', 'sovereign_quote'):
+            need(len(params) == 1 or (len(params) == 2 and params[1] == 'latest'), 'latest state only')
+            tx = dict(params[0])
+            tx.setdefault('nonce', hex(chain._state['accounts'][OWNER]['nonce']))
+            tx.setdefault('gas', hex(evm.MAX_GAS))
+            _, body = intent.prepare(chain, OWNER, tx, chain_id=self.chain_id, max_fee=2_100_000)
+            result = native_sdk.simulate(chain, body)['execution']
+            if result.get('evm', {}).get('outcome') == 'reverted':
+                raise rpc.RpcError(3, 'Execution reverted', '0x' + result['evm']['output'])
+            need(result['status'] == 'committed', 'simulation failed')
+            limit = body['payload']['input']['gas']
+            if method == 'eth_estimateGas':
+                used = result['evm']['gas_used']
+                estimate = min(limit, used + used // 5 + 5000)
+                tx['gas'] = hex(estimate)
+                _, trial = intent.prepare(chain, OWNER, tx, chain_id=self.chain_id, max_fee=2_100_000)
+                ok = native_sdk.simulate(chain, trial)['execution']['status'] == 'committed'
+                return hex(estimate if ok else limit)
+            return {'body':body, 'head':state_head(chain), 'simulatedGas':hex(result['evm']['gas_used'])}
+        if method in ('eth_getTransactionCount','eth_getBalance','eth_getCode','eth_getStorageAt','eth_call'):
+            need(params, 'missing block selector')
+            tag = params[-1]
+            if tag in ('latest','finalized','safe','pending'):
+                view = self.index.view
+            elif type(tag) is dict:
+                if 'blockHash' in tag:
+                    height = self.index.events.hashes.get(rpc.word(tag['blockHash']))
+                elif 'blockNumber' in tag:
+                    height = rpc.quantity(tag['blockNumber'])
+                else:
+                    raise rpc.RpcError(-32602, 'missing block selector')
+                view = self.index.views.get(height)
+                if not view:
+                    raise rpc.RpcError(-32001, 'outside retained history')
+                view.require_block(tag)
+            elif type(tag) is str:
+                view = self.index.views.get(rpc.quantity(tag))
+                need(view, 'outside retained history')
+            else:
+                return NotImplemented
+            answer = view._dispatch_request({**req, 'params':[*params[:-1], 'latest']})
+            if 'error' in answer:
+                raise rpc.RpcError(answer['error']['code'], answer['error']['message'], answer['error'].get('data'))
+            return answer['result']
+        return NotImplemented
+
+
+class LocalTest(ReplayReads):
     def __init__(self, root, fixture, history, app, pool, password, allowed):
         self.root, self.fixture, self.history = root, fixture, history
         self.app, self.pool, self.password = app, pool, password
@@ -92,12 +243,15 @@ class LocalTest:
         self.chain_id = history.ledger().chain_id
         self.account = account_alias(history.ledger(), OWNER)
         self.index.add(history.ledger(), fixture.seals[-1])
+        self.index.published = history.ledger().height
         self.filters = {}
         self.next_filter = 1
         self.used = {}
         self.halted = False
+        self.review_only = False
 
     def send(self, message, review=None):
+        need(not self.review_only or review is not None, 'reviewed native intent required')
         need(not self.halted, 'reconcile prior transaction before signing')
         need(type(message) is dict and 'nonce' in message, 'explicit native nonce required')
         nonce = rpc.quantity(message['nonce'])
@@ -142,64 +296,13 @@ class LocalTest:
         self.index.add(after, seal)
         key = '0x' + identifier
         need(key in self.index.receipts, 'missing projected receipt')
+        self.index.published = after.height
         self.used[nonce] = (message, key, review)
         self.halted = False
         return key
 
-    def dispatch(self, raw):
-        try:
-            req = loads(raw)
-        except ValueError:
-            return self.index.view.dispatch(raw)
-        if type(req) is not dict or req.get('jsonrpc') != '2.0' or type(req.get('id')) not in (str, int) or (
-                type(req.get('params', [])) is not list or type(req.get('method')) is not str or
-                set(req) - {'jsonrpc', 'method', 'params', 'id'}):
-            return self.index.view.dispatch(raw)
-        method, params = req['method'], req.get('params', [])
-        try:
-            result = self.handle(method, params, req)
-            if result is NotImplemented:
-                return self.index.view.dispatch(raw)
-            return {'jsonrpc':'2.0', 'id':req['id'], 'result':result}
-        except rpc.RpcError as e:
-            return rpc.error_response(req['id'], e)
-        except (KeyError, ValueError, TypeError) as e:
-            return rpc.error_response(req['id'], rpc.RpcError(-32000, str(e)[:180]))
-
     def handle(self, method, params, req):
         chain = self.history.ledger()
-        block_methods = {
-            'eth_getBlockByHash', 'eth_getBlockByNumber', 'eth_getBlockReceipts',
-            'eth_getBlockTransactionCountByHash', 'eth_getBlockTransactionCountByNumber',
-            'eth_getTransactionByBlockHashAndIndex', 'eth_getTransactionByBlockNumberAndIndex',
-        }
-        if method in block_methods:
-            tag, *options = params
-            by_hash = 'Hash' in method or (method == 'eth_getBlockReceipts'
-                                           and isinstance(tag, str) and len(tag) == 66)
-            if by_hash:
-                height = self.index.events.hashes.get(rpc.word(tag))
-            else:
-                height = chain.height if tag in ('latest','safe','finalized') else rpc.quantity(tag)
-            block = self.index.blocks.get(height)
-            if method.startswith('eth_getTransactionByBlock'):
-                index, = options
-                offset = rpc.quantity(index)
-                if not block or offset >= len(block['transactions']):
-                    return None
-                return self.index.transactions[block['transactions'][offset]]
-            if method.startswith('eth_getBlockTransactionCount') or method == 'eth_getBlockReceipts':
-                need(not options, 'unexpected block arguments')
-                if not block:
-                    return None
-                if method == 'eth_getBlockReceipts':
-                    return [self.index.receipts[k] for k in block['transactions']]
-                return hex(len(block['transactions']))
-            full, = options
-            need(type(full) is bool, 'choose transaction detail')
-            if block and full:
-                return {**block, 'transactions':[self.index.transactions[k] for k in block['transactions']]}
-            return block
         if method == 'eth_newBlockFilter':
             need(not params and len(self.filters) < 16, 'invalid or excessive filters')
             key = hex(self.next_filter)
@@ -236,10 +339,6 @@ class LocalTest:
             if method == 'eth_getFilterChanges':
                 self.filters[key] = (criteria,first,chain.height+1)
             return logs
-        if method == 'eth_accounts' and not params:
-            return [self.account]
-        if method == 'eth_gasPrice' and not params:
-            return '0x0'
         if method == 'sovereign_sendReviewed':
             tx, review = params
             need(type(review) is dict, 'review required')
@@ -247,57 +346,11 @@ class LocalTest:
         if method == 'eth_sendTransaction':
             tx, = params
             return self.send(tx)
-        if method in ('eth_getTransactionReceipt', 'eth_getTransactionByHash'):
-            key, = params
-            table = self.index.receipts if method.endswith('Receipt') else self.index.transactions
-            return table.get(rpc.word(key))
-        if method in ('eth_estimateGas', 'sovereign_quote'):
-            need(len(params) == 1 or (len(params) == 2 and params[1] == 'latest'), 'latest state only')
-            tx = dict(params[0])
-            tx.setdefault('nonce', hex(chain._state['accounts'][OWNER]['nonce']))
-            tx.setdefault('gas', hex(evm.MAX_GAS))
-            _, body = intent.prepare(chain, OWNER, tx, chain_id=self.chain_id, max_fee=2_100_000)
-            result = native_sdk.simulate(chain, body)['execution']
-            need(result['status'] == 'committed', 'simulation reverted')
-            limit = body['payload']['input']['gas']
-            if method == 'eth_estimateGas':
-                used = result['evm']['gas_used']
-                estimate = min(limit, used + used // 5 + 5000)
-                tx['gas'] = hex(estimate)
-                _, trial = intent.prepare(chain, OWNER, tx, chain_id=self.chain_id, max_fee=2_100_000)
-                ok = native_sdk.simulate(chain, trial)['execution']['status'] == 'committed'
-                return hex(estimate if ok else limit)
-            return {'body':body, 'head':state_head(chain), 'simulatedGas':hex(result['evm']['gas_used'])}
-        if method in ('eth_getTransactionCount','eth_getBalance','eth_getCode','eth_getStorageAt','eth_call'):
-            need(params, 'missing block selector')
-            tag = params[-1]
-            if tag in ('latest','finalized','safe','pending'):
-                view = self.index.view
-            elif type(tag) is dict:
-                if 'blockHash' in tag:
-                    height = self.index.events.hashes.get(rpc.word(tag['blockHash']))
-                elif 'blockNumber' in tag:
-                    height = rpc.quantity(tag['blockNumber'])
-                else:
-                    raise rpc.RpcError(-32602, 'missing block selector')
-                view = self.index.views.get(height)
-                if not view:
-                    raise rpc.RpcError(-32001, 'outside retained history')
-                view.require_block(tag)
-            elif type(tag) is str:
-                view = self.index.views.get(rpc.quantity(tag))
-                need(view, 'outside retained history')
-            else:
-                return NotImplemented
-            answer = view._dispatch_request({**req, 'params':[*params[:-1], 'latest']})
-            if 'error' in answer:
-                raise rpc.RpcError(answer['error']['code'], answer['error']['message'])
-            return answer['result']
-        return NotImplemented
+        return self.read(method, params, req)
 
 
 @contextmanager
-def open_test(root, library, allowed, *, osaka_source=None):
+def open_test(root, library, allowed, *, osaka_source=None, review_only=False):
     plan = {'native_actor_roles':{'alice':OWNER,'bob':SECOND}, 'base':osaka_source or BASE}
     campaign = NativeCampaign(root, plan, digest('developer-disposable-test-v1', allowed), StandardCrypto(memory_library=library))
     campaign.activate(evm.PROFILE, evm.specification())
@@ -320,6 +373,7 @@ def open_test(root, library, allowed, *, osaka_source=None):
         with serving(submission.AdmissionServer(0, SimpleNamespace(current=history.ledger), pool)) as gateway:
             app = WalletApplication(history, vault, wallet_sdk.Gateway(gateway, allow_loopback=True))
             service = LocalTest(root, fixture, history, app, pool, password, allowed)
+            service.review_only = review_only
             route = '/' + token_urlsafe(24)
             class Handler(rpc.Handler):
                 def log_message(self, *args):

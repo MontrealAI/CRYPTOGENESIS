@@ -4,6 +4,8 @@
 
 **Disposable TEST only.** This lab generates its own Genesis, keys, TEST balances and admission history. The optional wallet adapter lives in [ethereum_intent.py](../../../sovereign_compute/ethereum_intent.py). Public checkpoint services stay read-only. No external wallet, HTTPS service, faucet or live testnet is configured.
 
+[Developer kit 1.0 · Matrice et parcours en français](PORTABILITY.md)
+
 ## Configure → Compile → Deploy → Interact → Verify
 
 Use Linux x86-64, Python 3.12, OpenSSL 3.5, libsodium, libseccomp, Node 24, Chromium, Foundry 1.3.1 and native solc 0.8.30. Install the official binaries in PATH. The script checks SHA-256 for Forge, Cast, Anvil and solc. Use a clean checkout and a dedicated virtual environment. Set LIBCRYPTO or CHROMIUM if the shared library or browser is installed elsewhere. Run from the repository root.
@@ -36,15 +38,15 @@ The only listener with signing capability runs on a random loopback port and pat
 | Methods | Implemented scope |
 |---|---|
 | eth_chainId, net_version, web3_clientVersion, eth_accounts, eth_blockNumber | One fixture and one local signing actor. |
-| eth_getBalance, eth_getTransactionCount, eth_getCode, eth_getStorageAt, eth_call | Single requests at retained numeric heights from block 2 or current head. Only enrolled callers, bounded static reads. The serial server maps pending to the latest verified state. Batches use the existing checkpoint read surface only. |
+| eth_getBalance, eth_getTransactionCount, eth_getCode, eth_getStorageAt, eth_call | Single requests at retained numeric heights from block 2 or current head. Only enrolled callers, bounded static reads. The serial server maps pending to the latest verified state. Read batches include the extended historical methods, simulation and quote. See the kit for budgets. |
 | eth_estimateGas, sovereign_quote | Native simulation. Estimate tests a padded execution budget against the supplied ceiling. Quote reports the exact native fee, nonce, code or creation bytes, expiry and verified head. Requote if the budget changes. |
 | eth_gasPrice | Zero Ethereum gas price. The native fee is nonzero and uses native atomic units. Never price a transaction by multiplying projected gas by gasPrice. |
 | eth_sendTransaction | Explicit from, gas and nonce. Supply data or input, or identical aliases. Omit to for creation. Optional chainId must match. Only zero Ethereum gas price and untyped or type-0 message shapes. The lab resolves after native certificate replay. Repeating an identical request returns the original native ID. A conflicting nonce is refused. |
 | eth_getTransactionByHash, eth_getTransactionReceipt | Hash is SHA-256 of the native envelope. Projection uses type 0 for the legacy execution message and nativeEnvelope=compute. No Ethereum signature or raw Ethereum receipt exists. Nonces, gas, outcomes and logs derive from the certified block. effectiveGasPrice is zero in ETH. nativeFee is separately charged. Each projected block has one message. |
 | eth_getBlockByNumber, eth_getBlockByHash | Partial native projection. Number, projected hash, parent, transaction list, gas, bloom, native IDs and state commitment. No invented timestamp, mining fields or Ethereum Merkle roots. Strict Ethereum block decoders may reject these responses. |
-| eth_getLogs, eth_newFilter, eth_getFilterChanges, eth_getFilterLogs, eth_uninstallFilter | Bounded event history and local polling filters. No subscriptions or durable filter IDs. |
+| eth_getLogs, eth_newFilter, eth_getFilterChanges, eth_getFilterLogs, eth_uninstallFilter | Bounded event history and local polling filters. The optional kit has a separate event socket. Filter IDs are temporary. |
 | sovereign_getCheckpoint, sovereign_getNativeReceipt | Native commitments and receipt. Verify with the exported proof and independently pinned history. |
-| Unsupported | eth_sendRawTransaction, eth_sign, typed Ethereum envelopes, fee history, blob transport, WebSockets, arbitrary unregistered signers and public writes. |
+| Unsupported | eth_sendRawTransaction, eth_sign, typed Ethereum envelopes, fee history, blob transport, general WebSocket RPC, arbitrary unregistered signers and public writes. |
 
 ## Integrating a wallet
 
