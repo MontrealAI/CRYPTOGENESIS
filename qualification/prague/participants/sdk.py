@@ -11,6 +11,8 @@ from sovereign_compute import ethereum_intent as intent, evm, prague
 
 VERSION = "sovereign.test.participant.v1"
 TYPES = "(uint256,uint256,uint256,bytes)"
+# Selector, four argument slots and a length word precede the padded bytes.
+MAX_DATA = (evm.MAX_INPUT - 4 - 5*32) // 32 * 32
 
 
 def word(n):
@@ -58,7 +60,7 @@ class Request:
     data: str = ""
 
     def encode(self, method):
-        raw = evm.hex_bytes(self.data, evm.MAX_INPUT, label="input")
+        raw = evm.hex_bytes(self.data, MAX_DATA, label="input")
         return (selector(method+TYPES) + word(self.revision) + word(self.ticket) + word(self.amount)
                 + word(128) + word(len(raw)) + raw.hex().ljust(64*((len(raw)+31)//32), "0"))
 
@@ -166,7 +168,7 @@ def parse(document):
             raise ValueError("BAD_INTEGER")
         values.append(int(value))
     data = document["data"]
-    evm.hex_bytes(data, evm.MAX_INPUT-164, label="input")
+    evm.hex_bytes(data, MAX_DATA, label="input")
     return Request(*values, data)
 
 

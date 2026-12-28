@@ -31,6 +31,26 @@ class Client(TestCase):
             with self.assertRaises(ValueError):
                 parse({**EXAMPLE, "data": data})
 
+    def test_padded_input_limit(self):
+        from sovereign_compute import evm
+        schema = json.loads((HERE/"participant.json").read_bytes())["request"]
+        self.assertEqual(schema["properties"]["data"]["maxLength"], 2*48960)
+        data = "ab"*48960
+        valid = parse({**EXAMPLE, "data": data})
+        for method in ("execute", "permits"):
+            self.assertEqual(len(valid.encode(method))//2, evm.MAX_INPUT-28)
+            with self.assertRaises(ValueError):
+                Request(1, 0, 7, data+"ab").encode(method)
+        with self.assertRaises(ValueError):
+            parse({**EXAMPLE, "data": data+"ab"})
+        check_output(["node", "--input-type=module", "-e", """
+          import assert from 'node:assert/strict'
+          import {request} from './participant.mjs'
+          const input = '0x' + 'ab'.repeat(48960)
+          assert.equal(request(1n,0n,7n,input).data.length, 97920)
+          assert.throws(() => request(1n,0n,7n,input+'ab'), TypeError)
+        """], cwd=HERE)
+
     def test_standard_abi(self):
         result = json.loads(check_output(["node", "--input-type=module", "-e", """
           import {request} from './participant.mjs'

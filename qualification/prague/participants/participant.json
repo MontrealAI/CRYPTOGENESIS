@@ -17,7 +17,7 @@
       "revision": {"$ref": "#/$defs/number"},
       "ticket": {"$ref": "#/$defs/number"},
       "amount": {"$ref": "#/$defs/number"},
-      "data": {"type": "string", "pattern": "^([0-9a-f]{2})*$", "maxLength": 97976}
+      "data": {"type": "string", "pattern": "^([0-9a-f]{2})*$", "maxLength": 97920}
     },
     "$defs": {"number": {"type": "string", "pattern": "^(0|[1-9][0-9]{0,19})$", "description": "Unsigned decimal, at most 18446744073709551615. Enforced by both clients."}}
   },
