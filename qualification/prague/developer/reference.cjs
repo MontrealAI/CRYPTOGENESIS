@@ -32,14 +32,21 @@ async function main() {
     }
     assert.match(await rpc('web3_clientVersion'),/anvil/i);
     const sender = replay.records[0].transaction.from;
-    await rpc('anvil_setBalance',sender,'0x3b9aca00');
-    await rpc('anvil_impersonateAccount',sender);
+    for(const actor of new Set(replay.records.map(entry=>entry.transaction.from))) {
+      await rpc('anvil_setBalance',actor,'0x3b9aca00');
+      await rpc('anvil_impersonateAccount',actor);
+    }
     const cases=[];
     const events = logs => logs.map(({address,topics,data})=>({address,topics,data}));
     for (const {contract,transaction,receipt,runtime} of replay.records) {
       const {from,to,input,nonce,value} = transaction;
       const hash = await rpc('eth_sendTransaction',{from,...(to?{to}:{}),data:input,nonce,value,gas:'0x230000',gasPrice:'0x2'});
-      const result = await rpc('eth_getTransactionReceipt',hash);
+      let result;
+      for(let n=0;n<100 && !result;n++){
+        result=await rpc('eth_getTransactionReceipt',hash);
+        if(!result) await sleep(40);
+      }
+      assert.ok(result,'Anvil did not mine '+hash);
       assert.equal(result.status,receipt.status);
       assert.equal(result.contractAddress,receipt.contractAddress);
       assert.deepEqual(events(result.logs),events(receipt.logs));
@@ -53,11 +60,18 @@ async function main() {
       const value = await rpc('eth_call',{from:sender,to:'0x'+replay.records[i].contract,data},'latest');
       assert.equal(BigInt(value),expected);
     }
-    await read(0,'value()',[],23n);
-    await read(2,'balanceOf(address)',[sender],875n);
-    await read(2,'balanceOf(address)',[replay.recipient],125n);
-    await read(2,'totalSupply()',[],1000n);
-    await read(4,'variance()',[],54n);
+    if (replay.scope === 'disposable Gnosis contract account') {
+      const position = address => replay.records.findIndex(entry=>'0x'+entry.contract===address);
+      await read(position(replay.target),'value()',[],23n);
+      await read(position(replay.account),'getConfirmationCount(uint256)',[0],2n);
+    } else {
+      assert.equal(replay.scope,'disposable native replay');
+      await read(0,'value()',[],23n);
+      await read(2,'balanceOf(address)',[sender],875n);
+      await read(2,'balanceOf(address)',[replay.recipient],125n);
+      await read(2,'totalSupply()',[],1000n);
+      await read(4,'variance()',[],54n);
+    }
     console.log(JSON.stringify({reference:await rpc('web3_clientVersion'),cases},null,2));
   } finally { anvil.kill(); }
 }
