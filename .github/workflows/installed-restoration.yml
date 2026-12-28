@@ -43,10 +43,14 @@ jobs:
           SEAT: ${{ matrix.seat }}
           DOMAIN: ${{ github.run_id }}-${{ github.event.pull_request.head.sha }}
         run: |
+          docker build -t reservation-trial - <<'EOF'
+          FROM python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+          RUN apt-get update && apt-get install -y --no-install-recommends openssl libsodium23
+          EOF
           mkdir -p evidence
           docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges \
             --user "$(id -u):$(id -g)" --tmpfs /tmp:rw,nosuid,size=128m -v "$PWD:/src:ro" -v "$PWD/evidence:/out:rw" -w /src \
-            -e PYTHONPATH=/src python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 \
+            -e PYTHONPATH=/src reservation-trial \
             python -B research/restoration_trial/fence.py request "$DOMAIN" "$SEAT" /out
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
         with:
@@ -76,10 +80,14 @@ jobs:
           SEAT: ${{ matrix.seat }}
           DOMAIN: ${{ github.run_id }}-${{ github.event.pull_request.head.sha }}
         run: |
+          docker build -t reservation-trial - <<'EOF'
+          FROM python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+          RUN apt-get update && apt-get install -y --no-install-recommends openssl libsodium23
+          EOF
           mkdir -p evidence
           docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges \
             --user "$(id -u):$(id -g)" --tmpfs /tmp:rw,nosuid,size=128m -v "$PWD:/src:ro" -v "$PWD/evidence:/out:rw" -w /src \
-            -e PYTHONPATH=/src python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 \
+            -e PYTHONPATH=/src reservation-trial \
             python -B research/restoration_trial/fence.py vote "$DOMAIN" "$SEAT" /out
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
         with:
@@ -109,9 +117,13 @@ jobs:
           SEAT: ${{ matrix.seat }}
           DOMAIN: ${{ github.run_id }}-${{ github.event.pull_request.head.sha }}
         run: |
+          docker build -t reservation-trial - <<'EOF'
+          FROM python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+          RUN apt-get update && apt-get install -y --no-install-recommends openssl libsodium23
+          EOF
           mkdir -p evidence
           docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges \
             --user "$(id -u):$(id -g)" --tmpfs /tmp:rw,nosuid,size=128m -v "$PWD:/src:ro" -v "$PWD/evidence:/out:rw" -w /src \
-            -e PYTHONPATH=/src python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 \
+            -e PYTHONPATH=/src reservation-trial \
             python -B research/restoration_trial/fence.py check "$DOMAIN" "$SEAT" /out
 
