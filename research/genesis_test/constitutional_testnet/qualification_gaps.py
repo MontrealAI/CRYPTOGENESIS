@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "qualification" / "v888_evidence"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from inventory import REQUIRED, require, unique
-from build_authority import TEST
+from build_authority import INSTALLED_TEST
 from qualify_ipfs import KUBO_VERSION
 
 # Short descriptions of evidence still required on the commissioned installation.
@@ -96,7 +96,7 @@ def integrated_recovery(data):
     """Cross-check both lanes of the combined job, never grant authority."""
     required_fields(
         data, schema="sovereign.constitutional-testnet.native-rehearsal.v888.1",
-        native_variant_sha256=TEST, operational_keys_exported=False, native_finality="3-of-4",
+        native_variant_sha256=INSTALLED_TEST, operational_keys_exported=False, native_finality="3-of-4",
         native_test_payments=3, supply_atoms={"constitutional_fixture": "1000000000000000000",
                                              "community_comparison": "10000"},
         wallet_encrypted_restore="2/2 PASS", receipt_verification="2/2 PASS",
