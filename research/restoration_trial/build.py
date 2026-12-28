@@ -104,7 +104,8 @@ with tempfile.TemporaryDirectory() as tmp:
         (app/'forward_review.py').write_bytes((here/'forward_review.py').read_bytes())
         live.write_text(live.read_text().replace('("r31-finding",', '("forward-review", "r31-finding",'))
     if edition34 or edition35 or edition36:
-        minor = '6' if edition36 else suffix  # Preserve historical build bytes.
+        # R3.5 shipped with a double-digit label. Keep its exact historical bytes.
+        minor = '35' if edition35 else suffix[-1]
         edit('constitutional_test','R3.2 isolated experiment','R3.'+minor+' isolated experiment')
         profile = 'forward' if forward else 'isolated'
         edit(r,'sovereign.r32.'+profile,'sovereign.r'+suffix+'.'+profile)
