@@ -16,8 +16,10 @@ def check(root, pin):
     history = NativeHistory(read_json(root/'genesis.json'),pin['chain_id'],read)
     refusals = []
     try:
-        source = read(6)['native_block']['body']
-        before, _ = history.advance(5,source['parent_hash'])
+        need(pin['height'] in (9,11),'unexpected history length')
+        height = pin['height']-3
+        source = read(height)['native_block']['body']
+        before, _ = history.advance(height-1,source['parent_hash'])
         packet, = source['transactions']
         original = packet['body']
         args = original['payload']['input']
@@ -58,7 +60,7 @@ def check(root, pin):
                 inputs = body['payload']['input']
                 inputs[name] = {'value':1,'data':'00','to':'ab'*20,'gas':100_000}[name]
             reject('signed '+name,lambda: before.prepare_block([changed]))
-        after, _ = history.advance(6,ledger.block_id(source))
+        after, _ = history.advance(height,ledger.block_id(source))
         reject('expired transfer',lambda: after.prepare_block([packet]))
         final, _ = history.advance(pin['height'],pin['block_id'])
         need(state_head(final) == pin,'negative checks changed final state')

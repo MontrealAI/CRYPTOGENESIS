@@ -11,7 +11,7 @@ from cryptogenesis.ledger import (LedgerError, MAX_NATIVE_BATCH_BYTES, MAX_TRANS
                                   _identifier, _integer, _object, fee_sponsor_message)
 
 from . import ordinary_job_archive, wide_economy
-from . import evm, portable_runtime, isolated_vm, native_jobs, omega_capital, omega_commerce, omega_meter, omega_protocol, prague, prague_resources, prague_state_intent, prague_temporal_intent, wasm_memory
+from . import evm, forks, portable_runtime, isolated_vm, native_jobs, omega_capital, omega_commerce, omega_meter, omega_protocol, prague, prague_resources, prague_state_intent, prague_temporal_intent, wasm_memory
 
 
 PROFILE = "sovereign-native-compute-valueless-v1"
@@ -157,7 +157,7 @@ def required_fee(config, payload, *, economic=False):
         return _integer(config["base_fee"] + config["fuel_price"] * fuel, 1, label="portable runtime fee")
     if action in evm.ACTIONS:
         profile = config.get("evm")
-        if (profile not in (evm.PROFILE, prague.PROFILE, prague_resources.PROFILE,
+        if (profile not in (evm.PROFILE, *forks.PROFILES, prague.PROFILE, prague_resources.PROFILE,
                             prague_temporal_intent.PROFILE, prague_state_intent.PROFILE)
                 or "batch" in fields):
             raise LedgerError("Prague messages require their separately admitted profile and one transaction per block")
@@ -171,7 +171,7 @@ def required_fee(config, payload, *, economic=False):
             data = prague_resources.prepare(action, data)
             gas = data["gas"]
         else:
-            data = prague.inputs(profile, data)
+            data = (forks if profile in forks.PROFILES else prague).inputs(profile, data)
             gas = evm.declared(action, data)
         compilation = config["compile_byte_fee"] * (len(data["data"]) // 2) if action == "evm_create" else 0
         return _integer(config["base_fee"] + gas * config["fuel_price"] + compilation, 1, label="Prague fee")
@@ -549,10 +549,13 @@ def apply(ledger, state, item, height, *, charge=True):
             from . import prague_resource_execution as adapter
 
             message = data
+        elif profile in forks.PROFILES:
+            adapter = forks
+            message = forks.inputs(profile, data)
         else:
             adapter = prague if profile == prague.PROFILE else evm
             message = prague.inputs(profile, data)
-        sparse_message = (profile in (prague.PROFILE, prague_resources.PROFILE,
+        sparse_message = (profile in (*forks.PROFILES, prague.PROFILE, prague_resources.PROFILE,
                                       prague_temporal_intent.PROFILE, prague_state_intent.PROFILE)
                           and action in ("evm_call", "evm_create"))
         if sparse_message:
@@ -720,7 +723,7 @@ def validate_snapshot(ledger, state, height):
         if profile == prague_state_intent.PROFILE:
             for address, row in records.items():
                 evm_storage.validate_record(address, row)
-        elif profile in (prague.PROFILE, *resource_profiles):
+        elif profile in (*forks.PROFILES, prague.PROFILE, *resource_profiles):
             for address, row in records.items():
                 evm.validate_world({address: row})
         else:
