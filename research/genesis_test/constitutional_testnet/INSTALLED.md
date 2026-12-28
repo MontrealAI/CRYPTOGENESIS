@@ -4,34 +4,46 @@
 
 Utilisez un nouveau dossier privé. Gardez le réseau Light, les bases actives et toutes les clés à l’extérieur. Aucun compte, aucun transfert de clé, aucune nouvelle émission et aucune activation ne sont nécessaires. Ne relancez jamais la demande initiale d’attribution de 25 TEST en attente.
 
-## RC7 · Integrated TEST build / Version d’essai intégrée
+## RC8 · Candidate only / Version candidate
 
-RC7 prevents a delayed recovery from reactivating a retired disposable
+The [RC7 source and hashes](https://github.com/MontrealAI/CRYPTOGENESIS/blob/fee345f67d307b2dae04d3e56c3f843921dc5b24/research/genesis_test/constitutional_testnet/INSTALLED.md)
+remain historical. RC8 incorporates the observed-duration review and the
+integrated Python sources through #401. Extra toolchains, compilers and
+browser inputs still require the reviewed source tree. Do not substitute
+this wheel into an RC7 launcher, a live chain or an approval for another digest.
+
+Les empreintes RC7 demeurent historiques. RC8 ajoute le contrôle de la durée
+réelle et les sources Python jusqu’à #401. Conserver les outils et les sources
+séparés. Aucune autorisation de déploiement ni de substitution à RC7.
+
+## RC8 · Integrated TEST build / Version d’essai intégrée
+
+RC8 prevents a delayed recovery from reactivating a retired disposable
 worker and holds restored funded orders until the terminal checks pass.
 See [the recovery limits](../../../qualification/test_fleet/recovery/README.md)
 and [the order exercise](LIABILITY.md). Keep [the RC6 pins](https://github.com/MontrealAI/CRYPTOGENESIS/blob/03bdee2ee0aa1fd859cf6df199dfec11105eea48/research/genesis_test/constitutional_testnet/INSTALLED.md)
 with the earlier artifact. The two versions use different wheel bytes.
 
-RC7 includes the LIGHT operator tools and the offline planner in the build
+RC8 includes the LIGHT operator tools and the offline planner in the build
 inputs. The [historical RC5 input measurement](https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/52038913285/job/160902794974)
 compares two clean builds of each profile under different creation masks.
 The ordinary comparison wheel has SHA-256
-`3a5ad338b1fd80c44de6363a71309e793461c3e11b50b47708509b4650727223`.
+`87cfade546a82c8722f88d2a09c6c6f71ba781b29fba2147caa3a95a11c4e6cf`.
 It is a local control. Never distribute it as a replacement for 3.3.3.
-The TEST wheel below has 995 members excluding RECORD. For the full working
+The TEST wheel below has 1011 members excluding RECORD. For the full working
 directory, use the exact reviewed Git revision. The wheel alone does not
 contain the LIGHT web assets.
 
-RC7 interdit de réactiver un processus retiré lors de la reprise locale.
+RC8 interdit de réactiver un processus retiré lors de la reprise locale.
 La restauration d’un ordre provisionné reste en attente jusqu’à la
 validation de l’état final. Conservez les empreintes de RC6 avec le
 paquet antérieur.
 
-RC7 comprend les outils d’exploitation LIGHT et le planificateur hors ligne.
+RC8 comprend les outils d’exploitation LIGHT et le planificateur hors ligne.
 L’essai de référence RC5 compare deux compilations propres par profil avec des masques de
 création différents. Le paquet ordinaire sert uniquement de témoin local.
 Conservez la distribution 3.3.3 d’origine. Le paquet TEST ci-dessous comprend
-995 entrées hors RECORD. Utilisez la révision Git vérifiée pour retrouver
+1011 entrées hors RECORD. Utilisez la révision Git vérifiée pour retrouver
 les fichiers de l’interface LIGHT, qui restent séparés du paquet.
 
 The [TEST wallet](../rc5_outbox_review/README.md) now checks local payment holds before submission.
@@ -62,7 +74,7 @@ python3 -m venv "$WORK/builder"
   --require-hashes --only-binary=:all: -r "$Q/requirements-build.txt"
 "$WORK/builder/bin/python" -B "$Q/build_installed.py" "$WORK/wheels"
 cd "$WORK"
-printf '%s  %s\n' 7e0c2d9f436876d6e5035138d6d1923edeaf324caf235c09a81cf601cca0643b wheels/*.whl | sha256sum -c -
+printf '%s  %s\n' 6b02eb807fc4301e3cebd0aecaa84868bda8be70dcc1aae77d10826f0901721a wheels/*.whl | sha256sum -c -
 export CRYPTOGENESIS_BUNDLED_LIBCRYPTO=/usr/lib/x86_64-linux-gnu/libcrypto.so.3
 export CRYPTOGENESIS_LIBSODIUM=/usr/lib/x86_64-linux-gnu/libsodium.so.23
 printf '%s  %s\n' 95b6c56e628dbd98abd9b4a3c1b1e9784352d9209a05d29eb31e11aeb20178ab "$CRYPTOGENESIS_BUNDLED_LIBCRYPTO" \
@@ -72,9 +84,9 @@ env/bin/python -I -m pip install --no-index --no-deps --no-compile wheels/*.whl
 env/bin/python -IB -c 'from importlib.metadata import version; print(version("cryptogenesis-omega-constitutional-test"))'
 ```
 
-Expected distribution version **8.8.8rc7**. If a hash differs, stop and identify the change. Never generate a replacement approval from the download. These hashes identify the review fixture, with no publisher signature or adoption. Use the private evidence package only after verifying its separately retained hash.
+Expected distribution version **8.8.8rc8**. If a hash differs, stop and identify the change. Never generate a replacement approval from the download. These hashes identify the review fixture, with no publisher signature or adoption. Use the private evidence package only after verifying its separately retained hash.
 
-Version attendue **8.8.8rc7**. En cas d’écart, arrêtez et identifiez la différence. Ne remplacez pas une empreinte approuvée par celle du téléchargement. Ces empreintes identifient l’essai sans attester une signature de l’éditeur ou une adoption. Vérifiez séparément l’archive privée avant de l’utiliser.
+Version attendue **8.8.8rc8**. En cas d’écart, arrêtez et identifiez la différence. Ne remplacez pas une empreinte approuvée par celle du téléchargement. Ces empreintes identifient l’essai sans attester une signature de l’éditeur ou une adoption. Vérifiez séparément l’archive privée avant de l’utiliser.
 
 ## 2 · Recover / Restaurer
 
@@ -172,7 +184,7 @@ Sous Linux, gardez `umask 077`. Seul le sous-processus de compilation hors ligne
 
 This build incorporates the reviewed #374 field changes into the actual
 qualification modules. The unchanged RC3 distributions remain separate.
-The installed TEST wheel is version 8.8.8rc7. Use its exact digest above.
+The installed TEST wheel is version 8.8.8rc8. Use its exact digest above.
 The ordinary build retains the original ledger rules and version label.
 Its evidence modules also changed. Identify both builds by digest and
 commit. Do not replace a retained release or accept an earlier Docker receipt.
@@ -182,7 +194,7 @@ With the TEST installation above, run the following command outside a
 checkout. The test script locates the installed modules and checks all
 reviewed source digests before loading the cases. It reads no live data.
 
-Cette version intègre les contrôles de #374. L’édition TEST est 8.8.8rc7.
+Cette version intègre les contrôles de #374. L’édition TEST est 8.8.8rc8.
 Le paquet ordinaire conserve le nom et la version du registre initial.
 Les modules de contrôle changent aussi dans ce paquet. Vérifiez la révision
 et les empreintes de chaque fichier. Ne remplacez aucune version conservée.
@@ -205,7 +217,7 @@ The installed inputs and runtime probes agreed. The original evidence lacks
 layer digests, so the cause of that difference remains unconfirmed.
 The revised recipe stages the offline installation with a fixed timestamp,
 including the containing directories. Only this prepared tree crosses into
-the final pinned image. The probe compares 995 installed members with the
+the final pinned image. The probe compares 1011 installed members with the
 approved wheel, excluding pip’s regenerated RECORD.
 
 Use the same observer command shown above. Keep the private receipt and build
@@ -219,7 +231,7 @@ identifiants différaient. Les fichiers d’entrée et les contrôles du moteur
 concordaient. Les empreintes de couches manquent pour attribuer la cause.
 La recette prépare maintenant les fichiers et les dossiers avec un horodatage
 fixe. Seule cette arborescence entre dans l’image finale. Le contrôle compare
-995 entrées installées au paquet approuvé, sauf le fichier RECORD recréé
+1011 entrées installées au paquet approuvé, sauf le fichier RECORD recréé
 par pip.
 
 Réutilisez la commande de contrôle Docker ci-dessus. Gardez le reçu privé et

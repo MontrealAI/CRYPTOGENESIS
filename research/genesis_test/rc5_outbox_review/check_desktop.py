@@ -1,4 +1,4 @@
-"""Offline RC7 install and cold outbox check. Invoke the fresh venv's Python -IB outside Git."""
+"""Offline RC8 install and cold outbox check. Invoke the fresh venv's Python -IB outside Git."""
 import csv
 from hashlib import sha256
 from importlib.metadata import distribution
@@ -14,8 +14,8 @@ from types import SimpleNamespace
 from zipfile import ZipFile
 
 NAME = "cryptogenesis-omega-constitutional-test"
-VERSION = "8.8.8rc7"
-PIN = "7e0c2d9f436876d6e5035138d6d1923edeaf324caf235c09a81cf601cca0643b"
+VERSION = "8.8.8rc8"
+PIN = "6b02eb807fc4301e3cebd0aecaa84868bda8be70dcc1aae77d10826f0901721a"
 BASE = NAME.replace("-", "_") + "-" + VERSION
 RECORD = BASE + ".dist-info/RECORD"
 
@@ -30,14 +30,14 @@ def installed(wheel):
     check(not any((d / "cryptogenesis/wallet_app.py").is_file()
                   for d in (Path.cwd(), *Path.cwd().parents)), "run outside checkout")
     raw = wheel.read_bytes()
-    check(wheel.name == BASE + "-py3-none-any.whl" and sha256(raw).hexdigest() == PIN, "RC7 wheel")
+    check(wheel.name == BASE + "-py3-none-any.whl" and sha256(raw).hexdigest() == PIN, "RC8 wheel")
     dist = distribution(NAME)
     site = Path(sysconfig.get_path("purelib")).resolve()
     check(site.is_relative_to(Path(sys.prefix).resolve()) and dist.locate_file("").resolve() == site, "venv path")
     check(dist.version == VERSION and dist.metadata["Name"] == NAME, "installed distribution")
     with ZipFile(BytesIO(raw)) as archive:
         names = archive.namelist()
-        check(len(names) == len(set(names)) == 996 and RECORD in names, "wheel inventory")
+        check(len(names) == len(set(names)) == 1012 and RECORD in names, "wheel inventory")
         for name in names:
             path = site / name
             check(path.resolve() == path and path.is_file(), "installed path " + name)
@@ -64,7 +64,7 @@ def exercise(root, first):
     from cryptogenesis.wallet_storage import private_directory
 
     # Structural disposable envelope only. Ledger validation and the gateway are stand-ins.
-    chain = "rc7-local-test"
+    chain = "rc8-local-test"
     body = dict(chain_id=chain, actor="payer", nonce=2, kind="transfer",
                 payload=dict(to="recipient", amount=7, fee_sponsor=dict(account="sponsor", nonce=3)))
     item = dict(body=body, signatures={}, approvals={}, proof={})
@@ -117,7 +117,7 @@ def exercise(root, first):
 
 
 def main():
-    check(len(sys.argv) == 2 or sys.argv[2:] == ["--first"], "expected path to RC7 wheel")
+    check(len(sys.argv) == 2 or sys.argv[2:] == ["--first"], "expected path to RC8 wheel")
     wheel = Path(sys.argv[1]).resolve()
     count = installed(wheel)
     if len(sys.argv) == 3:

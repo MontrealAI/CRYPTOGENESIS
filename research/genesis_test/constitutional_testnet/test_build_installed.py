@@ -15,7 +15,7 @@ from zipfile import ZipFile
 class BuildPermissions(unittest.TestCase):
     def test_private_and_ordinary_callers_get_the_same_bytes(self):
         builder = Path(__file__).resolve().with_name("build_installed.py")
-        pins = json.loads((builder.parent/"field_review/pins.json").read_bytes())["after"]
+        pins = json.loads((builder.parent/"field_review/rc8.json").read_bytes())
         with TemporaryDirectory() as tmp:
             for profile, options in (("test", []), ("ordinary", ["--stock"])):
                 with self.subTest(profile=profile):
@@ -31,9 +31,9 @@ class BuildPermissions(unittest.TestCase):
                         data = wheel.read_bytes()
                         self.assertEqual(info["sha256"], sha256(data).hexdigest())
                         self.assertEqual(info["sha256"], {
-                            "test": "7e0c2d9f436876d6e5035138d6d1923edeaf324caf235c09a81cf601cca0643b",
-                            "ordinary": "3a5ad338b1fd80c44de6363a71309e793461c3e11b50b47708509b4650727223",
-                        }[profile], "package inputs changed since the RC7 integration build")
+                            "test": "6b02eb807fc4301e3cebd0aecaa84868bda8be70dcc1aae77d10826f0901721a",
+                            "ordinary": "87cfade546a82c8722f88d2a09c6c6f71ba781b29fba2147caa3a95a11c4e6cf",
+                        }[profile], "package inputs changed since the RC8 integration build")
                         with ZipFile(wheel) as package:
                             for name, digest in pins.items():
                                 if name.endswith(".py"):
