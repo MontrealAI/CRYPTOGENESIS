@@ -1,0 +1,25 @@
+{
+  "schema": "sovereign.test.participant.v1",
+  "network": "pinned research only",
+  "asset": "native TEST atomic units",
+  "operations": ["pay", "invoke", "deploy"],
+  "authorization": ["ml-dsa-65", "slh-dsa-sha2-128f"],
+  "discovery": ["/v1/head", "/v1/sync/bundle", "/v1/sync/manifest", "/v1/sync/seal/{height}"],
+  "submit": "/v1/transactions",
+  "errors": ["BAD_REQUEST", "BAD_INTEGER", "WRONG_CHAIN", "NO_VERIFIED_NODE", "ARCHIVE_REQUIRED", "WRONG_CODE", "STALE_HEAD", "PENDING", "OUT_OF_SCOPE", "AUTHORITY_MISMATCH"],
+  "status": ["unconfirmed", "committed", "reverted"],
+  "request": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object", "additionalProperties": false,
+    "required": ["schema", "revision", "ticket", "amount", "data"],
+    "properties": {
+      "schema": {"const": "sovereign.test.participant.v1"},
+      "revision": {"$ref": "#/$defs/number"},
+      "ticket": {"$ref": "#/$defs/number"},
+      "amount": {"$ref": "#/$defs/number"},
+      "data": {"type": "string", "pattern": "^([0-9a-f]{2})*$", "maxLength": 97920}
+    },
+    "$defs": {"number": {"type": "string", "pattern": "^(0|[1-9][0-9]{0,19})$", "description": "Unsigned decimal, at most 18446744073709551615. Enforced by both clients."}}
+  },
+  "example": {"schema":"sovereign.test.participant.v1","revision":"1","ticket":"0","amount":"7","data":""}
+}
