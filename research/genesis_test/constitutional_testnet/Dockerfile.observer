@@ -6,7 +6,7 @@ ENV CRYPTOGENESIS_BUNDLED_LIBCRYPTO=/opt/observer/libcrypto.so.3 \
     CRYPTOGENESIS_LIBSODIUM=/opt/observer/libsodium.so.23 \
     PYTHONDONTWRITEBYTECODE=1 PIP_NO_INDEX=1
 RUN printf '%s\n' \
-    '9d74884b878ad13b115cf69e47725f91c545f7f21947acfb2b142ae9f8493d3b  cryptogenesis_omega_constitutional_test-8.8.8rc9-py3-none-any.whl' \
+    'af1b3aec86a122289c357ae85c63396550c3b21bd0a4070e62ace4fa086fd22d  cryptogenesis_omega_constitutional_test-8.8.8rc9-py3-none-any.whl' \
     '95b6c56e628dbd98abd9b4a3c1b1e9784352d9209a05d29eb31e11aeb20178ab  libcrypto.so.3' \
     '85e2e494494f4f50c4b6d2b4ae90e885da1bfdefd52c4cc5767fd10abff62505  libsodium.so.23' \
     | sha256sum -c - \

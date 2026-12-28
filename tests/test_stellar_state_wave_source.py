@@ -8,7 +8,7 @@ from cryptogenesis import wallet
 from cryptogenesis.codec import canonical
 from qualification.native_account_expansion import REVIEWED
 from qualification.stellar_state_wave_source import (
-    MACHINE_READER_FILES,
+    MACHINE_READER_FILES, FORK_STATE_READER_FILES,
     EXTENDED_READER_PROFILES, HISTORICAL_PRODUCER, REPOSITORY_ADMISSION_READER_FILES, WALLET_HANDOFF_CODEC,
     SUCCESSOR_QUALIFICATION_READER_FILES, SUCCESSOR_ROSTER_READER_FILES, SUCCESSION_READER_FILES, verify_source,
 )
@@ -59,7 +59,7 @@ class StateWaveSource(TestCase):
                 path.parent.mkdir(exist_ok=True, parents=True)
                 copyfile(ROOT / name, path)
             verify_source(HISTORICAL_PRODUCER, historical, NAMES, root)
-            for name in ("qualification/versioned_seals.py",
+            for name in (*FORK_STATE_READER_FILES, "qualification/versioned_seals.py",
                          "qualification/repository_distribution.py", "qualification/repository_release_identity.py",
                          *SUCCESSOR_QUALIFICATION_READER_FILES,
                          *SUCCESSOR_ROSTER_READER_FILES, *SUCCESSION_READER_FILES, "cryptogenesis/atomic_continuity.py",

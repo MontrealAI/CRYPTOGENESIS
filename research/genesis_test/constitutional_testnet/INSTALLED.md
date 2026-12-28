@@ -28,7 +28,7 @@ RC9 includes the LIGHT operator tools and the offline planner in the build
 inputs. The [historical RC5 input measurement](https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/52038913285/job/160902794974)
 compares two clean builds of each profile under different creation masks.
 The ordinary comparison wheel has SHA-256
-`39fca5a74f9002d72e468094cc56a94adffed0eca531b850ea534eee8feadbfa`.
+`0813849ce92bad5f88737579f5cba20d4f4dcba0e32fbe23fbf85aae44f1df66`.
 It is a local control. Never distribute it as a replacement for 3.3.3.
 The TEST wheel below has 1028 members excluding RECORD. For the full working
 directory, use the exact reviewed Git revision. The wheel alone does not
@@ -74,7 +74,7 @@ python3 -m venv "$WORK/builder"
   --require-hashes --only-binary=:all: -r "$Q/requirements-build.txt"
 "$WORK/builder/bin/python" -B "$Q/build_installed.py" "$WORK/wheels"
 cd "$WORK"
-printf '%s  %s\n' 9d74884b878ad13b115cf69e47725f91c545f7f21947acfb2b142ae9f8493d3b wheels/*.whl | sha256sum -c -
+printf '%s  %s\n' af1b3aec86a122289c357ae85c63396550c3b21bd0a4070e62ace4fa086fd22d wheels/*.whl | sha256sum -c -
 export CRYPTOGENESIS_BUNDLED_LIBCRYPTO=/usr/lib/x86_64-linux-gnu/libcrypto.so.3
 export CRYPTOGENESIS_LIBSODIUM=/usr/lib/x86_64-linux-gnu/libsodium.so.23
 printf '%s  %s\n' 95b6c56e628dbd98abd9b4a3c1b1e9784352d9209a05d29eb31e11aeb20178ab "$CRYPTOGENESIS_BUNDLED_LIBCRYPTO" \

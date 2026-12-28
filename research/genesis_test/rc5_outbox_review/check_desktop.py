@@ -15,7 +15,7 @@ from zipfile import ZipFile
 
 NAME = "cryptogenesis-omega-constitutional-test"
 VERSION = "8.8.8rc9"
-PIN = "9d74884b878ad13b115cf69e47725f91c545f7f21947acfb2b142ae9f8493d3b"
+PIN = "af1b3aec86a122289c357ae85c63396550c3b21bd0a4070e62ace4fa086fd22d"
 BASE = NAME.replace("-", "_") + "-" + VERSION
 RECORD = BASE + ".dist-info/RECORD"
 

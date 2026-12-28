@@ -1,0 +1,170 @@
+[
+  {
+    "seed": 470598196,
+    "external": 0,
+    "cap": 90,
+    "first": {
+      "pay": [
+        44,
+        48,
+        42,
+        39
+      ],
+      "total": 173,
+      "worst": -40
+    },
+    "served": 602,
+    "continuous": 19,
+    "paid": 124849,
+    "unsafeAt150": 602,
+    "refused": 190,
+    "peak": -10
+  },
+  {
+    "seed": 470598196,
+    "external": 60,
+    "cap": 90,
+    "first": {
+      "pay": [
+        52,
+        50,
+        51,
+        53
+      ],
+      "total": 206,
+      "worst": -100
+    },
+    "served": 600,
+    "continuous": 17,
+    "paid": 135907,
+    "unsafeAt150": 600,
+    "refused": 192,
+    "peak": -15
+  },
+  {
+    "seed": 470598196,
+    "external": 150,
+    "cap": 90,
+    "first": {
+      "pay": [
+        85,
+        83,
+        84,
+        86
+      ],
+      "total": 338,
+      "worst": -80
+    },
+    "served": 456,
+    "continuous": 3,
+    "paid": 164055,
+    "unsafeAt150": 0,
+    "refused": 336,
+    "peak": -10
+  },
+  {
+    "seed": 470598196,
+    "external": 150,
+    "cap": 30,
+    "first": {
+      "pay": [
+        255,
+        249,
+        251,
+        257
+      ],
+      "total": 1012,
+      "worst": -50
+    },
+    "served": 0,
+    "continuous": 0,
+    "paid": 0,
+    "unsafeAt150": 0,
+    "refused": 792,
+    "peak": -5
+  },
+  {
+    "seed": 2306116799,
+    "external": 0,
+    "cap": 90,
+    "first": {
+      "pay": [
+        38,
+        43,
+        62,
+        44
+      ],
+      "total": 187,
+      "worst": -30
+    },
+    "served": 625,
+    "continuous": 22,
+    "paid": 130412,
+    "unsafeAt150": 625,
+    "refused": 179,
+    "peak": -10
+  },
+  {
+    "seed": 2306116799,
+    "external": 60,
+    "cap": 90,
+    "first": {
+      "pay": [
+        49,
+        50,
+        62,
+        49
+      ],
+      "total": 210,
+      "worst": -100
+    },
+    "served": 618,
+    "continuous": 15,
+    "paid": 140260,
+    "unsafeAt150": 618,
+    "refused": 186,
+    "peak": -10
+  },
+  {
+    "seed": 2306116799,
+    "external": 150,
+    "cap": 90,
+    "first": {
+      "pay": [
+        83,
+        84,
+        91,
+        82
+      ],
+      "total": 340,
+      "worst": -100
+    },
+    "served": 470,
+    "continuous": 2,
+    "paid": 167666,
+    "unsafeAt150": 0,
+    "refused": 334,
+    "peak": -5
+  },
+  {
+    "seed": 2306116799,
+    "external": 150,
+    "cap": 30,
+    "first": {
+      "pay": [
+        247,
+        250,
+        272,
+        245
+      ],
+      "total": 1014,
+      "worst": -50
+    },
+    "served": 0,
+    "continuous": 0,
+    "paid": 0,
+    "unsafeAt150": 0,
+    "refused": 804,
+    "peak": -5
+  }
+]

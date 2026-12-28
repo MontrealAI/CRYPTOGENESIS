@@ -16,7 +16,7 @@ BASE = "python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5
 WHEEL = "cryptogenesis_omega_constitutional_test-8.8.8rc9-py3-none-any.whl"
 LIBS = {"libcrypto.so.3": "95b6c56e628dbd98abd9b4a3c1b1e9784352d9209a05d29eb31e11aeb20178ab",
         "libsodium.so.23": "85e2e494494f4f50c4b6d2b4ae90e885da1bfdefd52c4cc5767fd10abff62505"}
-INPUTS = {WHEEL: "9d74884b878ad13b115cf69e47725f91c545f7f21947acfb2b142ae9f8493d3b", **LIBS}
+INPUTS = {WHEEL: "af1b3aec86a122289c357ae85c63396550c3b21bd0a4070e62ace4fa086fd22d", **LIBS}
 RUN = ["run", "--rm", "--pull=never", "--network=none", "--read-only", "--cap-drop=ALL",
        "--security-opt=no-new-privileges", "--tmpfs=/tmp:rw,nosuid,nodev,mode=1777"]
 

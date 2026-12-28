@@ -14,7 +14,7 @@ from subprocess import check_output
 from zipfile import ZipFile
 
 WHEEL = "cryptogenesis_omega_constitutional_test-8.8.8rc9-py3-none-any.whl"
-PIN = "9d74884b878ad13b115cf69e47725f91c545f7f21947acfb2b142ae9f8493d3b"
+PIN = "af1b3aec86a122289c357ae85c63396550c3b21bd0a4070e62ace4fa086fd22d"
 MEMBERS = (WHEEL, "SOURCE", "TREE", "SOURCE-FILES.sha256", "build.json")
 
 
