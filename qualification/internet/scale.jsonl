@@ -1,0 +1,4 @@
+{"records": 64, "seconds": 0.0116, "cpu": 0.0116, "records_per_second": 5516, "maxrss_kib": 32556}
+{"records": 256, "seconds": 0.0432, "cpu": 0.0431, "records_per_second": 5932, "maxrss_kib": 32812}
+{"records": 1024, "seconds": 0.1872, "cpu": 0.1797, "records_per_second": 5471, "maxrss_kib": 33708}
+{"records": 4096, "seconds": 0.7704, "cpu": 0.7666, "records_per_second": 5316, "maxrss_kib": 37676}
