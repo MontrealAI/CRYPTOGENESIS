@@ -18,7 +18,7 @@ def stop(*args, **kwargs):
 
 
 crypto.OpenSSLCrypto.sign = crypto.OpenSSLCrypto.generate = StandardCrypto.sign = stop
-edition = {"--review34":"34", "--review35":"35"}.get(sys.argv[1], "32")
+edition = {"--review36":"36", "--review34":"34", "--review35":"35"}.get(sys.argv[1], "32")
 profile = f"sovereign.r{edition}.forward.test.1"
 dest, receipt, target = map(Path, sys.argv[2:] if edition != "32" else sys.argv[1:])
 pins = json.loads(target.read_bytes())

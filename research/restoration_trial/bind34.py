@@ -10,16 +10,16 @@ from bind import pair, sha
 from bind32 import clauses, need, rows
 
 
-def inventory(raw, expected):
+def inventory(raw, expected, count=17):
     need(sha(raw) == expected, "archive digest")
     with ZipFile(io.BytesIO(raw)) as z:
         names = z.namelist()
-        need(len(names) == len(set(names)) == 17 and "SHA256SUMS.txt" in names, "inventory")
+        need(len(names) == len(set(names)) == count and "SHA256SUMS.txt" in names, "inventory")
         need(sum(i.file_size for i in z.infolist()) < 16 * 1024**2, "review size")
         manifest = z.read("SHA256SUMS.txt")
         lines = manifest.decode().splitlines()
         hashes = {n: h for h, n in (line.split("  ", 1) for line in lines)}
-        need(len(lines) == len(hashes) == 16 and set(hashes) == set(names) - {"SHA256SUMS.txt"}, "manifest")
+        need(len(lines) == len(hashes) == count - 1 and set(hashes) == set(names) - {"SHA256SUMS.txt"}, "manifest")
         data = {n: z.read(n) for n in hashes}
         need(all(sha(data[n]) == h for n, h in hashes.items()), "member digest")
         return data, manifest
@@ -29,9 +29,11 @@ def qualify(package, expected):
     return inspect_review(package, expected, False)
 
 
-def inspect_review(package, expected, latest, matrix=None):
+def inspect_review(package, expected, latest, matrix=None, r36=False):
     edition, old_version = ("R3.5", "R3.4") if latest else ("R3.4", "R3.3")
-    data, manifest = inventory(package.read_bytes(), expected)
+    if r36:
+        edition, old_version = "R3.6", "R3.5"
+    data, manifest = inventory(package.read_bytes(), expected, 18 if r36 else 17)
 
     def src(name):
         need("source/" + name in data, "edition or missing source")
@@ -57,10 +59,14 @@ def inspect_review(package, expected, latest, matrix=None):
         for n, b in data.items():
             if n.startswith("source/historical-"):
                 need(b == old.read(n.replace("historical-", "")), "historical record")
-    need(len(prior) == (183 if latest else 178), "prior clauses")
+    need(len(prior) == (186 if r36 else 183 if latest else 178), "prior clauses")
     parsed = [(i, title, n, b.strip()) for n in names[:2] for i, title, b in clauses(src(n))]
     actual = {i: b for i, _, _, b in parsed}
     additions = {"8.5", "16.5", "19.9"} if latest else {"5.6", "6.6", "12.6", "15.7", "19.8"}
+    if r36:
+        additions = {"3.6", "6.7", "12.7", "17.7"}
+        need(sha(data["Encyclopedia-Edition-5-reference.pdf"]) ==
+             spec["encyclopedia_reference_sha256"], "reference")
     need(len(actual) == len(parsed) == len(prior) + len(additions) and set(actual) == set(prior) | additions,
          "clause identifiers")
     need([i for i in prior if actual[i] != prior[i]] == ([] if latest else ["3.5"]), "predecessor changes")
@@ -69,7 +75,7 @@ def inspect_review(package, expected, latest, matrix=None):
              (i, title, n, sha(b.encode())) and row["disposition"] == "HOLD", "clause " + i)
     a, q = assurance.decode(), supplement.decode()
     sections = re.findall(r"^## (A\d+) · ([^\n]+)\n(.*?)(?=^## |\Z)", a, re.M | re.S)
-    need([s[0] for s in sections] == [f"A{i}" for i in range(1, 26 if latest else 24)]
+    need([s[0] for s in sections] == [f"A{i}" for i in range(1, 27 if r36 else 26 if latest else 24)]
          and all(b.strip() for _, _, b in sections), "schedules")
     cases = rows(register)
     ids = [f"Q10/{i:02}" for i in range(1, 30)] + [f"R3.1/F{i:02}" for i in range(1, 12)]
@@ -77,12 +83,14 @@ def inspect_review(package, expected, latest, matrix=None):
     ids += [f"R33-{i:02}" for i in range(1, 9)] + [f"R34-{i:02}" for i in range(1, 13)]
     if latest:
         ids += [f"R35-{i:02}" for i in range(1, 9)]
+    if r36:
+        ids += [f"R36-{i:02}" for i in range(1, 9)]
     need([r["case_id"] for r in cases] == ids, "case identifiers")
-    need(cases[:72 if latest else 60] == rows(minimum), "inherited cases")
+    need(cases[:80 if r36 else 72 if latest else 60] == rows(minimum), "inherited cases")
     for j, row in enumerate(cases):
         i = ids[j]
         subject, test, refs = (row[k] for k in ("subject", "minimum_demonstration", "references"))
-        group = 10 + sum(j >= k for k in (29, 40, 52, 60, 72))
+        group = 10 + sum(j >= k for k in (29, 40, 52, 60, 72, 80))
         need(row["disposition"] == "HOLD" and row["schedule"] == f"Q{group}"
              and all((subject, test, refs)) and not any(list(row.values())[6:]), "decision " + i)
         if j < 29:

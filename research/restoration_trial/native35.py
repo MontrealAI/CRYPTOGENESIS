@@ -10,7 +10,13 @@ from time import perf_counter, process_time
 from cryptogenesis import codec, opening_restoration as restoration
 from qualification.chartered_controller import installed_host
 from bind32 import need
-from bind35 import PIN
+if sys.argv[1:2] == ["--review36"]:
+    from bind36 import PIN
+    del sys.argv[1]
+    EDITION = "36"
+else:
+    from bind35 import PIN
+    EDITION = "35"
 from ordering34 import workload, admission, order, audit
 
 
@@ -110,6 +116,6 @@ def replay(root):
 
 
 if __name__ == "__main__":
-    need(restoration.PINS["package"] == PIN and restoration.PROFILE == "sovereign.r35.isolated.test.1",
-         "installed R3.5 required")
+    need(restoration.PINS["package"] == PIN and restoration.PROFILE == f"sovereign.r{EDITION}.isolated.test.1",
+         "installed review profile required")
     {"run": run, "replay": replay}[sys.argv[1]](Path(sys.argv[2]))

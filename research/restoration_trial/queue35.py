@@ -10,7 +10,13 @@ from qualification.live_admission import TransferQueue
 from qualification.unified_network import StandardCrypto
 from qualification.unified_rules import StandardNativeLedger
 from bind32 import need
-from bind35 import PIN
+if sys.argv[1:2] == ["--review36"]:
+    from bind36 import PIN
+    del sys.argv[1]
+    EDITION = "36"
+else:
+    from bind35 import PIN
+    EDITION = "35"
 from ordering34 import Request, order, audit
 from trial import Simultaneous
 
