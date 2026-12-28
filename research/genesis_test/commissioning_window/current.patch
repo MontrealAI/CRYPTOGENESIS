@@ -1,0 +1,305 @@
+--- a/light/window.py
++++ b/light/window.py
+@@ -135,2 +135,3 @@
+-def inspect(iam, role, jobs, rules, hosts, group, edge, private, endpoint, now, start, expires):
+-    """Evaluate observed times and a hypothetical shift. No schedule writes."""
++def inspect(iam, role, jobs, rules, hosts, group, edge, private, endpoint, now, start, expires, *,
++            current=False):
++    """Check the actual schedule only in current mode. Legacy mode also projects a shift."""
+@@ -138 +139 @@
+-    need(start.second == 0 and expires.tzinfo is not None)
++    need(type(current) is bool and (current or start.second == 0) and expires.tzinfo is not None)
+@@ -140,3 +141,2 @@
+-    need(now < halt)
+-    finish = start + INTERVAL
+-    gap = max(timedelta(), finish - halt)
++    need(now < halt and (not current or start < halt))
++    gap = timedelta() if current else max(timedelta(), start + INTERVAL - halt)
+@@ -155,4 +155,5 @@
+-        current = checks(when)
+-        shifted = checks(when + gap) if gap else current
+-        return dict(target=kind, at=stamp(when), observed_minute=current,
+-                    hypothetical_at=stamp(when + gap), hypothetical_minute=shifted)
++        row = dict(target=kind, at=stamp(when), observed_minute=checks(when))
++        if not current:
++            row.update(hypothetical_at=stamp(when + gap),
++                       hypothetical_minute=checks(when + gap) if gap else row["observed_minute"])
++        return row
+@@ -165,6 +166,4 @@
+-    return dict(
+-        observed_at=stamp(now), start=stamp(start), finish=stamp(finish), stop=stamp(halt),
+-        last_start_by_timer_only=stamp(halt - INTERVAL), last_cleanup_second=stamp(end),
+-        shortfall_seconds=int(gap.total_seconds()), current_denials=holds("observed_minute"),
+-        hypothetical_denials=holds("hypothetical_minute"), plan_covers_cleanup=expires > end,
+-        plan_covers_shifted_cleanup=expires > end + gap, resource_checks=evidence,
++    result = dict(
++        observed_at=stamp(now), start=stamp(start), stop=stamp(halt), last_cleanup_second=stamp(end),
++        current_denials=holds("observed_minute"), plan_covers_cleanup=expires > end,
++        resource_checks=evidence,
+@@ -172,0 +172,6 @@
++    if not current:
++        result.update(finish=stamp(start + INTERVAL), last_start_by_timer_only=stamp(halt - INTERVAL),
++                      shortfall_seconds=int(gap.total_seconds()),
++                      hypothetical_denials=holds("hypothetical_minute"),
++                      plan_covers_shifted_cleanup=expires > end + gap)
++    return result
+--- a/light/coverage_review.py
++++ b/light/coverage_review.py
+@@ -6 +6 @@
+-from datetime import timedelta
++from datetime import datetime, timedelta
+@@ -25,0 +26,9 @@
++_EXERCISE = object()
++
++
++def review_current(*args, closure_through, **kwargs):
++    """Use current deadlines only. No timer projection or fallback to the archive."""
++    need(type(closure_through) is datetime)
++    return review(*args, closure_through=closure_through, **kwargs)
++
++
+@@ -28 +37 @@
+-           approved_stop, cost, earliest_interruption):
++           approved_stop, cost, earliest_interruption, closure_through=_EXERCISE):
+@@ -34,0 +44,4 @@
++    current = closure_through is not _EXERCISE
++    if current:
++        need(type(closure_through) is datetime and closure_through.tzinfo == UTC
++             and closure_through.microsecond == 0)
+@@ -52,0 +66,6 @@
++    last = max(row[1] for row in actions) + timedelta(seconds=59)
++    if current:
++        # The independently bounded close includes readback and any manual remediation.
++        need(closure_through > last)
++    else:
++        closure_through = last
+@@ -54,2 +73 @@
+-                       now, start, plan_expiry)
+-    last = max(row[1] for row in actions) + timedelta(seconds=59)
++                       now, start, plan_expiry, current=current)
+@@ -57 +75 @@
+-    if halt <= start + INTERVAL:
++    if not current and halt <= start + INTERVAL:
+@@ -67 +85 @@
+-            through = last
++            through = closure_through
+@@ -72 +90 @@
+-    if not observed["plan_covers_cleanup"]:
++    if plan_expiry <= closure_through:
+@@ -75,0 +94,5 @@
++    if current:
++        fields.add("covered_until")
++        until = cost.get("covered_until") if type(cost) is dict else None
++        if not (type(until) is datetime and until.tzinfo == UTC and until > closure_through):
++            issues.append("C$0 closure coverage missing")
+@@ -83,3 +106,7 @@
+-    return dict(stop=stamp(halt), last_possible_invocation=stamp(last),
+-                observed_denials=observed["current_denials"], issues=sorted(issues),
+-                decision="HOLD", authority="NONE", qualified_seconds=0, executed=False)
++    result = dict(stop=stamp(halt), last_possible_invocation=stamp(last),
++                  observed_denials=observed["current_denials"], issues=sorted(issues),
++                  decision="HOLD", authority="NONE", qualified_seconds=0, executed=False)
++    if current:
++        result.update(observed_at=stamp(now), proposed_start=stamp(start),
++                      closure_through=stamp(closure_through), scope="current protections only")
++    return result
+--- a/light/test_coverage_review.py
++++ b/light/test_coverage_review.py
+@@ -9 +9 @@
+-from coverage_review import calendar, review
++from coverage_review import calendar, review, review_current
+@@ -35,2 +35,3 @@
+-    return review(client or Allowed(), ROLE, jobs, rules, HOSTS, "test", "edge", "private",
+-                  "endpoint", **{**args, **kwargs})
++    evaluate = review_current if "closure_through" in kwargs else review
++    return evaluate(client or Allowed(), ROLE, jobs, rules, HOSTS, "test", "edge", "private",
++                    "endpoint", **{**args, **kwargs})
+@@ -63,0 +65,48 @@
++
++
++class ActualSchedule(unittest.TestCase):
++    close = OLD + 4*M  # Illustrative only, specified by caller.
++    budget = dict(BUDGET, covered_until=EXPIRES)
++
++    def check(self, **changes):
++        return audit(**dict(dict(when=OLD, client=Local(), start=START+timedelta(seconds=17),
++                                 cost=self.budget, closure_through=self.close), **changes))
++
++    def test_retained_nine_no_hypothetical_shift(self):
++        times = set()
++
++        class Trace(Local):
++            def simulate_principal_policy(self, **kw):
++                times.add(kw["ContextEntries"][0]["ContextKeyValues"][0])
++                return super().simulate_principal_policy(**kw)
++
++        report = self.check(client=Trace(), updated={"private": OLD + 6*M})
++        self.assertEqual(report["issues"], [])
++        self.assertEqual(report["qualified_seconds"], 0)
++        self.assertEqual((report["decision"], report["authority"]), ("HOLD", "NONE"))
++        self.assertEqual(max(times), "2026-12-29T17:27:59Z")
++        self.assertEqual(len(times), 6)
++        self.assertNotIn("finish", report)
++
++    def test_all_paths_required(self):
++        for i in range(9):
++            with self.subTest(missing=i), self.assertRaises(ValueError):
++                self.check(change=lambda jobs, rules: jobs.pop(i))
++        self.assertTrue(self.check(updated={"private": OLD+timedelta(seconds=179)})["issues"])
++        self.assertTrue(self.check(earliest_interruption=OLD-M)["issues"])
++        self.assertTrue(self.check(updated={"certificate": OLD})["issues"])
++        self.assertEqual(self.check(when=HALT, closure_through=HALT+4*M)["observed_denials"],
++                         ["private", "private"])
++
++    def test_bound_protects_final_readback(self):
++        for key in ("trust", "controller", "funding"):
++            self.assertIn(key+" expiry", self.check(updated={key:self.close})["issues"])
++        self.assertTrue(self.check(plan_expiry=self.close)["issues"])
++        for cost in (None, BUDGET, dict(BUDGET, covered_until=self.close),
++                     dict(self.budget, bounded=False), dict(self.budget, cash_due=1)):
++            self.assertTrue(self.check(cost=cost)["issues"])
++        for bad in (None, False, OLD+timedelta(seconds=179), self.close.replace(tzinfo=None)):
++            with self.assertRaises(ValueError):
++                self.check(closure_through=bad)
++        with self.assertRaises(ValueError):
++            self.check(start=OLD)
+--- a/field/continuity.py
++++ b/field/continuity.py
+@@ -11 +11,3 @@
+-WINDOW = 72 * 3600
++WINDOW = 72 * 3600  # Archived exercise only
++EXERCISE = "sovereign.test.observed-window.v1"
++OBSERVED = "sovereign.test.observed-window.v2"
+@@ -40 +42 @@
+-    require(window["schema"] == "sovereign.test.observed-window.v1")
++    require(window["schema"] in (EXERCISE, OBSERVED))
+@@ -87 +89,5 @@
+-    require(duration >= WINDOW and renewals >= 2 and last["to_height"] > first["from_height"])
++    # The schema is covered by both signatures. Never reinterpret an old claim.
++    if window["schema"] == EXERCISE:
++        require(duration >= WINDOW)
++    require(duration > 0 and renewals >= 2 and last["to_height"] > first["from_height"])
++    result.update(window_schema=window["schema"], observed_begin=first["begin"], observed_end=last["end"])
+--- a/field/native_window.py
++++ b/field/native_window.py
+@@ -9 +9 @@
+-from continuity import GATE, WINDOW, read_window, review_progress
++from continuity import GATE, WINDOW, EXERCISE, read_window, review_progress
+@@ -174 +174,4 @@
+-    plan, ranges, _ = assess(folder, placement_pin, begin)
++    # Preserve the original exercise's roster rule for its first 72 hours.
++    # New reports bind all seat participation to the actual signed span.
++    duration = WINDOW if result["window_schema"] == EXERCISE else end-begin
++    plan, ranges, _ = assess(folder, placement_pin, begin, duration=duration)
+@@ -176,4 +179,2 @@
+-    # Longer reports must also have quorum coverage beyond the first 72 hours.
+-    if end-begin > WINDOW:
+-        shifts = {s: r["shifts"] for s, r in plan["seats"].items()}
+-        require(end <= plan["end"] and coverage(shifts, begin, end) == [[begin, end]])
++    shifts = {s: r["shifts"] for s, r in plan["seats"].items()}
++    require(end <= plan["end"] and coverage(shifts, begin, end) == [[begin, end]])
+--- a/field/placement.py
++++ b/field/placement.py
+@@ -49 +49 @@
+-def starts(shifts, runs):
++def starts(shifts, runs, *, duration=WINDOW):
+@@ -51 +51,2 @@
+-    choices = [[a, b-WINDOW] for a, b in runs if b-a >= WINDOW]
++    require(type(duration) is int and duration > 0)
++    choices = [[a, b-duration] for a, b in runs if b-a >= duration]
+@@ -53 +54 @@
+-        # The trial [s,s+WINDOW) intersects [a,b) iff a-WINDOW < s < b.
++        # The trial [s,s+duration) intersects [a,b) iff a-duration < s < b.
+@@ -56 +57 @@
+-            lo, hi = a-WINDOW+1, b-1
++            lo, hi = a-duration+1, b-1
+@@ -66 +67,2 @@
+-def assess(folder, expected, as_of):
++def assess(folder, expected, as_of, *, duration=WINDOW):
++    require(duration is None or (type(duration) is int and duration > 0))
+@@ -110 +112,7 @@
+-    possible = [] if missing else starts(shifts, runs)
++    if duration is None:
++        # No predicted end. Report entire intervals permitting service by every
++        # enrolled seat, never infer how long a future observation will last.
++        possible = [] if missing else [[a, b] for a, b in runs
++                                        if starts(shifts, [[a, b]], duration=b-a)]
++    else:
++        possible = [] if missing else starts(shifts, runs, duration=duration)
+@@ -119,0 +128,4 @@
++    if duration is None:
++        for key in ("earliest_planned_start", "latest_planned_start", "planned_start_ranges"):
++            del report[key]
++        report["available_intervals"] = possible
+@@ -124,2 +136,4 @@
+-    if len(sys.argv) != 3:
+-        sys.exit("usage: placement.py DIRECTORY PLACEMENT_SHA256")
++    current = sys.argv[1:2] == ["--current"]
++    args = sys.argv[2:] if current else sys.argv[1:]
++    if len(args) != 2:
++        sys.exit("usage: placement.py [--current] DIRECTORY PLACEMENT_SHA256")
+@@ -127 +141,2 @@
+-        _, runs, summary = assess(Path(sys.argv[1]), sys.argv[2], int(time.time()))
++        _, runs, summary = assess(Path(args[0]), args[1], int(time.time()),
++                                  duration=None if current else WINDOW)
+--- a/field/test_continuity.py
++++ b/field/test_continuity.py
+@@ -61,0 +62,16 @@
++    def test_actual_duration_signed_separately(self):
++        self.segments[0]["end"] = self.segments[1]["begin"] = 97
++        self.segments[1]["end"] = 231
++        for version in ("v1", "v3"):
++            with self.assertRaises(ValueError):
++                self.check(self.segments, schema="sovereign.test.observed-window."+version)
++        record = self.check(self.segments, schema="sovereign.test.observed-window.v2")
++        self.assertEqual((record["declared_seconds"], record["observed_begin"], record["observed_end"]),
++                         (221, 10, 231))
++        self.assertEqual((record["live_qualification"], record["authorization"]), ("HOLD", "NONE"))
++        for change in (dict(renewals=0), dict(begin=98), dict(incremental_cents=1), dict(outage_seconds=1),
++                       dict(mac_offline=False), dict(ubuntu_offline=False), dict(exclusive_signer=False)):
++            with self.subTest(change=change), self.assertRaises(ValueError):
++                self.check([self.segments[0], dict(self.segments[1], **change)],
++                           schema="sovereign.test.observed-window.v2")
++
+--- a/field/test_native_window.py
++++ b/field/test_native_window.py
+@@ -105 +105 @@
+-    def bundle(self):
++    def bundle(self, **options):
+@@ -107 +107 @@
+-        self.f.check(self.f.segments)
++        self.f.check(self.f.segments, **options)
+@@ -113,0 +114,33 @@
++
++    def test_actual_coverage_binds_seats_and_end(self):
++        self.f.segments[0]["end"] = self.f.segments[1]["begin"] = 25
++        self.f.segments[1]["end"] = 40
++        plan = json.loads((self.root / "placement.json").read_bytes())
++        plan["end"] = 40
++        for seat in plan["seats"].values():
++            seat["shifts"] = [[10, 40]]
++
++        def bind():
++            self.p = self.proof["placement"] = self.f.put("placement.json", plan)
++            self.bundle(schema="sovereign.test.observed-window.v2")
++
++        bind()
++        result = self.check()
++        self.assertEqual((result["declared_seconds"], result["live_qualification"]), (30, "HOLD"))
++        info = placement.assess(self.root, self.p, 10, duration=None)[2]
++        self.assertEqual(info["available_intervals"], [[10, 40]])
++        self.assertNotIn("planned_start_ranges", info)
++        plan["end"] = 39
++        bind()
++        with self.assertRaises(ValueError):
++            self.check()
++        plan["end"] = 40
++        plan["seats"]["D"]["shifts"] = [[40, 41]]
++        bind()
++        with self.assertRaises(ValueError):
++            self.check()
++        for s in ("D", "C"):
++            plan["seats"][s]["shifts"] = [[10, 23], [24, 40]]
++        bind()
++        with self.assertRaises(ValueError):
++            self.check()

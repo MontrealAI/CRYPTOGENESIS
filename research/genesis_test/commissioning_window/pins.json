@@ -1,0 +1,71 @@
+{
+  "base": "942737e8d66f59c0d59931c3af306cfcb0e95866",
+  "modules": {
+    "field/continuity.py": {
+      "after": "51f159aae55cabe63e125444dcc85e823b27066e16ecceebfe6eb09bb3d21c19",
+      "before": "57f6a2f1965b28c035aa22b7b60c5a2933b554228ac066984053f5184a1e1ffe",
+      "input": "qualification/v888_evidence/continuity.py"
+    },
+    "field/inventory.py": {
+      "after": "65c13fc3738fb2d5e0ff4eabe400259ffc5ea8d439c354ee94ac326a63c437fe",
+      "before": "65c13fc3738fb2d5e0ff4eabe400259ffc5ea8d439c354ee94ac326a63c437fe",
+      "input": "qualification/v888_evidence/inventory.py"
+    },
+    "field/native_window.py": {
+      "after": "641eb065a91a0e04bdfff2bd7ba9f52a6d161fc751686916df9c14d687e17347",
+      "before": "4303b60cbdbec205a70469b9070cdf899628405cb66a60f00e45a732ed33e768",
+      "input": "qualification/v888_evidence/native_window.py"
+    },
+    "field/placement.py": {
+      "after": "d72684cea54b68edd8865f88edd4345edc033015c74040382e660fba51757e32",
+      "before": "17b9ebef3eacb4f3b870c34c6649d28b584dcf1aafe45a9d40eff7fce9739670",
+      "input": "qualification/v888_evidence/placement.py"
+    },
+    "field/test_continuity.py": {
+      "after": "685e1580d16a66c3f69e5b25554ab5b558a692097504d67edbd335a9c5b3fa73",
+      "before": "17dc8358f643d753553c7d0150a928c9a69fd0478cd26d716b5b6203c2de2ec3",
+      "input": "qualification/v888_evidence/test_continuity.py"
+    },
+    "field/test_native_window.py": {
+      "after": "8350237a4916be1b19c7954f851ceeab7802542ada90a75abd7aae9f8793c4b4",
+      "before": "3c078228c795613147001b2f2f1d9abbcc849a0019ee5cf1c0d2643ae0827316",
+      "input": "qualification/v888_evidence/test_native_window.py"
+    },
+    "field/test_placement.py": {
+      "after": "b8d8721cb0a6e73203fa0d4605cf941f8d78eb7966175727bf30a13db7453513",
+      "before": "b8d8721cb0a6e73203fa0d4605cf941f8d78eb7966175727bf30a13db7453513",
+      "input": "qualification/v888_evidence/test_placement.py"
+    },
+    "field/verify_reviews.py": {
+      "after": "a89c7bb0519c3dbcb6f3e9e80eda14d55542d65153bbef19156fd900949441ae",
+      "before": "a89c7bb0519c3dbcb6f3e9e80eda14d55542d65153bbef19156fd900949441ae",
+      "input": "qualification/v888_evidence/verify_reviews.py"
+    },
+    "light/coverage_review.py": {
+      "after": "ee071c0a835e3f58b830b8acf89ee5b5564fa3cbbe43b868bd65eb03c0d3d9ec",
+      "before": "8e7694e69dbae8a4af0c8c70e61ff32869430a731716596ecac5d80ce5d03549",
+      "input": "research/genesis_test/light_protection/coverage_review.py"
+    },
+    "light/https_lease.py": {
+      "after": "e4630614ac1f22abdf71975e2031113f253422b039cc1fb8d942466f67f0fd86",
+      "before": "e4630614ac1f22abdf71975e2031113f253422b039cc1fb8d942466f67f0fd86",
+      "input": "research/genesis_test/light_protection/https_lease.py"
+    },
+    "light/test_coverage_review.py": {
+      "after": "6c74c910921138532d96aeac93c47d51bd2e8273d03a5e1a36f47fe20e1b1b5a",
+      "before": "15a80cda8a36353381b19a49e532ce8dcfa12f5ed1a35028ec521b2ef45c0322",
+      "input": "research/genesis_test/light_protection/test_coverage_review.py"
+    },
+    "light/test_window.py": {
+      "after": "0bf9902b64140a9b960d97338a1353a04b8e4c1876238a230fc21ca0a04a0056",
+      "before": "0bf9902b64140a9b960d97338a1353a04b8e4c1876238a230fc21ca0a04a0056",
+      "input": "research/genesis_test/light_protection/test_window.py"
+    },
+    "light/window.py": {
+      "after": "c39d26c31f74108405459deaab7caf48bef5e23faabd6aa750acb8fac53a692d",
+      "before": "2000adeabf113fc5d2db1ab8ff9ee28d71d72613e27c8f89c4ab25b78fa3ed75",
+      "input": "research/genesis_test/light_protection/window.py"
+    }
+  },
+  "patch": "c343e3cc32428511064e8e58f1eab123ff5a3155755681957cf5db1afcd87fae"
+}
