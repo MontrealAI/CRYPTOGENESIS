@@ -1,0 +1,64 @@
+// Independent Prague differential. Runs only against a new child Anvil with no funded keys.
+const {spawn} = require('node:child_process');
+const {once} = require('node:events');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const net = require('node:net');
+const {Interface} = require('ethers');
+const replay = JSON.parse(fs.readFileSync(process.argv[2]));
+const sleep = ms => new Promise(r=>setTimeout(r,ms));
+
+async function main() {
+  const socket = net.createServer();
+  socket.listen(0,'127.0.0.1');
+  await once(socket,'listening');
+  const {port} = socket.address();
+  await new Promise(resolve=>socket.close(resolve));
+  const anvil = spawn('anvil',['--silent','--host','127.0.0.1','--port',String(port),'--accounts','0','--hardfork','prague','--block-base-fee-per-gas','1']);
+  let id=0;
+  async function rpc(method,...params) {
+    const reply = await fetch('http://127.0.0.1:'+port,{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({jsonrpc:'2.0',method,params,id:++id}),signal:AbortSignal.timeout(15000)});
+    const body = await reply.json();
+    assert.equal(body.id,id);
+    assert.ok(!body.error,JSON.stringify(body.error));
+    return body.result;
+  }
+  try {
+    for(let i=0;i<80;i++) {
+      if(anvil.exitCode!==null) throw Error('reference client stopped');
+      try {if(await rpc('eth_chainId')==='0x7a69') break;} catch {}
+      await sleep(50);
+    }
+    assert.match(await rpc('web3_clientVersion'),/anvil/i);
+    const sender = replay.records[0].transaction.from;
+    await rpc('anvil_setBalance',sender,'0x3b9aca00');
+    await rpc('anvil_impersonateAccount',sender);
+    const cases=[];
+    const events = logs => logs.map(({address,topics,data})=>({address,topics,data}));
+    for (const {contract,transaction,receipt,runtime} of replay.records) {
+      const {from,to,input,nonce,value} = transaction;
+      const hash = await rpc('eth_sendTransaction',{from,...(to?{to}:{}),data:input,nonce,value,gas:'0x230000',gasPrice:'0x2'});
+      const result = await rpc('eth_getTransactionReceipt',hash);
+      assert.equal(result.status,receipt.status);
+      assert.equal(result.contractAddress,receipt.contractAddress);
+      assert.deepEqual(events(result.logs),events(receipt.logs));
+      assert.equal(await rpc('eth_getCode','0x'+contract,'latest'),'0x'+runtime);
+      cases.push({hash,native:transaction.hash,executionGas:Number(BigInt(receipt.gasUsed)),
+        ethereumTotalGas:Number(BigInt(result.gasUsed)),nativeFee:Number(BigInt(receipt.nativeFee)),logs:result.logs.length});
+    }
+    async function read(i,signature,values,expected) {
+      const abi = new Interface(['function '+signature+' view returns (uint256)']);
+      const data = abi.encodeFunctionData(signature.split('(')[0],values);
+      const value = await rpc('eth_call',{from:sender,to:'0x'+replay.records[i].contract,data},'latest');
+      assert.equal(BigInt(value),expected);
+    }
+    await read(0,'value()',[],23n);
+    await read(2,'balanceOf(address)',[sender],875n);
+    await read(2,'balanceOf(address)',[replay.recipient],125n);
+    await read(2,'totalSupply()',[],1000n);
+    await read(4,'variance()',[],54n);
+    console.log(JSON.stringify({reference:await rpc('web3_clientVersion'),cases},null,2));
+  } finally { anvil.kill(); }
+}
+main().catch(error=>{console.error(error);process.exitCode=1;});

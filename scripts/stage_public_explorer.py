@@ -50,7 +50,8 @@ GENESIS = ('index.html', 'fr.html', 'theme.css', 'home.css', 'manifesto-en.txt',
            'Architecture_of_Possibility_EN.md', 'Architecture_of_Possibility_FR.md',
            'SOVEREIGN_OMEGA_Public_Vision_Kit.zip')
 GENESIS_SOURCE = 'docs/genesis-premier/'
-SECTIONS = {'stellar': MODELS, 'tokenogenesis': ECONOMIC, 'validation': VALIDATION, 'discovery': DISCOVERY, 'genesis': GENESIS, 'ecosystem': public_gateway.FILES}
+DEVELOPERS = ('index.html', 'fr.html', 'developer.css')
+SECTIONS = {'developers': DEVELOPERS, 'stellar': MODELS, 'tokenogenesis': ECONOMIC, 'validation': VALIDATION, 'discovery': DISCOVERY, 'genesis': GENESIS, 'ecosystem': public_gateway.FILES}
 STATIC_PUBLIC_FILES = ROOT_FILES | {f'{section}/{name}' for section, names in SECTIONS.items() for name in names}
 SECTIONS['continuity'] = (*CONTINUITY, *CONTINUITY_HOME, NODE_R2, NODE_R7, portable_test.PROOF, mirror.CAR)
 STATIC_PUBLIC_FILES.update('continuity/' + name for name in SECTIONS['continuity'])
@@ -531,6 +532,7 @@ def expected(root=ROOT):
     current = release['release_url']
     stable_published = state['founding_software']['status'] == 'published'
     short_release = release['release'].split('-')[-1].upper()
+    files.update({'developers/'+name: read_file(root, 'docs/developer/'+name) for name in DEVELOPERS})
     for name, lang in PORTALS.items():
         routes = public_gateway.ROUTES[lang]
         words = public_gateway.COPY[lang]
@@ -540,7 +542,9 @@ def expected(root=ROOT):
         verify_label = 'Validation Studio' if lang == 'en' else 'Studio de validation'
         discover_label = 'Discovery Studio' if lang == 'en' else 'Studio de découverte'
         lab = ECONOMIC_COPY[lang]
-        links = (f'<a href="stellar/model-{lang}.html">{label}</a> '
+        developer_label = 'Developer quickstart' if lang == 'en' else 'Guide de développement'
+        links = (f'<a href="developers/{lab["home"]}">{developer_label}</a> '
+                 f'<a href="stellar/model-{lang}.html">{label}</a> '
                  f'<a href="tokenogenesis/{lab["home"]}">{lab["back"]}</a> '
                  f'<a href="validation/{lab["home"]}">{verify_label}</a> '
                  f'<a href="discovery/{lab["home"]}">{discover_label}</a> '
@@ -803,7 +807,7 @@ def stage(output, files):
 
 
 def current_inputs(root, previous, candidate):
-    paths = ['explorer', CONTINUITY_SOURCE, 'scripts/portable_test.py', 'scripts/stage_public_explorer.py', 'scripts/verify_explorer_snapshot.py',
+    paths = ['explorer', 'docs/developer', CONTINUITY_SOURCE, 'scripts/portable_test.py', 'scripts/stage_public_explorer.py', 'scripts/verify_explorer_snapshot.py',
              'qualification/tokenogenesis', 'docs/evidence/tokenogenesis', VALIDATION_SOURCE, DISCOVERY_SOURCE, GENESIS_SOURCE,
              *public_gateway.INPUTS, public_gateway.READBACK, *sorted(set(MODELS.values()))]
     return subprocess.run(['git','-C',str(root),'diff','--quiet',previous,candidate,'--',*paths], check=False).returncode

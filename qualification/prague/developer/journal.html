@@ -1,0 +1,39 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'">
+<title>Journal · local TEST</title>
+<style>
+body{background:#09151f;color:#eff7f6;font:18px/1.5 system-ui;margin:10vh auto;width:min(90%,38rem)}
+button{background:#72edcc;color:#09151f;border:0;padding:1rem;border-radius:.5rem;font-weight:bold}
+output{display:block;overflow-wrap:anywhere;margin:1rem 0}
+</style></head>
+<body><small>SOVEREIGN Ω · TEST</small><h1>Journal</h1>
+<p>Record 23 on the local fixture. No real assets.<br>Inscrire 23 dans le registre local. Aucun actif réel.</p>
+<button disabled>Record 23 · Inscrire 23</button><output aria-live="polite"></output>
+<script>
+const button=document.querySelector('button'), statusText=document.querySelector('output');
+const ask=(method, ...params)=>window.ethereum.request({method,params});
+async function connect() {
+  const {account,contract,chain,data,getter}=window.testSession;
+  if ((await ask('sovereign_getCheckpoint')).native.chain_id!==chain) throw Error('Wrong network');
+  const nonce=await ask('eth_getTransactionCount',account,'latest');
+  const read=async()=>BigInt(await ask('eth_call',{from:account,to:contract,data:getter},'latest'));
+  if (await read()!==17n) throw Error('Unexpected opening state');
+  statusText.textContent='17';
+  button.disabled=false;
+  button.onclick=async()=>{
+    button.disabled=true;
+    const tx={from:account,to:contract,nonce,data,gas:'0x1e8480'};
+    try {
+      const id=await ask('eth_sendTransaction',tx);
+      const receipt=await ask('eth_getTransactionReceipt',id);
+      const proof=await ask('sovereign_getNativeReceipt',id);
+      if(receipt.status!=='0x1'||receipt.nativeChainId!==chain||proof.nativeTransactionId!==id||
+         receipt.nativeStateRoot!==proof.nativeStateRoot||await read()!==23n) throw Error('Receipt mismatch');
+      statusText.textContent='23 · '+id;
+      statusText.dataset.id=id;
+    } catch {statusText.textContent='Reconcile by nonce · Vérifier le nonce';}
+  };
+}
+connect().catch(()=>{statusText.textContent='Local TEST provider required · Fournisseur TEST local requis';});
+</script></body></html>
