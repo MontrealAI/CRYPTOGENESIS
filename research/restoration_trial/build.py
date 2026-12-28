@@ -4,18 +4,26 @@ from hashlib import sha256
 from base64 import urlsafe_b64encode
 import json, re, sys, tempfile, zipfile, subprocess
 here=Path(__file__).resolve().parent
-base,patch,target,dest=map(Path,sys.argv[1:])
+review = sys.argv[1:2] == ['--review32']
+if review:
+    from bind32 import qualify
+    base, patch, archive, dest = map(Path, sys.argv[2:6])
+    expected, = sys.argv[6:]
+    pins = qualify(archive, expected)
+else:
+    base,patch,target,dest=map(Path,sys.argv[1:])
+    pins=json.loads(target.read_text())
 def check(ok):
     if not ok: raise ValueError('input mismatch')
 for file,h in [(base,'4e011b1d3fb3ac2762f7893d18d838850de55a5e2c8958ac8ed3c884b1d61ea5'),(patch,'8c98e934976bfee6cbb80d39881f45d50fe35319166fe85bb4c20aedaeb60717')]:
     check(sha256(file.read_bytes()).hexdigest()==h)
-pins=json.loads(target.read_text())
-check(set(pins)==set('package pdf constitution charter assurance supplement register scope cases minimum'.split()))
+extra = {'sources','manifest','predecessor','schedules'} if review else set()
+check(set(pins)==extra | set('package pdf constitution charter assurance supplement register scope cases minimum'.split()))
 for k,v in pins.items():
     check(re.fullmatch('[a-f0-9]{96}:[a-f0-9]{96}' if k in ('constitution','charter','assurance') else '[a-f0-9]{64}',v))
 pins['distribution']=sha256(base.read_bytes()).hexdigest()
 dest.mkdir(exist_ok=True)
-version='8.8.8rc9+r31.test3'
+version='8.8.8rc9+r32.test1' if review else '8.8.8rc9+r31.test3'
 stem='cryptogenesis_omega_constitutional_test-'+version
 with tempfile.TemporaryDirectory() as tmp:
     root=Path(tmp)
@@ -56,6 +64,11 @@ with tempfile.TemporaryDirectory() as tmp:
     edit("ledger","        if type(transactions) is not list or len(transactions) > MAX_TRANSACTIONS:", """        if self._state.get("r31",{}).get("stopped"):
             raise LedgerError("retired TEST experiment")
         if type(transactions) is not list or len(transactions) > MAX_TRANSACTIONS:""")
+    if review:
+        edit('constitutional_test','R3.1 isolated experiment','R3.2 isolated experiment')
+        edit(r,'sovereign.r31.isolated.test.1','sovereign.r32.isolated.test.1')
+        for label in ('opening','TEST origin','TEST instruments'):
+            edit(r,'R3.1 '+label,'R3.2 '+label)
     edit(r,'_object(proof, {"restore", "reviewers", "reserve", "operators", "owners"})','_object(proof, {"restore", "reviewers", "reserve", "operators", "owners", "wallet_mandate"})\n        fc._authorize(chain, state, state["accounts"]["founder"]["policy"], proof["wallet_mandate"], panel.message(body, "personal-custody-and-appointment-only"), possession=True)')
     live=root/"qualification"/"live_admission.py"
     text=live.read_text()
