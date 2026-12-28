@@ -76,7 +76,10 @@ class Review(unittest.TestCase):
     def test_order(self):
         rows = workload(17, 32, 1)
         self.assertTrue(all(admission(r) < float("inf") for r in rows))
-        self.assertTrue(any(admission(r) == float("inf") for r in workload(17, 32, 2)))
+        failed = workload(17, 32, 2)
+        self.assertTrue(any(admission(r) == float("inf") for r in failed))
+        for first, second in zip(rows, failed, strict=True):
+            self.assertEqual(first._replace(seen=second.seen), second)
         ready = [r for r in rows if admission(r) <= 5]
         chosen = order(ready, "batch", 17)[:32]
         audit(ready[::-1], chosen, 32, 17)

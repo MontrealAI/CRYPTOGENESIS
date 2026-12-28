@@ -23,8 +23,8 @@ def workload(seed, demand, failed):
         for _ in range(demand * (3 if 24 <= tick < 30 else 1)):
             tenant = int(rng.random() ** 2 * 50)
             victim = tenant in (2, 5, 9)
-            seen = tuple(None if victim and route < failed else tick + rng.choice((0, 0, 1, 2, 4))
-                         for route in range(4))
+            arrivals = [tick + rng.choice((0, 0, 1, 2, 4)) for _ in range(4)]
+            seen = tuple(None if victim and route < failed else t for route, t in enumerate(arrivals))
             out.append(Request(len(out), tick, seen, rng.random() < .05,
                                min(100, int(rng.paretovariate(1.6))), tenant, victim))
     return out
@@ -46,7 +46,15 @@ def order(requests, policy, seed):
 
 
 def audit(eligible, proposed, capacity, seed):
-    expected = order(eligible, "batch", seed)[:capacity]
+    # Reconstruct the policy without using the proposer ordering function.
+    ranks = {}
+    for row in eligible:
+        times = [t for t in row.seen if t is not None]
+        if len(times) < 3 or row.serial in ranks:
+            raise ValueError("missing or duplicate receipt")
+        token = ("%s/%s" % (seed, row.serial)).encode()
+        ranks[row.serial] = (0 if row.urgent else 1, sorted(times)[2], hashlib.sha256(token).hexdigest())
+    expected = sorted(eligible, key=lambda row: ranks[row.serial])[:capacity]
     if expected != proposed:
         raise ValueError("hold proposal for review, preserve certified history")
 
