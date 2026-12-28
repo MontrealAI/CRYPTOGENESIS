@@ -2,6 +2,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const {ContractFactory, Interface, JsonRpcProvider, getCreateAddress} = require('ethers');
 const {createPublicClient, http} = require('viem');
+const {nativeRunner} = require('./native-runner.cjs');
 const {Web3} = require('web3');
 const hre = require('hardhat');
 
@@ -66,14 +67,17 @@ async function main() {
     const journalAddress = results[0].contract;
     const readValue = {from:owner,to:journalAddress,data:encode(journalABI,'value',[])};
     assert.equal(BigInt(await rpc.call(readValue)),17n);
-    assert.equal(BigInt(await send('eth_call',[readValue,'0x3'])),0n);
+    assert.equal(BigInt(await send('eth_call',[readValue,'0x'+results[0].height.toString(16)])),0n);
     const art = await hre.artifacts.readArtifact('ERC20PresetFixedSupply');
     assert.equal(art.bytecode,token.bytecode);
     const creation = {from:owner,data:deploy.data,gas,gasPrice:'0x0',nonce:'0x2'};
     const quote = await send('sovereign_quote',[creation]);
     assert.equal(quote.body.nonce,2);
+    await assert.rejects(send('sovereign_sendReviewed',[creation,{head:quote.head,
+      body:{...quote.body,valid_until:quote.body.valid_until+1}}]));
     const estimate = BigInt(await send('eth_estimateGas',[creation]));
     assert.ok(estimate >= BigInt(quote.simulatedGas) && estimate <= BigInt(gas));
+    const blocks = await rpc.send('eth_newBlockFilter',[]);
     const filter = await rpc.send('eth_newFilter',[{topics:[tokenABI.getEvent('Transfer').topicHash]}]);
     const hash = await send('eth_sendTransaction',[creation]);
     const tokenAddress = (await check('hardhat',hash,2,token.deployedBytecode)).contractAddress;
@@ -87,7 +91,17 @@ async function main() {
     assert.equal((await rpc.send('eth_getFilterChanges',[filter])).length,2);
     assert.deepEqual(await rpc.send('eth_getFilterChanges',[filter]),[]);
     assert.equal(await rpc.send('eth_uninstallFilter',[filter]),true);
-    const vhash = await rpc.send('eth_sendTransaction',[{from:owner,data:vy.data,gas,nonce:'0x4'}]);
+    const runner = nativeRunner({provider:rpc, chain:process.env.TEST_CHAIN, account:owner,
+      actor:'sponsor-0',feeCap:2100000,runtime:process.env.TEST_RUNTIME,
+      // This disposable wallet has precisely one pre-approved Vyper creation.
+      approve:async ({body}) => body.nonce===4 && body.payload.input.data===raw(vy.data)});
+    const factory = new ContractFactory(variance.abi,'0x'+variance.create,runner);
+    const deployed = await factory.deploy();
+    const pending = deployed.deploymentTransaction();
+    assert.equal(pending.signature,null);
+    const finalized = await pending.wait(1,90000);
+    const vhash = finalized.hash;
+    assert.equal(await deployed.getAddress(),finalized.contractAddress);
     const contract = (await check('ethers',vhash,4,'0x'+variance.runtime)).contractAddress;
     const update = {from:owner,to:contract,data:encode(vyperABI,'record',[7,13,9]),gas,nonce:'0x5'};
     const whash = await web.requestManager.send({method:'eth_sendTransaction',params:[update]});
@@ -98,7 +112,21 @@ async function main() {
     assert.equal(last.transactions[0].hash,whash);
     const block = await rpc.send('eth_getBlockByHash',[last.hash,false]);
     assert.deepEqual(block.transactions,[whash]);
-    const logs = await rpc.getLogs({address:tokenAddress,fromBlock:2,toBlock:'latest'});
+    assert.equal(await rpc.send('eth_getBlockTransactionCountByHash',[last.hash]),'0x1');
+    assert.equal(await rpc.send('eth_getBlockTransactionCountByNumber',[last.number]),'0x1');
+    assert.equal((await rpc.send('eth_getTransactionByBlockHashAndIndex',[last.hash,'0x0'])).hash,whash);
+    assert.equal(await rpc.send('eth_getTransactionByBlockNumberAndIndex',[last.number,'0x1']),null);
+    assert.equal((await rpc.send('eth_getBlockReceipts',[last.number]))[0].transactionHash,whash);
+    const hashes = await rpc.send('eth_getFilterChanges',[blocks]);
+    assert.equal(hashes.length,4);
+    assert.equal(hashes.at(-1),last.hash);
+    assert.deepEqual(await rpc.send('eth_getFilterChanges',[blocks]),[]);
+    assert.equal(await rpc.send('eth_uninstallFilter',[blocks]),true);
+    const lookup = {from:owner,to:tokenAddress,data:encode(tokenABI,'balanceOf',[recipient])};
+    assert.equal(BigInt(await rpc.send('eth_call',[lookup,{blockHash:hashes[0],requireCanonical:true}])),0n);
+    assert.equal(BigInt(await rpc.send('eth_call',[lookup,{blockHash:hashes[1]}])),125n);
+    await assert.rejects(rpc.send('eth_call',[lookup,{blockHash:hashes[1],blockNumber:last.number}]));
+    const logs = await rpc.getLogs({address:tokenAddress,fromBlock:results[0].height-1,toBlock:'latest'});
     assert.equal(logs.length,2);
     assert.equal(tokenABI.parseLog(logs[1]).args.value,125n);
     console.log(JSON.stringify(results,null,2));

@@ -1,4 +1,4 @@
-"""Run the pinned field suites against the installed RC8 TEST payload."""
+"""Run the pinned field suites against the installed RC9 TEST payload."""
 from hashlib import sha256
 from importlib.metadata import version
 import json
@@ -20,7 +20,7 @@ def main(target):
 d = m.distribution("cryptogenesis-omega-constitutional-test")
 print(json.dumps([d.version, str(d.locate_file("")), sys.prefix]))"""
     installed, site, prefix = json.loads(subprocess.check_output([target, "-IB", "-c", probe]))
-    check(installed == "8.8.8rc8", "RC8 TEST installation required")
+    check(installed == "8.8.8rc9", "RC9 TEST installation required")
     site = Path(site).resolve()
     folder = site / "qualification/v888_evidence"
     check(site.is_relative_to(Path(prefix).resolve()), "expected an isolated installation")

@@ -42,11 +42,12 @@ async function main() {
     await page.waitForSelector('output[data-id]',{timeout:110000});
     const hash=await page.locator('output').getAttribute('data-id');
     const receipt=await request({method:'eth_getTransactionReceipt',params:[hash]});
-    assert.equal(receipt.blockNumber,'0x9');
+    const height=Number(process.env.TEST_OPENING)+7;
+    assert.equal(receipt.blockNumber,'0x'+height.toString(16));
     assert.equal(receipt.logs.length,1);
     assert.equal(abi.parseLog(receipt.logs[0]).args.current,23n);
     assert.equal(await request({method:'eth_getTransactionCount',params:[session.account,'latest']}),'0x7');
-    console.log(JSON.stringify({client:'chromium',version:browser.version(),hash,height:9,contract:null,logs:1,lostReply:true}));
+    console.log(JSON.stringify({client:'chromium',version:browser.version(),hash,height,contract:null,logs:1,lostReply:true}));
   } finally {await browser.close();}
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});

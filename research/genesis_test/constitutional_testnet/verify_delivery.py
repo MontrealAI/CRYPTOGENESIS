@@ -1,4 +1,4 @@
-"""Read the RC8 Actions ZIP offline without extracting or importing its contents.
+"""Read the RC9 Actions ZIP offline without extracting or importing its contents.
 
 Use a trusted clean source checkout and externally recorded source and archive
 digests. Matching an unsigned review package never grants launch authority.
@@ -13,8 +13,8 @@ import stat
 from subprocess import check_output
 from zipfile import ZipFile
 
-WHEEL = "cryptogenesis_omega_constitutional_test-8.8.8rc8-py3-none-any.whl"
-PIN = "6b02eb807fc4301e3cebd0aecaa84868bda8be70dcc1aae77d10826f0901721a"
+WHEEL = "cryptogenesis_omega_constitutional_test-8.8.8rc9-py3-none-any.whl"
+PIN = "9d74884b878ad13b115cf69e47725f91c545f7f21947acfb2b142ae9f8493d3b"
 MEMBERS = (WHEEL, "SOURCE", "TREE", "SOURCE-FILES.sha256", "build.json")
 
 
@@ -67,7 +67,7 @@ def verify(raw, archive_sha256, source, root):
             check(stat.S_IFMT(item.external_attr >> 16) in (0, stat.S_IFREG), "archive member type")
         files = {name: archive.read(name) for name in archive.namelist()}
     wheel = files[WHEEL]
-    check(len(wheel) == 3358044 and digest(wheel) == PIN, "observer bytes")
+    check(len(wheel) == 3391793 and digest(wheel) == PIN, "observer bytes")
     check(files["SOURCE"] == (source+"\n").encode(), "source record")
     tree, manifest = inventory(root, source)
     check(files["TREE"] == (tree+"\n").encode(), "tree record")

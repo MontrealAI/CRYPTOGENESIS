@@ -13,10 +13,10 @@ from tempfile import TemporaryDirectory
 
 HERE = Path(__file__).resolve().parent
 BASE = "python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604"
-WHEEL = "cryptogenesis_omega_constitutional_test-8.8.8rc8-py3-none-any.whl"
+WHEEL = "cryptogenesis_omega_constitutional_test-8.8.8rc9-py3-none-any.whl"
 LIBS = {"libcrypto.so.3": "95b6c56e628dbd98abd9b4a3c1b1e9784352d9209a05d29eb31e11aeb20178ab",
         "libsodium.so.23": "85e2e494494f4f50c4b6d2b4ae90e885da1bfdefd52c4cc5767fd10abff62505"}
-INPUTS = {WHEEL: "6b02eb807fc4301e3cebd0aecaa84868bda8be70dcc1aae77d10826f0901721a", **LIBS}
+INPUTS = {WHEEL: "9d74884b878ad13b115cf69e47725f91c545f7f21947acfb2b142ae9f8493d3b", **LIBS}
 RUN = ["run", "--rm", "--pull=never", "--network=none", "--read-only", "--cap-drop=ALL",
        "--security-opt=no-new-privileges", "--tmpfs=/tmp:rw,nosuid,nodev,mode=1777"]
 
@@ -96,7 +96,7 @@ dist = distribution("cryptogenesis-omega-constitutional-test")
 wheel, = Path("/opt/observer").glob("*.whl")
 with ZipFile(wheel) as archive:
     payload = [n for n in archive.namelist() if not n.endswith(".dist-info/RECORD")]
-    if len(payload) != 1011 or len(set(payload)) != len(payload):
+    if len(payload) != 1028 or len(set(payload)) != len(payload):
         raise ValueError("unexpected wheel inventory")
     for name in payload:
         if archive.read(name) != dist.locate_file(name).read_bytes():
@@ -121,8 +121,8 @@ def build(root, context, revision, label):
             and cfg["Entrypoint"] == ["python", "-IB", "-m", "cryptogenesis", "recover-test"],
             "image identity mismatch")
     probe = json.loads(docker(*RUN, "--entrypoint=python", image, "-IB", "-c", PROBE))
-    require(probe["files"] == INPUTS and probe["version"] == "8.8.8rc8" and probe["uid"] == 10001
-            and probe["verified_members"] == 1011,
+    require(probe["files"] == INPUTS and probe["version"] == "8.8.8rc9" and probe["uid"] == 10001
+            and probe["verified_members"] == 1028,
             "wrong installed inputs, version or user")
     return dict(image=image, config=info["Id"], layers=info["RootFS"]["Layers"], runtime=probe)
 

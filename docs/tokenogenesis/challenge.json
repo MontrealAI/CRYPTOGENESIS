@@ -1,0 +1,137 @@
+{
+  "coalitions": [
+    {
+      "audit": 90,
+      "external": 0,
+      "profiles": 1296,
+      "maxima": [
+        0,
+        -100,
+        -200,
+        -300,
+        -400
+      ],
+      "moves": [
+        null,
+        [
+          "honest",
+          "honest",
+          "honest",
+          "split"
+        ],
+        [
+          "honest",
+          "honest",
+          "split",
+          "split"
+        ],
+        [
+          "honest",
+          "split",
+          "split",
+          "split"
+        ],
+        [
+          "split",
+          "split",
+          "split",
+          "split"
+        ]
+      ]
+    },
+    {
+      "audit": 90,
+      "external": 150,
+      "profiles": 1296,
+      "maxima": [
+        0,
+        -100,
+        -200,
+        9250,
+        9150
+      ],
+      "moves": [
+        null,
+        [
+          "honest",
+          "honest",
+          "honest",
+          "split"
+        ],
+        [
+          "honest",
+          "honest",
+          "split",
+          "split"
+        ],
+        [
+          "censor",
+          "honest",
+          "censor",
+          "censor"
+        ],
+        [
+          "censor",
+          "split",
+          "censor",
+          "censor"
+        ]
+      ]
+    },
+    {
+      "audit": 30,
+      "external": 0,
+      "profiles": 1296,
+      "maxima": [
+        0,
+        2320,
+        4930,
+        6900,
+        8690
+      ],
+      "moves": [
+        null,
+        [
+          "honest",
+          "fake",
+          "honest",
+          "honest"
+        ],
+        [
+          "fake",
+          "fake",
+          "honest",
+          "honest"
+        ],
+        [
+          "fake",
+          "fake",
+          "fake",
+          "honest"
+        ],
+        [
+          "fake",
+          "fake",
+          "fake",
+          "fake"
+        ]
+      ]
+    }
+  ],
+  "governance": [
+    {
+      "delta": 50,
+      "loot": 100,
+      "winning": 5,
+      "minRent": 29,
+      "profitable": true
+    },
+    {
+      "delta": 95,
+      "loot": 100,
+      "winning": 5,
+      "minRent": 29,
+      "profitable": false
+    }
+  ]
+}

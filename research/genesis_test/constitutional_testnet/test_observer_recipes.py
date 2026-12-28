@@ -44,7 +44,7 @@ class RecoveryRecipes(unittest.TestCase):
 
     def test_matching_probe_is_insufficient_for_rebuild(self):
         check = runpy.run_path(str(HERE/"qualify_observer.py"))["check_rebuild"]
-        first = dict(runtime={"verified_members": 995}, image="A", config="A", layers=["base", "payload"])
+        first = dict(runtime={"verified_members": 1028}, image="A", config="A", layers=["base", "payload"])
         check(first, dict(first))
         for field, change in (("image", "B"), ("config", "B"), ("layers", ["base", "other"]),
                               ("runtime", {"verified_members": 956})):

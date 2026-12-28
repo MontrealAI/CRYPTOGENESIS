@@ -168,9 +168,12 @@ def _edge(component, previous, successor):
         from sovereign_compute.wasm_memory import validate_descriptor as validate_wasm
         validate_wasm(successor)
     if component == "evm":
-        from sovereign_compute import evm, prague, prague_resources, prague_state_intent, prague_temporal_intent
+        from sovereign_compute import evm, forks, prague, prague_resources, prague_state_intent, prague_temporal_intent
 
         edge = (previous["implementation"], successor["implementation"])
+        if successor["implementation"] in forks.PROFILES:
+            forks.validate_edge(previous, successor)
+            return
         if edge == (BASE["evm"], evm.PROFILE):
             specification = evm.specification()
         elif edge == (evm.PROFILE, prague.PROFILE):
@@ -231,9 +234,13 @@ def requirements(ledger, state, payload):
     if component == validator_compensation.COMPONENT:
         validator_compensation.require_activation(state, payload)
     if component == "evm":
-        from sovereign_compute import prague_state_intent, prague_temporal_intent
+        from sovereign_compute import forks, prague_state_intent, prague_temporal_intent
 
         implementation = payload["successor"]["implementation"]
+        if implementation in forks.PROFILES and "financial_authority" in ledger._genesis:
+            raise LedgerError("execution fork restricted to TEST")
+        if implementation == forks.OSAKA and forks.P256 in state.get("compute", {}).get("evm", {}):
+            raise LedgerError("Osaka would shadow an existing account")
         if implementation in (prague_temporal_intent.PROFILE, prague_state_intent.PROFILE):
             if "certified_time" not in ledger._genesis:
                 raise LedgerError("certified-time execution requires its immutable genesis policy")

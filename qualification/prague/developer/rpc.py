@@ -97,17 +97,20 @@ class LocalTest:
         self.used = {}
         self.halted = False
 
-    def send(self, message):
+    def send(self, message, review=None):
         need(not self.halted, 'reconcile prior transaction before signing')
         need(type(message) is dict and 'nonce' in message, 'explicit native nonce required')
         nonce = rpc.quantity(message['nonce'])
         if nonce in self.used:
-            prior, key = self.used[nonce]
-            need(message == prior, 'conflicting transaction')
+            prior, key, prior_review = self.used[nonce]
+            need(message == prior and review == prior_review, 'conflicting transaction')
             return key
         need(len(self.used) < 20, 'disposable campaign complete')
         chain = self.history.ledger()
         draft, body = intent.review(self.app, OWNER, message, chain_id=self.chain_id, max_fee=2_100_000)
+        if review is not None:
+            need(canonical(review) == canonical({'body':body, 'head':state_head(chain)}),
+                 'stale or changed wallet review')
         args = body['payload']['input']
         need(args['value'] == 0, 'valueless qualification only')
         if 'to' in args:
@@ -139,7 +142,7 @@ class LocalTest:
         self.index.add(after, seal)
         key = '0x' + identifier
         need(key in self.index.receipts, 'missing projected receipt')
-        self.used[nonce] = (message, key)
+        self.used[nonce] = (message, key, review)
         self.halted = False
         return key
 
@@ -165,17 +168,44 @@ class LocalTest:
 
     def handle(self, method, params, req):
         chain = self.history.ledger()
-        if method in ('eth_getBlockByHash', 'eth_getBlockByNumber'):
-            tag, full = params
-            need(type(full) is bool, 'choose transaction detail')
-            if method == 'eth_getBlockByHash':
+        block_methods = {
+            'eth_getBlockByHash', 'eth_getBlockByNumber', 'eth_getBlockReceipts',
+            'eth_getBlockTransactionCountByHash', 'eth_getBlockTransactionCountByNumber',
+            'eth_getTransactionByBlockHashAndIndex', 'eth_getTransactionByBlockNumberAndIndex',
+        }
+        if method in block_methods:
+            tag, *options = params
+            by_hash = 'Hash' in method or (method == 'eth_getBlockReceipts'
+                                           and isinstance(tag, str) and len(tag) == 66)
+            if by_hash:
                 height = self.index.events.hashes.get(rpc.word(tag))
             else:
                 height = chain.height if tag in ('latest','safe','finalized') else rpc.quantity(tag)
             block = self.index.blocks.get(height)
+            if method.startswith('eth_getTransactionByBlock'):
+                index, = options
+                offset = rpc.quantity(index)
+                if not block or offset >= len(block['transactions']):
+                    return None
+                return self.index.transactions[block['transactions'][offset]]
+            if method.startswith('eth_getBlockTransactionCount') or method == 'eth_getBlockReceipts':
+                need(not options, 'unexpected block arguments')
+                if not block:
+                    return None
+                if method == 'eth_getBlockReceipts':
+                    return [self.index.receipts[k] for k in block['transactions']]
+                return hex(len(block['transactions']))
+            full, = options
+            need(type(full) is bool, 'choose transaction detail')
             if block and full:
                 return {**block, 'transactions':[self.index.transactions[k] for k in block['transactions']]}
             return block
+        if method == 'eth_newBlockFilter':
+            need(not params and len(self.filters) < 16, 'invalid or excessive filters')
+            key = hex(self.next_filter)
+            self.next_filter += 1
+            self.filters[key] = (None, chain.height+1, chain.height+1)
+            return key
         if method == 'eth_newFilter':
             criteria, = params
             need(type(criteria) is dict and len(self.filters) < 16, 'invalid or excessive filters')
@@ -194,6 +224,11 @@ class LocalTest:
                 return self.filters.pop(key,None) is not None
             need(key in self.filters, 'unknown filter')
             criteria, first, cursor = self.filters[key]
+            if criteria is None:
+                need(method == 'eth_getFilterChanges', 'block filters only return changes')
+                hashes = [self.index.blocks[h]['hash'] for h in range(cursor, chain.height+1)]
+                self.filters[key] = (None, first, chain.height+1)
+                return hashes
             start = first if method == 'eth_getFilterLogs' else cursor
             if start > chain.height:
                 return []
@@ -205,6 +240,10 @@ class LocalTest:
             return [self.account]
         if method == 'eth_gasPrice' and not params:
             return '0x0'
+        if method == 'sovereign_sendReviewed':
+            tx, review = params
+            need(type(review) is dict, 'review required')
+            return self.send(tx,review)
         if method == 'eth_sendTransaction':
             tx, = params
             return self.send(tx)
@@ -234,6 +273,17 @@ class LocalTest:
             tag = params[-1]
             if tag in ('latest','finalized','safe','pending'):
                 view = self.index.view
+            elif type(tag) is dict:
+                if 'blockHash' in tag:
+                    height = self.index.events.hashes.get(rpc.word(tag['blockHash']))
+                elif 'blockNumber' in tag:
+                    height = rpc.quantity(tag['blockNumber'])
+                else:
+                    raise rpc.RpcError(-32602, 'missing block selector')
+                view = self.index.views.get(height)
+                if not view:
+                    raise rpc.RpcError(-32001, 'outside retained history')
+                view.require_block(tag)
             elif type(tag) is str:
                 view = self.index.views.get(rpc.quantity(tag))
                 need(view, 'outside retained history')
@@ -247,13 +297,18 @@ class LocalTest:
 
 
 @contextmanager
-def open_test(root, library, allowed):
-    plan = {'native_actor_roles':{'alice':OWNER,'bob':SECOND}, 'base':BASE}
+def open_test(root, library, allowed, *, osaka_source=None):
+    plan = {'native_actor_roles':{'alice':OWNER,'bob':SECOND}, 'base':osaka_source or BASE}
     campaign = NativeCampaign(root, plan, digest('developer-disposable-test-v1', allowed), StandardCrypto(memory_library=library))
     campaign.activate(evm.PROFILE, evm.specification())
     campaign.activate(prague.PROFILE, prague.specification())
+    if osaka_source:
+        from qualification.forks.governed import transition
+        from sovereign_compute import forks
+        for profile in forks.PROFILES:
+            campaign.include(transition(campaign, profile))
     fixture = campaign.fixture
-    fixture.seals.extend(seal_reader(root/'seals')(n) for n in (1,2))
+    fixture.seals.extend(seal_reader(root/'seals')(n) for n in range(1, fixture.ledger.height+1))
     opening = state_head(fixture.ledger)
     put(root, 'opening.json', opening)
     history = RetainedHistory(root, campaign.genesis, opening)

@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>NODE ∞ · TEST</title>
+<style>
+body{background:#0a1823;color:#ecf3fc;font:1rem/1.6 system-ui;max-width:50rem;margin:6vh auto;padding:1.4rem}
+h1{font-weight:500;letter-spacing:.05em}h2{color:#ffca84;font-size:1.5rem}
+dl{border-top:1px solid #386376}dt{margin-top:1rem;color:#86dfcf}dd{margin:.3rem 0;overflow-wrap:anywhere;font:1rem/1.45 monospace}
+</style>
+<h1>NODE ∞ &nbsp; / &nbsp; TEST</h1>
+<p>Read-only snapshot · Instantané en lecture seule</p>
+<h2 id="state">HOLD · EN ATTENTE</h2>
+<dl id="details"></dl>
+<p>Reload for a new report. A verified prefix can lag behind the network.</p>
+<p lang="fr">Actualisez pour lire le dernier rapport. La chaîne vérifiée peut avoir du retard.</p>
+<script>
+const report=JSON.parse(('REPORT_DATA'.match(/../g).map(x=>String.fromCharCode(parseInt(x,16))).join("")));
+const r=report.verified;
+function line(label,value){
+ const term=document.createElement('dt'),detail=document.createElement('dd');
+ term.textContent=label;detail.textContent=value??'—';document.querySelector('dl').append(term,detail)
+}
+function refresh(){
+ const ok=report.status==='verified' && r && Date.now()<r.valid_until*1000;
+ document.querySelector('h2').textContent=ok?'Verified history · Historique vérifié':'HOLD · EN ATTENTE'
+}
+refresh();setInterval(refresh,1000);
+line('Height / Hauteur',r?.height);line('Witnessed height / Hauteur attestée',r?.witnessed);
+line('Checkpoint expiry / Expiration',r?new Date(r.valid_until*1000).toISOString():null);
+line('Routes · Failures / Échecs',report.routes.length+' · '+report.failures.length);
+line('Receipt / Reçu',r?.receipt?.id);line('Genesis / Genèse',report.chain);line('Block / Bloc',r?.tip)
+</script></html>

@@ -31,9 +31,9 @@ class BuildPermissions(unittest.TestCase):
                         data = wheel.read_bytes()
                         self.assertEqual(info["sha256"], sha256(data).hexdigest())
                         self.assertEqual(info["sha256"], {
-                            "test": "6b02eb807fc4301e3cebd0aecaa84868bda8be70dcc1aae77d10826f0901721a",
-                            "ordinary": "87cfade546a82c8722f88d2a09c6c6f71ba781b29fba2147caa3a95a11c4e6cf",
-                        }[profile], "package inputs changed since the RC8 integration build")
+                            "test": "9d74884b878ad13b115cf69e47725f91c545f7f21947acfb2b142ae9f8493d3b",
+                            "ordinary": "39fca5a74f9002d72e468094cc56a94adffed0eca531b850ea534eee8feadbfa",
+                        }[profile], "package inputs changed since the RC9 integration build")
                         with ZipFile(wheel) as package:
                             for name, digest in pins.items():
                                 if name.endswith(".py"):

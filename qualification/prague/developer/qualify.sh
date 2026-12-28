@@ -19,7 +19,7 @@ git rev-parse HEAD > "$run/revision.txt"
 npm ci --ignore-scripts --no-audit --no-fund
 node_modules/.bin/hardhat compile --force
 forge build --force --use "$(command -v solc)" --offline
-python -m qualification.prague.developer.run "$run/native" --library "$LIBCRYPTO" --solc "$(command -v solc)"
+python -m qualification.prague.developer.run "$run/native" --library "$LIBCRYPTO" --solc "$(command -v solc)" "$@"
 cp "$run/native/head.json" "$run/pin.json"
 python -m qualification.prague.developer.verify "$run/native" "$run/pin.json" > "$run/replayed.json"
 python -m qualification.prague.developer.controls "$run/native" "$run/pin.json" > "$run/controls.json"

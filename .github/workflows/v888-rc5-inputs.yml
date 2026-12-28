@@ -1,4 +1,4 @@
-name: TEST RC8 clean installation on a second runner
+name: TEST RC9 clean installation on a second runner
 on:
   pull_request:
     branches: [main]
@@ -19,8 +19,8 @@ permissions:
   contents: read
 env:
   SOURCE: ${{ github.event.pull_request.head.sha || github.sha }}
-  WHEEL: cryptogenesis_omega_constitutional_test-8.8.8rc8-py3-none-any.whl
-  SHA256: 6b02eb807fc4301e3cebd0aecaa84868bda8be70dcc1aae77d10826f0901721a
+  WHEEL: cryptogenesis_omega_constitutional_test-8.8.8rc9-py3-none-any.whl
+  SHA256: 9d74884b878ad13b115cf69e47725f91c545f7f21947acfb2b142ae9f8493d3b
   Q: research/genesis_test/constitutional_testnet
 
 jobs:
@@ -51,7 +51,7 @@ jobs:
           umask 077
           test "$(git rev-parse HEAD)" = "$SOURCE"
           python -m pip install --disable-pip-version-check --force-reinstall --require-hashes --only-binary=:all: -r "$Q/requirements-build.txt"
-          out="$RUNNER_TEMP/rc8"
+          out="$RUNNER_TEMP/rc9"
           mkdir -m 700 "$out"
           python -B "$Q/build_installed.py" "$RUNNER_TEMP/build" > "$out/build.json"
           mv "$RUNNER_TEMP/build/$WHEEL" "$out/"
@@ -68,8 +68,8 @@ jobs:
       - id: upload
         uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
         with:
-          name: constitutional-TEST-rc8-candidate-${{ env.SOURCE }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/rc8/
+          name: constitutional-TEST-rc9-candidate-${{ env.SOURCE }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/rc9/
           if-no-files-found: error
           compression-level: 0
           retention-days: 14
@@ -133,7 +133,7 @@ jobs:
           assert (row['commit'], row['tree']) == (os.environ['SOURCE'], sys.argv[1])
           assert (row['file'], row['sha256']) == (os.environ['WHEEL'], os.environ['SHA256'])
           assert (row['authority'], row['profile']) == ('NONE', 'constitutional-TEST-only')
-          assert pathlib.Path(row['file']).stat().st_size == row['bytes'] == 3358044
+          assert pathlib.Path(row['file']).stat().st_size == row['bytes'] == 3391793
           PY
           )
           python -m pip install --disable-pip-version-check --force-reinstall --require-hashes --only-binary=:all: -r "$root/requirements-build.txt"
@@ -208,7 +208,7 @@ jobs:
               sys.exit('wrong source')
           if json.loads((src/'build.json').read_bytes())['authority'] != 'NONE':
               sys.exit('expected inert TEST input')
-          env = root/'fresh-rc8'
+          env = root/'fresh-rc9'
           env.mkdir(mode=0o700)
           sp.check_call([sys.executable, '-I', '-m', 'venv', env])
           py = env/('Scripts/python.exe' if os.name=='nt' else 'bin/python')

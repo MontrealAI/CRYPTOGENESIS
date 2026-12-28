@@ -2,7 +2,7 @@
 from cryptogenesis.codec import canonical, loads
 from cryptogenesis.ledger import PQ_ONLY_ALGORITHMS
 from cryptogenesis.submission import transaction_id
-from . import evm, native_sdk, prague
+from . import evm, forks, native_sdk, prague
 from .prague_rpc import address, quantity
 
 
@@ -15,8 +15,10 @@ def prepare(chain, actor, transaction, *, chain_id, max_fee):
     """All trust inputs come from the wallet, never the remote application."""
     require(chain.chain_id == chain_id and "financial_authority" not in chain.genesis,
             "expected the selected TEST chain")
-    require(chain.compute_config().get("evm") == prague.PROFILE
-            and prague.active_profile(chain._state) == prague.PROFILE, "expected admitted sparse Prague")
+    profile = (chain.compute_config() or {}).get("evm")
+    require(profile in (prague.PROFILE, *forks.PROFILES) and
+            (forks.active(chain._state) or prague.active_profile(chain._state)) == profile,
+            "expected admitted sparse TEST runtime")
     require(type(transaction) is dict and set(transaction) <= {
         "from", "to", "data", "input", "value", "gas", "nonce", "chainId", "gasPrice", "type"
     }, "unsupported transaction fields")

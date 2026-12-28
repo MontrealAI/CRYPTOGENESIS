@@ -35,10 +35,11 @@ def wheel(destination, *, stock=False):
             tar.extractall(staging, filter="data")
         checked(staging/"qualification/native_archive.py", READER)
         if not stock:
-            build(staging)
+            build(staging, installed=True)
             subprocess.run(["git", "apply", "--no-index", "-"], cwd=staging, check=True,
                            input=checked(HERE/"native/evolution.patch", PATCH))
-            for name, pin in OUTPUTS.items():
+            installed_outputs = {**OUTPUTS, "ledger.py": "11093af99b3102d2c76adba677e6bc472e4f9247a8d4f014172c0f84b8966bc2"}
+            for name, pin in installed_outputs.items():
                 checked(staging/"cryptogenesis"/name, pin)
             outbox = HERE.parent/"rc5_outbox_review"
             with (staging/"cryptogenesis/wallet_outbox.py").open("xb") as target:
@@ -50,7 +51,7 @@ def wheel(destination, *, stock=False):
                            input=checked(outbox/"wallet.patch", "d8ad7f7948130abf517c63859a23586e0c767e5ba5ef9842a85dec7b2f544a57"))
             project = staging/"pyproject.toml"
             original = 'name = "cryptogenesis-omega"\nversion = "3.3.3"'
-            renamed = 'name = "cryptogenesis-omega-constitutional-test"\nversion = "8.8.8rc8"'
+            renamed = 'name = "cryptogenesis-omega-constitutional-test"\nversion = "8.8.8rc9"'
             body = project.read_text(encoding="utf-8")
             if body.count(original) != 1:
                 raise ValueError("unexpected base distribution")
