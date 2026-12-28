@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SOVEREIGN Ω · Laboratoire de développement</title>
+<link rel="stylesheet" href="developer.css"></head>
+<body><nav><a href="../fr.html">SOVEREIGN Ω</a><a href="index.html" lang="en">English</a></nav>
+<main><header><small>TEST LOCAL UNIQUEMENT · PRAGUE</small>
+<h1>De Solidity au reçu vérifié</h1>
+<p>Déployez un contrat avec Forge. Modifiez-le avec Cast. Vérifiez chaque opération dans le registre natif. Le portefeuille local utilise des clés postquantiques temporaires.</p>
+<a href="https://github.com/MontrealAI/CRYPTOGENESIS/tree/main/qualification/prague/developer">Ouvrir le projet de départ ↗</a></header>
+<section><div><b>01</b><h2>Configurer</h2></div><div>
+<p>Utilisez Linux x86-64, Python 3.12, Node 24, OpenSSL 3.5, libsodium, libseccomp, Chromium, Foundry 1.3.1 et solc 0.8.30. Placez les exécutables Linux officiels dans PATH.</p>
+<pre tabindex="0"><code>git clone --depth 1 https://github.com/MontrealAI/CRYPTOGENESIS.git
+cd CRYPTOGENESIS
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r sovereign_compute/prague-requirements.txt</code></pre>
+</div></section>
+<section><div><b>02 — 04</b><h2>Compiler, déployer et interagir</h2></div><div>
+<pre tabindex="0"><code>bash qualification/prague/developer/qualify.sh</code></pre>
+<p>La commande crée une chaîne, attribue des unités TEST aux comptes temporaires et démarre une interface locale privée. Elle s’arrête après le test. Aucun accès RPC public ni distributeur public ici. N’importez jamais de clé réelle.</p>
+<details open><summary>Forge + Cast</summary><p>Déployez Journal, inscrivez 17 et relisez la valeur précédente au bloc de déploiement.</p></details>
+<details><summary>Hardhat + viem</summary><p>Déployez un contrat ERC-20 OpenZeppelin inchangé et transférez 125 unités atomiques. Les soldes attendus sont 875 et 125.</p></details>
+<details><summary>ethers + web3.js</summary><p>Déployez le contrat Vyper compilé et appelez record(7,13,9). Le résultat attendu est 54. Le navigateur inscrit ensuite 23 dans le journal.</p></details></div></section>
+<section><div><b>05</b><h2>Vérifier</h2></div><div>
+<p>Conservez le point de contrôle séparément. La première ligne indique le dossier des preuves. Comparez sept opérations dans replayed.json et reference.json. Les frais natifs et le gaz des transactions Ethereum ont des unités différentes.</p>
+<a href="https://github.com/MontrealAI/CRYPTOGENESIS/tree/main/qualification/prague/developer#rpc">Méthodes RPC et limites de migration ↗</a></div></section></main>
+<footer><span>One Genesis. Infinite Evolution.</span><a href="../docs-fr.html">Documentation</a></footer></body></html>

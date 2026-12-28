@@ -1,0 +1,1 @@
+{"name":"sovereign-prague-test","private":true,"dependencies":{"@openzeppelin/contracts":"4.9.6","ethers":"6.15.0","hardhat":"2.26.3","playwright-core":"1.56.1","solc":"0.8.30","viem":"2.38.5","web3":"4.16.0"}}
