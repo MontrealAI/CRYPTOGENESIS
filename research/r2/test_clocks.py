@@ -19,6 +19,10 @@ class Clock(unittest.TestCase):
             self.assertEqual(s.status,'LAST')
             self.assertEqual(s.observe(h+1,t,legal_expired=False).status,'EXPIRED')
 
+    def test_hold_at_last_eligible_height(self):
+        s=Opportunity.ruling(10,10,30,2,1,upheld=True,timely=True)
+        self.assertEqual(s.minimum_height,32)
+
     def test_positive_floor_dominates(self):
         s=Opportunity.ruling(10,11,30,5,1,upheld=True,timely=True)
         self.assertEqual(s.minimum_height,35)

@@ -144,7 +144,7 @@ def build(pdf, archive):
         sources=reg['reference_sha256'], rules_sha256=sha((EV/'constitutional_records.py').read_bytes()), candidate=RC, proposed_network=NETWORK,
         isolated_profile_atoms={k:str(v) for k,v in amounts.items()}, matrix=matrix,
         supplement_review=q, applications=apps, cases=cases, q10='HOLD', authority=None,
-        adverse=['#188/8139589979 missing live evidence','#404 unresolved three-provider capture',
+        adverse=['#188/8139589979 missing live evidence','#404 three-provider capture. #406 bounded model passes at 150, fails at 153 (#188/8139922272)',
                  'evolution_transitions.EDGES fixed paths alone cannot prove 18.13'])
 
 
