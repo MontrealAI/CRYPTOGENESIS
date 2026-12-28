@@ -375,6 +375,22 @@ EXTENDED_READER_PROFILES = {
 }
 
 
+# Retain every original profile. Bind the new state reader to the complete
+# opening inventory plus the EVM and worker sources it now depends on.
+FORK_STATE_READER_FILES = (
+    "sovereign_compute/forks.py", "sovereign_compute/fork_worker.py",
+    "sovereign_compute/fork-requirements.txt", "sovereign_compute/ethereum_intent.py",
+    "sovereign_compute/prague.py", "sovereign_compute/prague_worker.py",
+    "sovereign_compute/evm_worker.py", "sovereign_compute/prague-requirements.txt",
+    "sovereign_compute/evm.py",
+)
+FORK_STATE_PROFILE = "a93bfb50d0cb4344b7d3424612d0494d8c6770cc3c82079583f5fa9e878b9fde"
+EXTENDED_READER_PROFILES[FORK_STATE_PROFILE] = (
+    {"e6966f1c93e01d7555c84e9e6c144da812d6e7fb6dc2597e4da1fc64e80555eb"},
+    EXTENDED_READER_PROFILES[OPENING_STATE_PROFILE][1] + FORK_STATE_READER_FILES,
+)
+
+
 def verify_source(source, recorded, names, installed_root):
     installed = {name: sha256((installed_root / name).read_bytes()).hexdigest() for name in names}
     if source == HISTORICAL_PRODUCER:

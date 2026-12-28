@@ -82,7 +82,7 @@ python3 -B continuity.py DIRECTORY INVENTORY_SHA256 POLICY POLICY_SHA256
 
 This additional check requires the full set of 29 producer and reviewer
 signature pairs. The signed `operations.renewal.artifact` must be a JSON
-object with schema `sovereign.test.observed-window.v1`, genesis and build
+object with schema `sovereign.test.observed-window.v2` (v1 for legacy trials), genesis and build
 matching the signed policy, links and intervals. The links object maps each
 name in `continuity.LINKS` to the exact artifact digest in the same inventory.
 It binds the custody, replacement, shutdown, continuity, independent
@@ -100,7 +100,8 @@ Each interval contains these fields.
 | outage_seconds, incremental_cents | Nonnegative integers. Any service outage or incremental cost invalidates this window. |
 | observation | SHA-256 of the distinct redacted evidence file named DIGEST.observation in the same directory. Include probe times, independent clocks, availability, failed probes and source references. |
 
-Require at least 259,200 consecutive seconds with both computers offline, zero
+Record actual uninterrupted seconds. Only historical v1 requires 259,200 seconds.
+The Founder decides when qualification ends. Require chain progress, both computers offline, zero
 incremental cost and at least two renewals. Do not add time across networks,
 builds, gaps or simulated clocks. Restart the observation window after a break.
 This checker validates signed declarations, attached bytes and interval
@@ -109,7 +110,8 @@ of incidents, reviewer independence, hardware power state, actual custody,
 or validity of native proofs. Reproduce these separately. A successful review
 still returns HOLD and no authorization.
 
-La vérification exige 29 paires de signatures et au moins 72 heures continues
+La vérification exige 29 paires de signatures. Seule la version historique v1
+exige 72 heures. En v2, mesurer la durée réelle sans interruption
 sur la même installation. Les deux ordinateurs doivent rester hors ligne.
 Examiner séparément les journaux, les preuves de garde exclusive, les coûts
 et les reçus natifs. Le résultat ne permet aucune mise en service.

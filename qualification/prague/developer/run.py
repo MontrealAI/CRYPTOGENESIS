@@ -8,16 +8,18 @@ from subprocess import check_output
 from .rpc import HERE, OWNER, SECOND, account_alias, open_test, put, state_head
 
 
-def run(root, library, solc):
+def run(root, library, solc, *, osaka=False):
     env = dict(os.environ, RUST_LOG='off', TEST_FROM='0x'+'ff'*11+'01'+'00'*7+'07', TEST_TO='0x'+'ff'*11+'01'+'00'*7+'08')
     def execute(*args):
         return check_output(args, cwd=HERE, env=env, text=True, timeout=420).strip()
     allowed = json.loads(execute('node','client.cjs','--plan'))
-    with open_test(root, library, allowed) as (url, service):
+    source = execute('git','rev-parse','HEAD') if osaka else None
+    env['TEST_OPENING'] = '4' if osaka else '2'
+    with open_test(root, library, allowed, osaka_source=source) as (url, service):
         chain = service.history.ledger()
         if service.account != env['TEST_FROM'] or account_alias(chain, SECOND) != env['TEST_TO']:
             raise ValueError('unexpected native accounts')
-        env.update(TEST_RPC=url, TEST_CHAIN=chain.chain_id, HARDHAT_NETWORK='native')
+        env.update(TEST_RUNTIME=chain.compute_config()["evm"], TEST_RPC=url, TEST_CHAIN=chain.chain_id, HARDHAT_NETWORK='native')
         options = ['--unlocked','--legacy','--gas-price','0','--gas-limit','2000000','--from',service.account,
                    '--rpc-url',url,'--rpc-timeout','90']
         output = execute('forge','create','contracts/Journal.sol:Journal','--broadcast',*options,
@@ -42,5 +44,6 @@ if __name__ == '__main__':
     cli.add_argument('root', type=Path)
     cli.add_argument('--library',default='/lib/x86_64-linux-gnu/libcrypto.so.3')
     cli.add_argument('--solc',required=True)
+    cli.add_argument('--osaka',action='store_true')
     args = cli.parse_args()
-    run(args.root.resolve(), args.library, args.solc)
+    run(args.root.resolve(), args.library, args.solc, osaka=args.osaka)

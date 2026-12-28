@@ -6,9 +6,9 @@ import sys
 import time
 
 from cryptography.exceptions import InvalidSignature
-from continuity import GATE, WINDOW, read_window, review_progress
+from continuity import GATE, OBSERVED, read_window, review_progress
 from inventory import pin, require
-from placement import VALIDATORS, WITNESSES, assess, coverage, evidence
+from placement import CURRENT_PLAN, VALIDATORS, WITNESSES, assess, coverage, evidence
 from verify_reviews import digest_file, read_json
 
 CUSTODY = "operations.custody"
@@ -171,12 +171,13 @@ def check(folder, inventory_pin, policy_pin, placement_pin, origin, now, *, part
 
     spans = artifact(GATE)["intervals"]
     begin, end = spans[0]["begin"], spans[-1]["end"]
-    plan, ranges, _ = assess(folder, placement_pin, begin)
+    current = result["window_schema"] == OBSERVED
+    plan, ranges, _ = assess(folder, placement_pin, begin,
+                             observed=end-begin if current else None)
+    require((plan["schema"] == CURRENT_PLAN) == current)
     require(plan["policy"] == policy_pin and any(a <= begin <= b for a, b in ranges))
-    # Longer reports must also have quorum coverage beyond the first 72 hours.
-    if end-begin > WINDOW:
-        shifts = {s: r["shifts"] for s, r in plan["seats"].items()}
-        require(end <= plan["end"] and coverage(shifts, begin, end) == [[begin, end]])
+    shifts = {s: r["shifts"] for s, r in plan["seats"].items()}
+    require(end <= plan["end"] and coverage(shifts, begin, end) == [[begin, end]])
     proof = artifact(CUSTODY)
     require(set(proof) == {"schema", "placement", "origin", "archive", "trust", "sources", "handovers"})
     expected = "sovereign.test.custody-observations.v1" if full_limits is None else "sovereign.test.custody-observations.v2"

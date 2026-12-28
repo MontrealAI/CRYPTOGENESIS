@@ -4,7 +4,7 @@ from functools import lru_cache
 from importlib.resources import files
 import json
 
-from . import evm, prague, prague_resources, prague_state_intent, prague_temporal_intent
+from . import evm, forks, prague, prague_resources, prague_state_intent, prague_temporal_intent
 
 
 @lru_cache(maxsize=1)
@@ -27,9 +27,9 @@ def signing_review(ledger, payload):
         data = prague_resources.prepare(payload["action"], payload["input"])
         fields = prague_resources.signing_review(payload, data)
     else:
-        data = prague.inputs(profile, payload["input"])
+        data = (forks if profile in forks.PROFILES else prague).inputs(profile, payload["input"])
         fields = evm.signing_review({**payload, "input": data})
-    if profile == prague.PROFILE:
+    if profile in (prague.PROFILE, *forks.PROFILES):
         fields["evm_runtime"] = profile
     if not fields or payload["action"] == "evm_create":
         return fields

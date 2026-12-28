@@ -8,7 +8,9 @@ from cryptography.exceptions import InvalidSignature
 from inventory import pin, require
 from verify_reviews import digest_file, progress, read_json, verify
 
-WINDOW = 72 * 3600
+WINDOW = 72 * 3600  # Historical #354 exercise only
+LEGACY = "sovereign.test.observed-window.v1"
+OBSERVED = "sovereign.test.observed-window.v2"
 GATE = "operations.renewal"
 LINKS = ("operations.custody", "operations.replacement", "operations.shutdown",
          "settlement.continuity", "settlement.independent", "node.finality")
@@ -37,7 +39,7 @@ def _intervals(folder, inventory_sha, policy_file, policy_sha, now, result):
     policy = read_json(policy_file, policy_sha)
     window = read_json(folder / (GATE + ".artifact"), renewal["artifact"])
     require(set(window) == {"schema", "genesis", "build", "links", "intervals"})
-    require(window["schema"] == "sovereign.test.observed-window.v1")
+    require(window["schema"] in (LEGACY, OBSERVED))
     require(all(window[k] == policy[k] for k in ("genesis", "build")))
     require(window["links"] == {k: row(k)["artifact"] for k in LINKS})
     spans = window["intervals"]
@@ -84,8 +86,10 @@ def _intervals(folder, inventory_sha, policy_file, policy_sha, now, result):
         linked = read_json(folder / (gate + ".review.json"), row(gate)["review"])
         require(last["end"] <= linked["issued"])
     duration = last["end"] - first["begin"]
-    require(duration >= WINDOW and renewals >= 2 and last["to_height"] > first["from_height"])
-    result.update(declared_seconds=duration, declared_renewals=renewals, observation_files=len(seen),
+    if window["schema"] == LEGACY:
+        require(duration >= WINDOW)
+    require(renewals >= 2 and last["to_height"] > first["from_height"])
+    result.update(window_schema=window["schema"], declared_seconds=duration, declared_renewals=renewals, observation_files=len(seen),
                   scope="review signatures, hashes and declared interval consistency only",
                   independent_custody="REQUIRES_EXTERNAL_CONFIRMATION", live_qualification="HOLD")
     return result

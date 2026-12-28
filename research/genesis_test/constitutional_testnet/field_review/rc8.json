@@ -1,0 +1,13 @@
+{
+  "continuity.py": "524987c07672ea8be689d47bf222214f538122eb40967b05277e45722b78f9a1",
+  "inventory.py": "65c13fc3738fb2d5e0ff4eabe400259ffc5ea8d439c354ee94ac326a63c437fe",
+  "native_window.py": "1bbab75f33e882f6d8fcdcbbe3e23ad021f795c53db01830c145b90b4b5026f4",
+  "placement.py": "b4338c8982da9c900a5446a181a4c70dbb613a1b0fb39332489b36eb6f91f12b",
+  "rehearse_archive.py": "241cd54f666edd3a690b0476dd13826388df5045f43bf5d5468518e7ab1e750d",
+  "test_continuity.py": "17dc8358f643d753553c7d0150a928c9a69fd0478cd26d716b5b6203c2de2ec3",
+  "test_inventory.py": "529f22841f30f39f865036812102ffb5b224e32c66117c870e01b7747ff3488c",
+  "test_native_window.py": "b776a4e1ae52077cec240b93f2652f43fcb69e0230e0cc6125c5dc97ebafd965",
+  "test_placement.py": "b8d8721cb0a6e73203fa0d4605cf941f8d78eb7966175727bf30a13db7453513",
+  "test_reviews.py": "ea2e9503c15e839e0d01505c6bdea965cf797fed0af8d429d3f2d7baed001293",
+  "verify_reviews.py": "a89c7bb0519c3dbcb6f3e9e80eda14d55542d65153bbef19156fd900949441ae"
+}

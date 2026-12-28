@@ -330,7 +330,7 @@ def main():
         if revision:
             sys.path.insert(0, str(Path(__file__).resolve().parent))
             import build_authority
-            tested = build_authority.build(stock)
+            tested = build_authority.build(stock, installed=True)
         result = exercise(stock, root, browser=args.browser, ipfs=args.ipfs, repo=args.repo.resolve(), revision=revision)
         if revision:
             result["native_variant_sha256"] = tested

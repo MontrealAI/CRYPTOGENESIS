@@ -1,0 +1,6 @@
+{
+  "dependencies": {
+    "@paulmillr/trusted-setups": "0.3.0",
+    "micro-eth-signer": "0.18.1"
+  }
+}

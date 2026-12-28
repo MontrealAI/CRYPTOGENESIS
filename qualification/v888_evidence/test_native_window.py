@@ -102,15 +102,70 @@ class Bindings(unittest.TestCase):
                           validators={seats[s]["credential"] for s in placement.VALIDATORS},
                           witnesses={seats[s]["credential"] for s in placement.WITNESSES})
 
-    def bundle(self):
+    def bundle(self, **window):
         self.f.files[native.CUSTODY] = self.f.put(native.CUSTODY+".artifact", self.proof)
-        self.f.check(self.f.segments)
+        self.f.check(self.f.segments, **window)
         self.inventory = sha256((self.root/"inventory.json").read_bytes()).hexdigest()
 
     def check(self, partial=False, **changes):
         with patch.object(native, "replay", return_value=dict(self.audit, **changes)):
             return native.check(self.root, self.inventory, self.f.policy, self.p, self.origin,
                                 self.f.now, partial=partial)
+
+    def observed_bundle(self, plan, schema="sovereign.test.observed-window.v2"):
+        self.p = self.f.put("placement.json", plan)
+        self.proof["placement"] = self.p
+        self.bundle(schema=schema)
+
+    def test_actual_duration_and_legacy_separation(self):
+        plan = json.loads((self.root/"placement.json").read_bytes())
+        self.f.segments[0]["end"] = self.f.segments[1]["begin"] = 30
+        self.f.segments[1]["end"] = 50
+        with self.assertRaises(ValueError):
+            self.bundle()
+        self.observed_bundle(plan)
+        with self.assertRaises(ValueError):
+            self.check()
+        plan.update(schema=placement.CURRENT_PLAN, end=90)
+        self.observed_bundle(plan)
+        for partial in (False, True):
+            result = self.check(partial)
+            self.assertEqual((result["declared_seconds"], result["live_qualification"],
+                              result["authorization"]), (40, "HOLD", "NONE"))
+        self.assertEqual(placement.assess(self.root, self.p, 20)[1], [[20, 20]])
+        self.assertEqual(placement.assess(self.root, self.p, 90)[1], [])
+        for key, value in (("renewals", 0), ("incremental_cents", 1),
+                           ("exclusive_signer", False), ("mac_offline", False),
+                           ("ubuntu_offline", False), ("outage_seconds", 1)):
+            with self.subTest(key=key):
+                prev = self.f.segments[0][key]
+                self.f.segments[0][key] = value
+                with self.assertRaises(ValueError):
+                    self.observed_bundle(plan)
+                self.f.segments[0][key] = prev
+        plan["end"] = 49
+        self.observed_bundle(plan)
+        with self.assertRaises(ValueError):
+            self.check()
+
+    def test_observation_cannot_borrow_coverage(self):
+        plan = json.loads((self.root/"placement.json").read_bytes())
+        plan.update(schema=placement.CURRENT_PLAN)
+        self.observed_bundle(plan, "sovereign.test.observed-window.v1")
+        with self.assertRaises(ValueError):
+            self.check()
+        self.f.segments[-1]["end"] -= 2
+        for absent in (("D",), ("A", "B"), ("W1", "W2")):
+            with self.subTest(absent=absent):
+                for seat in placement.SEATS:
+                    periods = [[10, WINDOW+10]]
+                    if seat in absent:
+                        periods = ([[WINDOW+8, WINDOW+10]] if len(absent) == 1
+                                   else [[10, WINDOW+7], [WINDOW+8, WINDOW+10]])
+                    plan["seats"][seat]["shifts"] = periods
+                self.observed_bundle(plan)
+                with self.assertRaises(ValueError):
+                    self.check()
 
     def test_partial_cannot_satisfy_full_check(self):
         self.bundle()

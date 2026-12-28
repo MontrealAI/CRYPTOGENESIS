@@ -34,7 +34,13 @@ def _validate_archived_evm(genesis, previous, successor):
     from sovereign_compute import prague, prague_resource_execution, prague_resources
     from sovereign_compute import prague_state_intent, prague_temporal_intent
 
+    from sovereign_compute import forks
+
     implementation = successor["implementation"]
+    if implementation in forks.PROFILES:
+        if "financial_authority" in genesis or not forks.matches(successor):
+            raise LedgerError("unsupported archived TEST fork")
+        return
     # The archive commits the earlier edges and retains the final exact descriptor.
     reviewed = {prague.PROFILE: prague.specification,
                 prague_resources.PROFILE: prague_resource_execution.specification}.get(implementation)

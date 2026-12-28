@@ -1,8 +1,11 @@
 # SOVEREIGN Ω v8.8.8 · Private field review
 
 **HOLD · No deployment, custody transfer, Genesis, release or spending authority.**
-The 72 hours are the requested observation for this exercise. They change no
-constitutional rule. The separate billion-TEST candidate in #354 is a
+Use paired `sovereign.test.placement.v2` and `sovereign.test.observed-window.v2`
+for new observations. The Founder determines closure from evidence. Record the
+actual duration. Never extend beyond effective protection or cost coverage.
+Preserve historical v1 pairs and their 72-hour exercise unchanged. Never
+relabel a signed record. These versions are independent of archive formats. The separate billion-TEST candidate in #354 is a
 disposable rehearsal. Never install it as a commissioned network or reuse
 Community or financial credentials. No raw operator information belongs in Git.
 
@@ -65,7 +68,7 @@ the bytes. Humans must authenticate their origin and claims.
 
 | Private placement.json field | Meaning |
 |---|---|
-| schema, policy | `sovereign.test.placement.v1` and the policy SHA-256 |
+| schema, policy | `sovereign.test.placement.v2` and the policy SHA-256 |
 | begin, end | Integer UTC epoch seconds delimiting the proposed operating window, end excluded |
 | seats | Reviewed entries for A, B, C, D, W1, W2, W3. Omit unfilled seats. |
 | support | Distinct evidence digests for installation, custody, observer, reviewer and shutdown. Omit missing reports. |
@@ -80,6 +83,11 @@ Each seat has exactly these fields.
 | incremental_cents | Integer zero |
 | review | Digest of a distinct independent seat report covering evidence of consent, administration, enrollment, authorized custody and availability. |
 | shifts | Nonempty array of [begin, end] pairs in UTC epoch seconds, end excluded. Record guaranteed service intervals. |
+
+For v2 the planner checks the remaining proposed interval through the declared
+end. Native review checks the actual contiguous interval within that plan,
+including duty for each seat during the observation itself. Recheck protections
+through confirmed shutdown separately.
 
 A planned start needs all seven seats documented and scheduled within the run.
 At least three validators and two witnesses must overlap at every instant.
@@ -175,7 +183,9 @@ vérification. Confirmer la restauration chiffrée, l’exclusion des anciens
 signataires, les journaux et l’arrêt automatique et manuel à coût additionnel nul.
 
 Avant la mise hors ligne des deux ordinateurs, confirmer chaque dépendance et
-obtenir une preuve indépendante. Pendant 72 heures consécutives, conserver les
+obtenir une preuve indépendante. Utiliser ensemble les versions v2 du plan et de
+l’observation. Seul l’ancien exercice v1 impose 72 heures. Le fondateur décide
+de la fin de la qualification. Pour toute la période réelle, conserver les
 observations horodatées, les renouvellements et les incidents. Ne jamais cumuler
 des périodes disjointes. Vérifier le reçu initial après la relève, les parcours
 français et anglais sur appareils réels et la conservation des obligations.

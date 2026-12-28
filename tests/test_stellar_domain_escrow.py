@@ -15,7 +15,7 @@ from qualification.stellar_domain_campaign import FILES, next_phase, reconcile
 from qualification.stellar_domain_escrow import C, QUEUE_LIMIT, pin, verify_intent
 from qualification.stellar_domain_reader import (
     MACHINE_READER_FILES,
-    AUTHENTICATED_STORAGE_REPLAY_EXTRA_FILES,
+    AUTHENTICATED_STORAGE_REPLAY_EXTRA_FILES, FORK_REPLAY_FILES,
     BROWSER_ACCESS_SOURCE,
     REPOSITORY_ADMISSION_REPLAY_FILES,
     SUCCESSOR_QUALIFICATION_REPLAY_FILES,
@@ -164,7 +164,7 @@ class PublicDomainEvidence(TestCase):
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
             closure = FILES + READER_EXTRA_FILES + RESOURCE_REPLAY_EXTRA_FILES + TEMPORAL_REPLAY_EXTRA_FILES
-            successor = (DESKTOP_WALLET_EXTRA_FILES + WIDE_WALLET_EXTRA_FILES
+            successor = (FORK_REPLAY_FILES + DESKTOP_WALLET_EXTRA_FILES + WIDE_WALLET_EXTRA_FILES
                          + (BROWSER_SUBMISSION_SOURCE, BROWSER_ACCESS_SOURCE)
                          + DYNASTY_REPLAY_EXTRA_FILES + REPOSITORY_ADMISSION_REPLAY_FILES
                          + EXPANDED_TEST_REPLAY_EXTRA_FILES + FEDERATION_REPLAY_EXTRA_FILES

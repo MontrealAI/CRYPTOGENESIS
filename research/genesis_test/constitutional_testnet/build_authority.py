@@ -24,18 +24,25 @@ def checked(path, digest):
     return raw
 
 
-def build(root):
+# Keep stock reproduction on the historical pins. The installed successor
+# carries the scoped #402 execution selector through both TEST patches.
+INSTALLED_BASE = {**BASE, "ledger.py": "7c35c0c634c11ed8b716de8e0a80382775ee9483d8ed52e89df53f6aac088a29"}
+INSTALLED_TEST = {**TEST, "ledger.py": "4a6a9a418639e50376a5c0219cce6746cd310977f3d13de03fd638264cff0d2a"}
+
+
+def build(root, *, installed=False):
+    base, output_pins = (INSTALLED_BASE, INSTALLED_TEST) if installed else (BASE, TEST)
     native = Path(__file__).resolve().with_name("native")
     target = root / "cryptogenesis"
     if (root / ".git").exists() or target.is_symlink() or target.resolve() != root.resolve() / "cryptogenesis":
         raise ValueError("expected a disposable source archive")
-    for name, digest in BASE.items():
+    for name, digest in base.items():
         checked(target / name, digest)
     patch = checked(native / "authority.patch", PATCH)
     module = checked(native / "constitutional_test.py", TEST["constitutional_test.py"])
     with (target / "constitutional_test.py").open("xb") as output:
         output.write(module)
     subprocess.run(["git", "apply", "--no-index", "-"], input=patch, cwd=root, check=True)
-    for name, digest in TEST.items():
+    for name, digest in output_pins.items():
         checked(target / name, digest)
-    return dict(TEST)
+    return dict(output_pins)

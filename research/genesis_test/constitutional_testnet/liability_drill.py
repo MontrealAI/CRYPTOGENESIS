@@ -17,7 +17,7 @@ HERE = Path(__file__).resolve().parent
 MODULES = {
     "cryptogenesis/constitutional_test.py": "9163a1855015388fbc93fefefd8578fa74f3c892f506774a75fce4fd0d74ee15",
     "cryptogenesis/founder_authority.py": "f2fd2a4881f1531c1193be5b68c563e4b5e9927f6a3c576c99617e2e8c4dd242",
-    "cryptogenesis/ledger.py": "aab13541a879e71c44d9c22bb785544bae8d549f1e2a3f29c65599ce20a8f1ea",
+    "cryptogenesis/ledger.py": "11093af99b3102d2c76adba677e6bc472e4f9247a8d4f014172c0f84b8966bc2",
     "qualification/native_archive.py": "c3c2fbad9d1d9719f1091cac8b3272d7f917f51895783d6a36460c31c4ad2f3d",
 }
 HELPERS = {

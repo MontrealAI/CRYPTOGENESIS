@@ -96,7 +96,7 @@ class IntegratedRecovery(unittest.TestCase):
         import hashlib
         import json
         from pathlib import Path
-        from build_authority import TEST
+        from build_authority import INSTALLED_TEST
 
         here = Path(__file__).resolve().parent
         data = json.loads((here / "browser-fixture-receipt.json").read_bytes())
@@ -104,7 +104,7 @@ class IntegratedRecovery(unittest.TestCase):
         register = (here / "constitution-parity-register.json").read_bytes()
         data.update(
             schema="sovereign.constitutional-testnet.native-rehearsal.v888.1",
-            native_test_payments=3, native_variant_sha256=TEST.copy(),
+            native_test_payments=3, native_variant_sha256=INSTALLED_TEST.copy(),
             native_authority_drill=dict(register_sha256=hashlib.sha256(register).hexdigest()),
             elapsed_trial=dict(independent_custody=False, live_qualification="HOLD"),
             ipfs_peer_qualification=ipfs["ipfs_peer_qualification"],
@@ -120,6 +120,14 @@ class IntegratedRecovery(unittest.TestCase):
     def test_complete_results(self):
         from qualification_gaps import integrated_recovery
         integrated_recovery(self.results())
+
+    def test_stock_ledger_is_not_the_installed_successor(self):
+        from build_authority import TEST
+        from qualification_gaps import integrated_recovery
+        data = self.results()
+        data["native_variant_sha256"] = TEST.copy()
+        with self.assertRaisesRegex(ValueError, "native_variant_sha256"):
+            integrated_recovery(data)
 
     def test_conflicting_results(self):
         from qualification_gaps import integrated_recovery

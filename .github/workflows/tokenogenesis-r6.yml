@@ -1,0 +1,51 @@
+name: TOKENOGENESIS service incentives
+on:
+  pull_request:
+    paths: ['docs/tokenogenesis/**', 'qualification/tokenogenesis/**', 'cryptogenesis/validator_compensation.py', 'sovereign_compute/native_jobs.py', 'tests/test_tokenogenesis_service_round.py', '.github/workflows/tokenogenesis-r6.yml']
+  push:
+    branches: [main]
+    paths: ['docs/tokenogenesis/**', 'qualification/tokenogenesis/**', 'cryptogenesis/validator_compensation.py', 'sovereign_compute/native_jobs.py', 'tests/test_tokenogenesis_service_round.py', '.github/workflows/tokenogenesis-r6.yml']
+permissions:
+  contents: read
+jobs:
+  replay:
+    if: github.repository == 'MontrealAI/CRYPTOGENESIS' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    container: python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
+    env:
+      SOURCE: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - run: apt-get update && apt-get install -y --no-install-recommends git openssl libsodium23 nodejs
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ env.SOURCE }}
+          persist-credentials: false
+      - name: Reproduce frozen evidence and sample a separate source-seeded cohort
+        run: |
+          set -eu
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          mkdir r6-output
+          node docs/tokenogenesis/check.cjs > r6-output/frozen.json
+          node - <<'JS' > r6-output/exploratory.json
+          const engine=require('./docs/tokenogenesis/engine.js');
+          const seed=parseInt(process.env.SOURCE.slice(0,8),16);
+          console.log(JSON.stringify({seed,score:engine.run(seed).map(({paths,...r})=>r)}));
+          JS
+          printf '%s\n' 'wasmtime==51.0.0 --hash=sha256:cb4a48bae3de3c0ca99a67e05debbe4bfe48bea7f25ac71ee42fb3fd681ef93c' > r6-output/lock.txt
+          python -m pip install --only-binary=:all: --no-deps --require-hashes -r r6-output/lock.txt
+          python -m unittest tests.test_tokenogenesis_service_round tests.test_tokenogenesis_evolution
+          python -m qualification.tokenogenesis.evolution_native create r6-output/native --stress --source "$SOURCE" > r6-output/pin.json
+          python -m qualification.tokenogenesis.evolution_native verify r6-output/native --stress --pin r6-output/pin.json --restore r6-restored > r6-output/verified.json
+          python - <<'PY'
+          import json
+          r=json.load(open('r6-output/native/evolution.json'))
+          assert (r['terminal']['height'], r['terminal']['supply'], r['terminal']['escrow']) == (37,700,0)
+          assert r['r6']['paid']==1 and len(r['checks'])==15 and r['maximum_prefunded_escrow']==207
+          PY
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: tokenogenesis-r6-TEST
+          path: r6-output/
+          if-no-files-found: error
