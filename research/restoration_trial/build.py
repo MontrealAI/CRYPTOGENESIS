@@ -4,7 +4,8 @@ from hashlib import sha256
 from base64 import urlsafe_b64encode
 import json, re, sys, tempfile, zipfile, subprocess
 here=Path(__file__).resolve().parent
-review = sys.argv[1:2] == ['--review32']
+forward = sys.argv[1:2] == ['--forward32']
+review = forward or sys.argv[1:2] == ['--review32']
 if review:
     from bind32 import qualify
     base, patch, archive, dest = map(Path, sys.argv[2:6])
@@ -24,6 +25,8 @@ for k,v in pins.items():
 pins['distribution']=sha256(base.read_bytes()).hexdigest()
 dest.mkdir(exist_ok=True)
 version='8.8.8rc9+r32.test1' if review else '8.8.8rc9+r31.test3'
+if forward:
+    version='8.8.8rc9+r32.forward1'
 stem='cryptogenesis_omega_constitutional_test-'+version
 with tempfile.TemporaryDirectory() as tmp:
     root=Path(tmp)
@@ -76,6 +79,15 @@ with tempfile.TemporaryDirectory() as tmp:
     check(text.count(marker)==1)
     live.write_text(text.replace(marker,'("r31-finding", "r31-wallet", "r31-support", "r31-stop", "r31-petition", '+marker[1:]))
     (app/'r31.py').write_bytes((here/'r31.py').read_bytes())
+    if forward:
+        edit(r,'sovereign.r32.isolated.test.1','sovereign.r32.forward.test.1')
+        edit('ledger','            if r31.admit(self, state, item, height):',
+             '''            from . import forward_review
+            if forward_review.admit(self, state, item, height):
+                return
+            if r31.admit(self, state, item, height):''')
+        (app/'forward_review.py').write_bytes((here/'forward_review.py').read_bytes())
+        live.write_text(live.read_text().replace('("r31-finding",', '("forward-review", "r31-finding",'))
     # Keep provenance, licence and key-derivation identifiers intact.
     for name,old in [('cryptogenesis/operator_web/index.html','MONTREAL.AI'),
                      ('cryptogenesis/dashboard.html','MONTREAL.AI · CRYPTOGENESIS Ω'),
