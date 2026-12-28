@@ -1,0 +1,49 @@
+{
+  "schema": "sovereign.launch-assets.v1",
+  "base": "942737e8d66f59c0d59931c3af306cfcb0e95866",
+  "compiler": "0.8.30+commit.73712a01.Emscripten.clang",
+  "openzeppelin": "4.9.6",
+  "contracts": {"units":"TestUnits", "nft":"TestCollection", "variance":"Variance"},
+  "native_actor_roles": {"alice":"sponsor-0", "bob":"sponsor-1"},
+  "steps": [
+    ["deploy-vyper","alice","variance","deploy",[],1],
+    ["record","bob","variance","record(uint256,uint256,uint256)",[7,13,9],1],
+    ["reject-underflow","bob","variance","record(uint256,uint256,uint256)",[13,7,9],0],
+    ["create-units","alice","units","deploy",[],1],
+    ["mint","alice","units","mint(address,uint256)",["alice",1000],1],
+    ["mint-refused","bob","units","mint(address,uint256)",["bob",1],0],
+    ["transfer","alice","units","transfer(address,uint256)",["bob",100],1],
+    ["approve","alice","units","approve(address,uint256)",["bob",60],1],
+    ["delegate","bob","units","transferFrom(address,address,uint256)",["alice","bob",50],1],
+    ["over-limit","bob","units","transferFrom(address,address,uint256)",["alice","bob",11],0],
+    ["burn","bob","units","burn(uint256)",[25],1],
+    ["create-nft","alice","nft","deploy",[],1],
+    ["issue","alice","nft","mint(address,uint256)",["alice",7],1],
+    ["duplicate","alice","nft","mint(address,uint256)",["bob",7],0],
+    ["issue-refused","bob","nft","mint(address,uint256)",["bob",8],0],
+    ["unapproved","bob","nft","transferFrom(address,address,uint256)",["alice","bob",7],0],
+    ["authorize","alice","nft","approve(address,uint256)",["bob",7],1],
+    ["move","bob","nft","safeTransferFrom(address,address,uint256)",["alice","bob",7],1],
+    ["receiver-refused","bob","nft","safeTransferFrom(address,address,uint256)",["bob","units",7],0]
+  ],
+  "reads": {
+    "variance":["variance","variance()",[]],
+    "name":["units","name()",[]], "symbol":["units","symbol()",[]], "decimals":["units","decimals()",[]],
+    "a":["units","balanceOf(address)",["alice"]], "b":["units","balanceOf(address)",["bob"]],
+    "supply":["units","totalSupply()",[]], "limit":["units","allowance(address,address)",["alice","bob"]],
+    "owner":["nft","ownerOf(uint256)",[7]], "approved":["nft","getApproved(uint256)",[7]],
+    "count":["nft","balanceOf(address)",["bob"]], "uri":["nft","tokenURI(uint256)",[7]],
+    "nft-name":["nft","name()",[]], "erc721":["nft","supportsInterface(bytes4)",["0x80ac58cd"]]
+  },
+  "checkpoint_reads": {
+    "mint":{"supply":1000,"a":1000}, "transfer":{"a":900,"b":100},
+    "approve":{"limit":60}, "delegate":{"limit":10,"a":850,"b":150},
+    "issue":{"owner":"alice"}, "authorize":{"approved":"bob"}
+  },
+  "terminal_reads": {
+    "variance":54,
+    "name":"Valueless TEST","symbol":"VTEST","decimals":18,"supply":975,"a":850,"b":125,"limit":10,
+    "owner":"bob","approved":"zero","count":1,"uri":"https://example.invalid/test/7",
+    "nft-name":"TEST Collection","erc721":true
+  }
+}
