@@ -37,7 +37,7 @@ def installed(wheel):
     check(dist.version == VERSION and dist.metadata["Name"] == NAME, "installed distribution")
     with ZipFile(BytesIO(raw)) as archive:
         names = archive.namelist()
-        check(len(names) == len(set(names)) == 1029 and RECORD in names, "wheel inventory")
+        check(len(names) == len(set(names)) and RECORD in names and len(set(names) - {RECORD}) == 1029, "wheel inventory")
         for name in names:
             path = site / name
             check(path.resolve() == path and path.is_file(), "installed path " + name)

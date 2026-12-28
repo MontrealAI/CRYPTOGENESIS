@@ -55,6 +55,12 @@ class BuildPermissions(unittest.TestCase):
                                         "install", "--no-index", "--no-deps", "--no-compile", wheel], check=True)
                         suite = builder.parent.parent/"rc5_outbox_review/test_guard.py"
                         subprocess.run([python, "-IB", suite, "-v"], cwd=tmp, check=True)
+                        desktop = suite.with_name("check_desktop.py")
+                        report = json.loads(subprocess.check_output(
+                            [python, "-IB", desktop, wheel], cwd=tmp))
+                        self.assertEqual(report["verified_members"], 1029)
+                        self.assertEqual(report["record_rows"], 1030)
+                        self.assertTrue(report["cold_restart"])
                         if sys.platform == "linux" and os.uname().machine == "x86_64":
                             self.check_funded_recovery(python, builder.parent, Path(tmp))
 
