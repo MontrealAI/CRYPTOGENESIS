@@ -8,6 +8,8 @@ from continuity import WINDOW
 from inventory import pin, require
 from verify_reviews import digest_file, read_json, read_policy
 
+LEGACY_PLAN = "sovereign.test.placement.v1"
+CURRENT_PLAN = "sovereign.test.placement.v2"
 VALIDATORS = frozenset("ABCD")
 WITNESSES = frozenset(("W1", "W2", "W3"))
 SEATS = VALIDATORS | WITNESSES
@@ -46,14 +48,15 @@ def coverage(shifts, begin, end):
     return runs
 
 
-def starts(shifts, runs):
+def starts(shifts, runs, duration=WINDOW):
     """Integer UTC start times with quorum throughout and some duty for each seat."""
-    choices = [[a, b-WINDOW] for a, b in runs if b-a >= WINDOW]
+    require(type(duration) is int and duration > 0)
+    choices = [[a, b-duration] for a, b in runs if b-a >= duration]
     for seat in sorted(SEATS):
-        # The trial [s,s+WINDOW) intersects [a,b) iff a-WINDOW < s < b.
+        # The trial [s,s+duration) intersects [a,b) iff a-duration < s < b.
         spans = []
         for a, b in sorted(shifts.get(seat, [])):
-            lo, hi = a-WINDOW+1, b-1
+            lo, hi = a-duration+1, b-1
             if spans and lo <= spans[-1][1]+1:
                 spans[-1][1] = max(spans[-1][1], hi)
             else:
@@ -63,14 +66,23 @@ def starts(shifts, runs):
     return choices
 
 
-def assess(folder, expected, as_of):
+def assess(folder, expected, as_of, *, observed=None):
     plan = read_json(folder / "placement.json", expected)
     require(set(plan) == {"schema", "policy", "begin", "end", "seats", "support"})
-    require(plan["schema"] == "sovereign.test.placement.v1" and pin(plan["policy"]))
+    require(plan["schema"] in (LEGACY_PLAN, CURRENT_PLAN) and pin(plan["policy"]))
     policy = read_policy(folder / "policy.json", plan["policy"])
     begin, end = plan["begin"], plan["end"]
     require(all(type(t) is int for t in (begin, end, as_of, policy["start"], policy["end"])))
     require(0 <= policy["start"] <= begin < end < policy["end"] and as_of >= 0)
+    if plan["schema"] == LEGACY_PLAN:
+        require(observed is None)
+        duration = WINDOW
+    else:
+        # Standalone planning considers the remaining declared interval.
+        # Native review supplies the actual length from signed observations.
+        duration = end - max(as_of, begin) if observed is None else observed
+        if observed is not None:
+            require(type(duration) is int and 0 < duration <= end - as_of)
     seats, support = plan["seats"], plan["support"]
     require(type(seats) is dict and seats.keys() <= SEATS)
     require(type(support) is dict and support.keys() <= SUPPORT)
@@ -107,8 +119,8 @@ def assess(folder, expected, as_of):
     missing = sorted((SEATS - seats.keys()) | (SUPPORT - support.keys()))
     runs = coverage(shifts, max(as_of, begin), end) if as_of < end else []
     # A quorum can be scheduled without a fully enrolled roster. Do not conflate them.
-    possible = [] if missing else starts(shifts, runs)
-    report = dict(validator_records=len(VALIDATORS & seats.keys()),
+    possible = [] if missing or not runs else starts(shifts, runs, duration)
+    report = dict(planned_seconds=max(0, duration), validator_records=len(VALIDATORS & seats.keys()),
                   witness_records=len(WITNESSES & seats.keys()), missing=missing,
                   longest_quorum_seconds=max((b-a for a, b in runs), default=0),
                   earliest_planned_start=possible[0][0] if possible else None,
