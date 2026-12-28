@@ -28,9 +28,9 @@ RC9 includes the LIGHT operator tools and the offline planner in the build
 inputs. The [historical RC5 input measurement](https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/52038913285/job/160902794974)
 compares two clean builds of each profile under different creation masks.
 The ordinary comparison wheel has SHA-256
-`0813849ce92bad5f88737579f5cba20d4f4dcba0e32fbe23fbf85aae44f1df66`.
+`29f0af12e403f02167115f085d1ebcede7c106c662861e0b5edcc3279397373e`.
 It is a local control. Never distribute it as a replacement for 3.3.3.
-The TEST wheel below has 1028 members excluding RECORD. For the full working
+The TEST wheel below has 1029 members excluding RECORD. For the full working
 directory, use the exact reviewed Git revision. The wheel alone does not
 contain the LIGHT web assets.
 
@@ -43,7 +43,7 @@ RC9 comprend les outils d’exploitation LIGHT et le planificateur hors ligne.
 L’essai de référence RC5 compare deux compilations propres par profil avec des masques de
 création différents. Le paquet ordinaire sert uniquement de témoin local.
 Conservez la distribution 3.3.3 d’origine. Le paquet TEST ci-dessous comprend
-1028 entrées hors RECORD. Utilisez la révision Git vérifiée pour retrouver
+1029 entrées hors RECORD. Utilisez la révision Git vérifiée pour retrouver
 les fichiers de l’interface LIGHT, qui restent séparés du paquet.
 
 The [TEST wallet](../rc5_outbox_review/README.md) now checks local payment holds before submission.
@@ -74,7 +74,7 @@ python3 -m venv "$WORK/builder"
   --require-hashes --only-binary=:all: -r "$Q/requirements-build.txt"
 "$WORK/builder/bin/python" -B "$Q/build_installed.py" "$WORK/wheels"
 cd "$WORK"
-printf '%s  %s\n' af1b3aec86a122289c357ae85c63396550c3b21bd0a4070e62ace4fa086fd22d wheels/*.whl | sha256sum -c -
+printf '%s  %s\n' 4e011b1d3fb3ac2762f7893d18d838850de55a5e2c8958ac8ed3c884b1d61ea5 wheels/*.whl | sha256sum -c -
 export CRYPTOGENESIS_BUNDLED_LIBCRYPTO=/usr/lib/x86_64-linux-gnu/libcrypto.so.3
 export CRYPTOGENESIS_LIBSODIUM=/usr/lib/x86_64-linux-gnu/libsodium.so.23
 printf '%s  %s\n' 95b6c56e628dbd98abd9b4a3c1b1e9784352d9209a05d29eb31e11aeb20178ab "$CRYPTOGENESIS_BUNDLED_LIBCRYPTO" \
@@ -217,7 +217,7 @@ The installed inputs and runtime probes agreed. The original evidence lacks
 layer digests, so the cause of that difference remains unconfirmed.
 The revised recipe stages the offline installation with a fixed timestamp,
 including the containing directories. Only this prepared tree crosses into
-the final pinned image. The probe compares 1028 installed members with the
+the final pinned image. The probe compares 1029 installed members with the
 approved wheel, excluding pip’s regenerated RECORD.
 
 Use the same observer command shown above. Keep the private receipt and build
@@ -231,7 +231,7 @@ identifiants différaient. Les fichiers d’entrée et les contrôles du moteur
 concordaient. Les empreintes de couches manquent pour attribuer la cause.
 La recette prépare maintenant les fichiers et les dossiers avec un horodatage
 fixe. Seule cette arborescence entre dans l’image finale. Le contrôle compare
-1028 entrées installées au paquet approuvé, sauf le fichier RECORD recréé
+1029 entrées installées au paquet approuvé, sauf le fichier RECORD recréé
 par pip.
 
 Réutilisez la commande de contrôle Docker ci-dessus. Gardez le reçu privé et

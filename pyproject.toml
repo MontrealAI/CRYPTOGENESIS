@@ -71,6 +71,7 @@ include = ["cryptogenesis", "cryptogenesis.*", "qualification", "qualification.*
 exclude = ["qualification.sovereign_key_recovery.desktop_trial"]
 
 [tool.setuptools.package-data]
+"qualification.internet" = ["panel.html"]
 "qualification.genesis_web" = ["*.html", "*.css", "*.js", "*.webp"]
 "qualification.sovereign_key_recovery" = ["english.txt", "UPSTREAM-LICENSE.txt", "README.md", "bip39-vectors.json", "acvp-keygen.json"]
 "qualification.osaka_candidate" = ["*.json", "*.md", "*.mjs", "*.txt"]

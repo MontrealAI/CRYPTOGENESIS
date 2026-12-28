@@ -31,10 +31,13 @@ class BuildPermissions(unittest.TestCase):
                         data = wheel.read_bytes()
                         self.assertEqual(info["sha256"], sha256(data).hexdigest())
                         self.assertEqual(info["sha256"], {
-                            "test": "af1b3aec86a122289c357ae85c63396550c3b21bd0a4070e62ace4fa086fd22d",
-                            "ordinary": "0813849ce92bad5f88737579f5cba20d4f4dcba0e32fbe23fbf85aae44f1df66",
+                            "test": "4e011b1d3fb3ac2762f7893d18d838850de55a5e2c8958ac8ed3c884b1d61ea5",
+                            "ordinary": "29f0af12e403f02167115f085d1ebcede7c106c662861e0b5edcc3279397373e",
                         }[profile], "package inputs changed since the RC9 integration build")
                         with ZipFile(wheel) as package:
+                            panel = "qualification/internet/panel.html"
+                            self.assertEqual(package.read(panel), (builder.parents[3] / panel).read_bytes())
+                            self.assertEqual(package.read(panel).count(b"REPORT_DATA"), 1)
                             for name, digest in pins.items():
                                 if name.endswith(".py"):
                                     path = "qualification/v888_evidence/" + name
