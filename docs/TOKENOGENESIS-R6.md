@@ -61,3 +61,18 @@ python -m qualification.tokenogenesis.evolution_native verify native --stress --
 ## Décision expérimentale
 
 L’achat classique couvre 604 périodes sur 1 152, contre 594 pour le tarif adaptatif. Il coûte moins cher mais peut exiger une caution. Aucun modèle ne maintient le service dans les 96 marchés. Une coalition de trois censeurs peut gagner 92,5 crédits si un tiers offre 150 crédits. La prudence commande de suspendre les nouveaux engagements insuffisamment financés et de préserver les droits acquis. La démonstration sur 37 blocs TEST isolés conserve 700 unités et solde les engagements. Elle ne donne aucune autorisation financière et ne constitue pas une réception publique.
+
+## Exploratory successor • price the three-provider risk
+
+After finding the censorship counterexample, we tested an unbonded rule on both already observed cohorts. This is explicitly outside preregistration. For a premium X paid once to at least three censors, require each censor's foregone utility to exceed both b/2 and (X+b)/3, and each fabricator's loss to exceed half the pair premium. Find the lowest integer offer per provider satisfying these constraints and strict individual preference, then enumerate independent slates. The equal split is sufficient and may be costly. The slate can change with the premium. Check all 1,296 action profiles of each priced slate against the declared bound. Recheck dispatched slates against X = 150.
+
+| Premium priced | Detection ceiling | First slate gross | Served in cohort A / B | Vulnerable served periods at 150 in A / B |
+|---|---:|---:|---:|---:|
+| 0 | 90% | 173 | 602 / 625 | 602 / 625 |
+| 60 | 90% | 206 | 600 / 618 | 600 / 618 |
+| 150 | 90% | 338 | 456 / 470 | 0 / 0 |
+| 150 | 30% | 1,012 | 0 / 0 | no service |
+
+The 150-credit screen delivers only 3/96 and 2/96 complete paths. Lower detection makes every quote infeasible under buyer value or funding constraints. Do not count abstention as security. This simulation excludes side payments beyond the bound, concealed control, future strategic repricing, unknown attack mixtures and verification costs. It neither changes native terms nor certifies an optimum. Repeat with `node docs/tokenogenesis/coalition.cjs | diff - docs/tokenogenesis/coalition.json`. A is the frozen market cohort, B uses the first eight digits of GitHub revision 89748cbf. Both were visible during design.
+
+**Résultat exploratoire.** Une prime de censure de 150 crédits peut être compensée dans le jeu fini déclaré. La première offre passe de 173 à 338 crédits. Seules 456 périodes sur 1 152 demeurent admissibles dans la première cohorte. Avec une probabilité de détection plafonnée à 30 %, aucune offre ne passe. Une interruption ne constitue pas une preuve de sécurité.

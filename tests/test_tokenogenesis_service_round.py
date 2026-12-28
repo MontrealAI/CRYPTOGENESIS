@@ -33,3 +33,5 @@ class ServiceRound(unittest.TestCase):
         subprocess.run(["node", "check.cjs"], cwd=STUDIO, capture_output=True, check=True)
         result = subprocess.check_output(["node", "challenge.cjs"], cwd=STUDIO)
         self.assertEqual(result, (STUDIO / "challenge.json").read_bytes())
+        successor = subprocess.check_output(["node", "coalition.cjs"], cwd=STUDIO)
+        self.assertEqual(successor, (STUDIO / "coalition.json").read_bytes())
