@@ -23,13 +23,21 @@ else:
     pins=json.loads(target.read_text())
 def check(ok):
     if not ok: raise ValueError('input mismatch')
-for file,h in [(base,'4e011b1d3fb3ac2762f7893d18d838850de55a5e2c8958ac8ed3c884b1d61ea5'),(patch,'8c98e934976bfee6cbb80d39881f45d50fe35319166fe85bb4c20aedaeb60717')]:
-    check(sha256(file.read_bytes()).hexdigest()==h)
+# #413 changed the packaged developer tools. Preserve prior fixtures, but
+# require the integrated wheel for the new profile and retain its exact ID.
+previous_base = '4e011b1d3fb3ac2762f7893d18d838850de55a5e2c8958ac8ed3c884b1d61ea5'
+integrated_base = '785925266c7e47f359e506531ecd0d9a6faed6cf8995e5cb2e149cbc4dd3ceaa'
+distribution = sha256(base.read_bytes()).hexdigest()
+allowed = {integrated_base} if edition35 else {previous_base}
+if sys.argv[1:2] in (['--review32'], ['--forward32']):
+    allowed.add(integrated_base)  # synthetic hosted smoke path
+check(distribution in allowed)
+check(sha256(patch.read_bytes()).hexdigest() == '8c98e934976bfee6cbb80d39881f45d50fe35319166fe85bb4c20aedaeb60717')
 extra = {'sources','manifest','predecessor','schedules'} if review else set()
 check(set(pins)==extra | set('package pdf constitution charter assurance supplement register scope cases minimum'.split()))
 for k,v in pins.items():
     check(re.fullmatch('[a-f0-9]{96}:[a-f0-9]{96}' if k in ('constitution','charter','assurance') else '[a-f0-9]{64}',v))
-pins['distribution']=sha256(base.read_bytes()).hexdigest()
+pins['distribution']=distribution
 dest.mkdir(exist_ok=True)
 version='8.8.8rc9+r32.test1' if review else '8.8.8rc9+r31.test3'
 if forward:
