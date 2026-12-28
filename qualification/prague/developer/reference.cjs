@@ -14,7 +14,11 @@ async function main() {
   await once(socket,'listening');
   const {port} = socket.address();
   await new Promise(resolve=>socket.close(resolve));
-  const anvil = spawn('anvil',['--silent','--host','127.0.0.1','--port',String(port),'--accounts','0','--hardfork','prague','--block-base-fee-per-gas','1']);
+  const portability = replay.scope === 'disposable OZ portability';
+  // The forwarder's immutable EIP-712 domain includes the projected chain ID.
+  const markets = replay.scope === 'market components';
+  const chainId = portability || markets ? BigInt('0x'+replay.pin.chain_id.slice(0,16)) : 31337n;
+  const anvil = spawn('anvil',['--chain-id',String(chainId),'--silent','--host','127.0.0.1','--port',String(port),'--accounts','0','--hardfork','prague','--block-base-fee-per-gas','1']);
   let id=0;
   async function rpc(method,...params) {
     const reply = await fetch('http://127.0.0.1:'+port,{method:'POST',headers:{'Content-Type':'application/json'},
@@ -27,7 +31,7 @@ async function main() {
   try {
     for(let i=0;i<80;i++) {
       if(anvil.exitCode!==null) throw Error('reference client stopped');
-      try {if(await rpc('eth_chainId')==='0x7a69') break;} catch {}
+      try {if(await rpc('eth_chainId')==='0x'+chainId.toString(16)) break;} catch {}
       await sleep(50);
     }
     assert.match(await rpc('web3_clientVersion'),/anvil/i);
@@ -60,7 +64,20 @@ async function main() {
       const value = await rpc('eth_call',{from:sender,to:'0x'+replay.records[i].contract,data},'latest');
       assert.equal(BigInt(value),expected);
     }
-    if (replay.scope === 'disposable Gnosis contract account') {
+    if (markets) {
+      await read(0,'allowance(address,address)',[sender,replay.recipient],73n);
+      assert.deepEqual(replay.reads.rates.map(r=>r.debt),[0,80,90,100]);
+      for (const {data,result} of replay.reads.rates) {
+        assert.equal(await rpc('eth_call',{from:sender,to:'0x'+replay.records[2].contract,data},'latest'),result);
+      }
+    } else if (portability) {
+      await read(0,'balanceOf(address)',[sender],875n);
+      await read(0,'balanceOf(address)',[replay.recipient],125n);
+      await read(0,'allowance(address,address)',[sender,replay.recipient],0n);
+      await read(1,'allowance(address,address)',[sender,replay.recipient],47n);
+      await read(4,'depositsOf(address)',[replay.recipient],0n);
+      await read(7,'implementation()',[],BigInt('0x'+replay.records[1].contract));
+    } else if (replay.scope === 'disposable Gnosis contract account') {
       const position = address => replay.records.findIndex(entry=>'0x'+entry.contract===address);
       await read(position(replay.target),'value()',[],23n);
       await read(position(replay.account),'getConfirmationCount(uint256)',[0],2n);
