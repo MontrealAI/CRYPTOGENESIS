@@ -64,6 +64,15 @@ backing and accounts fees against scope separately. It does not sign, escrow nat
 external facts, establish evaluator independence, fence database copies or grant downstream permission.
 No authority can be inferred from the simulation. No deployment, change to LIGHT or financial use.
 
+### RC9 base after #413
+
+The installed wheel includes qualification/prague/developer Python modules. The #413 merge
+changed rpc.py and added portability.py, stream.py, test_batch.py and the four extended
+Python drivers. The new base is pinned to
+`785925266c7e47f359e506531ecd0d9a6faed6cf8995e5cb2e149cbc4dd3ceaa`.
+All generated distributions have a distinct kit413 local version. Use the builder at
+634d3a1f5d3cd0a6250ffcb6f18d2878e8856a32 only to reproduce the earlier base.
+Never substitute either build or reuse the other application's origin.
 ### R3.5 private research profiles
 
 Run from a clean checkout with the installation environment above. Keep

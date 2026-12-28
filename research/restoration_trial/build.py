@@ -23,15 +23,8 @@ else:
     pins=json.loads(target.read_text())
 def check(ok):
     if not ok: raise ValueError('input mismatch')
-# #413 changed the packaged developer tools. Preserve prior fixtures, but
-# require the integrated wheel for the new profile and retain its exact ID.
-previous_base = '4e011b1d3fb3ac2762f7893d18d838850de55a5e2c8958ac8ed3c884b1d61ea5'
-integrated_base = '785925266c7e47f359e506531ecd0d9a6faed6cf8995e5cb2e149cbc4dd3ceaa'
 distribution = sha256(base.read_bytes()).hexdigest()
-allowed = {integrated_base} if edition35 else {previous_base}
-if sys.argv[1:2] in (['--review32'], ['--forward32']):
-    allowed.add(integrated_base)  # synthetic hosted smoke path
-check(distribution in allowed)
+check(distribution == "785925266c7e47f359e506531ecd0d9a6faed6cf8995e5cb2e149cbc4dd3ceaa")
 check(sha256(patch.read_bytes()).hexdigest() == '8c98e934976bfee6cbb80d39881f45d50fe35319166fe85bb4c20aedaeb60717')
 extra = {'sources','manifest','predecessor','schedules'} if review else set()
 check(set(pins)==extra | set('package pdf constitution charter assurance supplement register scope cases minimum'.split()))
@@ -45,6 +38,7 @@ if forward:
 if edition34 or edition35:
     suffix = '35' if edition35 else '34'
     version=version.replace('r32','r'+suffix)
+if not edition35: version += '.kit413'
 stem='cryptogenesis_omega_constitutional_test-'+version
 with tempfile.TemporaryDirectory() as tmp:
     root=Path(tmp)
