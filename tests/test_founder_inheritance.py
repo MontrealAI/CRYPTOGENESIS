@@ -93,6 +93,49 @@ class Inheritance(unittest.TestCase):
             self.assertEqual(before["accounts"], f.chain.state["accounts"])
             self.assertEqual((rev, successor), (t.current()["revision"], t.current()["verification"]))
         self.assertEqual(12, f.chain.height)
+        from tests.test_chartered_recovery import RecoveryRenewal
+        t.seal(f.control(dict(decision="veto", action=f.payment(payee="payee-1"), evidence=f.evidence)))
+        stable = f.chain.state
+        sid = t.office.find("as")
+        t.seal(f.activate_designation(sid, "asw", "as", event="temporary-incapacity"))
+        veto, = stable[fa.FIELD]["vetoes"]
+        t.reject(f.control(dict(decision="withdraw_veto", effect=veto), signed_by="as"), "undisputed")
+        t.reject(t.office.transfer("ap","retirement","b"), "restored active holder")
+        t.seal(f.continuity_decision(opening.fc.RESTORE, sid, "asw", recipient=f.founder, case=sid))
+        recovery = RecoveryRenewal()
+        recovery.trial, recovery.f = t, f
+        t.reject(recovery.recover(), "complete next-height coverage")
+        self.assertTrue(t.current()["coverage_gap"])
+        t.reject(f.control(dict(decision="resume")), "restore continuity coverage")
+        # Restore the consumed stewardship route independently before recovery.
+        parties = dict(recipient="next-regent", witness="regency-attestor",
+                       post_window_witness="regency-late")
+        for name in parties.values():
+            f.keys[name] = wallet.new_keys(f.crypto, ledger.PQ_ONLY_ALGORITHMS)
+            f.policies[name] = ledger.make_policy(f.keys[name].values())
+        plan = dict(mode="stewardship", identity=parties["recipient"],
+                    events=["temporary-incapacity"], priority=0, payment_intents=[],
+                    evidence=f.evidence, not_before=f.chain.height+2, through_height=65,
+                    policy=f.policies[parties["recipient"]], witness_policy=f.policies[parties["witness"]],
+                    post_window_witness_policy=f.policies[parties["post_window_witness"]])
+        payload = dict(decision=opening.fc.ENROLL, parent=f.chain.tip, replaces=None, designation=plan)
+        body = f.chain.transaction(fa.KIND, f.founder, payload)
+        proof = {role:f.sign(name,fa.possession_message(body)) for role,name in parties.items()}
+        msg = fa.message(body)
+        t.seal(ledger.envelope(body,f.sign(f.founder,msg),proof,f.approvals(msg)))
+        self.assertFalse(t.current()["coverage_gap"])
+        t.seal(recovery.recover())
+        self.assertFalse(t.current()["coverage_gap"])
+        t.reject(f.control(dict(decision="resume")), "signature")
+        self.assertEqual(f.founder, f.chain.state[fa.FIELD]["identity"])
+        for who, event, prefix in (("ap","death","b"), ("bp","permanent-incapacity","c"),
+                                   ("cp","retirement","d")):
+            t.seal(t.office.transfer(who, event, prefix))
+            self.assertEqual(who, f.chain.state[fa.FIELD]["identity"])
+            self.assertEqual(stable["accounts"], f.chain.state["accounts"])
+            self.assertEqual(stable[fa.FIELD]["vetoes"], f.chain.state[fa.FIELD]["vetoes"])
+            self.assertEqual(t.current()["revision"], 3)
+        self.assertEqual(f.chain.height, 20)
         if os.getenv("OMEGA_TRIAL_OUT"):
             root = Path(os.environ["OMEGA_TRIAL_OUT"])
             root.mkdir()
