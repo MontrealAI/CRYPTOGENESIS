@@ -1,0 +1,69 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TOKENOGENESIS Ω · Studio</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0a1821;color:#e6eff3;font:16px/1.55 system-ui,sans-serif}main{max-width:1110px;margin:auto;padding:32px 5%}header,.row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}header{color:#f1ce90;letter-spacing:.14em;font-size:13px}h1{font:normal clamp(36px,6vw,64px)/1.08 Georgia;margin:44px 0 14px;max-width:870px}p{color:#b8ccd7;max-width:76ch}section{background:#102633;border:1px solid #294553;padding:22px;margin:26px 0;border-radius:14px}h2{font-size:21px;margin:8px 0}label{font-size:14px;color:#b8ccd7;flex:1}input,button,select{font:inherit;border:1px solid #527587;color:white;background:#0a1821;border-radius:7px;padding:9px 13px;max-width:100%}input{width:100%;min-width:110px;display:block;margin-top:6px}button,select{cursor:pointer}button:hover,button:focus{border-color:#84dfc0}button.primary{color:#08221e;background:#84dfc0;border:0;font-weight:600}.scroll{overflow:auto}table{width:100%;text-align:right;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}td,th{border-bottom:1px solid #294553;padding:11px 9px}th{color:#a5bdca;font-weight:500}td:first-child,th:first-child{text-align:left}td:nth-child(2){background:linear-gradient(to right,#205447 var(--v),transparent var(--v))}strong{color:#84dfc0}small{display:block;margin:14px 0;color:#b8ccd7}#status{color:#f1ce90}details{margin:20px 0}summary{cursor:pointer}a{color:#84dfc0}
+</style>
+<main><header>TOKENOGENESIS Ω　/　STUDIO 06 <button id="lang">Français</button></header>
+<h1 id="title"></h1><p id="intro"></p>
+<section><form id="controls"><div class="row" id="inputs"></div><br><div class="row"><button class="primary" id="run"></button><button type="button" id="reset"></button><button type="button" id="save"></button></div></form></section>
+<div id="status" role="status"></div><h2 id="headline"></h2>
+<div class="scroll"><table id="score"></table></div><small id="notes"></small>
+<section><div class="row"><h2 id="detail"></h2><select id="model" aria-label="Model / Modèle"></select></div>
+<p id="summary"></p><div class="scroll"><table id="stress"></table></div><small id="hint"></small>
+<label id="caseLabel" for="scenario"></label> <select id="scenario"></select><div class="scroll"><table id="period"></table></div></section>
+<details open><summary id="rules"></summary><p id="method"></p><p id="limits"></p></details>
+<footer><small>TEST　/　#87　·　1c0cc234　·　SOV 1,000,000,000 × 10⁹　·　Δ 0</small></footer></main>
+<script src="engine.js"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),seed=470598196;
+let fr=false,result,params={...R6.defaults};
+const tr=(a,b)=>fr?b:a;
+const fmt=n=>n==null?'—':n.toLocaleString(fr?'fr-CA':'en-CA',{maximumFractionDigits:3});
+const names=()=>tr(['Equal fees','Proof only','Retainer + proof','Tender','Bond','Adaptive tariff','Conventional'],['Frais égaux','Preuve seule','Forfait + preuve','Appel d’offres','Caution','Tarif adaptatif','Classique']);
+const shocks=()=>tr(['Ordinary','Drought','Purchasing power','Surge','Joint exits','Capture','Control','Costs'],['Ordinaire','Pénurie','Pouvoir d’achat','Pointe','Départs groupés','Capture','Contrôle','Coûts']);
+const reasons=()=>tr({entry:'entry',budget:'budget',unilateral:'individual gain',coalition:'pair gain',buyer:'buyer value',ok:'served'},{entry:'admission',budget:'budget',unilateral:'gain individuel',coalition:'gain à deux',buyer:'valeur client',ok:'servi'});
+function table(id,heads,rows,bars=[]) {
+  $(id).innerHTML='<thead><tr>'+heads.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map((r,i)=>'<tr style="--v:'+(bars[i]||0)+'%">'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody>';
+}
+function options(id,arr,fallback){
+  const old=$(id).value;
+  $(id).innerHTML=arr.map((v,i)=>'<option value="'+i+'">'+v+'</option>').join('');
+  $(id).value=old||fallback;
+}
+function detail(){
+  const x=result[+$('model').value],p=x.paths[+$('scenario').value];
+  $('summary').textContent=Object.entries(x.reasons).map(([k,v])=>reasons()[k]+' · '+v).join('    /    ');
+  table('stress',shocks(),[x.byShock]);
+  table('period',tr(['Period','Outcome','Income','Need','Paid','Balance','Δ₁','Δ₂'],['Période','Résultat','Recettes','Besoin','Payé','Solde','Δ₁','Δ₂']),
+    p.rows.map(r=>[r.t+1,reasons()[r.reason],r.income,r.need??'—',r.paid,r.cash,...[r.uni,r.pair].map(v=>v==null?'—':fmt(v/100))]));
+}
+function paint(){
+  document.documentElement.lang=fr?'fr':'en';
+  $('lang').textContent=tr('Français','English');
+  $('title').textContent=tr('When does honest service pay?','Quand le service honnête est-il rentable ?');
+  $('intro').textContent=tr('96 synthetic markets. Four independent service slots. Change the assumptions and replay twelve periods without connecting a wallet.','96 marchés simulés. Quatre postes de service indépendants. Modifiez les hypothèses et rejouez douze périodes sans connecter de portefeuille.');
+  const labels=tr(['Initial reserve','Buyer tariff × 4¹','Bribe floor','Audit %','Cost index %'],['Réserve initiale','Tarif total¹','Pot-de-vin min.','Contrôle %','Indice des coûts %']);
+  $('inputs').innerHTML=Object.keys(params).map((k,i)=>'<label>'+labels[i]+'<input required type="number" id="'+k+'" min="0" max="'+(k==='audit'?100:10000)+'" value="'+params[k]+'"></label>').join('');
+  $('run').textContent=tr('Replay','Rejouer'); $('reset').textContent=tr('Restore baseline','Rétablir'); $('save').textContent=tr('Export JSON','Exporter JSON');
+  $('status').textContent=(JSON.stringify(params)===JSON.stringify(R6.defaults)?tr('Confirmation cohort','Cohorte de confirmation'):tr('Exploratory replay','Simulation exploratoire'))+' · TEST';
+  $('headline').textContent=tr('Service delivered under all economic gates','Service conforme à tous les critères économiques');
+  table('score',tr(['Policy','Periods / 1,152','Full / 96','Spend','Surplus','Access','HHI'],['Politique','Périodes / 1 152','Complets / 96','Dépenses','Surplus','Accès','IHH']),
+    result.map((x,i)=>[names()[i],...['served','continuous','paid','surplus','access','hhi'].map(k=>fmt(x[k]))]),result.map(x=>100*x.served/1152));
+  $('notes').textContent=tr('¹ Total asking price split four ways, rounded down. Spend in nominal credits, surplus in real credits. Access counts eligible owners on average. Lower HHI means less concentrated awards, excluding empty markets.','¹ Prix total réparti en quatre, arrondi à la baisse. Dépenses en crédits nominaux, surplus en crédits réels. Accès moyen des propriétaires admissibles. Un IHH faible indique une moindre concentration des contrats, hors marchés sans attribution.');
+  $('detail').textContent=tr('Inspect a policy','Examiner une politique');
+  options('model',names(),6); options('scenario',result[0].paths.map((p,i)=>(i+1)+' · '+shocks()[i%8]),0);
+  $('caseLabel').textContent=tr('Market','Marché');
+  $('hint').textContent=tr('Periods served per shock out of 144. Δ₁ and Δ₂ show the best deviation gains for one or two providers. Zero fails strict preference.','Périodes servies par choc sur 144. Δ₁ et Δ₂ indiquent les gains maximaux de déviation pour un ou deux fournisseurs. Zéro échoue au critère strict.');
+  $('rules').textContent=tr('Decision and limits','Décision et limites');
+  $('method').textContent=tr('The adaptive tariff covers audited cost and outside options plus a margin for bribery and joint fraud. The conventional buyer searches for the lowest qualifying integer price with or without a bond. Only fully funded offers with positive buyer surplus and strict incentives count.','Le tarif adaptatif couvre les coûts vérifiés et les autres possibilités de revenu avec une marge contre la corruption et la fraude conjointe. L’acheteur classique cherche le plus bas prix entier admissible avec ou sans caution. Seules les offres préfinancées, avantageuses pour le client et strictement incitatives sont retenues.');
+  $('limits').textContent=tr('Known control, hypothetical costs and detection rates. No field calibration, no automatic adoption. A refused period pays zero and represents a service gap.','Contrôle connu, coûts et détection hypothétiques. Aucun étalonnage sur le terrain ni adoption automatique. Une période refusée ne paie rien et représente une interruption de service.');
+  detail();
+}
+$('controls').onsubmit=e=>{e.preventDefault();for(const k in params)params[k]=+$(k).value;result=R6.run(seed,params);paint()};
+$('lang').onclick=()=>{fr=!fr;paint()};
+$('model').onchange=$('scenario').onchange=detail;
+$('reset').onclick=()=>{params={...R6.defaults};result=R6.run(seed);paint()};
+$('save').onclick=()=>{const a=document.createElement('a');a.download='TOKENOGENESIS-R6.json';a.href=URL.createObjectURL(new Blob([JSON.stringify({seed,params,result})],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+$('reset').click();
+</script></html>
