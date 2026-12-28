@@ -26,7 +26,7 @@ jobs:
         run: |
           docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges \
             --tmpfs /tmp:rw,exec,nosuid,size=1g -e HOME=/tmp -v "$PWD:/source:ro" -w /source \
-            installed-trial sh research/restoration_trial/offline.sh
+            installed-trial sh research/restoration_trial/offline32.sh
   request:
     runs-on: ubuntu-24.04
     timeout-minutes: 12

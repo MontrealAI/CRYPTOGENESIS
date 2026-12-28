@@ -9,3 +9,32 @@ The test models one first-generation case with prior office and personal owner e
 The demonstration includes limited consent records, service units with no monetary rights, three governed decisions in existing adapters and terminal retirement. It does not implement a general claims tribunal, real identity adjudication, a source of independent legal or medical evidence, service settlement, remote custody fencing, general migration, perpetual coverage or a live network. No person is represented by a disposable key. Underlying independent control and clocks are assumed. Hosted success gives no authority to adopt, deploy or spend.
 
 The separate reservation jobs exercise two requesting hosts and four voting hosts under a single CI administration. Each voting job durably selects at most one request per slot and refuses the second after reopening its journal. A final job checks public dual signatures, distinct keys and the 3/4 threshold, including a 2/2 split. Workflow artifact provenance and runner isolation are assumed. This measures reservation exclusion only. It neither wraps the office signing keys nor proves remote copies impossible. The public CI workflow uses no private inputs.
+
+## Successor review binding
+
+The installed recovery job now runs `offline32.sh` with a deterministic mock ZIP, including wrong-edition and inconsistent-register rejection. The earlier `offline.sh` remains available for reproduction. Neither synthetic run verifies a real review package.
+
+On a private offline workstation, set `suite=research/restoration_trial`. Supply an independently pinned archive SHA-256, the local archive and the pinned RC9 TEST wheel. Use a fresh empty destination. Never commit the inputs or output.
+
+```sh
+python -B "$suite/bind32.py" "$archive" "$expected" > target.json
+python -B "$suite/build.py" --review32 "$base" research/r2_restoration/opening.patch "$archive" dist "$expected"
+python -m pip install --no-index --no-deps --no-compile --target site dist/*.whl
+PYTHONPATH="$PWD/site:$PWD" R31_OUT="$PWD/history" python -B "$suite/trial.py" > receipt
+PYTHONPATH="$PWD/site" python -B "$suite/verify.py" history receipt target.json
+```
+
+The external digest selects the exact edition. The builder reads the archive again and derives its own pins. Source pairs use the existing native document scheme. The schedule index hashes compact ASCII-escaped JSON triples of ID, title and raw body. The entire assurance source is also committed. The manifest, presentation, predecessor and source commitments are separate. The scope field is historical. The case register retains all HOLD entries. A11 expands the inherited F11 display label. The F06 description follows the current schedule.
+
+This experiment only changes binding and profile identity. The predecessor procedure and simulation limits above still apply. No wrongful accession remedy or authority is created by loading a new document.
+
+## Separate forward correction experiment
+
+The optional `--forward32` build is a different disposable installation with its own profile, application and origins. See the end of `offline32.sh`. It exercises one proposed procedure under synthetic facts. It cannot retrofit a prior mandate onto an existing history. It creates no real tribunal or authority.
+
+* An active initial holder, the dedicated replacement credential, governors, validators, reviewers and every enrolled owner and operator sign a narrow mandate before the event. Only the designated primary death accession is in scope. The trial does not infer invalidity from key loss.
+* A community request after certification brings no power or hold. An independent identity panel authenticates intake. A separate assignment requires hearing, identity, governor and reviewer approvals. The synthetic record assumes notice, access to evidence and actual independent human judgment. Approval keys cannot establish those facts.
+* Distinct enrolled hearing and appeal panels decide. Disagreement holds. Matching invalidity findings require ratification by the dedicated holder credential, the independent resolution forum, identity panel, full existing consent groups and governing quorums over the exact fresh book commitment. Execution requires renewed possession, governor quorum and every incoming acceptance. Every block independently requires finality. All four-seat quorum groups require three. No signature from the disputed successor or original office key is used after the accession. The separate personal account must still authorize its own consent.
+* The narrow experiment requires unchanged bodies and revision, time inside the short review window and execution on the following height. Missed execution, conflict, disputed rights, exhaustion or unavailable consent give no fallback appointment. External fact finding, further disposition, other accession events, real common control, coercion, active liabilities beyond the recorded service claim and external custody remain outside this test. The case restores no wallet. Do not reuse the trial as a general recovery procedure.
+
+The two public record directories contain synthetic certificates only. The keyless reader checks the original and superseded office credentials, continued service receipt, all balances and policies, protected veto, coverage, a new veto and the separate disagreement outcome. The trial deliberately retains the erroneous accession in history.
