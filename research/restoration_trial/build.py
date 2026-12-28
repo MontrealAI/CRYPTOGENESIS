@@ -5,7 +5,7 @@ from base64 import urlsafe_b64encode
 import json, re, sys, tempfile, zipfile, subprocess
 here=Path(__file__).resolve().parent
 edition34 = sys.argv[1:2] in (['--review34'], ['--forward34'])
-forward = sys.argv[1:2] == ['--forward34'] or sys.argv[1:2] == ['--forward32']
+forward = sys.argv[1:2] in (['--forward34'], ['--forward32'])
 review = edition34 or forward or sys.argv[1:2] == ['--review32']
 if review:
     if edition34:
@@ -20,7 +20,7 @@ else:
     pins=json.loads(target.read_text())
 def check(ok):
     if not ok: raise ValueError('input mismatch')
-for file,h in [(base,'4e011b1d3fb3ac2762f7893d18d838850de55a5e2c8958ac8ed3c884b1d61ea5'),(patch,'8c98e934976bfee6cbb80d39881f45d50fe35319166fe85bb4c20aedaeb60717')]:
+for file,h in [(base,'785925266c7e47f359e506531ecd0d9a6faed6cf8995e5cb2e149cbc4dd3ceaa'),(patch,'8c98e934976bfee6cbb80d39881f45d50fe35319166fe85bb4c20aedaeb60717')]:
     check(sha256(file.read_bytes()).hexdigest()==h)
 extra = {'sources','manifest','predecessor','schedules'} if review else set()
 check(set(pins)==extra | set('package pdf constitution charter assurance supplement register scope cases minimum'.split()))
@@ -33,6 +33,7 @@ if forward:
     version='8.8.8rc9+r32.forward1'
 if edition34:
     version=version.replace('r32','r34')
+version += '.kit413'
 stem='cryptogenesis_omega_constitutional_test-'+version
 with tempfile.TemporaryDirectory() as tmp:
     root=Path(tmp)
