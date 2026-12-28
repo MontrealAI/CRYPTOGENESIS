@@ -23,5 +23,7 @@ python -m pip install -r sovereign_compute/prague-requirements.txt</code></pre>
 <details><summary>ethers + web3.js</summary><p>Deploy the pinned Vyper artifact and call record(7,13,9). Expect 54. A separate browser action updates the journal to 23.</p></details></div></section>
 <section><div><b>05</b><h2>Verify</h2></div><div>
 <p>Keep the checkpoint separate. The first output line locates the evidence folder. Compare seven transactions in replayed.json and reference.json. Native fees and Ethereum transaction gas have different units.</p>
-<a href="https://github.com/MontrealAI/CRYPTOGENESIS/tree/main/qualification/prague/developer#rpc">RPC methods and migration limits ↗</a></div></section></main>
+<a href="https://github.com/MontrealAI/CRYPTOGENESIS/tree/main/qualification/prague/developer#rpc">RPC methods and migration limits ↗</a></div></section><section><div><b>06</b><h2>Test unchanged contracts</h2></div><div>
+<p>Check proxy storage, replay native receipts and compare with Anvil. See the two Uniswap deployment limits.</p>
+<a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/main/qualification/prague/developer/PORTABILITY.md">Developer kit and compatibility matrix ↗</a></div></section></main>
 <footer><span>One Genesis. Infinite Evolution.</span><a href="../docs.html">Documentation</a></footer></body></html>
