@@ -1,0 +1,29 @@
+name: R2 disposable opening restoration
+on:
+  pull_request:
+    paths:
+      - 'research/r2_restoration/**'
+      - '.github/workflows/r2-restoration.yml'
+permissions:
+  contents: read
+jobs:
+  restore:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Prepare immutable Python base and public build dependencies
+        run: |
+          docker build -t r2-qualification - <<'EOF'
+          FROM python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+          RUN apt-get update && apt-get install -y --no-install-recommends git openssl libsodium23 && python -m pip install pip==26.3 setuptools==84.2.1
+          RUN git config --system --add safe.directory /source
+          EOF
+      - name: Rebuild RC9 and exercise native recovery offline
+        run: |
+          docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges \
+            --tmpfs /tmp:rw,exec,nosuid,size=1g -e HOME=/tmp -v "$PWD:/source:ro" -w /source \
+            r2-qualification sh research/r2_restoration/offline.sh

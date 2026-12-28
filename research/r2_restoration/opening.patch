@@ -1,0 +1,341 @@
+diff --git a/cryptogenesis/atomic_continuity.py b/cryptogenesis/atomic_continuity.py
+index 44623fa..d801e7b 100644
+--- a/cryptogenesis/atomic_continuity.py
++++ b/cryptogenesis/atomic_continuity.py
+@@ -158,6 +158,11 @@ def _review(chain, state, authority, body, proof, purpose):
+         raise LedgerError("amendment requires the enrolled review policy")
+     reviewers = _object(policy.get("authorities"), label="review authorities")
+     votes = _object(proof["reviewers"], label="review votes")
++    if "opening_continuity" in chain._genesis and "constitutional_test" in chain._genesis:
++        from . import opening_restoration
++        reviewers = opening_restoration.reviewers(current, reviewers)
++        if set(votes).intersection(current.get("absent_reviewers", [])):
++            raise LedgerError("vacant reviewer cannot vote")
+     if (len(reviewers) not in (4, 7) or not votes.keys() <= reviewers.keys()
+             or len(votes) < 2 * len(reviewers) // 3 + 1):
+         raise LedgerError("amendment requires independent review quorum")
+diff --git a/cryptogenesis/chartered_test.py b/cryptogenesis/chartered_test.py
+index 63f4fd0..ac7bcd7 100644
+--- a/cryptogenesis/chartered_test.py
++++ b/cryptogenesis/chartered_test.py
+@@ -37,7 +37,10 @@ def configure(genesis):
+                 or cfg.get("joint_rulings") is not True or "roster_review" in cfg
+                 or len(genesis.get("validators", {})) != 4):
+             raise LedgerError("incomplete or ambiguous opening continuity schedule")
+-        _object(cfg.get("panel_recovery"), {"adjudication", "review"}, "opening review bodies")
++        fields = {"adjudication", "review"}
++        if "constitutional_test" in genesis:
++            fields.add("restoration")
++        _object(cfg.get("panel_recovery"), fields, "opening review bodies")
+     optional = {"enforce_coverage", "panel_recovery", "roster_review"} & cfg.keys()
+     if OPENING in genesis and "candidate_text" in cfg:
+         from . import chartered_procedure
+diff --git a/cryptogenesis/constitutional_test.py b/cryptogenesis/constitutional_test.py
+index da6d72d..c1f2db4 100644
+--- a/cryptogenesis/constitutional_test.py
++++ b/cryptogenesis/constitutional_test.py
+@@ -28,6 +28,10 @@ def evolving():
+ def check(genesis):
+     from . import reserve_mandates
+ 
++    if "opening_continuity" in genesis:
++        from . import opening_restoration
++        opening_restoration.check_origin(genesis, genesis["opening_continuity"])
++        return
+     evolution = "evolution_registry" in genesis
+     _object(genesis, FIELDS | ({"evolution_registry"} if evolution else set()), "isolated constitutional TEST")
+     entry = _object(genesis["founder_authority"], label="TEST authority")
+diff --git a/cryptogenesis/founder_authority.py b/cryptogenesis/founder_authority.py
+index 693fb6b..89d6a1b 100644
+--- a/cryptogenesis/founder_authority.py
++++ b/cryptogenesis/founder_authority.py
+@@ -196,7 +196,7 @@ def apply(ledger, state, genesis, governance, item, height):
+             or "opening_continuity" in genesis):
+         from . import panel_recovery_test as panel
+         if ("opening_continuity" in genesis and decision in panel.DECISIONS
+-                and decision != panel.REVIEW):
++                and decision != panel.REVIEW and "constitutional_test" not in genesis):
+             raise LedgerError("opening review cannot replace governors")
+         if decision in panel.DECISIONS:
+             panel.apply(ledger, state, authority, item, height)
+@@ -207,6 +207,10 @@ def apply(ledger, state, genesis, governance, item, height):
+             and decision in {"authorize", "authorize_schedule", "enroll_institution", "resume", "withdraw_veto",
+                              reserve_mandates.SET, ACTIVATE_SUCCESSOR, "amend_continuity"}):
+         raise LedgerError("restore continuity coverage before discretionary authorization")
++    if "opening_continuity" in genesis and "constitutional_test" in genesis:
++        c = authority[founder_continuity.FIELD]
++        if "repaired" in c and len(c["repaired"]) < 2:
++            raise LedgerError("complete separate body restorations first")
+     if decision in founder_continuity.DECISIONS:
+         if founder_continuity.FIELD not in authority:
+             raise LedgerError("this chain has no enrolled continuity charter")
+diff --git a/cryptogenesis/ledger.py b/cryptogenesis/ledger.py
+index 24796d8..31764a8 100644
+--- a/cryptogenesis/ledger.py
++++ b/cryptogenesis/ledger.py
+@@ -852,7 +852,8 @@ class Ledger:
+             raise LedgerError("expandable roster certificates carry exactly one validator quorum")
+         if not threshold <= len(approvals) <= len(members):
+             raise LedgerError(f"{threshold} distinct {role} approvals are required")
+-        if separate and "panel_recovery" in self._genesis.get("continuity_test", {}):
++        if separate and ("panel_recovery" in self._genesis.get("continuity_test", {})
++                    or ("opening_continuity" in self._genesis and "constitutional_test" in self._genesis)):
+             office = state["founder_authority"]["continuity"]
+             vacant = (office["dispute"] or {}).get("losses", ()) if "vacancies" not in office else office["vacancies"]
+             if any(name in approvals for name in vacant):
+@@ -1113,7 +1114,8 @@ class Ledger:
+             name = _identifier(payload["governor" if rotating else "outgoing"], "governor")
+             if name not in state["governors"]:
+                 raise LedgerError("unknown governor")
+-            if rotating and "panel_recovery" in self._genesis.get("continuity_test", {}):
++            if rotating and ("panel_recovery" in self._genesis.get("continuity_test", {})
++                    or ("opening_continuity" in self._genesis and "constitutional_test" in self._genesis)):
+                 office = state["founder_authority"]["continuity"]
+                 if name in office.get("vacancies", ()):
+                     raise LedgerError("vacant governor cannot rotate")
+diff --git a/cryptogenesis/opening_restoration.py b/cryptogenesis/opening_restoration.py
+new file mode 100644
+index 0000000..d3bd1ec
+--- /dev/null
++++ b/cryptogenesis/opening_restoration.py
+@@ -0,0 +1,205 @@
++"""Disposable R2 opening only. Two exhausted four-seat bodies, one repair each.
++External evidence, independent control, notification and rights remain prerequisites.
++This first-generation enrollment cannot be extended or used after an amendment.
++"""
++from copy import deepcopy
++from . import chartered_test as ct, chartered_procedure as cp, founder_continuity as fc
++from . import panel_recovery_test as panel
++from .codec import digest
++from .ledger import LedgerError, _object
++
++PROFILE = "sovereign.r2.simultaneous-loss.test.1"
++PINS = dict(pdf="c825ce45b91ecde2a7eabbdee02a512c97d2f7afe7fef103a2ad0f0a96bb8308",
++            supplement="648fc60c9d3a5aca4947ff4e56b3e426adb568efad86a313d79f51c864a54aef",
++            register="def740e24e9a6b931e27adee577171ef89b075af8cf63b48bf9889b5e370fe81",
++            distribution="4e011b1d3fb3ac2762f7893d18d838850de55a5e2c8958ac8ed3c884b1d61ea5")
++BODIES = ("governors", "reviewers")
++LOSS = "credential-loss"
++
++
++def require(ok, reason):
++    if not ok:
++        raise LedgerError(reason)
++
++
++def plan(cfg):
++    return cfg["panel_recovery"]["restoration"]
++
++
++def check_origin(g, cfg):
++    from . import constitutional_test as test
++    r = plan(cfg)
++    _object(r, {"profile", "pins", "terms", "order", "reserves", "alternates", *panel.BODIES})
++    _object(g, test.FIELDS | {"certified_time", "financial_authority", ct.OPENING}, "R2 TEST origin")
++    entry = g["founder_authority"]
++    require(g["name"] == test.NAME and g["native_asset"] == dict(symbol="TEST", decimals=9)
++            and g["constitutional_test"] == dict(test.instrument(), schema=PROFILE)
++            and g["launch_profile"] == "pq-only-valueless-v1"
++            and cfg.get("candidate_text") == cp.V333_CONSTITUTION
++            and entry.get(fc.CHARTER) == cp.V333_CHARTER and entry.get("schema") == fc.ATOMIC
++            and r["pins"] == PINS and r["profile"] == PROFILE
++            and r["alternates"] == [] and cfg.get("minimum_heights", 0) >= 3,
++            "require pinned R2 TEST instruments")
++    fc._evidence(cfg.get("admission_host"))
++    fc._evidence(r["terms"])
++    review = cfg["panel_recovery"]["review"]
++    require(review["founder"] == {k: entry[k] for k in ("identity", "policy")}
++            and review["monetary_terms"]["allocation_accounts"] == entry["allocation_accounts"],
++            "inconsistent opening holder or allocations")
++    _object(r["order"], set(BODIES))
++    _object(r["reserves"], set(BODIES))
++    for role, seats in zip(BODIES, (g["governors"], review["authorities"])):
++        require(len(seats) == 4 and r["order"][role] == sorted(seats), "incorrect prior seat order")
++        _object(r["reserves"][role], {"name", "policy"})
++
++
++def validate(chain, state, cfg, rosters):
++    r = plan(cfg)
++    c = state["founder_authority"][fc.FIELD]
++    rosters.update({k:r[k] for k in panel.BODIES})
++    for role in BODIES:
++        rec = r["reserves"][role]
++        name, policy = rec["name"], rec["policy"]
++        if role not in c.get("repaired", []):
++            rosters["spare_" + role] = {name:policy}
++    if "review_change" in c:
++        change = c["review_change"]
++        rosters["spare_reviewers"] = {change["in"]: change["policy"]}
++    panel._distinct(chain, state, rosters)
++
++
++def reviewers(c, original):
++    rows = dict(original)
++    if "review_change" in c:
++        change = c["review_change"]
++        del rows[change["out"]]
++        rows[change["in"]] = change["policy"]
++    return rows
++
++
++def consents(chain, state, cfg, body, proofs):
++    for role, names in cfg[cp.FIELD].items():
++        group = _object(proofs[role], set(names), role)
++        for name in names:
++            fc._authorize(chain, state, state["accounts"][name]["policy"], group[name],
++                          cp.message(body, role, name))
++
++
++def apply(chain, state, a, item, height):
++    cfg = chain._genesis[ct.OPENING]
++    r, c = plan(cfg), a[fc.FIELD]
++    body, proof = item["body"], item["proof"]
++    p = body["payload"]
++    d = p["decision"]
++    now = state["certified_time"]["timestamp"]
++    margin = chain._genesis["certified_time"]["max_staleness"]
++    fc._parent(chain, p)
++    require(body["valid_until"] == height and p.get("event") == LOSS, "current credential-loss case required")
++    common = {"parent", "event", "designation", "decision", "evidence"}
++    fc._evidence(p.get("evidence"))
++    standing = c.get("standing_plan")
++    key = p.get("designation")
++    if d == panel.CANCEL:
++        _object(p, common)
++        require(standing and standing["key"] == key and not proof and not item["approvals"], "wrong revocation")
++        fc._authorize(chain, state, a["policy"], item["signatures"], panel.message(body, "cancel"))
++        del c["standing_plan"]
++        return
++    require(not a["suspended"] and not c["stewardship"] and not c["revision"]
++            and a["generation"] == 1 and now + margin < cfg["legal_expiry"]
++            and not c["pending"] and not c.get("conflicting_dispositions")
++            and not c.get("linked_record"), "stale or contested plan")
++    route = fc._plan(c, key)
++    require(route["mode"] == "recovery" and route["identity"] == a["identity"]
++            and LOSS in route["events"], "wrong recovery route")
++    if d == panel.ENROLL:
++        _object(p, common)
++        require(not standing and not c.get("repaired") and not c["dispute"] and not c["coverage_gap"]
++                and state["governors"] == chain._genesis["governors"], "active complete opening only")
++        fc._window(route, height)
++        _object(proof, {"restore", "reviewers", "reserve", "operators", "owners"})
++        fc._authorize(chain, state, a["policy"], item["signatures"], panel.message(body, "pause"))
++        fc._authorize(chain, state, a["policy"], proof["restore"], panel.message(body, "restore"))
++        chain._quorum(state, item["approvals"], panel.message(body, "governors"), governance=True)
++        panel._vote(chain, state, cfg["panel_recovery"]["review"]["authorities"],
++                    proof["reviewers"], body, "reviewers")
++        consents(chain, state, cfg, body, proof)
++        _object(proof["reserve"], set(BODIES))
++        for role in BODIES:
++            fc._authorize(chain, state, r["reserves"][role]["policy"], proof["reserve"][role],
++                          panel.message(body, "accept-" + role), possession=True)
++        c["standing_plan"] = dict(key=key, assent=digest(PROFILE, item), generation=a["generation"])
++        return
++    require(standing and standing["key"] == key and standing["generation"] == a["generation"],
++            "no exact unrevoked assent")
++    common |= {"losses", "exhausted", "uncontested", "assent"}
++    losses = _object(p.get("losses"), set(BODIES))
++    require(p["assent"] == standing["assent"] and p["exhausted"] is True and p["uncontested"] is True,
++            "eligibility or assent held")
++    for role in BODIES:
++        lost = _object(losses[role])
++        require(len(lost) == 2 and lost.keys() <= set(r["order"][role])
++                and all(v in panel.PERMANENT for v in lost.values()), "permanent full-body losses only")
++    _object(item["approvals"], set(panel.BODIES))
++    for name in panel.BODIES:
++        panel._vote(chain, state, r[name], item["approvals"][name], body, name)
++    fc._authorize(chain, state, route["witness_policy"], item["signatures"], panel.message(body, "event"))
++    if d == panel.HOLD:
++        _object(p, common)
++        require(not proof and not c["dispute"] and not c.get("vacancies")
++                and state["governors"] == chain._genesis["governors"], "pause only")
++        fc._window(route, height)
++        case = dict(designation=key, event=LOSS, case=digest(PROFILE + ".case", body),
++                    losses=deepcopy(losses), evidence=p["evidence"])
++        fc._record(c, case)
++        c.update(vacancies=sorted(losses["governors"]), absent_reviewers=sorted(losses["reviewers"]),
++                 repaired=[])
++        ct.pause(c, a, p, height, now, cfg, case)
++        panel.open_review(cfg, case, now)
++        return
++    common |= {"case", "role", "appointment", "notification"}
++    case = fc._pending(c, p.get("case"))
++    require(case and len(c["dispute"]) == 1 and case["losses"] == losses and case["designation"] == key
++            and case["evidence"] == p["evidence"] and case["generation"] == a["generation"],
++            "exact pending case required")
++    role = BODIES[len(c["repaired"])]
++    old = next(n for n in r["order"][role] if n in losses[role])
++    rec = r["reserves"][role]
++    new, policy = rec["name"], rec["policy"]
++    require(p["role"] == role and p["appointment"] == [old, new], "only first enrolled vacancy")
++    fc._evidence(p["notification"])
++    if d == panel.NOTICE:
++        _object(p, common)
++        require(not proof and "notice" not in case, "cannot reset notice")
++        case.update(notice=digest(PROFILE + ".notice", body), notification=p["notification"],
++                    earliest=((now + margin) // ct.DAY + 15) * ct.DAY)
++        return
++    _object(p, common | {"notice", "custody", "rights"})
++    require(d == panel.INSTALL and case.get("notice") == p["notice"] and "notice" in case
++            and case["notification"] == p["notification"] and now - margin >= case["earliest"],
++            "full notice and challenge interval required")
++    for field in ("custody", "rights"):
++        fc._evidence(p[field])
++    _object(proof, {"operators", "owners", "possession", "hearing", "appeal"})
++    consents(chain, state, cfg, body, proof)
++    for court in panel.COURTS:
++        panel._vote(chain, state, cfg["panel_recovery"]["adjudication"][court],
++                    proof[court], body, "appointment-clear-" + court)
++    fc._authorize(chain, state, policy, proof["possession"], panel.message(body, "possession"), possession=True)
++    if role == "governors":
++        chain._governance_policy(state, "replace_governor", dict(outgoing=old, incoming=new, policy=policy))
++        retired = state["governors"].pop(old)
++        state["governors"][new] = deepcopy(policy)
++        state["retired_governors"] = sorted(state["retired_governors"] + [old])
++        revoked = {digest("revoked-governor-key", k) for k in retired["keys"].values()}
++        state["revoked_governor_keys"] = sorted(revoked.union(state["revoked_governor_keys"]))
++        c["vacancies"].remove(old)
++        state["epoch"] += 1
++        state["governance_nonce"] += 1
++    else:
++        c["review_change"] = {"out":old, "in":new, "policy":deepcopy(policy)}
++        c["absent_reviewers"].remove(old)
++        del c["standing_plan"]
++    c["repaired"].append(role)
++    for field in ("notice", "notification", "earliest"):
++        del case[field]
+diff --git a/cryptogenesis/panel_recovery_test.py b/cryptogenesis/panel_recovery_test.py
+index 2f21af4..852624b 100644
+--- a/cryptogenesis/panel_recovery_test.py
++++ b/cryptogenesis/panel_recovery_test.py
+@@ -66,7 +66,7 @@ def _distinct(chain, state, rosters):
+     used, names = set(), set()
+     for label, roster in rosters.items():
+         _object(roster)
+-        if len(roster) != (1 if label == "reserve" else 4):
++        if len(roster) != (1 if label in ("reserve", "spare_governors", "spare_reviewers") else 4):
+             raise LedgerError("incomplete TEST panel plan roster")
+         for name, policy in roster.items():
+             _identifier(name)
+@@ -98,6 +98,11 @@ def validate_opening(chain, state, cfg):
+     rosters = {"review": review.get("authorities"), **{k: courts[k] for k in COURTS}}
+     if "candidate_text" in cfg:
+         rosters["forum"] = cfg["forum"]
++    if "restoration" in panel:
++        from . import opening_restoration
++        # Keep the retired reviewer identity and keys reserved as well.
++        opening_restoration.validate(chain, state, cfg, rosters)
++        return
+     _distinct(chain, state, rosters)
+ 
+ 
+@@ -168,6 +173,9 @@ def apply(chain, state, authority, item, height):
+     fc._parent(chain, p)
+     if decision == REVIEW:
+         return _review(chain, state, item, height, cfg, fc._pending(c, p.get("case")), now)
++    if "restoration" in schedule and ct.OPENING in chain._genesis:
++        from . import opening_restoration
++        return opening_restoration.apply(chain, state, authority, item, height)
+     fields = {"decision", "parent", "designation", "event", "evidence"}
+     if decision in (HOLD, NOTICE, INSTALL):
+         fields |= {"losses", "alternates_exhausted", "eligibility"}
