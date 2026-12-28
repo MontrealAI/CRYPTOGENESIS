@@ -38,3 +38,28 @@ The optional `--forward32` build is a different disposable installation with its
 * The narrow experiment requires unchanged bodies and revision, time inside the short review window and execution on the following height. Missed execution, conflict, disputed rights, exhaustion or unavailable consent give no fallback appointment. External fact finding, further disposition, other accession events, real common control, coercion, active liabilities beyond the recorded service claim and external custody remain outside this test. The case restores no wallet. Do not reuse the trial as a general recovery procedure.
 
 The two public record directories contain synthetic certificates only. The keyless reader checks the original and superseded office credentials, continued service receipt, all balances and policies, protected veto, coverage, a new veto and the separate disagreement outcome. The trial deliberately retains the erroneous accession in history.
+
+## Private R3.4 review
+
+Use an offline disposable environment with the same dependencies as the installed recovery workflow.
+From a clean checkout run `sh research/restoration_trial/private34.sh BASE_WHEEL PRIVATE_ARCHIVE EXPECTED_SHA256 NEW_DIRECTORY`
+with absolute paths outside the checkout. Use the RC9 wheel pinned by build.py and a trusted external digest.
+Do not upload inputs or outputs. Fresh randomness changes the three origins and signatures on every run.
+Compare the wheel digests, instrument pairs and installed application fingerprints separately.
+The minimum pin now identifies the prior unified register and scope identifies the current revision record.
+Private binding checks the complete included predecessor manifest and all carried case rows.
+The inherited procedures are disposable TEST simulations. Neither the embedded terms digest nor a valid
+TEST signature proves a real mandate, independent control, field custody or adoption.
+
+Run `python research/restoration_trial/checks34.py` for standalone accounting and ordering checks.
+Run `python research/restoration_trial/ordering34.py` for matched samples. The assumed independent
+routes, urgent class and tie seed are exogenous. A third arrival among four determines visibility.
+Two suppressing routes can hide requests. A verifier compares proposals before certification only.
+The model cannot prove receipt truth, independence, confidential ordering or realized extraction.
+A fixed 32-slot simulated block is a workload parameter. No operational limit is introduced.
+
+The shadow book is a local reference calculation using an externally supplied fixture allow-list.
+It serializes shared-file exposure, counters replay within one origin, reconciles claims against fixed
+backing and accounts fees against scope separately. It does not sign, escrow native value, verify
+external facts, establish evaluator independence, fence database copies or grant downstream permission.
+No authority can be inferred from the simulation. No deployment, change to LIGHT or financial use.

@@ -18,7 +18,9 @@ def stop(*args, **kwargs):
 
 
 crypto.OpenSSLCrypto.sign = crypto.OpenSSLCrypto.generate = StandardCrypto.sign = stop
-dest, receipt, target = map(Path, sys.argv[1:])
+edition34 = sys.argv[1:2] == ["--review34"]
+profile = "sovereign.r34.forward.test.1" if edition34 else "sovereign.r32.forward.test.1"
+dest, receipt, target = map(Path, sys.argv[2:] if edition34 else sys.argv[1:])
 pins = json.loads(target.read_bytes())
 origins = set()
 for tag, name, size in [("HOLD", "conflict", 10), ("PASS", "history", 13)]:
@@ -28,7 +30,8 @@ for tag, name, size in [("HOLD", "conflict", 10), ("PASS", "history", 13)]:
     g = codec.loads((root/"origin").read_bytes())
     cfg = g["opening_continuity"]
     plan = cfg["panel_recovery"]["restoration"]
-    check(plan["profile"] == "sovereign.r32.forward.test.1" and cfg["admission_host"] == installed_host()
+    check(plan["profile"] == profile and cfg["admission_host"] == installed_host()
+          and set(plan["pins"]) == set(pins) | {"distribution"} and "distribution" not in pins
           and all(plan["pins"][k] == v for k,v in pins.items()), "target and application")
     chain = StandardNativeLedger(g, StandardCrypto())
     check(chain.chain_id == origin and origin not in origins and int(length) == size, "unique history")
