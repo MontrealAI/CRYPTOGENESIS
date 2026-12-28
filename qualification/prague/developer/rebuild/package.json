@@ -1,0 +1,1 @@
+{"name":"independent-solidity-rebuild","private":true,"dependencies":{"uni":"npm:solc@0.5.16","rates":"npm:solc@0.8.10"}}

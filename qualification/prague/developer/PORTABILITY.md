@@ -55,7 +55,7 @@ PASS applies only to the described test. FAIL records an incompatible case. HOLD
 | DEX factory | FAIL | UniswapV2Factory 13,859 runtime bytes. Simulation reverted. Code deposit alone requires 2,771,800 gas. |
 | DEX pair | FAIL | UniswapV2Pair 11,293 runtime bytes. Simulation reverted. Minimum deposit 2,258,600 exceeds the same 2,000,000 message ceiling. A larger governed runtime requires separate qualification. |
 | Lending | PASS | @aave/core-v3 1.19.3 DefaultReserveInterestRateStrategy artifact, synthetic parameters. At 0/80/90/100% utilization the variable rate is 1/5/35/65% in ray units. All three output words compared with Anvil. No pool, borrowing, liquidation, oracle or economic exposure. |
-| Artifact provenance | PASS | Exact creation bytes rebuilt from local Hardhat outputs or integrity-locked upstream npm artifacts. Same deployed code on Anvil including constructor immutables. Independent source rebuild of market artifacts and public explorer verification HOLD. Respect upstream licences. |
+| Artifact provenance | PASS | Exact creation bytes rebuilt from local Hardhat outputs or integrity-locked upstream npm artifacts. Same deployed code on Anvil including constructor immutables. Independent market source rebuild PASS in the extension. Public explorer verification HOLD. Respect upstream licences. |
 | Native execution | PASS | Sparse Prague v2 lab. 13 certified zero-value writes, native proof replay, fee and conserved supply checks. Anvil 1.3.1 compares status, addresses, runtime, ordered logs and selected state. No Ethereum root or envelope equivalence. |
 | Tool path | PASS | ethers 6.15.0 runner, viem 2.38.5 custom transport with explicit request, Node 24. No assumption of arbitrary signer support. |
 | Read batching | PASS | Up to 16 requests and two execution units. Estimate costs two. Mixed historical selectors, logs, receipts, transactions, partial batch errors and revert bytes. Writes and filter mutation excluded. Positional parameters and explicit IDs required. |
@@ -68,6 +68,21 @@ PASS applies only to the described test. FAIL records an incompatible case. HOLD
 | Fork scope | HOLD | [Projected EEST cases](../../forks/README.md) exclude original transaction envelopes and nonrepresentable state. CREATE2, destruction, precompiles, rollback and access warming have bounded coverage only. Full fork conformance remains open. |
 | Field operation | HOLD | No commissioned chain, independent custody, human consent session, agent spending, durable failover or provider replacement on a retained network demonstrated here. Only the existing controller can return that evidence through #184 and #188. Preserve LIGHT and outstanding requests. |
 
+## Optional extension · separate resource profile
+
+Run `bash qualification/prague/developer/extended.sh` after the base kit in the same environment. The extension uses pinned original source files, solc-js 0.5.16 and 0.8.10 for the Uniswap and Aave artifacts. It checks the complete creation bytes and deployed templates. The original EntryPoint 0.7.0 artifact is integrity-locked, without an independent source build. Retain each new pin independently. [Root comparison](extended/geth_roots.py) is a separate Geth-only check of the original selected EEST v4.5.0 state fixtures. Run it using the authenticated Geth executable from the [Osaka procedure](../../osaka_candidate/README.md).
+
+Two additional disposable histories start from the reviewed cd0d98d5 engine tree. Each preserves a certified token deployment and original receipt through a governed change from sparse Prague v2 to resource v3. The successor accepts up to 8M creation gas and 2M call gas. These are native SDK transactions with programmatic TEST approval. The ethers and viem write adapters above remain on their own profiles. No activation on a retained network, Osaka transition from v3, or production permission follows.
+
+| Case | Result | Exact finding |
+|---|---|---|
+| EntryPoint 0.7.0 | FAIL v2 / PASS v3 | v2 simulation consumed 2M gas and reverted. Same creation bytes certified at 3,355,248 execution gas on v3. UserOperations, bundling, paymasters and wallet signing remain HOLD. |
+| Uniswap V2 Factory and Pair | PASS v3 | Top-level creation uses 2,797,063 and 2,327,803 gas. Original v2 failures retained. |
+| Direct factory.createPair | FAIL v3 | Nested creation still exceeds the call budget. Anvil also reverted with the constrained budget and succeeded with a higher one. |
+| Directly initialized pair | PASS v3 | Isolated, unregistered pair, funded and synced, then swapped. No LP mint claim for this path. |
+| Factory through [PairBootstrap](extended/PairBootstrap.sol) | PASS v3, deployment adapter | One new helper. No upstream edits. The permissionless factory sees the helper as caller. Its CREATE2 address, registry, code and ordered logs match Anvil. The two 10,000-unit test deposits mint 9,000 LP units to the owner. Swap 1,000 for 906. Final reserves 11,000 and 9,094. |
+| Independent replay | PASS | Both histories reach height 15. Native supply, nonce, fee, signature policy, runtime and record proofs checked. Anvil compares code, outcomes, events and selected balances. Native height-based time differs. No oracle, cumulative price, router, permit or public liquidity claim. |
+
 ## Parcours en français
 
 Dans une copie propre de la révision retenue, installez les prérequis Linux indiqués plus haut. Exécutez les trois commandes de la section d’installation. Utilisez uniquement les identités TEST temporaires. Chaque essai possède sa propre genèse. Aucun service public ne reçoit de transaction.
@@ -76,4 +91,4 @@ Conservez les empreintes des deux points de contrôle séparément. La relecture
 
 Gardez les contrats et leur ABI. Configurez le fournisseur local et le consentement du propriétaire. Vérifiez le réseau complet, le moteur, le destinataire, les données, le nonce, les frais et l’échéance. La signature Ethereum ne donne aucun droit de dépense native. Après une interruption, réconciliez la transaction avant tout nouvel envoi.
 
-Les treize opérations portent sur des contrats précis. Les deux déploiements Uniswap V2 Factory et Pair dépassent le plafond du moteur. Le calcul des taux Aave ne valide aucun marché de crédit. Les abonnements sont locaux et temporaires. PASS indique le cas vérifié, FAIL une incompatibilité observée et HOLD une preuve encore attendue. La mise en service publique reste à qualifier.
+Les treize opérations portent sur des contrats précis. Sur le profil v2, Factory et Pair dépassent le plafond de déploiement. L’essai séparé v3 permet ces déploiements. La création par la fabrique exige encore un contrat auxiliaire. La paire créée par la fabrique a permis un échange de 1 000 unités contre 906. Aucun contrat amont n’a été modifié. Le calcul des taux Aave ne valide aucun marché de crédit. Les abonnements sont locaux et temporaires. PASS indique le cas vérifié, FAIL une incompatibilité observée et HOLD une preuve encore attendue. La mise en service publique reste à qualifier.
