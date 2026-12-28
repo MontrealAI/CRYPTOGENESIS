@@ -15,7 +15,7 @@ for k,v in pins.items():
     check(re.fullmatch('[a-f0-9]{96}:[a-f0-9]{96}' if k in ('constitution','charter','assurance') else '[a-f0-9]{64}',v))
 pins['distribution']=sha256(base.read_bytes()).hexdigest()
 dest.mkdir(exist_ok=True)
-version='8.8.8rc9+r31.test2'
+version='8.8.8rc9+r31.test3'
 stem='cryptogenesis_omega_constitutional_test-'+version
 with tempfile.TemporaryDirectory() as tmp:
     root=Path(tmp)
@@ -63,6 +63,14 @@ with tempfile.TemporaryDirectory() as tmp:
     check(text.count(marker)==1)
     live.write_text(text.replace(marker,'("r31-finding", "r31-wallet", "r31-support", "r31-stop", "r31-petition", '+marker[1:]))
     (app/'r31.py').write_bytes((here/'r31.py').read_bytes())
+    # Keep provenance, licence and key-derivation identifiers intact.
+    for name,old in [('cryptogenesis/operator_web/index.html','MONTREAL.AI'),
+                     ('cryptogenesis/dashboard.html','MONTREAL.AI · CRYPTOGENESIS Ω'),
+                     ('qualification/genesis_web/index.html','MONTREAL.AI × QUÉBEC.AI')]:
+        page=root/name
+        source=page.read_text()
+        check(source.count(old)==1)
+        page.write_text(source.replace(old,'SOVEREIGN Ω · TEST'))
     info=root/(stem+'.dist-info')
     next(root.glob('*.dist-info')).rename(info)
     meta=info/'METADATA'
