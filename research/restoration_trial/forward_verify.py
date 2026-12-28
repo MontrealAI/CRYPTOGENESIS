@@ -18,9 +18,9 @@ def stop(*args, **kwargs):
 
 
 crypto.OpenSSLCrypto.sign = crypto.OpenSSLCrypto.generate = StandardCrypto.sign = stop
-edition34 = sys.argv[1:2] == ["--review34"]
-profile = "sovereign.r34.forward.test.1" if edition34 else "sovereign.r32.forward.test.1"
-dest, receipt, target = map(Path, sys.argv[2:] if edition34 else sys.argv[1:])
+edition = {"--review34":"34", "--review35":"35"}.get(sys.argv[1], "32")
+profile = f"sovereign.r{edition}.forward.test.1"
+dest, receipt, target = map(Path, sys.argv[2:] if edition != "32" else sys.argv[1:])
 pins = json.loads(target.read_bytes())
 origins = set()
 for tag, name, size in [("HOLD", "conflict", 10), ("PASS", "history", 13)]:

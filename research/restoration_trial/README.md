@@ -63,3 +63,42 @@ It serializes shared-file exposure, counters replay within one origin, reconcile
 backing and accounts fees against scope separately. It does not sign, escrow native value, verify
 external facts, establish evaluator independence, fence database copies or grant downstream permission.
 No authority can be inferred from the simulation. No deployment, change to LIGHT or financial use.
+
+### R3.5 private research profiles
+
+Run from a clean checkout with the installation environment above. Keep
+private inputs, origins, evidence and output outside the repository.
+Use a fresh absolute directory for each run.
+
+```sh
+python -B research/genesis_test/constitutional_testnet/build_installed.py "$work/base"
+sh research/restoration_trial/private35.sh "$work"/base/*.whl "$archive" "$pin" "$work/out"
+```
+
+The archive digest must match the assigned review. The old qualification
+path stays available. The private matrix expands the supplied case groups,
+preserves their original labels and lists literal schedule references.
+An empty reference set may indicate a contextual schedule. No row is
+approved by inspection. The two profiles require separate synthetic
+origins. Four replay readers cover five histories. Run the observer's
+historical sample separately from this experiment.
+
+See [study35.md](study35.md) for workload and limitations. Ordering labels,
+timestamps, priority and bids are research inputs. The signed queue uses
+an actual current-nonce journal. Neither rank experiment proves censorship,
+market fairness or an admitted priority exception. The extra replay process
+is under the same administration and shares native implementation code.
+
+[Comparative register](lessons35.psv) entries are review hypotheses for
+the isolated R3.5 profile. Each names an incumbent or deliberately excluded
+mechanism, alternative, workload, safety criterion and residual gap.
+Run `PYTHONPATH=. python -B research/restoration_trial/learn35.py "$records" [prior_digest]`
+after material changes. Keep prior digests externally. CI exercises intake
+and refusal controls. CRYPTOGENESIS stores the records, AUTOGENESIS meters
+intake, the CIVILIZATION discovery helper fingerprints relevant files and
+the FRONTIER adapter supplies the upstream identity. No upstream adoption,
+external review, automatic incident feed or deployed evolution is implied.
+The cost comparator is a conservative research filter. Its inputs require
+external substantiation. No metric, role label or record can approve
+activation. Preserve old receipts, balances, obligations, recovery, title,
+Founder protections and supply through an admitted predecessor procedure.
