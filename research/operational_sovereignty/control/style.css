@@ -1,0 +1,88 @@
+:root{color-scheme:light;--ink:#232039;--muted:#615e6e;--line:#d6d2dd;--purple:#513694;--pale:#efebfb;--green:#035e50;--amber:#734514;--cream:#fcf2dc;--night:#231a3c}
+*{box-sizing:border-box}
+body{background:#f7f6f9;color:var(--ink);margin:0;font:1rem/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;overflow-wrap:anywhere}
+main,nav,footer,div,label,section,aside,button,p,article{min-width:0}
+.shell{width:min(94%,1190px);margin:auto}
+header{color:white;background:var(--night);padding:15px 0}
+.brand{display:flex;align-items:center;gap:.7em;letter-spacing:.13em;font-weight:740;font-size:.95rem}
+.brand span{display:block;font:2.15rem Georgia,serif;color:#fcd581}
+.row,nav,.tabs{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.tabs,nav{justify-content:flex-start}
+.notice{padding:.55em 3%;background:var(--cream);color:var(--amber);text-align:center;font-size:.92rem;font-weight:640}
+button,input,select{border:1px solid #817d92;font:inherit;font-size:1rem;line-height:1.35;background:white;color:var(--ink);border-radius:9px;min-height:46px;max-width:100%;padding:10px 14px}
+button,summary,select{cursor:pointer}
+button{font-weight:620}
+header button{color:white;background:transparent;border-color:#a39db5}
+button:hover,summary:hover{background:var(--pale);color:var(--purple)}
+button[aria-pressed=true],button.primary{background:var(--purple);color:#fff;border-color:var(--purple)}
+button.primary:hover{background:#342364}
+:focus-visible,main:focus-visible{outline:3px solid #1054b0;outline-offset:3px;box-shadow:0 0 0 3px #fff}
+header :focus-visible{outline-color:#ffd575;box-shadow:none}
+#skip,.sr{position:absolute;left:-200vw;top:0;max-width:90vw}
+#skip:focus{left:10px;z-index:5;background:white;color:var(--purple);padding:1em}
+nav{padding:.9em 0;gap:6px;border-bottom:1px solid var(--line)}
+nav button{background:none;border:none;color:#514c64;font-size:.96rem}
+nav button[aria-current=page]{background:#e7dffb;color:#402172}
+h1,h2,h3,p,ul,ol,dl{margin:0 0 .75em}
+h1,h2,h3{line-height:1.18;text-wrap:balance}
+h1{font:500 clamp(1.9rem,4vw,3.15rem)/1.12 Georgia,serif;letter-spacing:-.035em;margin:.18em 0 .4em}
+h2{font-size:1.34rem;letter-spacing:-.025em}
+h3{font-size:1.03rem}
+p:last-child,ul:last-child,dl:last-child,ol:last-child{margin-bottom:0}
+li+li{margin-top:.35em}
+ol,ul{padding-inline-start:1.3em}
+.intro{margin:1.5em 0;max-width:79ch}
+.eyebrow,.state{font-size:.82rem;font-weight:750;letter-spacing:.07em;text-transform:uppercase;color:var(--purple)}
+.state{color:var(--amber);display:inline-block;padding:.45em .7em;border-radius:7px;background:var(--cream);letter-spacing:.025em}
+.grid,.pair,.trio{display:grid;grid-template-columns:minmax(228px,28%) 1fr;gap:1.15em;align-items:start}
+.pair{grid-template-columns:repeat(2,minmax(0,1fr))}
+.trio{grid-template-columns:repeat(3,minmax(0,1fr))}
+.card,aside,details{border:1px solid var(--line);border-radius:15px;background:white;padding:clamp(16px,2.7vw,27px);margin:0 0 1em}
+aside{padding:16px}
+aside button{display:block;width:100%;text-align:start;margin-top:.43em;border-color:transparent}
+aside button[aria-pressed=false]{background:#f6f5fa}
+aside button[aria-pressed=false]:hover{background:var(--pale)}
+label{display:grid;gap:.4em;color:#403b52;font-size:.92rem;font-weight:650}
+input,select{width:100%;font-weight:400}
+label+label{margin-top:.75em}
+.pair label,.trio label{margin-top:0}
+.pair,.trio,.tabs{margin-bottom:.85em}
+.muted,small,footer{color:var(--muted);font-size:.915rem}
+.hero{background:#322158;color:#fcfbff;position:relative;isolation:isolate;overflow:hidden}
+.hero::after{content:"Ω";font:22rem/.95 Georgia,serif;position:absolute;right:-.09em;top:0;z-index:-1;color:#ffffff0a;pointer-events:none}
+.hero h2{font:500 clamp(1.6rem,3vw,2.4rem)/1.17 Georgia,serif;max-width:26ch;margin-bottom:.5em}
+.hero p{max-width:63ch}
+.hero .eyebrow{color:#ffe19c}
+.hero button{border-color:white}
+.risk,.positive,.info{padding:1em;border-radius:9px;margin:.85em 0;background:var(--cream);color:var(--amber)}
+.info{background:var(--pale);color:#402463}
+.positive{background:#e5f4f1;color:var(--green)}
+summary{font-weight:680;min-height:44px;padding:10px 4px;border-radius:6px}
+details{padding:9px 16px}
+details[open] summary{margin-bottom:1em}
+details[open]{padding-bottom:1.25em}
+details .tabs button{font-size:.9rem}
+.card details:last-child{margin-bottom:0}
+dl{display:grid;grid-template-columns:minmax(7em,30%) 1fr;gap:.45em 1em}
+dt{font-weight:680;color:#514b65}
+dd{margin:0;min-width:0}
+code{font: .86rem/1.45 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}
+figcaption{font-size:.95em}
+.rail{display:grid;grid-template-columns:repeat(4,1fr);gap:.65em;margin:1em 0}
+.rail button{padding:.95em;text-align:start}
+.rail small{display:block;color:inherit}
+.number{font:500 2.35rem/1.35 Georgia,serif;display:block;color:var(--purple)}
+.metric{border-top:2px solid #dbd1f0;padding-top:.45em}
+dialog{position:fixed;background:white;color:var(--ink);width:min(92vw,760px);max-height:90vh;border:none;padding:clamp(18px,4vw,36px);border-radius:18px}
+dialog::backdrop{background:#201839aa}
+dialog .row{align-items:start;margin-bottom:1em}
+dialog h2{flex:1}
+#body{white-space:normal}
+.prose{white-space:pre-wrap}
+footer.shell{border-top:1px solid var(--line);padding:1.4em 0 2.4em}
+hr{border:0;border-top:1px solid var(--line);margin:1em 0}
+@media(max-width:850px){.grid{grid-template-columns:1fr}aside{margin:0}.rail{grid-template-columns:repeat(2,1fr)}aside .choices{display:flex;flex-wrap:wrap;gap:.4em}aside button{flex:1 1 12em}}
+@media(max-width:590px){.shell{width:91%}.pair,.trio{grid-template-columns:1fr;gap:.75em}.grid{gap:.8em}header .row{gap:.6em}header button{padding-inline:.72em}nav button{padding:8px 10px}nav{gap:3px}h2{font-size:1.2rem}dl{display:block}dd{margin-bottom:.75em}.rail{gap:.4em}.rail button{padding:.65em}aside .choices{display:none}.intro{margin:1em 0}.tabs{gap:6px}.card{padding:16px}}
+@media(min-width:591px){.compact{display:none}}
+@media(forced-colors:active){button[aria-pressed=true],button[aria-current=page]{border:3px solid ButtonText}}
+@media print{header,nav,footer,aside,button,dialog{display:none}.grid{display:block}.hero,.hero .eyebrow,.notice{background:white;color:black}.hero::after{display:none}.card,details{break-inside:avoid}}
