@@ -313,7 +313,9 @@ function draw(){
  pages[view][1]();
 }
 function go(e){
- const data=e.target.dataset;
+ const button=e.target.closest('button');
+ if(!button)return;
+ const data=button.dataset;
  let focus='main';
  if(data.question!==undefined){chosen=Number(data.question);view=5;focus='panel'}
  else if(data.find!==undefined){term=data.find;group=result=0;view=7;focus='filter'}
