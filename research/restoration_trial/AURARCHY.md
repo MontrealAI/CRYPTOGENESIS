@@ -89,3 +89,23 @@ Only voluntary portfolio changes are implemented here. Removal, constitutional
 changes, real assets and other unadmitted operations have no companion route.
 Existing R3.8 obligations, adverse findings and all formal holds stand.
 No adoption, actual appointment, LIGHT change or commissioning decision.
+
+## Optional second origin
+
+To check mandate invalidation independently of the solar settlement, start
+from the checkout root after the private installation. Use a fresh absolute
+path for the second history. Preserve the permissions on both directories.
+
+```sh
+umask 077
+s="$PWD/research/restoration_trial"
+export PYTHONPATH="$dest/site:$s"
+python -BP "$s/aur_boundaries.py" run "$other"
+python -BP "$s/aur_boundaries.py" replay "$other"
+```
+
+An unrelated mission addition leaves a permitted simulation available.
+Retiring a relevant lead, adding a sixth Governor or rotating the principal's
+policy returns the unused reservation. A stale four-vote authorization fails
+against six seats. This run shares the founding fixture with the first run.
+Never add their balances or count the common checks twice.

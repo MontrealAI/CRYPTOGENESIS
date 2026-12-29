@@ -13,8 +13,8 @@ PAGE = r'''<!doctype html>
 <style>
 :root{--night:#102d39;--sea:#096463;--mist:#e3f2ee;--gold:#e9c88a;--warm:#f9edd8;--warn:#864017;--gray:#49616a;--paper:#f7f6f1;--rule:#d4ddda}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--night);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-.wrap{max-width:1150px;margin:auto;padding-inline:clamp(15px,4vw,52px)}
-header{background:var(--night);color:#fff}header .wrap{padding-block:20px 26px}header p{color:#d9e6e4;max-width:735px;margin:8px 0 0}
+.wrap{max-width:1150px;margin:auto;padding-left:clamp(15px,4vw,52px);padding-right:clamp(15px,4vw,52px)}
+header{background:var(--night);color:#fff}header .wrap{padding-top:20px;padding-bottom:26px}header p{color:#d9e6e4;max-width:735px;margin:8px 0 0}
 .flex,nav,.line,.langs{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.line{justify-content:space-between}
 .brand{font:normal 25px Georgia,serif;letter-spacing:.055em}.brand svg{width:43px;height:43px}
 h1,h2,h3,p{margin-top:0}h1,h2,h3{line-height:1.16}h1,h2{font-family:Georgia,serif;font-weight:normal;letter-spacing:-.025em;margin-bottom:12px}
@@ -23,8 +23,8 @@ small,.muted{color:var(--gray);font-size:14px}.label{font-size:12px;text-transfo
 button,input,select{font:inherit;color:inherit;max-width:100%}button,select,summary,input[type=range]{cursor:pointer}button,select,input{background:#fff;border:1px solid #819799;border-radius:7px;padding:8px 12px}button:hover,summary:hover{color:var(--sea);background:var(--mist)}
 button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #c5711e;outline-offset:4px}
 .langs{gap:4px;border:1px solid #809a9e;border-radius:9px;padding:3px}.langs button{background:none;color:white;padding:5px 10px;border:none;font-weight:bold;font-size:14px}.langs [aria-pressed=true]{background:var(--gold);color:var(--night)}
-nav{gap:4px;padding-block:12px;border-bottom:1px solid var(--rule)}nav button{border:0;background:none;font-size:15px;font-weight:600;padding:10px 13px}nav button[aria-current]{background:var(--sea);color:#fff}
-main{padding-block:27px 40px}footer{border-top:1px solid var(--rule);padding-block:20px;font-size:14px;color:var(--gray)}
+nav{gap:4px;padding-top:12px;padding-bottom:12px;border-bottom:1px solid var(--rule)}nav button{border:0;background:none;font-size:15px;font-weight:600;padding:10px 13px}nav button[aria-current]{background:var(--sea);color:#fff}
+main{padding-top:27px;padding-bottom:40px}footer{border-top:1px solid var(--rule);padding-top:20px;padding-bottom:20px;font-size:14px;color:var(--gray)}
 .grid,.stats,.pair{display:grid;gap:16px}.grid{grid-template-columns:1.2fr 1fr}.pair{grid-template-columns:repeat(2,minmax(0,1fr))}.stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 24px}.stats>div,article,.card,details{background:white;border:1px solid var(--rule);border-radius:12px;padding:clamp(14px,2.1vw,24px);min-width:0;overflow-wrap:anywhere}.stats>div{padding:14px 16px}.stats strong{font:normal 30px Georgia,serif;display:block;line-height:1.2}.stats span{font-size:14px;color:var(--gray)}
 article+article,.mt,details{margin-top:15px}.pair article,.grid article{margin:0}.card{display:block}.note{display:block;background:var(--mist);padding:16px 20px;border-left:4px solid var(--sea);border-radius:4px 9px 9px 4px;margin:14px 0}.warn{background:var(--warm);color:var(--warn);border-left-color:#bf7e2f}
 .tag{background:var(--mist);color:var(--sea);border-radius:6px;padding:4px 9px;display:inline-block;font-size:14px;font-weight:600;margin:2px 3px 2px 0}.tag.warn{background:var(--warm);color:var(--warn)}
@@ -96,7 +96,7 @@ function caseFile(){
  const tracks=charters.map(c=>{
   const events=D.decisions.filter(d=>['aur-veto','aur-withdraw','aur-suspend','aur-revoke','aur-run'].includes(d.action)&&d.detail.version===c.detail.version);
   const terminal=events.find(d=>['aur-suspend','aur-revoke','aur-run'].includes(d.action));
-  const status=terminal?actionName(terminal.action):D.history.at(-1).height>c.detail.expires?t('Expired','Expiré'):t('No execution recorded','Exécution non consignée');
+  const status=terminal?actionName(terminal.action):D.history[D.history.length-1].height>c.detail.expires?t('Expired','Expiré'):t('No execution recorded','Exécution non consignée');
   const end=events.find(d=>d.action==='aur-run');
   return '<div class="mt"><b>V'+esc(c.detail.version)+' · '+esc(status)+'</b><div class="flex">'+[c,...events].map(jump).join('')+'</div>'+
    (end?'<p>'+t('Saving booked','Économie comptabilisée')+' · '+esc(end.detail.output.booked)+'</p>':'<small>'+t('Last permitted block','Dernier bloc autorisé')+' #'+esc(c.detail.expires)+'</small>')+'</div>'
