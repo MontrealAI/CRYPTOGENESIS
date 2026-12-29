@@ -24,8 +24,12 @@ else
 fi
 python -IB -m zipfile -e "$tmp"/dist/*.whl "$tmp/site"
 python -IB "$lab/install.py" "$tmp/site" "$flavor"
-if [ "$1" = issue ]; then
-    PYTHONPATH="$tmp/site:$s:$PWD" python -BP "$lab/issue.py" "$2"
+if [ "$1" = answer ]; then
+    PYTHONPATH="$tmp/site" python -BP "$lab/recipient.py" "$2" "$ROLE"
+    exit 0
+elif [ "$1" = issue ] || [ "$1" = split ]; then
+    PYTHONPATH="$tmp/site:$s:$PWD" python -BP "$lab/issue.py" "$2" "$1"
+    if [ "$1" = split ]; then set -- verify "$2/final"; fi
 elif [ "$1" != verify ]; then
     exit 2
 fi

@@ -2,6 +2,7 @@
 from copy import deepcopy
 from hashlib import sha256
 import os
+import time
 from pathlib import Path
 import sys
 from cryptogenesis import (atomic_continuity as ac, chartered_test as ct, codec,
@@ -115,6 +116,40 @@ class Experiment(Simultaneous):
         return ledger.envelope(body,sign("arw","event"),proof,{k:votes(k,k) for k in panel.BODIES})
 
 
+    def request_replacements(self, dest):
+        f = self.f
+        roles = (*RESERVES, "founder")
+        self.renewals = {n:self.fresh("renewed-"+n,2) for n in roles}
+        public = dest / "prefix"
+        public.mkdir()
+        for i,record in enumerate([f.genesis, *f.blocks]):
+            (public / (f"block-{i:03}.json" if i else "origin.json")).write_bytes(codec.canonical(record))
+        request = dict(origin=f.chain.chain_id,tip=f.chain.tip,state=f.chain.state_commitment(),backups=self.renewals)
+        (public / "request.json").write_bytes(codec.canonical(request))
+        (dest / "waiting").touch()
+        deadline = time.monotonic()+600
+        while not (dest / "received").is_file():
+            if time.monotonic() > deadline:
+                raise TimeoutError("missing public replacement packets")
+            time.sleep(1)
+        self.incoming = {}
+        for n in roles:
+            data = (dest / "responses" / (n+".json")).read_bytes()
+            packet = codec.loads(data)
+            self.assertEqual((packet["origin"],packet["tip"],packet["role"]),(f.chain.chain_id,f.chain.tip,n))
+            self.assertEqual(len(packet["records"]),3)
+            self.incoming[n] = packet["policy"]
+            self.packets[n] = packet["records"]
+            print("RECEIVED",n,sha256(data).hexdigest(),flush=True)
+        original = f.sign
+
+        def use_public_proof(n, message):
+            role = "founder" if n == "replacement" else n.removeprefix("fresh-")
+            if role in self.packets:
+                return self.packets[role][sha256(message).hexdigest()]
+            return original(n,message)
+        f.sign = use_public_proof
+
     def fresh(self, name, version):
         f = self.f
         self.assertNotIn(name, f.keys)
@@ -128,7 +163,10 @@ class Experiment(Simultaneous):
 
     def custody(self, role, kind, signer, incoming, version):
         f,t = self.f,self.t
-        target = self.fresh(incoming, version)
+        if self.packets:
+            target = self.incoming[role] if kind == "recover" else self.renewals[role]
+        else:
+            target = self.fresh(incoming, version)
         body = f.chain.transaction(kind, role, dict(policy=target), valid_for=2)
         m = ledger.tx_message(body)
         item = ledger.envelope(body, f.sign(signer,m), f.sign(incoming,ledger.proof_message(body)), f.approvals(m))
@@ -154,13 +192,15 @@ class Experiment(Simultaneous):
         t.seal(item)
         self.assertFalse(f.chain.state[fa.FIELD]["permits"])
         if kind == "recover":
-            f.keys[role] = f.keys.pop(incoming)
+            if not self.packets:
+                f.keys[role] = f.keys.pop(incoming)
             self.assertNotIn("recovery", f.chain.state["accounts"][role])
             self.assertEqual(f.chain.state["accounts"][role]["policy"], target)
         else:
             self.assertEqual(f.chain.state["accounts"][role]["recovery"], target)
 
-    def run_history(self, dest):
+    def run_history(self, dest, split):
+        self.packets = {}
         f,t,h,act = self.f,self.t,self.cases,self.action
         self.refusals = 0
         self.assertFalse(list(dest.iterdir()))
@@ -243,16 +283,20 @@ class Experiment(Simultaneous):
         for name in ("vetoes","suspended","reserve_mandates"):
             self.assertEqual(stable[fa.FIELD][name],restored[name])
         self.assertFalse(t.current()["coverage_gap"])
-        new = self.fresh("replacement", 2)
+        if split:
+            self.request_replacements(dest)
+        new = self.incoming["founder"] if split else self.fresh("replacement", 2)
         weak = self.record("wallet",replacement=new)
         weak["proof"]["custody"].popitem()
         self.refuse(weak, "quorum")
         old = dict(stable["accounts"]["founder"]["policy"],version=2)
-        self.refuse(self.record("wallet",replacement=old), "fresh")
+        if not split:
+            self.refuse(self.record("wallet",replacement=old), "fresh")
         t.seal(self.record("wallet",replacement=new))
         prior = f.chain.transaction(fa.KIND,f.founder,dict(decision="resume"))
         self.refuse(ledger.envelope(prior,former(f.founder,fa.message(prior))), "signature")
-        f.keys["founder"] = f.keys.pop("replacement")
+        if not split:
+            f.keys["founder"] = f.keys.pop("replacement")
         f.keys[f.founder] = f.keys["ar"]
         t.seal(f.control(dict(decision="resume")))
         for role in RESERVES:
@@ -261,23 +305,30 @@ class Experiment(Simultaneous):
         for role in RESERVES:
             self.custody(role, "set_recovery", role, "renewed-"+role, 2)
         # Restore a further independent owner recovery credential after personal rekey.
-        fresh = self.fresh("renewed-founder", 2)
-        owner = f.chain.transaction("set_recovery","founder",dict(policy=fresh))
+        fresh = self.renewals["founder"] if split else self.fresh("renewed-founder", 2)
+        owner = f.chain.transaction("set_recovery","founder",dict(policy=fresh),valid_for=1)
         t.seal(ledger.envelope(owner, f.sign("founder",ledger.tx_message(owner)),
                                f.sign("renewed-founder",ledger.proof_message(owner))))
+        def forbidden_debit(body):
+            # The new hosts will not sign a vetoed or excessive request.
+            # Exercise the priority of the mandate checks with fresh G votes.
+            if split:
+                return ledger.envelope(body, approvals=f.approvals(ledger.tx_message(body)))
+            return f.spending_envelope(body)
+
         for role in RESERVES:
-            p = f.payment(source=role,payee=PAYEE[role])
+            p = f.payment(source=role,payee=PAYEE[role],valid_for=2)
             m = ledger.tx_message(p)
             self.refuse(ledger.envelope(p,former(role,m),approvals=f.approvals(m)), "signature")
             self.refuse(ledger.envelope(p,f.sign("backup-"+role,m),approvals=f.approvals(m)), "signature")
             self.refuse(f.spending_envelope(p,committee=False), "distinct governor approvals")
-            self.refuse(f.spending_envelope(f.payment(source=role,payee="payee-1")), "veto")
-            self.refuse(f.spending_envelope(f.payment(source=role,payee=PAYEE[role],amount=101)), "ceiling")
+            self.refuse(forbidden_debit(f.payment(source=role,payee="payee-1")), "veto")
+            self.refuse(forbidden_debit(f.payment(source=role,payee=PAYEE[role],amount=101)), "ceiling")
             tx = f.spending_envelope(p)
             t.seal(tx)
             self.refuse(tx, "ceiling|nonce")
-            self.refuse(f.spending_envelope(f.payment(source=role,payee=PAYEE[role])), "ceiling")
-        personal = t.payment()
+            self.refuse(forbidden_debit(f.payment(source=role,payee=PAYEE[role])), "ceiling")
+        personal = f.spending_envelope(f.payment(source="founder",amount=1,valid_for=2),committee=False)
         m = ledger.tx_message(personal["body"])
         self.refuse(dict(personal,signatures=former("founder",m)), "signature")
         self.refuse(dict(personal,signatures=f.sign(f.founder,m)), "signature")
@@ -287,6 +338,9 @@ class Experiment(Simultaneous):
         t.seal(self.record("stop",archive=f.chain.tip,reconciliation=f.chain.state_commitment()))
         h.restart()
         self.assertEqual(f.chain.height,52)
+        if split:
+            dest = dest / "final"
+            dest.mkdir()
         for i,record in enumerate([f.genesis, *f.blocks]):
             (dest / (f"block-{i:03}.json" if i else "origin.json")).write_bytes(codec.canonical(record))
         head = dict(height=f.chain.height,origin=f.chain.chain_id,tip=f.chain.tip,state=f.chain.state_commitment(),
@@ -299,4 +353,4 @@ class Experiment(Simultaneous):
 if __name__ == "__main__":
     experiment = Experiment("test_restore")
     experiment.setUp()
-    experiment.run_history(Path(sys.argv[1]))
+    experiment.run_history(Path(sys.argv[1]), sys.argv[2] == "split")
