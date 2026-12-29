@@ -1,0 +1,48 @@
+# Layer over compose.yaml under a fresh project name. No host ports.
+# serverconfig contains owner.json, server.crt and server.key.
+# ownerconfig contains only owner.json. walletconfig holds public trust inputs.
+# Provision each separately before starting services. No secrets enter the image.
+x-runtime: &runtime
+  restart: unless-stopped
+  entrypoint: ["/opt/runtime/bin/python3", "-B", "-s", "-m", "newnet.operate"]
+
+x-validator: &validator
+  <<: *runtime
+  volumes: ["ownerconfig:/config:ro"]
+
+services:
+  node1:
+    <<: *runtime
+    expose: ["8443"]
+    volumes: ["serverconfig:/config:ro"]
+  node2: *validator
+  node3: *validator
+  node4: *validator
+
+  wallet:
+    profiles: ["client"]
+    image: ${COMPOSE_PROJECT_NAME}-test-node:rc9
+    platform: linux/amd64
+    pull_policy: never
+    entrypoint: ["/opt/runtime/bin/python3", "-B", "-s", "-m", "newnet.client"]
+    user: "10001:10001"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs: ["/tmp:rw,nosuid,nodev,noexec,mode=1777"]
+    networks: [private]
+    init: true
+    restart: "no"
+    ulimits:
+      core: 0
+    volumes:
+      - "walletconfig:/config:ro"
+      - "walletdata:/wallet"
+      - "walletwrapping:/wrapping"
+
+volumes:
+  serverconfig: {}
+  ownerconfig: {}
+  walletconfig: {}
+  walletdata: {}
+  walletwrapping: {}

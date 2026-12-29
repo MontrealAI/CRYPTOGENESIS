@@ -1,0 +1,37 @@
+name: Constitutional TEST | private payments and recovery
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - .github/workflows/constitutional-private.yml
+      - research/genesis_test/constitutional_experiment/serve/**
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/constitutional-private.yml
+      - research/genesis_test/constitutional_experiment/serve/**
+permissions:
+  contents: read
+jobs:
+  isolated:
+    if: >-
+      github.repository == 'MontrealAI/CRYPTOGENESIS' && github.event.repository.private == false &&
+      (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-24.04
+    env:
+      SOURCE: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ env.SOURCE }}
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12.16'
+      - name: Recover private TEST payments and verify the returned validator
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          python -Im pip install --disable-pip-version-check --force-reinstall --no-deps --only-binary=:all: --require-hashes -r research/genesis_test/constitutional_testnet/requirements-build.txt
+          bash research/genesis_test/constitutional_experiment/serve/check.sh
