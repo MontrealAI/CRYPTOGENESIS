@@ -13,6 +13,7 @@ from tempfile import TemporaryDirectory
 from urllib.parse import unquote, urlsplit
 
 import portable_test
+import constitution_editions
 import public_edition
 import public_gateway
 from verify_explorer_snapshot import FILES as ROOT_FILES, Page, verify as verify_snapshot
@@ -51,7 +52,7 @@ GENESIS = ('index.html', 'fr.html', 'theme.css', 'home.css', 'manifesto-en.txt',
            'SOVEREIGN_OMEGA_Public_Vision_Kit.zip')
 GENESIS_SOURCE = 'docs/genesis-premier/'
 DEVELOPERS = ('index.html', 'fr.html', 'developer.css')
-SECTIONS = {'developers': DEVELOPERS, 'stellar': MODELS, 'tokenogenesis': ECONOMIC, 'validation': VALIDATION, 'discovery': DISCOVERY, 'genesis': GENESIS, 'ecosystem': public_gateway.FILES}
+SECTIONS = {'developers': DEVELOPERS, 'stellar': MODELS, 'tokenogenesis': ECONOMIC, 'validation': VALIDATION, 'discovery': DISCOVERY, 'genesis': GENESIS, 'ecosystem': public_gateway.FILES, 'constitution': constitution_editions.STATIC}
 STATIC_PUBLIC_FILES = ROOT_FILES | {f'{section}/{name}' for section, names in SECTIONS.items() for name in names}
 SECTIONS['continuity'] = (*CONTINUITY, *CONTINUITY_HOME, NODE_R2, NODE_R7, portable_test.PROOF, mirror.CAR)
 STATIC_PUBLIC_FILES.update('continuity/' + name for name in SECTIONS['continuity'])
@@ -267,11 +268,11 @@ def constitutional_testnet_preview(lang):
     description = (
         'The final pre-production TESTnet is a separate proposed one-billion-TEST environment. '
         'TEST has no monetary value. The original v3.3.3 core qualification, Community TEST 00001 history '
-        'and financial SOV remain distinct. No published v8.8.8 release or production activation is implied.'
+        'and financial SOV remain distinct. A separate four-node Docker experiment with zero Governors and Osaka/Wasm passed its dedicated hosted check in PR #425. No public commissioning or production activation is implied.'
         if en else
         'Le dernier réseau d’essai avant la production est un environnement distinct prévu pour un milliard de TEST. '
         'Les TEST n’ont aucune valeur monétaire. La qualification du noyau original v3.3.3, l’historique de Community TEST 00001 '
-        'et le SOV financier restent distincts. Ce nom ne signifie ni publication de v8.8.8 ni mise en production.')
+        'et le SOV financier restent distincts. Une expérience Docker distincte à quatre nœuds, sans gouverneurs au départ, avec Osaka/Wasm, a réussi son essai hébergé dans la PR n° 425. Cela ne signifie ni mise en service publique ni mise en production.')
     evidence = 'Follow qualification' if en else 'Suivre la qualification'
     standard = ('Qualification is non-negotiable.' if en else 'La qualification est non négociable.')
     requirements = (
@@ -290,6 +291,7 @@ def constitutional_testnet_preview(lang):
             f'<p>{description}</p><p><strong>{standard}</strong> {requirements}</p>'
             f'<p>{vision}</p><p>{motto}</p><div class="actions">'
             f'<a class="button secondary" href="https://github.com/MontrealAI/CRYPTOGENESIS/issues/188">{evidence}</a>'
+            f'<a class="button secondary" href="constitution/{constitution_editions.route(lang)}">{constitution_editions.label(lang)}</a>'
             + testnet_language(lang, 'constitutional-testnet') + '</div></section>')
 
 
@@ -309,6 +311,7 @@ def founding_edition_hero(page, home, lang, old_release, stable_release=None):
                        f'<a class="button secondary" href="genesis/{home}">{read}</a>')
     verify = 'Verify SOVEREIGN yourself' if lang == 'en' else 'Vérifiez SOVEREIGN vous-même'
     new_actions += f'<a class="button secondary" href="continuity/{home}">{verify}</a>'
+    new_actions += f'<a class="button secondary" href="constitution/{constitution_editions.route(lang)}">{constitution_editions.label(lang)}</a>'
     new_actions += '<a class="button secondary" href="#light-testnet">LIGHT TESTNET</a>'
     constitutional_label = 'Constitutional TESTnet' if lang == 'en' else 'TESTnet constitutionnel'
     new_actions += f'<a class="button secondary" href="#constitutional-testnet">{constitutional_label}</a>'
@@ -532,6 +535,7 @@ def expected(root=ROOT):
     current = release['release_url']
     stable_published = state['founding_software']['status'] == 'published'
     short_release = release['release'].split('-')[-1].upper()
+    files.update({'constitution/'+name: raw for name, raw in constitution_editions.publish(root, read_file).items()})
     files.update({'developers/'+name: read_file(root, 'docs/developer/'+name) for name in DEVELOPERS})
     for name, lang in PORTALS.items():
         routes = public_gateway.ROUTES[lang]
@@ -548,7 +552,8 @@ def expected(root=ROOT):
                  f'<a href="tokenogenesis/{lab["home"]}">{lab["back"]}</a> '
                  f'<a href="validation/{lab["home"]}">{verify_label}</a> '
                  f'<a href="discovery/{lab["home"]}">{discover_label}</a> '
-                 f'<a href="genesis/{lab["home"]}">GENESIS · Premier</a> {gateway_links}')
+                 f'<a href="genesis/{lab["home"]}">GENESIS · Premier</a> {gateway_links} '
+                 f'<a href="constitution/{constitution_editions.route(lang)}">{constitution_editions.label(lang)}</a>')
         page = insert_nav(files[name].decode(), links)
         edition_link = public_gateway.link(f'ecosystem/{routes["library"]}#edition', edition['title'][lang])
         if name in (lab['home'], 'docs.html', 'docs-fr.html'):
@@ -573,7 +578,8 @@ def expected(root=ROOT):
             # Keep the founding edition link outside both TEST status cards.
             support = '<div class="home-support">'
             check(page.count(support) == 1, 'expected one founding support panel')
-            page = page.replace(support, support + f'<p class="edition-entry">{edition_link}</p>', 1)
+            page = page.replace(support, support + f'<p class="edition-entry">{edition_link}</p>'
+                                + f'<p class="edition-entry"><a href="constitution/{constitution_editions.route(lang)}">{constitution_editions.label(lang)} · R3.11</a></p>', 1)
             marker = '<aside class="vision-status"'
             check(page.count(marker) == 1, 'expected one historical release panel')
             stable = public_gateway.founding_download_section(state, lang, prefix='ecosystem/')
@@ -654,6 +660,7 @@ def expected(root=ROOT):
             check(page.count(directory) == 1, 'expected one documentation directory')
             stable = public_gateway.founding_download_section(state, lang, prefix='ecosystem/')
             stable += f'<p class="edition-entry">{edition_link}</p>'
+            stable += constitution_editions.notice(lang)
             title = 'Find a guide' if lang == 'en' else 'Trouver un guide'
             archive_title = 'Reference guides and TEST examples' if lang == 'en' else 'Guides de référence et exemples TEST'
             page = page.replace(title, archive_title)
@@ -745,6 +752,13 @@ def expected(root=ROOT):
         files[name] = page.encode()
     css = read_file(root, public_gateway.INPUTS[2])
     files.update({'ecosystem/' + name: raw for name, raw in public_gateway.publish(state, release, atlas, css, edition, edition_files).items()})
+    for lang, routes in public_gateway.ROUTES.items():
+        key = 'ecosystem/' + routes['library']
+        page = files[key].decode()
+        marker = '</div>\n'
+        start = page.index(marker, page.index('<div class="gateway-intro">')) + len(marker)
+        page = page[:start] + constitution_editions.notice(lang, '../') + page[start:]
+        files[key] = page.encode()
     files['ecosystem/rc14-download-readback.json'] = read_file(root, public_gateway.READBACK)
     files.update({'ecosystem/' + name: raw for name, raw in
                   public_gateway.consumer_archives(root, read_file, state['founding_software']).items()})
@@ -763,9 +777,11 @@ def verify_links(files):
         for value in page.links | page.resources:
             if not value:  # An embedded JSON script has no src.
                 continue
+            if name in {'constitution/' + item for item in constitution_editions.STANDALONE_HTML} and value in page.resources and value.startswith(('data:image/webp;base64,', 'data:image/jpeg;base64,', 'data:image/png;base64,')):
+                continue
             url = urlsplit(value)
             if url.scheme:
-                check(url.scheme == 'https' and url.hostname, f'unexpected external target in {name}: {value}')
+                check(url.scheme == 'https' and url.hostname, f'unexpected external target in {name}: {value[:160]}')
                 continue
             check(not url.netloc and not url.path.startswith('/') and not url.query,
                   f'non-portable local route in {name}: {value}')
@@ -779,6 +795,7 @@ def verify_links(files):
         check(f'validation/{ECONOMIC_COPY[lang]["home"]}' in pages[name].links, f'missing validation tools in {name}')
         check(f'discovery/{ECONOMIC_COPY[lang]["home"]}' in pages[name].links, f'missing discovery tools in {name}')
         check(f'genesis/{ECONOMIC_COPY[lang]["home"]}' in pages[name].links, f'missing Genesis library in {name}')
+        check(f'constitution/{constitution_editions.route(lang)}' in pages[name].links, f'missing Constitution library in {name}')
 
 
 def verify_tree(output, files):
@@ -807,7 +824,7 @@ def stage(output, files):
 
 
 def current_inputs(root, previous, candidate):
-    paths = ['explorer', 'docs/developer', CONTINUITY_SOURCE, 'scripts/portable_test.py', 'scripts/stage_public_explorer.py', 'scripts/verify_explorer_snapshot.py',
+    paths = ['explorer', 'docs/developer', constitution_editions.SOURCE, 'scripts/constitution_editions.py', CONTINUITY_SOURCE, 'scripts/portable_test.py', 'scripts/stage_public_explorer.py', 'scripts/verify_explorer_snapshot.py',
              'qualification/tokenogenesis', 'docs/evidence/tokenogenesis', VALIDATION_SOURCE, DISCOVERY_SOURCE, GENESIS_SOURCE,
              *public_gateway.INPUTS, public_gateway.READBACK, *sorted(set(MODELS.values()))]
     return subprocess.run(['git','-C',str(root),'diff','--quiet',previous,candidate,'--',*paths], check=False).returncode

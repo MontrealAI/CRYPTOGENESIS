@@ -110,6 +110,33 @@ class StellarExplorerTests(unittest.TestCase):
             self.assertNotIn(b'../../qualification/', page)
         self.assertEqual(self.files['worldwide-operator-kit.zip'], (ROOT/'explorer/worldwide-operator-kit.zip').read_bytes())
 
+    def test_constitution_review_editions_are_exact_and_discoverable(self):
+        edition = publication.constitution_editions
+        manifest = loads(self.files["constitution/manifest.json"])
+        self.assertEqual(manifest["status"], "unsigned-review-no-operative-effect")
+        self.assertEqual({row["name"] for row in manifest["files"]}, set(edition.PINS))
+        for name, (_, size, digest) in edition.PINS.items():
+            data = self.files["constitution/" + name]
+            self.assertEqual(len(data), size)
+            self.assertEqual(sha256(data).hexdigest(), digest)
+            self.assertIn(f"{digest}  {name}".encode(), self.files["constitution/SHA256SUMS"])
+        for lang in ("en", "fr"):
+            page = self.files["constitution/" + edition.route(lang)].decode()
+            for name in edition.PINS:
+                self.assertIn(f'href="{name}"', page)
+            self.assertIn("R3.11", page)
+            self.assertIn("NO OPERATIVE EFFECT" if lang == "en" else "SANS EFFET JURIDIQUE", page)
+            self.assertNotIn("<script", page)
+            library = publication.public_gateway.ROUTES[lang]["library"]
+            self.assertIn(f'href="../constitution/{edition.route(lang)}"'.encode(), self.files["ecosystem/" + library])
+        def altered(root, path):
+            data = publication.read_file(root, path)
+            if path == edition.SOURCE + "illustrated-html/part-00":
+                return bytes([data[0] ^ 1]) + data[1:]
+            return data
+        with self.assertRaisesRegex(ValueError, "part differs"):
+            edition.originals(ROOT, altered)
+
     def test_bilingual_build_routes_are_pinned_and_have_scope(self):
         repo = 'https://github.com/MontrealAI/CRYPTOGENESIS'
         release = f'{repo}/blob/{FEATURED_SOURCE}/docs/'

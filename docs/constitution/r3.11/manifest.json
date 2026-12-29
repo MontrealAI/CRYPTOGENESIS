@@ -1,0 +1,307 @@
+{
+  "schema": "constitution-editions/1",
+  "revision": "R3.11",
+  "status": "unsigned-review-no-operative-effect",
+  "language": "en",
+  "files": [
+    {
+      "name": "Constitution-Omega-v8.8.8-2.html",
+      "original_name": "Constitution-Omega-v8.8.8 2.html",
+      "edition": "illustrated",
+      "format": "HTML",
+      "pages": 192,
+      "bytes": 70287899,
+      "sha256": "61d364f204e31b202a604e547dabf3bcc41aa579ad33f3db2b284b86cf93e9d3",
+      "parts": [
+        {
+          "path": "illustrated-html/part-00",
+          "bytes": 3600000,
+          "sha256": "6fc0b5dd663ab9a33620f064fa3b85109344e43077564f3dbc4c339f03bcafd9"
+        },
+        {
+          "path": "illustrated-html/part-01",
+          "bytes": 3600000,
+          "sha256": "d4082f32b86a24675d6b60d448205044790b19920646ee8fd698e1944df5d56d"
+        },
+        {
+          "path": "illustrated-html/part-02",
+          "bytes": 3600000,
+          "sha256": "88662ec67b08be6a7926ed3374a5a48688f4597339ee7eb536d5309634d1ff3b"
+        },
+        {
+          "path": "illustrated-html/part-03",
+          "bytes": 3600000,
+          "sha256": "108fa8903f13dffc9e4dd77a57956d4d04b923a06d9b302ac76974a52dbe7647"
+        },
+        {
+          "path": "illustrated-html/part-04",
+          "bytes": 3600000,
+          "sha256": "6fa327d47aec28cceb8fad451fda7e653e2ffd1e2a275d8d4195410b909170e8"
+        },
+        {
+          "path": "illustrated-html/part-05",
+          "bytes": 3600000,
+          "sha256": "b21321ca09fe4936a6e672f14ef5457704e1e8c4433ce8e9dfa913bbbe883528"
+        },
+        {
+          "path": "illustrated-html/part-06",
+          "bytes": 3600000,
+          "sha256": "b48869656147ebe2179aeaa1a5eb5c3081734b15e89288b0df567cdffcfa6cfa"
+        },
+        {
+          "path": "illustrated-html/part-07",
+          "bytes": 3600000,
+          "sha256": "05e5fed5745c531cc6d305ae048199ac8698c10cffee716f841151cb3b9adaae"
+        },
+        {
+          "path": "illustrated-html/part-08",
+          "bytes": 3600000,
+          "sha256": "12a29f27d21946f2560f0c21ca4a579b5cfb5b864bfb9be539d484cf6532291b"
+        },
+        {
+          "path": "illustrated-html/part-09",
+          "bytes": 3600000,
+          "sha256": "8d3eada2fdeb863db978b59ad6a1543ae28f393d0ccfdc51729a8026612b6395"
+        },
+        {
+          "path": "illustrated-html/part-10",
+          "bytes": 3600000,
+          "sha256": "12def9287982e9e4995e88c399e6fd4cb070d83d063a31e0b6b39c713eeb07d3"
+        },
+        {
+          "path": "illustrated-html/part-11",
+          "bytes": 3600000,
+          "sha256": "8a414d6636343bc0ee530e51590f6ccf0f48afb95b32514d7ca7628ef1ba6d0e"
+        },
+        {
+          "path": "illustrated-html/part-12",
+          "bytes": 3600000,
+          "sha256": "2d0a67ec953b17316dfdd8b394bea5acbd3636e837cbb3314658ac0e7a22b747"
+        },
+        {
+          "path": "illustrated-html/part-13",
+          "bytes": 3600000,
+          "sha256": "da8ab2d702ee376627700260a703c66eb732467106106b60da898a6157b227ec"
+        },
+        {
+          "path": "illustrated-html/part-14",
+          "bytes": 3600000,
+          "sha256": "29b6af4a1a8dfdcfd94b6a176c369379bcd6afe51dd18d33a72e819dac943e23"
+        },
+        {
+          "path": "illustrated-html/part-15",
+          "bytes": 3600000,
+          "sha256": "65053e4eef60643ad3bc09a081054d198dd0d7942cc8046e6287253da43c37ad"
+        },
+        {
+          "path": "illustrated-html/part-16",
+          "bytes": 3600000,
+          "sha256": "bb0b9ddc83d9ca1fa5b408eae526d8176a9ab2a591c5f8b57ac3c0459e58d95b"
+        },
+        {
+          "path": "illustrated-html/part-17",
+          "bytes": 3600000,
+          "sha256": "0029928dc564a95e508229a75aa51a8f49bf2c3ae6392376be28f8f5a1b5f1f2"
+        },
+        {
+          "path": "illustrated-html/part-18",
+          "bytes": 3600000,
+          "sha256": "e171e50f452243918ad1e17a7d9e191ded1554153d9d1b6fa70400129aa0596e"
+        },
+        {
+          "path": "illustrated-html/part-19",
+          "bytes": 1887899,
+          "sha256": "052b37e39723472e4552bfe04d785adfefe601fd8d6612c69a58ebc531d933fe"
+        }
+      ]
+    },
+    {
+      "name": "Constitution-Omega-v8.8.8-2.pdf",
+      "original_name": "Constitution-Omega-v8.8.8 2.pdf",
+      "edition": "illustrated",
+      "format": "PDF",
+      "pages": 192,
+      "bytes": 53099575,
+      "sha256": "af18995e5a204a76ba150fae47d44581441ba41bc0e5c52031e77d9c782c926d",
+      "parts": [
+        {
+          "path": "illustrated-pdf/part-00",
+          "bytes": 3600000,
+          "sha256": "8397d00d920db8e02dee3d540b78a7aa83922efd01243178d85994d127385a65"
+        },
+        {
+          "path": "illustrated-pdf/part-01",
+          "bytes": 3600000,
+          "sha256": "c016f52fb28f88dc65e2da52d2035af5a45d9a5f468c0bd3e38cf4c678dc7b9e"
+        },
+        {
+          "path": "illustrated-pdf/part-02",
+          "bytes": 3600000,
+          "sha256": "291d41091b02955fe598d1a796ee4609ccaeee662fc9ae538a83359ca3e934d0"
+        },
+        {
+          "path": "illustrated-pdf/part-03",
+          "bytes": 3600000,
+          "sha256": "a6e1e91a139d73b159a43ef0bbe346eb231025161888f0ccef57b682dbeb383b"
+        },
+        {
+          "path": "illustrated-pdf/part-04",
+          "bytes": 3600000,
+          "sha256": "fb78339e59685baa3f13d493b419dbbeffbf2918b24c6cf556911a3af36ab495"
+        },
+        {
+          "path": "illustrated-pdf/part-05",
+          "bytes": 3600000,
+          "sha256": "1ee2284551bb1afbfbd971ed2f11a4466c4109a3c17f6b91a771c8c9b59734c8"
+        },
+        {
+          "path": "illustrated-pdf/part-06",
+          "bytes": 3600000,
+          "sha256": "7fe863b88b0eb5bf25b1a725953f603942334a3d7dd08197643e11d19d852a10"
+        },
+        {
+          "path": "illustrated-pdf/part-07",
+          "bytes": 3600000,
+          "sha256": "c19fbb56aa3fa54081eef9c9487a994c634108f44b2d5fd829bbc45e7b7925ef"
+        },
+        {
+          "path": "illustrated-pdf/part-08",
+          "bytes": 3600000,
+          "sha256": "8cc8124ed058012000551d3952cf532209136ae21185cfd7c1035a2ce5c845b8"
+        },
+        {
+          "path": "illustrated-pdf/part-09",
+          "bytes": 3600000,
+          "sha256": "776895c4349d7fe12b83b5c39639f9ba300022027f931207cfa4992d59fa62c9"
+        },
+        {
+          "path": "illustrated-pdf/part-10",
+          "bytes": 3600000,
+          "sha256": "7f78689b54a6acf9993cf92466ace699ef41c112c7323c48501b4a21a768922a"
+        },
+        {
+          "path": "illustrated-pdf/part-11",
+          "bytes": 3600000,
+          "sha256": "a155589a91e2eb147f18340509f1b669976648c4dd65938bc02f5c97e8d0b908"
+        },
+        {
+          "path": "illustrated-pdf/part-12",
+          "bytes": 3600000,
+          "sha256": "e66c9a140607c7c64cfcf12e2de7b649eb9eaecbfc1cc608182e238af3852595"
+        },
+        {
+          "path": "illustrated-pdf/part-13",
+          "bytes": 3600000,
+          "sha256": "015177a5aca3b10ab6d436ecd51db448542baa28cf1e9dff2984519ed4ceed3e"
+        },
+        {
+          "path": "illustrated-pdf/part-14",
+          "bytes": 2699575,
+          "sha256": "27e2e79e804eafdfd2a1a1c48c2934a06f8d2f18cc34cee7961f8aed4966140a"
+        }
+      ]
+    },
+    {
+      "name": "Constitution-Omega-Stellar.html",
+      "original_name": "Constitution-Omega-Stellar.html",
+      "edition": "stellar",
+      "format": "HTML",
+      "pages": 184,
+      "bytes": 15943579,
+      "sha256": "b3665674d1309c084c4ce4ffb81e8c193d9efd07b76265ff84886b4019453507",
+      "parts": [
+        {
+          "path": "stellar-html/part-00",
+          "bytes": 3600000,
+          "sha256": "88f820039ca739b51cab569430dd7c253f0cc3b6ee02e35f43c53618cb388bce"
+        },
+        {
+          "path": "stellar-html/part-01",
+          "bytes": 3600000,
+          "sha256": "b54e09e3dc80bfdacb697311d562d7787ad5560cc51d0971c13f1542ab86a333"
+        },
+        {
+          "path": "stellar-html/part-02",
+          "bytes": 3600000,
+          "sha256": "71bd9d04dd5dc677ee3d9c678ff32003988e0870529861d8873b644754ae56d3"
+        },
+        {
+          "path": "stellar-html/part-03",
+          "bytes": 3600000,
+          "sha256": "840cfd0d67ef0bdb6d8a37609befe1a2bc4ed2ae902ddc3d128f859feee5e3c0"
+        },
+        {
+          "path": "stellar-html/part-04",
+          "bytes": 1543579,
+          "sha256": "64e8f971eaacef3ce37527843a62e47bfe03d5344fc313763179d079b532edf0"
+        }
+      ]
+    },
+    {
+      "name": "Constitution-Omega-v8.8.8-Stellar.pdf",
+      "original_name": "Constitution-Omega-v8.8.8-Stellar.pdf",
+      "edition": "stellar",
+      "format": "PDF",
+      "pages": 184,
+      "bytes": 37504000,
+      "sha256": "6e2dfb13f4f30b5194f6f426256e4d94256f76d3ffddfde1f7ea07a4fa72ce80",
+      "parts": [
+        {
+          "path": "stellar-pdf/part-00",
+          "bytes": 3600000,
+          "sha256": "96b99d8437f86b4d5b058e66da97e6161e125cf78ab53a148e5f67feb2159063"
+        },
+        {
+          "path": "stellar-pdf/part-01",
+          "bytes": 3600000,
+          "sha256": "d796e9ebbb789545438d3d78c092d210c658372340f10745524081fd30114def"
+        },
+        {
+          "path": "stellar-pdf/part-02",
+          "bytes": 3600000,
+          "sha256": "866f5ef5bab2bfc902fe478ccf3472bc04eae7898bc2d484d2aae5cdba852008"
+        },
+        {
+          "path": "stellar-pdf/part-03",
+          "bytes": 3600000,
+          "sha256": "0a980a9390e0a532f35ee4ea679184281f1135b6f3ea666fa6770d06ae5d0dbf"
+        },
+        {
+          "path": "stellar-pdf/part-04",
+          "bytes": 3600000,
+          "sha256": "f5ff94a124b3af5e0f9ea0e7bcff1a3f6515ea0366bcf10f9dcd62af7c25138b"
+        },
+        {
+          "path": "stellar-pdf/part-05",
+          "bytes": 3600000,
+          "sha256": "e0c13217096520283299d35832165636e9c201f7bf612284de141945caefd727"
+        },
+        {
+          "path": "stellar-pdf/part-06",
+          "bytes": 3600000,
+          "sha256": "ef02ad548d3da444a010035592192a1ecb9f91632d3cf1f5687f87f9e264c55c"
+        },
+        {
+          "path": "stellar-pdf/part-07",
+          "bytes": 3600000,
+          "sha256": "06bf62200326f67efde0a4eafe2626a905ae190efef657c648a58e7be50f5dd6"
+        },
+        {
+          "path": "stellar-pdf/part-08",
+          "bytes": 3600000,
+          "sha256": "000a1d5233a38c03b5cc1425b267323abd09b244872fefdfd6a1fff27488ef27"
+        },
+        {
+          "path": "stellar-pdf/part-09",
+          "bytes": 3600000,
+          "sha256": "772d6de2392914bd3d29787d18f5de941b55048f5fb95340841124063f4e252a"
+        },
+        {
+          "path": "stellar-pdf/part-10",
+          "bytes": 1504000,
+          "sha256": "446fa0a97fdfcc7fa82fa10d98dc8d065eb4d1622cec28aab7a801ace1dca410"
+        }
+      ]
+    }
+  ]
+}
