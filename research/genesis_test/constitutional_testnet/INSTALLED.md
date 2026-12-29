@@ -252,3 +252,37 @@ le journal si elle échoue. Les identifiants d’image et de configuration, la
 liste ordonnée des couches et les rapports d’exécution doivent concorder.
 Tout écart suspend la qualification, même si la restauration a réussi.
 Aucun déploiement ni aucune clé réelle ne sont nécessaires.
+
+## Same proof on two architectures / Même preuve sur deux architectures
+
+In `v888-rc5-inputs.yml`, a Linux producer creates one disposable H20
+history from the installed TEST wheel. Two other Docker jobs use that
+same evidence on AMD64 and Arm64. Each installs the byte-checked wheel
+offline in a new environment. Signed Debian packages supply runtime
+libraries during setup. Only the separate AMD64 observer image test
+requires identical image IDs. The two architectures do not share binaries.
+
+The producer sends the manifest digest separately from the history.
+The consumer compares all installed members, exercises the pending wallet
+on restart, restores the native receipt and checks a new process against
+the verified store after removing its working copy of the input. Reproduce
+on either Linux architecture from outside the authenticated checkout.
+Use the isolated interpreter from step 1 and separately obtained source,
+wheel and manifest commitments. Use the architecture's own OpenSSL 3.5
+and libsodium. The library hashes in step 1 apply only to AMD64.
+
+```sh
+env/bin/python -IB "$Q/portable_readback.py" "$SOURCE" "$(uname -m)" \
+  "$WHEEL" "$TRANSPORT" "$MANIFEST_SHA256"
+```
+
+The wallet hold test uses a local sink. The H1 payment is a separate
+native transfer. H20 is a historical v888.2 rehearsal, with no R3.11
+adoption, live freshness, signer transfer or independent operator claim.
+
+Le producteur génère un seul historique TEST jetable. Les deux lecteurs
+Docker, AMD64 et Arm64, vérifient la même preuve H20 et le reçu natif H1.
+Chaque lecteur réinstalle le paquet hors ligne et relit le registre à froid.
+Le test de réponse perdue est séparé du paiement certifié. Utilisez les
+bibliothèques de votre architecture. Ces essais ne prouvent ni la garde
+indépendante, ni une relève de signataire, ni l’adoption de R3.11.
