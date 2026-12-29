@@ -20,8 +20,8 @@ WALLET = 'SOVEREIGN-WALLET-RC9-531461ada348-TEST.zip'
 KITS = {NODE: 'faf81c4c45c502b249cbf57caf16f9ac77868c518bd2a54c83164b62922ccfd2',
         WALLET: '2a9a83f9c25857b370888cd69c380bc118fee48c14c2395fd32ace73afdfa23c'}
 RECORDS = ('genesis.json',) + tuple(f'{kind}-{n}' for n in range(1, 16) for kind in ('block', 'witness'))
-TOOLS = ('README.md', 'build.sh', 'run.sh', 'verify.py', 'checks.py')
-STATIC = ('portal.css', 'portal.js', 'proof.js', 'proof-notices.txt')
+TOOLS = ('README.md', 'build.sh', 'run.sh', 'verify.py', 'checks.py', 'transition.py')
+STATIC = ('portal.css', 'portal.js', 'proof.js', 'proof-notices.txt', 'transition.json')
 FILES = (*STATIC, LOCAL, HISTORY, OBSERVER, *KITS, 'network.json', 'SHA256SUMS',
          'index.html', 'fr.html', 'check.js')
 
@@ -82,6 +82,10 @@ def snapshot(root, read):
 def publish(root, read):
     files = {name: read(root, SOURCE + name) for name in STATIC}
     files[HISTORY], table, net = snapshot(root, read)
+    gate = files['transition.json']
+    if digest(gate) != '6ae8313d2fe4e178afbfad4ff0a9ef642bb1ded6d860cc122a9359e349875ed0':
+        raise ValueError('changed TEST-Y predecessor measurement')
+    net['transition'] = {'status': 'HOLD', 'report': 'transition.json', 'sha256': digest(gate)}
     files[OBSERVER] = archive({name: read(root, SOURCE + 'observer/' + name) for name in TOOLS})
     for name, expected in KITS.items():
         files[name] = read(root, SOURCE + 'downloads/' + name)

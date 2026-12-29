@@ -14,6 +14,42 @@ const messages = english ? {
   rejected: 'Vérification impossible. Vérifiez votre connexion et l’archive ou utilisez l’observateur indépendant. Aucun paiement transmis.'
 }
 
+let payments = null
+const query = get('query')
+const recovery = get('recovery')
+const lookupId = () => query.value.trim().toLowerCase()
+function recover () {
+  const id = lookupId()
+  recovery.dataset.state = 'pending'
+  if (!/^[a-f0-9]{64}$/.test(id)) {
+    recovery.dataset.state = ''
+    recovery.textContent = english
+      ? 'Use the full 64-character ID of the original payment, or try the block 13 example.'
+      : 'Utilisez les 64 caractères de l’identifiant du paiement d’origine ou essayez le bloc 13.'
+    return
+  }
+  if (!payments) {
+    recovery.textContent = english
+      ? 'Checking the original records and signatures. Nothing will be sent.'
+      : 'Vérification des fichiers et signatures d’origine. Aucun paiement ne sera transmis.'
+    verify(null)
+    return
+  }
+  const payment = payments.find(row => row.id === id)
+  if (!payment) {
+    recovery.dataset.state = 'unresolved'
+    recovery.textContent = english
+      ? 'No verified payment with this ID through block 15. Do not resend.'
+      : 'Aucun paiement vérifié pour cet identifiant jusqu’au bloc 15. Ne le renvoyez pas.'
+    return
+  }
+  const { height, actor, to, amount, fee } = payment
+  recovery.dataset.state = 'verified'
+  recovery.textContent = english
+    ? `One signed payment at block ${height}. ${actor} → ${to} · ${amount} atoms + ${fee} fee. Do not resend.`
+    : `Un seul paiement signé au bloc ${height}. ${actor} → ${to} · ${amount} atomes + ${fee} de frais. Ne le renvoyez pas.`
+}
+
 function status (state) {
   get('result').dataset.state = state
   get('result').textContent = messages[state]
@@ -21,19 +57,32 @@ function status (state) {
 
 function verify (file) {
   let worker
-  const finish = state => {
+  const requested = recovery.dataset.state === 'pending' ? lookupId() : null
+  payments = null
+  recovery.dataset.state = ''
+  if (requested === null) recovery.textContent = ''
+  const finish = (state, transfers) => {
     if (worker) worker.terminate()
     status(state)
+    get('recover').disabled = get('example').disabled = false
     get('start').disabled = get('local').disabled = false
+    payments = state === 'verified' ? transfers : null
+    if (requested !== null && requested === lookupId()) {
+      if (payments) recover()
+      else recovery.textContent = messages.rejected
+    }
     get('local').value = ''
   }
+  get('recover').disabled = get('example').disabled = true
   get('start').disabled = get('local').disabled = true
   status('checking')
   try {
     worker = new Worker('check.js')
     worker.onmessage = ({ data }) => {
       if (data === 'sealed') status(data)
-      else finish(data === 'verified' ? data : 'rejected')
+      else if (data?.status === 'verified' && Array.isArray(data.transfers) && data.transfers.length === 5) {
+        finish('verified', data.transfers)
+      } else finish('rejected')
     }
     worker.onerror = worker.onmessageerror = () => finish('rejected')
     worker.postMessage(file)
@@ -48,7 +97,15 @@ get('local').addEventListener('change', event => {
 })
 
 const rows = [...document.querySelectorAll('#blocks details')]
-get('query').addEventListener('input', event => {
+get('recover').addEventListener('click', recover)
+get('example').addEventListener('click', () => {
+  query.value = '352e91686ddb0ad244e843b8bdd6f6845e6d88862f69e4b0cd750287987f31a0'
+  query.dispatchEvent(new Event('input'))
+  recover()
+})
+query.addEventListener('input', event => {
+  recovery.textContent = ''
+  recovery.dataset.state = ''
   const value = event.target.value.trim().toLowerCase()
   let found = 0
   for (const row of rows) {

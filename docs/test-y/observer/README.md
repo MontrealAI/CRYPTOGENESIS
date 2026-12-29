@@ -112,3 +112,119 @@ Un point de contrôle ancien ne permet pas d’établir l’état le plus récen
 ```bash
 bash ./run.sh "$image" ./records --through "$N" --witness-sha256 "$PIN"
 ```
+
+## 5 · Test the installed rules / Tester les règles installées
+
+**EN** • The following command should exit **3** and emit a report with
+`status=HOLD`. It cannot activate a change. Compare the output byte for
+byte with the [public result](https://montrealai.github.io/CRYPTOGENESIS/test-y/transition.json).
+In a repository checkout, use the copy in the parent directory. An invalid
+archive or unexpected runtime behavior is a failure, never a verified hold.
+
+**FR** • Le code de sortie attendu est **3**, avec la décision `status=HOLD`.
+La commande ne peut activer aucun changement. Comparez le fichier obtenu au
+[résultat publié](https://montrealai.github.io/CRYPTOGENESIS/test-y/transition.json)
+ou à sa copie dans le dossier parent du dépôt. Si l’archive est invalide ou si le
+moteur réagit autrement, la vérification échoue.
+
+```bash
+(
+  rc=0
+  bash ./run.sh "$image" ../TEST-Y-H15.zip --transition > observed.json || rc=$?
+  test "$rc" = 3 && cmp observed.json ../transition.json
+)
+```
+
+**EN** • Download `transition.json` to the parent directory first if using the
+standalone ZIP. The report is derived evidence. Independent replay authenticates
+the history. It does not authenticate the operator, prove freshness, fence a
+signer or provide consent.
+
+**FR** • Avec l’archive autonome, placez d’abord `transition.json` dans le
+dossier parent. Le rapport est un résultat de calcul. La relecture authentifie
+l’historique. Elle ne confirme ni l’identité de l’exploitant, ni la fraîcheur
+des données, ni l’exclusion d’un ancien signataire, ni un consentement.
+
+### Why the hold persists / Pourquoi le blocage persiste
+
+1. [Staging #426](https://github.com/MontrealAI/CRYPTOGENESIS/blob/cf97c8d2372962af6139e35fb7949cb2ed088c83/research/genesis_test/constitutional_experiment/serve/stage.py#L60-L67)
+   installs the check inside native execution. Every candidate after block 12
+   must contain exactly one transaction. Block 15 still has the founding state.
+2. [The rule](https://github.com/MontrealAI/CRYPTOGENESIS/blob/cf97c8d2372962af6139e35fb7949cb2ed088c83/research/genesis_test/constitutional_experiment/serve/continuity.py#L43-L91)
+   requires a one-height visitor → builder transfer. The actor, kind, recipient,
+   payload fields, policy version, nonce and fee are fixed by the predecessor.
+   The amount is positive. Both owner signatures are required. Empty blocks,
+   batches and other kinds cannot pass. The check precedes certificate acceptance.
+3. Execution of that payment changes balances, the visitor nonce and fee
+   accounting. It preserves the founding state, account policies, validator
+   roster, revocations, governance and applications. Consequently the same rule
+   applies again. From 8,135 atoms and a minimum debit of 10, at most 813 more
+   such payments could fit. Exhaustion stops progress. It never unlocks a vote.
+4. The profile has a replacement descriptor and an evolution registry. Neither
+   provides an admitted instruction here. The founding instrument names two
+   review actions and has zero spending authority. R3.11 remains a proposed
+   edition. Its review provisions (9.15 and 18) do not install a procedure.
+   A change would need an independently reproducible, already valid predecessor
+   path. No such path is present in this build. Never edit a build pin,
+   reinterpret a payment as assent, reset custody or substitute a new origin.
+
+1. Le contrôle intégré au moteur impose une seule opération par bloc après le
+   bloc 12. L’état fondateur demeure au bloc 15.
+2. Seul un paiement du visiteur au créateur est admissible. Il faut un montant
+   positif, 9 atomes de frais, le bon numéro de séquence et les deux signatures
+   du titulaire. Le moteur vérifie la forme avant d’accepter un certificat.
+3. Le paiement modifie les soldes, la séquence et la comptabilité des frais.
+   Les droits des titulaires, les révocations, les validateurs, la gouvernance
+   et les applications restent intacts. La même règle s’applique donc au bloc
+   suivant. Les 8 135 atomes permettent au plus 813 autres paiements. Épuiser
+   le solde ne débloque aucun vote.
+4. Ni le registre d’évolution ni la description du remplacement ne permettent
+   d’exécuter une telle instruction ici. Le mandat couvre deux actions d’examen
+   sans budget. La proposition R3.11 ne crée pas de procédure exécutable.
+   Il faudrait une voie déjà valide et vérifiable dans le moteur installé.
+   N’altérez ni le logiciel lié à la Genèse ni la garde des clés. Un paiement
+   ne vaut pas consentement.
+
+**Method / Méthode** • The observer runs native proposal checks on isolated
+copies. It varies only the kind in an otherwise shape-valid, unsigned control
+for all 37 other tags. These are structural tests. No signed amendment is
+claimed. The base control reaches signature verification and fails there.
+`record_digests_sha256` hashes the canonical array of record SHA-256 digests
+in Genesis, block, witness order. The report commits to every final state field.
+The additional invariant excludes only balances of the two payment accounts,
+collector and validator payees, the visitor nonce and the fee cursor and fraction.
+Native replay still verifies the full state root and exact supply at every step.
+
+L’observateur essaie les 37 autres types sur des copies isolées en modifiant
+uniquement le type dans une opération non signée. Le témoin positif passe le
+contrôle de forme et échoue à la vérification des signatures. Aucune proposition
+signée n’a été produite. Le rapport conserve les empreintes ordonnées des
+fichiers et celles de chaque champ de l’état final. La vérification complète de
+la racine d’état et de la masse monétaire reste obligatoire à chaque bloc.
+
+## 6 · Lost response / Réponse perdue
+
+**EN** • Supply the SHA-256 of the exact signed envelope. The original block 13
+example below returns a single transfer of 250 atoms with a fee of 9. Repeating
+this read in a new observer produces the same receipt. No signer is available.
+
+**FR** • Utilisez l’empreinte SHA-256 de l’enveloppe signée d’origine. L’exemple
+du bloc 13 retrouve un seul paiement de 250 atomes avec 9 atomes de frais.
+Un nouvel observateur renvoie le même reçu sans recourir à un signataire.
+
+```bash
+bash ./run.sh "$image" ../TEST-Y-H15.zip \
+  --reconcile 352e91686ddb0ad244e843b8bdd6f6845e6d88862f69e4b0cd750287987f31a0
+```
+
+| Exit / Code | Status / État | Meaning / Interprétation |
+| --- | --- | --- |
+| 0 | `FINALIZED_IN_PREFIX` | Match in verified history / Paiement retrouvé dans l’historique vérifié |
+| 4 | `UNRESOLVED` | No match yet / Aucun résultat dans cet historique |
+| 4 | `NOT_A_TRANSFER` | Different operation / Autre opération |
+| Other / Autre | — | No usable result / Aucun résultat utilisable |
+
+Agent clients must verify the status, original ID, parties, amount, fee and
+trusted checkpoint. No result authorizes a retry. L’agent doit vérifier l’état,
+l’identifiant, les parties, le montant, les frais et le point de contrôle de
+confiance. Aucun résultat n’autorise un nouvel envoi.

@@ -83,12 +83,63 @@ class ObserverTests(unittest.TestCase):
         with self.assertRaisesRegex(verify.Rejected, "archive_digest"):
             verify.verify(archive)
 
+    def test_recovery_never_retries_or_grants_authority(self):
+        payment = verify.PAYMENTS[13][0]
+        report = dict(head={}, profile_sha256="", genesis_sha256=verify.GENESIS, supply_atoms="",
+                      freshness="UNKNOWN", witness_sha256="", visitor={}, verified_blocks=2,
+                      status="VERIFIED_PREFIX", receipts=[{"id": payment, "kind": "transfer"},
+                                                          {"id": "b"*64, "kind": "compute"}])
+        for txid, status in [(payment, "FINALIZED_IN_PREFIX"), ("a"*64, "UNRESOLVED"),
+                             ("b"*64, "NOT_A_TRANSFER")]:
+            result = verify.reconcile(report, txid)
+            self.assertEqual(result["status"], status)
+            self.assertIs(result["retry"], False)
+            self.assertEqual(result["permissions"], [])
+            self.assertEqual(result["receipt"] is None, txid != payment)
+        with self.assertRaisesRegex(verify.Rejected, "receipt_id"):
+            verify.reconcile(report, payment[:12])
+        with self.assertRaisesRegex(verify.Rejected, "incomplete_replay"):
+            verify.reconcile(dict(report, verified_blocks=3), payment)
+        report["receipts"][1] = report["receipts"][0]
+        with self.assertRaisesRegex(verify.Rejected, "duplicate_receipt"):
+            verify.reconcile(report, payment)
+
+    def test_projection_retains_authority_and_ownership(self):
+        import transition
+        from types import SimpleNamespace
+        from copy import deepcopy
+        state = dict(accounts={"visitor": dict(balance=20, nonce=1, policy=1, compute_id=7),
+                               "treasury": dict(balance=1)}, validators={"node1": 1},
+                     founding={"scope": []}, compute={"storage": 42}, revoked_validator_keys=[])
+        original = deepcopy(state)
+        def project(data):
+            return transition.protected(SimpleNamespace(state=data))
+        anchor = project(state)
+        self.assertEqual(state, original)
+        state["accounts"]["visitor"].update(balance=10, nonce=2)
+        self.assertEqual(project(state), anchor)
+        for path, value in [(("accounts", "visitor", "policy"), 2),
+                            (("accounts", "visitor", "compute_id"), 8),
+                            (("accounts", "treasury", "balance"), 0),
+                            (("validators", "node1"), 2), (("founding", "scope"), ["extra"]),
+                            (("compute", "storage"), 43), (("revoked_validator_keys",), ["key"])]:
+            data = deepcopy(state)
+            parent = data
+            for key in path[:-1]:
+                parent = parent[key]
+            parent[path[-1]] = value
+            self.assertNotEqual(project(data), anchor)
+
     @unittest.skipUnless("TEST_Y_READBACK" in os.environ, "requires detached H15 history")
     def test_actual_history_without_signing(self):
         records = Path(os.environ["TEST_Y_READBACK"])
         with patch.object(OpenSSLCrypto, "generate", side_effect=AssertionError), \
                 patch.object(OpenSSLCrypto, "sign", side_effect=AssertionError):
             result = verify.verify(records)
+            gate = verify.verify(records, preflight=True)
+        self.assertEqual(gate["status"], "HOLD")
+        self.assertEqual(gate["head"], result["head"])
+        self.assertEqual(gate["additional_payment_upper_bound"], 813)
         self.assertEqual(result["status"], "VERIFIED_PREFIX")
         self.assertEqual(result["verified_blocks"], 15)
         self.assertEqual(result["head"]["height"], 15)

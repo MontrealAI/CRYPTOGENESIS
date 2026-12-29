@@ -107,6 +107,21 @@ class StellarExplorerTests(unittest.TestCase):
             self.assertEqual(net[key], [])
         self.assertEqual(net['supply_atoms'], str(10**18))
         self.assertEqual(net['height'], 15)
+        gate = loads(section['transition.json'])
+        self.assertEqual(net['transition'], {'status': 'HOLD', 'report': 'transition.json',
+                         'sha256': sha256(section['transition.json']).hexdigest()})
+        self.assertEqual(gate['status'], 'HOLD')
+        self.assertEqual(gate['reason'], 'NO_ADMITTED_TRANSITION')
+        self.assertEqual(gate['permissions'], [])
+        self.assertEqual(gate['genesis_sha256'], net['genesis_sha256'])
+        self.assertEqual(gate['build_sha256'], net['profile_sha256'])
+        self.assertEqual(gate['head']['tip'], net['receipts'][-1]['block'])
+        self.assertEqual(gate['head']['state_root'], net['receipts'][-1]['state_root'])
+        self.assertEqual(gate['witness_sha256'], net['receipts'][-1]['witness_sha256'])
+        self.assertEqual(gate['supply_atoms'], net['supply_atoms'])
+        self.assertEqual(len(gate['rejected_kind_tags']), 37)
+        self.assertEqual(gate['mandate']['budget_atoms'], 0)
+        self.assertIs(gate['shape_only']['unsigned_accepted'], False)
         self.assertEqual(len(net['receipts']), 15)
         self.assertEqual(net['receipts'][-1]['id'],
                          'd43b97d82079469e4434f9414f0add0323fc5a53cf5c617be0abbbccb265899a')
@@ -136,6 +151,8 @@ class StellarExplorerTests(unittest.TestCase):
         for route in ('index.html', 'fr.html'):
             self.assertIn(('href="test-y/' + route + '"').encode(), self.files[route])
             self.assertIn(y.GENESIS.encode(), section[route])
+            self.assertIn(b'href="transition.json"', section[route])
+            self.assertIn(b'id="recovery"', section[route])
             self.assertNotIn(b'<form', section[route])
             for receipt in net['receipts']:
                 self.assertIn(receipt['id'].encode(), section[route])

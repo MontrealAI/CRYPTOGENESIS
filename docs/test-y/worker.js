@@ -46,7 +46,22 @@ self.onmessage = async ({ data }) => {
     const result = await self.verifyHistory(records)
     check(result.height === 15 && result.validatorVotes === 45 && result.witnessVotes === 30 &&
       result.ownerSignatures === 14 && result.holderSignatures === 1 && result.signatures === 180)
-    postMessage('verified')
+    // Only the five pinned transfer envelopes contain exclusively safe numbers.
+    // Ensure the parsed bytes round-trip exactly before hashing any envelope.
+    const transfers = []
+    const decoder = new TextDecoder('utf-8', { fatal: true })
+    for (const height of [2, 3, 13, 14, 15]) {
+      const text = decoder.decode(records.get('block-' + height))
+      const block = JSON.parse(text)
+      check(JSON.stringify(block) === text && block.body.transactions.length === 1)
+      const [item] = block.body.transactions
+      const { kind, actor, payload: { to, amount, fee } } = item.body
+      check(kind === 'transfer' && Number.isSafeInteger(amount) && Number.isSafeInteger(fee))
+      const id = await sha256(new TextEncoder().encode(JSON.stringify(item)))
+      check(!transfers.some(row => row.id === id))
+      transfers.push({ height, id, actor, to, amount, fee })
+    }
+    postMessage({ status: 'verified', transfers })
   } catch {
     postMessage('rejected')
   }

@@ -90,7 +90,7 @@ def render(lang, home, net):
 </article>
 <div class="notice"><strong>{t("Can I join?", "Puis-je participer ?")}</strong>
 {t("You can inspect and replay this snapshot. New wallets cannot receive or send on TEST-Y. It has no public faucet, RPC or validator enrollment. TEST has no monetary value.", "Vous pouvez consulter et rejouer cet historique. Aucun nouveau portefeuille ne peut recevoir ni envoyer de TEST sur ce réseau. Il n’y a ni distribution publique, ni RPC public, ni inscription de validateurs. Les TEST sont sans valeur monétaire.")}
-<a href="{EVIDENCE}">{t("Field evidence", "Preuves de terrain")} ↗︎</a></div>
+<a href="{EVIDENCE}">{t("Field evidence", "Preuves de terrain")} ↗︎</a> · <a href="#transition">{t("Why is access closed?", "Pourquoi cet accès restreint ?")}</a></div>
 <section id="verify" class="split">
 <div><div class="kicker">01　/　{verify}</div>
 <h2>{t("One history, two checks", "Un historique, deux vérifications")}</h2>
@@ -111,7 +111,10 @@ def render(lang, home, net):
 <div><strong>8 135</strong>{t("Visitor atoms left", "Atomes du visiteur restants")}</div></div>
 <p>{t("All four validators share one host and operator. The visitor received 10,000 atoms at block 3. Payments of 250, 700 and 888 atoms plus 27 atoms in fees explain the closing balance. After a lost response, look up the original envelope. Never send it again.", "Les quatre validateurs ont un seul hôte et un même exploitant. Le visiteur a reçu 10 000 atomes au bloc 3. Trois paiements de 250, 700 et 888 atomes et 27 atomes de frais expliquent le solde final. En cas de réponse perdue, cherchez l’enveloppe d’origine. Ne renvoyez jamais le paiement.")}</p>
 <div id="lookup" hidden><label for="query">{t("Block number or full envelope ID", "Numéro de bloc ou identifiant complet de l’enveloppe")}</label>
-<input type="search" id="query" autocomplete="off" spellcheck="false" maxlength="128" placeholder="15 / d43b97d8…"></div>
+<input type="search" id="query" autocomplete="off" spellcheck="false" maxlength="128" placeholder="15 / d43b97d8…">
+<div class="actions"><button class="primary" id="recover">{t("Verify a payment", "Vérifier un paiement")}</button>
+<button id="example">{t("Try the lost response at block 13", "Essayer avec la réponse perdue au bloc 13")}</button></div>
+<p id="recovery" role="status" aria-live="polite"></p></div>
 <p id="absent" hidden role="status">{t("No match in blocks 1–15. This does not prove rejection.", "Aucun résultat parmi les blocs 1 à 15. Cela ne prouve pas un rejet.")}</p>
 {''.join(row(r) for r in reversed(net['receipts']))}
 </section>
@@ -148,7 +151,12 @@ def render(lang, home, net):
 <p>{t("Use the public JSON index for discovery. Check the original Genesis, then verify receipts against the signed archive. The endpoint and permission lists are empty. Never infer permission to spend from an index or a balance.", "Utilisez l’index JSON public. Vérifiez la Genèse d’origine et les reçus à partir de l’archive signée. Les listes de points d’accès et d’autorisations sont vides. Un index ou un solde ne donne aucun droit de dépenser.")}</p>
 <p><a href="network.json">network.json</a> · <a href="{src}docs/BUILD-AND-AGENTS-{lang.upper()}.md">{t("Agent guide", "Guide des agents")} ↗︎</a></p>
 <p><a href="{lab}participants/README.md">{t("Scope, budgets and revocation in the lab", "Mandats, budgets et révocation en laboratoire")} ↗︎</a></p></div>
-</section></main>
+</section>
+<section id="transition" class="notice"><h2>{t("Can the rules change?", "Les règles peuvent-elles changer ?")}</h2>
+<p>{t("The installed rules have no way to approve a successor. Each new block must contain exactly one payment from visitor to builder. No payment can enroll a wallet, deploy another contract or replace a validator. The founding mandate covers review only.", "Les règles installées ne permettent pas d’approuver une nouvelle version. Chaque nouveau bloc doit contenir un seul paiement de visitor à builder. Ce paiement ne peut inscrire un portefeuille, déployer un autre contrat ni remplacer un validateur. Le mandat fondateur se limite à l’examen.")}</p>
+<p>{t("The observer checks this limit against the original software. Its result grants no rights. Agents can also recover a receipt locally with the original payment ID.", "L’observateur vérifie cette limite avec le logiciel d’origine. Son résultat ne confère aucun droit. Un agent peut aussi retrouver un reçu localement avec l’identifiant du paiement d’origine.")}</p>
+<a href="transition.json">{t("Admission results", "Résultats d’admission")} · JSON</a>　<a href="{portal}/observer">{t("Repeat the check", "Répéter la vérification")} ↗︎</a></section>
+</main>
 <footer><a href="../{home}">SOVEREIGN Ω</a><a href="{portal}">{t("Source and recovery","Code et reprise")} ↗︎</a>
 <a href="proof-notices.txt">{t("Licenses", "Licences")}</a><a href="{REPO}blob/main/SECURITY.md">{t("Security", "Sécurité")} ↗︎</a></footer>
 </body></html>"""

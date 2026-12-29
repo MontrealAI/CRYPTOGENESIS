@@ -30,7 +30,7 @@ py="$scratch/py/bin/python3"
 cp "$scratch"/wheels/*.whl "$scratch/context/"
 cp -r "$q/compute" "$scratch/context/compute"
 mkdir "$scratch/context/observer"
-cp "$here/verify.py" "$here/checks.py" "$scratch/context/observer/"
+cp "$here/verify.py" "$here/checks.py" "$here/transition.py" "$scratch/context/observer/"
 "$py" -IB - "$scratch/context/Dockerfile" <<'PY'
 from pathlib import Path
 import sys
@@ -40,7 +40,7 @@ original = recipe.read_text()
 old = 'ENTRYPOINT ["/opt/runtime/bin/python3", "-B", "-s", "-m", "newnet.operate"]'
 if original.count(old) != 1 or not original.rstrip().endswith(old):
     raise SystemExit("Unexpected TEST-Y entry point")
-observer = '''COPY --chmod=0444 observer/verify.py observer/checks.py /opt/experiment/
+observer = '''COPY --chmod=0444 observer/verify.py observer/checks.py observer/transition.py /opt/experiment/
 RUN --network=none python3 -B -s -m unittest -v checks
 ENTRYPOINT ["/opt/runtime/bin/python3", "-B", "-s", "-m", "verify"]'''
 recipe.write_text(original.replace(old, observer))
