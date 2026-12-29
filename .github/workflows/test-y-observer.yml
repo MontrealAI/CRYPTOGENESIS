@@ -36,9 +36,19 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: '3.12.16'
-      - name: Check browser verifier against the 31 signed public files
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.24.0'
+      - name: Rebuild both offline tools and verify the original 31 public records
         working-directory: candidate
-        run: node docs/test-y/source/test-proof.mjs
+        run: |
+          set -euo pipefail
+          (cd wallet-adapters/browser && npm ci --ignore-scripts --no-audit --no-fund)
+          node docs/test-y/source/build-proof.mjs
+          node docs/test-y/identity/source/build.mjs
+          git diff --exit-code -- docs/test-y
+          node docs/test-y/source/test-proof.mjs
+          node docs/test-y/identity/source/test.mjs
       - name: Consume the exact public observer and history with the original TEST-Y runtime
         shell: bash
         run: |

@@ -1,7 +1,7 @@
 """Bilingual HTML for the public, read-only TEST-Y checkpoint."""
 from html import escape
 
-from test_y_portal import EVIDENCE, GENESIS, HISTORY, NODE, OBSERVER, PAIRED, REPO, SERVICE, WALLET
+from test_y_portal import EVIDENCE, GENESIS, HISTORY, LOCAL, NODE, OBSERVER, PAIRED, REPO, SERVICE, WALLET
 
 EVENTS = (
     ('Founding review recorded', 'Examen fondateur consigné'),
@@ -75,14 +75,14 @@ def render(lang, home, net):
 <body>
 <a class="skip" href="#verify">{verify}</a>
 <header><a class="brand" href="../{home}">SOVEREIGN <em>Ω</em></a>
-<nav><a href="#blocks">{blocks}</a><a href="#downloads">{tools}</a><a href="#build">{build}</a>
-<a href="#agents">{t("AI agents", "Agents IA")}</a></nav>
+<nav><a href="#blocks">{blocks}</a><a href="#wallet">WALLET ∞</a><a href="#downloads">{tools}</a><a href="#build">{build}</a>
+<a href="#agents">{t("AI", "IA")}</a></nav>
 <a class="lang" href="{alt}" lang="{other}" hreflang="{other}">{t('Français','English')}</a></header>
 <main>
 <article class="hero">
 <div><div class="kicker">v8.8.8 ∞　/　TEST-Y　/　{t('29 DEC 2026','29 DÉC. 2026')}</div>
 <h1>{title}</h1>
-<p>{t("Follow a payment through a server shutdown. Check the signatures on all 15 blocks in your browser. No account or installation needed.", "Suivez un paiement après un arrêt complet du serveur. Vérifiez les signatures des 15 blocs dans votre navigateur, sans compte ni installation.")}</p>
+<p>{t("See the first payment after a server restart. Check the signatures on all 15 blocks in your browser. No account or installation needed.", "Suivez un paiement après un arrêt complet du serveur. Vérifiez les signatures des 15 blocs dans votre navigateur, sans compte ni installation.")}</p>
 <div class="actions"><a class="primary" href="#verify">{t("Verify the history", "Vérifier l’historique")} ↓</a>
 <a href="../constitution/{home}">Constitution Ω ↗︎</a></div></div>
 <aside><div class="kicker">{t("Certified checkpoint","Point de contrôle certifié")}</div>
@@ -115,13 +115,22 @@ def render(lang, home, net):
 <p id="absent" hidden role="status">{t("No match in blocks 1–15. This does not prove rejection.", "Aucun résultat parmi les blocs 1 à 15. Cela ne prouve pas un rejet.")}</p>
 {''.join(row(r) for r in reversed(net['receipts']))}
 </section>
+<section id="wallet" class="split"><div><div class="kicker">WALLET ∞　/　TEST-Y</div>
+<h2>{t("Your identity, offline", "Votre identité hors ligne")}</h2>
+<p>{t("Create a local TEST-Y identity and recover it in another browser with your encrypted backup. The downloaded wallet also checks the signed history offline. No account, app installation or network profile required.", "Créez une identité TEST-Y locale puis retrouvez-la dans un autre navigateur avec votre sauvegarde chiffrée. Le portefeuille téléchargé vérifie aussi l’historique signé hors ligne. Aucun compte, logiciel à installer ou profil réseau requis.")}</p>
+<p>{t("This does not enroll you. Funding and payments are closed.", "L’identité reste hors ligne. Les inscriptions, versements et paiements sont fermés.")}</p></div>
+<div class="panel"><h3>{t("Open in your browser", "Ouvrir dans le navigateur")}</h3>
+<ol><li>{t("Check the ZIP and extract it.", "Vérifiez et décompressez l’archive.")}</li>
+<li>{t("Open WALLET-TEST-Y.html offline.", "Ouvrez WALLET-TEST-Y.html hors ligne.")}</li>
+<li>{t("Save your encrypted backup. Recover in a clean browser and compare fingerprints.", "Enregistrez la sauvegarde chiffrée. Récupérez votre identité dans un navigateur vierge et comparez les empreintes.")}</li></ol>
+{download(LOCAL, "WALLET ∞ · TEST-Y")}</div></section>
 <section id="downloads"><div class="kicker">03　/　{tools}</div>
 <h2>{t("Tools you can run", "Des outils à utiliser chez vous")}</h2>
 <p>{t("Check each ZIP against an independent source before opening it. The RC9 kits are offline builds from the same tested revision. Neither kit enrolls a wallet or a node.", "Vérifiez chaque archive auprès d’une source indépendante avant de l’ouvrir. Les outils RC9 hors ligne proviennent de la même révision testée. Ils n’inscrivent aucun portefeuille ni nœud.")}</p>
 <div class="cards">
 <div id="observer"><h3>{t("Observer", "Observateur")}</h3><p>{t("Linux AMD64 · Docker. Replay the downloaded TEST-Y history without a signer. Inspect the receipt ID and verify the conserved supply.", "Linux AMD64 · Docker. Rejouez l’historique de TEST-Y sans signataire. Contrôlez l’identifiant du reçu et la conservation de la masse monétaire.")}</p>
 {download(OBSERVER,t("Observer","Observateur"))}</div>
-<div><h3>WALLET ∞</h3><p>{t("Extract the ZIP and open the file ending in -browser.html locally. Use only disposable TEST identities. Check encrypted recovery offline. Never enter real keys.", "Extrayez l’archive et ouvrez localement le fichier se terminant par -browser.html. Testez la récupération chiffrée avec une identité TEST jetable. N’utilisez aucune clé réelle.")}</p>
+<div><h3>WALLET ∞ · RC9</h3><p>{t("Extract the ZIP and open the file ending in -browser.html locally. A separate trusted profile is required. For local TEST-Y recovery use the dedicated wallet above.", "Extrayez l’archive et ouvrez localement le fichier se terminant par -browser.html. Un profil de confiance distinct est requis. Pour TEST-Y, utilisez le portefeuille ci-dessus.")}</p>
 {download(WALLET,"RC9 TEST")}</div>
 <div><h3>NODE ∞</h3><p>{t("Start with START.md. The Linux x86-64 Docker rehearsal uses a separate fixture. For actual TEST-Y blocks, use the observer.", "Consultez START.md. La répétition Docker sous Linux x86-64 emploie un autre historique. Pour les vrais blocs de TEST-Y, utilisez l’observateur.")}</p>
 {download(NODE,"RC9 TEST")}</div></div>

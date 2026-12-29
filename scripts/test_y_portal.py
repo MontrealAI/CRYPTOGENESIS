@@ -4,6 +4,8 @@ from io import BytesIO
 import json
 from zipfile import ZipFile, ZipInfo
 
+from test_y_wallet import LOCAL, offline
+
 SOURCE = 'docs/test-y/'
 SERVICE = 'cf97c8d2372962af6139e35fb7949cb2ed088c83'
 PAIRED = '531461ada34801c945e6c947523819f7952b7063'
@@ -20,7 +22,7 @@ KITS = {NODE: 'faf81c4c45c502b249cbf57caf16f9ac77868c518bd2a54c83164b62922ccfd2'
 RECORDS = ('genesis.json',) + tuple(f'{kind}-{n}' for n in range(1, 16) for kind in ('block', 'witness'))
 TOOLS = ('README.md', 'build.sh', 'run.sh', 'verify.py', 'checks.py')
 STATIC = ('portal.css', 'portal.js', 'proof.js', 'proof-notices.txt')
-FILES = (*STATIC, HISTORY, OBSERVER, *KITS, 'network.json', 'SHA256SUMS',
+FILES = (*STATIC, LOCAL, HISTORY, OBSERVER, *KITS, 'network.json', 'SHA256SUMS',
          'index.html', 'fr.html', 'check.js')
 
 
@@ -85,8 +87,9 @@ def publish(root, read):
         files[name] = read(root, SOURCE + 'downloads/' + name)
         if digest(files[name]) != expected:
             raise ValueError('changed RC9 kit ' + name)
+    files[LOCAL] = offline(root, read, table, net, files)
     net['downloads'] = {n: {'sha256': digest(files[n]), 'bytes': len(files[n])}
-                        for n in (HISTORY, OBSERVER, NODE, WALLET)}
+                        for n in (HISTORY, OBSERVER, NODE, WALLET, LOCAL)}
     files['network.json'] = canonical(net) + b'\n'
     config = {'files': table, 'zip': HISTORY, **net['downloads'][HISTORY]}
     files['check.js'] = b'const pin = ' + canonical(config) + b';\n' + read(root, SOURCE + 'worker.js')

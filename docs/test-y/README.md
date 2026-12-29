@@ -20,6 +20,14 @@
 | 14 | 700 before shutdown / 700 avant l’arrêt | `58ddcb6fb51760d8479ff2a3f1d4da4a0ea10f622fa74e0c48306a6727c360ed` |
 | 15 | 888 after restart / 888 après redémarrage | `d43b97d82079469e4434f9414f0add0323fc5a53cf5c617be0abbbccb265899a` |
 
+## Local WALLET ∞ / Portefeuille local
+
+[Create or recover an offline identity](https://montrealai.github.io/CRYPTOGENESIS/test-y/index.html#wallet) · [Créer ou récupérer une identité hors ligne](https://montrealai.github.io/CRYPTOGENESIS/test-y/fr.html#wallet) · [Format and user guide / Format et guide](identity/README.md)
+
+The dedicated TEST-Y wallet binds directly to the original Genesis. It creates local, unregistered identities. The separate unchanged RC9 browser build requires its own authenticated network profile. Never substitute the checkpoint index for a profile.
+
+Le portefeuille TEST-Y dédié s’appuie sur la Genèse d’origine. Il crée des identités locales non inscrites. La version RC9 d’origine requiert un profil réseau authentifié distinct. Ne remplacez jamais ce profil par l’index des blocs.
+
 ## Architecture and recovery / Architecture et reprise
 
 - [Installed #426 service](https://github.com/MontrealAI/CRYPTOGENESIS/tree/cf97c8d2372962af6139e35fb7949cb2ed088c83/research/genesis_test/constitutional_experiment/serve) · 3/4 validators and 2/3 witnesses sign with both native families. The original disk unlocked after a cold restart of the **same** instance. The H14 witness digest survived unchanged and H15 then finalized. This proves neither independent custody nor operation after losing the host.
@@ -52,9 +60,23 @@ From repository root / À la racine du dépôt
 node docs/test-y/source/build-proof.mjs
 git diff --exit-code -- docs/test-y/proof.js docs/test-y/proof-notices.txt
 node docs/test-y/source/test-proof.mjs
+node docs/test-y/identity/source/build.mjs
+git diff --exit-code -- docs/test-y/identity/identity.js docs/test-y/identity/notices.txt
+node docs/test-y/identity/source/test.mjs
 python3 -m unittest tests.test_stellar_explorer
 ```
 
 The [publication builder](../../scripts/test_y_portal.py) assembles a deterministic uncompressed ZIP with zero input from operator directories. The signed record ZIP is pinned to `c346da8b70b52ff577244aa67aab0d0d9f5f8e8a547bef4c131b8a5d62b5b32d`. The [published manifest](https://montrealai.github.io/CRYPTOGENESIS/test-y/SHA256SUMS) covers both readers, both RC9 downloads and every deployed TEST-Y resource except itself. Preserve the signed files byte for byte.
 
 Le générateur crée une archive non compressée à partir de la liste fermée des fichiers publics. Le manifeste couvre chaque ressource TEST-Y publiée, sauf le manifeste lui-même. Préservez chaque octet des fichiers signés.
+
+### Additional independent checks / Vérifications indépendantes
+
+Run from the repository root. The first check uses only a published zero-entropy interoperability vector with the pinned RC9 package on Debian AMD64 and OpenSSL 3.5+. Never use a public test vector for custody. The second needs Python Playwright, a Chromium executable with sandbox support and the folder containing the downloaded TEST-Y wallet ZIP. It creates only temporary TEST identities, tests recovery in separate contexts and rejects a locally hosted copy. Passing on one machine cannot establish physical second-device acceptance.
+
+Depuis la racine du dépôt, comparez le vecteur public RC9 sous Debian AMD64 avec OpenSSL 3.5 ou plus récent. Ne réutilisez jamais un vecteur public. Le second essai requiert Playwright pour Python, Chromium avec bac à sable et le dossier de l’archive du portefeuille. Il utilise des contextes séparés sur une même machine. La vérification sur deux appareils physiques reste à faire.
+
+```sh
+python3 -IB docs/test-y/identity/source/compare_public.py /lib/x86_64-linux-gnu/libcrypto.so.3
+python3 -B docs/test-y/identity/source/browser_check.py "$CHROMIUM" "$DOWNLOADS"
+```

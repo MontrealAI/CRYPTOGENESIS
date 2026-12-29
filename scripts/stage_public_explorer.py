@@ -834,7 +834,7 @@ def stage(output, files):
 
 
 def current_inputs(root, previous, candidate):
-    paths = [test_y_portal.SOURCE, 'scripts/test_y_portal.py', 'scripts/test_y_pages.py',
+    paths = [test_y_portal.SOURCE, 'scripts/test_y_portal.py', 'scripts/test_y_pages.py', 'scripts/test_y_wallet.py',
              'explorer', 'docs/developer', constitution_editions.SOURCE, 'scripts/constitution_editions.py', CONTINUITY_SOURCE, 'scripts/portable_test.py', 'scripts/stage_public_explorer.py', 'scripts/verify_explorer_snapshot.py',
              'qualification/tokenogenesis', 'docs/evidence/tokenogenesis', VALIDATION_SOURCE, DISCOVERY_SOURCE, GENESIS_SOURCE,
              *public_gateway.INPUTS, public_gateway.READBACK, *sorted(set(MODELS.values()))]

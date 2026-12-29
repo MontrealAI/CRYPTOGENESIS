@@ -112,7 +112,7 @@ class StellarExplorerTests(unittest.TestCase):
                          'd43b97d82079469e4434f9414f0add0323fc5a53cf5c617be0abbbccb265899a')
         self.assertEqual([(r['amount'], r['fee']) for r in net['receipts'][12:]],
                          [(250, 9), (700, 9), (888, 9)])
-        self.assertEqual(set(net['downloads']), {y.HISTORY, y.OBSERVER, y.NODE, y.WALLET})
+        self.assertEqual(set(net['downloads']), {y.HISTORY, y.OBSERVER, y.NODE, y.WALLET, y.LOCAL})
         for name, record in net['downloads'].items():
             self.assertEqual(record['sha256'], sha256(section[name]).hexdigest())
             self.assertEqual(record['bytes'], len(section[name]))
@@ -120,6 +120,17 @@ class StellarExplorerTests(unittest.TestCase):
             self.assertEqual(z.namelist(), list(y.RECORDS))
             self.assertEqual(len(z.namelist()), 31)
             self.assertEqual(sha256(z.read('genesis.json')).hexdigest(), y.GENESIS)
+        with ZipFile(BytesIO(section[y.LOCAL])) as z:
+            self.assertEqual(z.namelist(), ['WALLET-TEST-Y.html', y.HISTORY, 'README.md'])
+            self.assertEqual(z.read(y.HISTORY), section[y.HISTORY])
+            html = z.read('WALLET-TEST-Y.html').decode()
+            from test_y_wallet import csp
+            for tag in ('script', 'style'):
+                raw, = re.findall(f'<{tag}>(.*?)</{tag}>', html, re.S)
+                self.assertIn(f'{tag}-src {csp(raw)};', html)
+            self.assertIn("connect-src 'none'", html)
+            self.assertIn(y.GENESIS, html)
+            self.assertNotIn('<script src=', html)
         with ZipFile(BytesIO(section[y.OBSERVER])) as z:
             self.assertEqual(z.namelist(), list(y.TOOLS))
         for route in ('index.html', 'fr.html'):
