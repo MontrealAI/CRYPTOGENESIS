@@ -1,7 +1,7 @@
 # GENESIS CONTROL Ω • Souveraineté opérationnelle
 
 **Révision privée · TEST expérimental · En attente**  
-[English](README.md) · [Navigateur](control/README.md) · [Registre](engine/README.md) · [Logiciels installés](../operational_continuity/README.md)
+[English](README.md) · [Navigateur](control/README.md) · [Registre](engine/README.md) · [Conditions préalables](engine/PREREQUISITES.md) · [Logiciels installés](../operational_continuity/README.md)
 
 Utilisez le [guide du navigateur](control/README.md) pour préparer une décision non signée, examiner un conflit, calculer l’exposition ou commencer une demande après la perte de tous vos appareils. Aucune connexion n’est requise. Les pièces de révision restent dans un espace protégé. L’outil local ne dépose aucune instruction, ne désigne aucun responsable et ne se connecte à aucun réseau.
 

@@ -1,7 +1,7 @@
 # GENESIS CONTROL Ω • Operational sovereignty
 
 **Private review support · Experimental TEST · HOLD**  
-[Français](README.fr.md) · [Browser](control/README.md) · [Ledger](engine/README.md) · [Installed packages](../operational_continuity/README.md)
+[Français](README.fr.md) · [Browser](control/README.md) · [Ledger](engine/README.md) · [Decision prerequisites](engine/PREREQUISITES.md) · [Installed packages](../operational_continuity/README.md)
 
 Open the [browser guide](control/README.md) to prepare an unsigned decision, examine a conflict, calculate exposure or begin a lost-access outline without a login. The public build contains no case material. The authenticated review inputs belong in separate protected storage. This is a local tool. It does not open a service, submit an instruction, select a controller or attach to any network.
 
@@ -16,7 +16,7 @@ Open the [browser guide](control/README.md) to prepare an unsigned decision, exa
 From a clean repository root with Node 24 and Python 3.12, run the following. The commands need no credentials or network.
 
 ```sh
-node --test research/operational_sovereignty/engine/rules.test.cjs
+node --test research/operational_sovereignty/engine/*.test.cjs
 python3 -B -m unittest discover -s research/operational_continuity -p test_installed.py
 OUT="$(mktemp -d)"
 python3 -B research/operational_sovereignty/control/build.py "$OUT/control.html"

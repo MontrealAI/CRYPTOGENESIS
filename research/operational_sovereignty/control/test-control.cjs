@@ -112,6 +112,40 @@ async function run(){
    await fill('fee',11);assert.equal(await page.locator('[data-save="draft"]').count(),0);
    await click('#recover');await scan(lang+'-recovery');
    const outline=await download('[data-petition="protected"]');assert.equal(outline.status,'UNSENT');
+   if(await page.locator('[data-view="histories"]').count()){
+    await nav('histories');
+    result.operatingViews=result.operatingViews||0;
+    const origins=new Set();
+    for(const run of ['constitutional-test','inert-comparison-test','expiry']){
+     await click('[data-run="'+run+'"]');
+     const heights=await page.locator('#runSelect option').evaluateAll(items=>items.map(n=>n.value));
+     assert.equal(heights.length,run==='expiry'?35:66);
+     for(const h of heights){
+      await choice('runSelect',h);
+      assert.match(await page.locator('#record h2').innerText(),new RegExp('^H'+h+' '));
+      await inspect(run+h);
+      result.operatingViews++;
+     }
+     const marker=await download('[data-save="run"]');
+     origins.add(marker.origin);
+     assert.equal(marker.profile,run);
+     assert.equal(marker.block.due,0);
+     assert.equal(marker.block.first,run==='expiry'?34:18);
+     assert.equal(marker.block.retired,run==='expiry'?25:6);
+     await page.locator('#record summary').last().click();
+     const upload=page.locator('#runProof');
+     await upload.setInputFiles({name:'unrelated',mimeType:'application/json',buffer:Buffer.from('{}')});
+     await page.locator('#match').getByText(/Different|différents/).waitFor();
+     if(process.env.TEST_HISTORIES){
+      await upload.setInputFiles(path.resolve(process.env.TEST_HISTORIES,run,String(marker.block.height)));
+      await page.locator('#match').getByText(/Exact file|Fichier identique/).waitFor();
+     }
+     await scan(lang+'-'+run);
+    }
+    assert.equal(origins.size,3);
+   }
+
+
    await nav('handoff');
    if(privateBuild){
     for(const h of [11,12,18,19,40,41,42,43,44,45,46,48,49]){

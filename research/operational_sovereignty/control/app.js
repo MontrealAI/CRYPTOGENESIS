@@ -26,7 +26,7 @@ const ids=i=>roles[i][2].map(n=>'W'+String(n).padStart(2,'0'));
 const W=id=>R.workflows.find(w=>w.id===id);
 const phases=['founding','gap','first','ordinary','lost'];
 const phaseName=p=>R.explain('W01',{phase:p,lang:lang()}).authority;
-const titles=()=>({decisions:t('Decisions','Décisions'),handoff:t('Handoff · #433','Transition · nº 433'),sources:t('Sources','Sources'),trials:t('Operating trials','Essais opérationnels'),guide:t('Quickstart','Démarrage')});
+const titles=()=>({decisions:t('Decisions','Décisions'),...(evidence.runs?{histories:t('TEST histories','Historiques TEST')}:{}),handoff:t('Handoff · #433','Transition · nº 433'),sources:t('Sources','Sources'),trials:t('Operating trials','Essais opérationnels'),guide:t('Quickstart','Démarrage')});
 const inputs={seats:'0',conflicted:'0',yes:'0',amount:'100',fee:'9',limit:'220',used:'0',reserved:'0',mission:'AXIOM',account:'treasury',scope:'specific',conflict:'unknown',language:'unknown'};
 const financial=()=>['W05','W06','W15','W16'].includes(work);
 const accountNames=()=>({frontier:'FRONTIER',security:t('Network Security','Sécurité du réseau'),ecosystem:t('Ecosystem','Écosystème'),treasury:t('Treasury','Trésorerie'),personal:t('Founder · personal','Fondateur · personnel')});
@@ -48,7 +48,7 @@ function draw(focus=true){
   $('nav').setAttribute('aria-label',t('Main navigation','Navigation principale'));
   $('foot').innerHTML=`<p>SOVEREIGN Ω · ${esc(evidence.edition||R.version)} · ${t('Local memory only. Export any work before closing. No keys, identity documents or private evidence.','Mémoire locale seulement. Exportez avant de fermer. Aucune clé, pièce d’identité ou preuve privée.')}</p>`;
   $('close').textContent=t('Close','Fermer');
-  ({decisions,handoff,sources,trials,guide})[view]();
+  ({decisions,handoff,histories,sources,trials,guide})[view]();
   if(focus){$('main').focus({preventScroll:true});window.scrollTo(0,0)}
 }
 function briefing(){
@@ -236,6 +236,83 @@ function reflectDraft(){
  $('result').innerHTML=`<div class="positive">${t('Local draft','Projet local')} · ${esc(options()[draft.action])}. ${t('Export before editing.','Exportez avant modification.')} ${button(t('Export JSON','Exporter en JSON'),'save','draft')}</div>`;
 }
 
+let selectedRun='constitutional-test', selectedHeight=1;
+const runNames=()=>({'constitutional-test':t('Constitutional TEST','TEST constitutionnel'),
+ 'inert-comparison-test':t('Inert comparison','Comparaison inerte'),expiry:t('Expiry exercise','Essai d’expiration')});
+function actionName(b){
+ const actions={
+  authorize:t('Authorize standing terms','Autoriser les modalités permanentes'),
+  earn:t('Record an earned claim','Constater une créance acquise'),
+  settle:t('Settle under prior terms','Régler selon les conditions préalables'),
+  intervene:b.effect==='suspend'?t('Suspend spending','Suspendre la dépense'):t('Record a veto','Inscrire un veto'),
+  terminate:t('Retire founding authority','Mettre fin à l’autorisation fondatrice'),
+  freeze:t('Freeze the affected powers','Geler les pouvoirs touchés'),
+  restore:t('Restore access','Rétablir l’accès'),
+  renew:t('Renew recovery coverage','Renouveler la protection'),
+  appoint:b.height===b.first?t('Appoint and hand over together','Nommer et transférer en une seule opération'):t('Add a Governor','Ajouter un gouverneur'),
+  loss:t('Quorum unavailable','Quorum indisponible'),return:t('Original seats return','Retour des titulaires initiaux'),
+  discharge:t('Settle with fresh authority','Régler avec une nouvelle autorisation'),
+  owner:t('Owner payment','Paiement du propriétaire'),revoke:t('Revoke a mandate','Révoquer un mandat'),
+  grant:t('Delegate limited spending','Déléguer un pouvoir de dépense limité'),
+  delegated:t('Agent payment','Paiement de l’agent'),withdraw:t('Withdraw delegation','Retirer la délégation'),
+  publish:t('Publish proposal in TEST','Publier le projet en TEST'),ratify:t('Ratify the proposed change','Ratifier la modification proposée'),
+  activate:t('Activate a procedural change','Activer une modification de procédure'),
+  observe:b.terminal==='expired'?t('Founding authority expires','L’autorisation fondatrice expire'):t('Observe the certified height','Observer la hauteur certifiée')
+ };
+ return actions[b.action]||b.action;
+}
+function histories(){
+ const runs=evidence.runs;if(!runs)return;
+ const current=runs[selectedRun],{blocks,audit}=current,b=blocks[selectedHeight-1],expiry=selectedRun==='expiry';
+ const name=runNames()[selectedRun],dash='—',h=n=>n?'H'+n:dash;
+ const milestones=expiry?[1,8,10,13,24,25,26,33,34,35]:[1,4,6,14,18,21,22,29,30,43,54,56,60,63,66];
+ const title=expiry?t('The deadline passes. The claim survives.','L’échéance passe. La créance subsiste.'):t('From founding authority to two procedural changes','De l’autorisation fondatrice à deux modifications de procédure');
+ const subtitle=expiry?t('Three seats are enrolled when the mandate expires. A separate continuity plan supports recovery. The final eligible appointment triggers ordinary governance. A new approval settles the debt.','Trois sièges sont occupés à l’expiration du mandat. Un plan distinct assure le rétablissement. La dernière nomination admissible déclenche la gouvernance ordinaire. Un nouvel accord règle la dette.'):
+  t('The mandate ends early. A Treasury claim remains due through two recoveries and a loss of quorum. Later decisions test a delegated payment, a veto and two changes on the same history.','Le mandat prend fin par anticipation. Une créance de la Trésorerie reste due malgré deux rétablissements et une perte de quorum. Les décisions suivantes vérifient un paiement délégué, un veto et deux modifications du même historique.');
+ const codes=xs=>xs.length?`<code>${esc(xs.join(' · '))}</code>`:dash;
+ const names={...accountNames(),founder:t('Founder’s office','Fonction du fondateur')};
+ const groups={governors:t('Governors','Gouverneurs'),review:t('Independent reviewers','Examinateurs indépendants'),cert:t('Certification','Certification'),confirm:t('Confirmation','Confirmation'),ratifiers:t('Ratifiers','Ratificateurs')};
+ const tally=Object.entries(b.thresholds).map(([k,v])=>esc((groups[k]||k)+' · '+v)).join(' / ')||dash;
+ const ref=b.target?(names[b.target]||b.target):b.ref;
+ const buttonFor=(n,label)=>button(label||'H'+n,'runheight',n,`aria-pressed="${selectedHeight===n}"`);
+ const footer=t('The audit counted Founder records including opening and recovery. The count does not measure actual human workload. All identities and time are simulated under one controller.','L’audit compte les dossiers du fondateur, y compris l’ouverture et le rétablissement. Ce nombre ne mesure pas la charge humaine réelle. Identités et temps sont simulés sous un seul contrôle.');
+ $('main').innerHTML=intro(t('Private review · read only','Examen privé · lecture seule'),t('Inspect the TEST histories','Examiner les historiques TEST'),t('Each history has its own origin. Compare outcomes without combining balances. The earlier #433 handoff stays separate.','Chaque historique a sa propre origine. Comparez les résultats sans additionner les soldes. La transition antérieure nº 433 demeure distincte.'))+
+ `<div class="tabs">${Object.entries(runNames()).map(([key,label])=>button(label+' · H'+runs[key].audit.height,'run',key,`aria-pressed="${selectedRun===key}"`)).join('')}</div>
+ <section class="card hero"><div class="eyebrow">${name} · ${esc(audit.origin.slice(0,14))}…</div><h2>${title}</h2><p>${subtitle}</p></section>
+ <div class="grid"><aside><h2>${t('Milestones','Jalons')}</h2>
+ ${dl([[t('Retirement','Fin du mandat'),h(audit.retirement)],[t('First quorum','Premier quorum'),h(audit.first)],[t('Claims paid','Créances réglées'),audit.paid+' / '+audit.earned],[t('Founder records','Dossiers du fondateur'),audit.founderRecordsIncludingOpening]])}
+ <p class="muted">${footer}</p>
+ <details><summary>${t('Origin and audit','Origine et audit')}</summary>
+ ${dl([[t('Origin','Origine'),codes([audit.origin])],[t('Final block','Dernier bloc'),codes([audit.tip])],[t('Edition','Édition'),codes([audit.edition])],['SHA-256',codes([current.digest])]])}</details></aside>
+ <section class="card"><div class="eyebrow">${t('Jump to a milestone','Aller à un jalon')}</div>
+ <div class="tabs">${milestones.map(n=>buttonFor(n)).join('')}</div>
+ ${choices(blocks.map(x=>[x.height,'H'+x.height+' · '+actionName(x)]),selectedHeight,'runSelect',t('All certified TEST blocks','Tous les blocs TEST certifiés'))}
+ <div class="row">${selectedHeight>1?buttonFor(selectedHeight-1,'← H'+(selectedHeight-1)):''}${selectedHeight<audit.height?buttonFor(selectedHeight+1,'H'+(selectedHeight+1)+' →'):''}</div>
+ <div id="record" tabindex="-1"><h2>H${b.height} · ${esc(actionName(b))}</h2>
+ <p>${esc(W(b.workflow).label[L])} · ${esc(b.workflow)}</p>
+ <div class="trio">${[[b.due,t('Owed · gross atoms','Dû · atomes bruts')],[b.seats,t('Enrolled seats','Sièges inscrits')],[b.coverage,t('Recovery generation','Génération de secours')]].map(([n,label])=>`<div class="metric">${label}<strong class="number">${esc(n)}</strong></div>`).join('')}</div>
+ ${dl([[t('Decision phase','Phase de décision'),esc(phaseName(b.before))],[t('Resulting phase','Phase résultante'),esc(phaseName(b.phase))],
+ [t('Reference or target','Référence ou cible'),esc(ref||dash)],[t('Amount + fees','Montant + frais'),b.amount==null?dash:esc(b.amount+' + '+b.fee)],
+ [t('Open claims','Créances en cours'),codes(Object.entries(b.dueClaims).map(([k,v])=>k+' · '+v))],
+ [t('Frozen','Gelés'),esc(b.frozen.map(k=>names[k]||k).join(', ')||dash)],[t('Revision','Révision'),b.revision],
+ [t('Decision signers','Signataires de l’acte'),codes(b.roles)],[t('Thresholds','Seuils'),tally],
+ [t('Excluded roles','Rôles exclus'),codes(b.excluded)],[t('Unavailable seats','Sièges indisponibles'),codes(b.absent)],
+ [t('Finality signers','Signataires de la finalité'),codes(b.validators)]])}
+ <details><summary>${t('Expiry and authority','Expiration et pouvoirs')}</summary>
+ <p>${t('These limits belong to the exercise. Earlier termination or a lost approval can stop an act sooner. The recovery plan does not restore spending.','Ces limites relèvent de l’essai. Une fin anticipée ou un accord perdu peut bloquer un acte plus tôt. Le rétablissement ne réactive pas les dépenses.')}</p>
+ ${dl([[t('This instruction through','Instruction valable jusqu’à'),h(b.through)],[t('Standing or delegated limit','Limite du mandat ou de la délégation'),h(b.until)],
+ [t('Original founding limit','Limite fondatrice initiale'),h(current.foundingThrough)],[t('Actual retirement','Retrait effectif'),h(b.retired)],
+ [t('Continuity plan limit','Limite du plan de continuité'),h(current.continuityThrough)],[t('Decision capacity','Qualité d’intervention'),codes([b.capacity])]])}</details>
+ <details><summary>${t('Balances in atoms','Soldes en atomes')}</summary>${dl(Object.entries(b.balances).map(([key,v])=>[names[key]||key,codes([v])]))}</details>
+ <details><summary>${t('Check the selected receipt','Vérifier le reçu sélectionné')}</summary>
+ ${dl([[t('Block receipt','Reçu du bloc'),codes([b.receipt])],[t('State root','Racine d’état'),codes([b.root])],['SHA-256',codes([b.sha256])]])}
+ <p>${t('Compare the exact file locally. A match establishes file identity only. Use both offline verifiers for full evidence.','Comparez localement le fichier exact. La concordance établit uniquement l’identité du fichier. Utilisez les deux vérificateurs hors ligne pour les preuves complètes.')}</p>
+ <label>${esc(selectedRun+'/'+b.height)}<input type="file" id="runProof"></label><div id="match" role="status"></div></details>
+ <div class="tabs">${button(t('Export proof locator','Exporter la référence de preuve'),'save','run')}</div>
+ ${links(W(b.workflow).clauses)}</div></section></div>`;
+}
+
+
 const stages=()=>[[12,t('Before','Avant'),'H11–12'],[19,t('Handoff','Transition'),'H18–19'],[46,t('Recovery','Rétablissement'),'H40–46'],[49,t('After','Après'),'H48–49']];
 const events=()=>({
  11:t('Treasury order approved','Ordre de trésorerie approuvé'),
@@ -285,9 +362,9 @@ function handoff(){
  <label>${t('Proof file','Fichier de preuve')} H${height}<input type="file" id="proof"></label><div id="match" role="status"></div></details>
  ${button(t('Export proof locator','Exporter la référence de preuve'),'save','locator')}</section>`;
 }
-async function matchProof(file){
+async function matchProof(file,selected){
  if(!file)return;
- const result=$('match'),expected=evidence.history.blocks[height].sha256;
+ const result=$('match'),expected=selected||evidence.history.blocks[height].sha256;
  try{
   const digest=await crypto.subtle.digest('SHA-256',await file.arrayBuffer());
   const actual=[...new Uint8Array(digest)].map(b=>b.toString(16).padStart(2,'0')).join('');
@@ -390,6 +467,13 @@ document.addEventListener('click',e=>{
  if(b.id==='recover'){role=5;go('W12');return}
  if(d.work){go(d.work);return}
  if(d.view){view=d.view;draw();if(view==='decisions')reflectDraft();return}
+ if(d.run){selectedRun=d.run;selectedHeight=1;histories();$('runSelect').focus();return}
+ if(d.runheight){selectedHeight=Number(d.runheight);histories();$('record').focus();return}
+ if(d.save==='run'){
+  const {audit,blocks}=evidence.runs[selectedRun];
+  save(selectedRun+'-H'+selectedHeight+'.json',{schema:'genesis-control/locator/1',origin:audit.origin,
+    source:audit.edition,profile:selectedRun,block:blocks[selectedHeight-1],status:'ISOLATED_TEST_LOCATOR_ONLY'});return;
+ }
  if(d.height){height=Number(d.height);view='handoff';draw();return}
  if(d.trial){trial=d.trial;view='trials';draw();return}
  if(d.ref){if(!$('dialog').open)historyStack=[];reference(d.ref);return}
@@ -431,6 +515,8 @@ document.addEventListener('change',e=>{
  if(id==='role'){role=Number(value);go(ids(role)[0]);$('role').focus()}
  if(id==='workflow'){go(value);$('workflow').focus()}
  if(id==='trialSelect'){trial=value;trials();$('trialSelect').focus()}
+ if(id==='runSelect'){selectedHeight=Number(value);histories();$('runSelect').focus()}
+ if(id==='runProof')matchProof(e.target.files[0],evidence.runs[selectedRun].blocks[selectedHeight-1].sha256)
  if(id==='proof')matchProof(e.target.files[0]);
 });
 draw(false);

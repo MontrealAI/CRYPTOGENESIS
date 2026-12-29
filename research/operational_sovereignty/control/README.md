@@ -65,3 +65,20 @@ Le moteur voisin expose l’API exacte par `OmegaRules`. Les fichiers exportés 
 | genesis-control/observations/1 | Trial observations with no acceptance or independent review | Observations sans acceptation ni examen indépendant |
 | genesis-control/regression/1 | Automated page checks | Vérifications automatisées de l’interface |
 
+
+## Optional local histories / Historiques locaux facultatifs
+
+Add the following arguments to the private build. HISTORIES is the directory holding the three isolated proof directories. PINS is a separately retained JSON object keyed by the relative name of every origin, summary, audit and numbered receipt. Each value is the lowercase SHA-256 of the exact file. Never derive trust from an archive alone. Use the original independent verifier and retain the provenance of these pins.
+
+Ajoutez les arguments suivants à la génération privée. HISTORIES contient les trois dossiers de preuves isolés. PINS est un objet JSON conservé séparément. Chaque clé est le nom relatif d’une origine, d’un résumé, d’un audit ou d’un reçu numéroté. La valeur est son empreinte SHA-256 en minuscules. Une archive seule ne suffit pas à établir la confiance. Utilisez le vérificateur indépendant d’origine et conservez la provenance de ces empreintes.
+
+```sh
+python3 build.py "$OUTPUT" --sources "$SOURCE" --binder "$BINDER" \
+  --trials "$TRIALS" --trial-map "$Q22_MAP" --histories "$HISTORIES" --pins "$PINS"
+TEST_HISTORIES="$HISTORIES" node test-control.cjs "$OUTPUT"
+```
+
+Choose **TEST histories** and select an origin. Navigate by milestone or certified height. Compare the authority before and after the action, gross amount due, threshold, signers and exclusions. Expand the receipt panel and select the numbered public TEST proof locally. A digest match proves byte identity relative to the retained reference. A test certificate or a view of it cannot activate an unsigned proposal.
+
+Choisissez **Historiques TEST**, puis une origine. Naviguez par jalon ou par hauteur certifiée. Comparez les pouvoirs avant et après l’acte, le montant brut exigible, le seuil, les signataires et les exclusions. Ouvrez le volet du reçu, puis sélectionnez localement la preuve TEST numérotée non confidentielle. Une empreinte concordante établit l’identité des octets par rapport à la référence conservée. Un certificat d’essai ou son affichage ne rend pas un projet non signé exécutoire.
+

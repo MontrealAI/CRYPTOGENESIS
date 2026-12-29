@@ -143,8 +143,75 @@ def sources(folder):
                 registers=[digest(f.read_bytes()) for f in (register, cases, case_index)])
 
 
-def compose(rules, folder=None, binder=None, trials=None, trial_map=None):
+def operating_runs(folder, pin_path, source, rules):
+    """Extract only non-secret projections after checking retained digest pins."""
+    pins = json.loads(pin_path.read_bytes())
+    projections = {}
+    seen = set()
+    for profile in ("constitutional-test", "inert-comparison-test", "expiry"):
+        def read(name):
+            key = profile + "/" + str(name)
+            raw = (folder / key).read_bytes()
+            require(digest(raw) == pins[key], "Changed TEST evidence " + key)
+            return json.loads(raw)
+
+        summary, audit, instrument = read("summary.json"), read("audit.json"), read("origin")["instrument"]
+        require(all(summary[k] == audit[k] for k in ("origin", "profile", "tip", "height", "edition"))
+                and audit["status"] == "TEST-RECEIPTS-VERIFIED"
+                and summary["edition"] == source == instrument["edition"]
+                and summary["profile"] == instrument["profile"]
+                and summary["build"]["rules.js"] == digest(rules.read_bytes())
+                and len(summary["events"]) == audit["height"], "Incompatible TEST summary")
+        origin = previous = summary["origin"]
+        require(origin not in seen, "Repeated TEST origin")
+        seen.add(origin)
+        blocks = []
+        for height, event in enumerate(summary["events"], start=1):
+            row = read(height)
+            b, receipt = row["block"]["body"], row["receipt"]
+            tx, = b["transactions"]
+            act = tx["body"]
+            d, admit = act["data"], act["admission"]
+            pd = row["state"]["operating"]
+            balances = {k: str(a["balance"]) for k, a in row["state"]["accounts"].items()}
+            due = {key: c["order"]["amount"] + c["order"]["fee"]
+                   for key, c in pd["claims"].items() if c["status"] == "due"}
+            require(origin == act["origin"] == b["chain_id"] and act["edition"] == source
+                    and act["network"] == summary["profile"]
+                    and act["height"] == height == receipt["height"] == b["height"] == event["height"]
+                    and act["parent"] == previous == b["parent_hash"]
+                    and receipt["state_root"] == b["state_root"] and event["action"] == act["action"]
+                    and event["roles"] == sorted(tx["signatures"]) and admit["workflow"] == event["workflow"]
+                    and all(pd[k] == event[k] for k in ("retired", "first", "frozen", "coverage", "revision"))
+                    and sum(due.values()) == event["due"] and balances == event["balances"]
+                    and sum(map(int, balances.values())) == 10**18, f"{profile} mismatch at H{height}")
+            previous = receipt["block_hash"]
+            claim = pd["claims"].get(d.get("claim"), {})
+            terms = claim.get("order", d)
+            grant = pd["grants"].get(terms.get("id"), {})
+            blocks.append(dict(**event, dueClaims=due, target=d.get("target") or d.get("seat"),
+                               terminal=pd["terminal"], before=act["phase"], through=act["through"],
+                               effect=d.get("effect"), ref=d.get("claim") or d.get("id") or d.get("ref"),
+                               amount=terms.get("amount"), fee=terms.get("fee"), absent=pd["absent"],
+                               until=grant.get("terms", {}).get("until", d.get("until")),
+                               seats=len(pd["seats"]), thresholds=admit["thresholds"],
+                               excluded=admit.get("excluded", []), validators=sorted(row["block"]["certificate"]),
+                               receipt=previous, root=receipt["state_root"], sha256=pins[f"{profile}/{height}"]))
+        require(previous == audit["tip"] and audit["first"] == blocks[-1]["first"]
+                and audit["retirement"] == blocks[-1]["retired"], "Wrong terminal TEST record")
+        projections[profile] = dict(audit=audit, blocks=blocks, digest=pins[f"{profile}/audit.json"],
+                                    foundingThrough=instrument["terms"]["foundingThrough"],
+                                    continuityThrough=instrument["terms"]["continuityThrough"])
+    return projections
+
+
+
+
+def compose(rules, folder=None, binder=None, trials=None, trial_map=None, histories=None, pins=None):
     payload = sources(folder) if folder else {}
+    if histories or pins:
+        require(folder and histories and pins, "Source, histories and separate pins required")
+        payload["runs"] = operating_runs(histories, pins, payload["source"], rules)
     if binder:
         payload["history"] = history(binder)
     if trials:
@@ -181,9 +248,11 @@ if __name__ == "__main__":
     parser.add_argument("--binder", type=Path)
     parser.add_argument("--trials", type=Path)
     parser.add_argument("--trial-map", type=Path)
+    parser.add_argument("--histories", type=Path)
+    parser.add_argument("--pins", type=Path)
     args = parser.parse_args()
-    if any([args.sources, args.binder, args.trials]):
+    if any([args.sources, args.binder, args.trials, args.histories]):
         require(not args.output.resolve().is_relative_to(HERE), "Keep private output outside control/")
-    html = compose(args.rules, args.sources, args.binder, args.trials, args.trial_map)
+    html = compose(args.rules, args.sources, args.binder, args.trials, args.trial_map, args.histories, args.pins)
     args.output.write_bytes(html.encode())
     print(digest(html.encode()), args.output.name)

@@ -86,3 +86,4 @@ hr{border:0;border-top:1px solid var(--line);margin:1em 0}
 @media(min-width:591px){.compact{display:none}}
 @media(forced-colors:active){button[aria-pressed=true],button[aria-current=page]{border:3px solid ButtonText}}
 @media print{header,nav,footer,aside,button,dialog{display:none}.grid{display:block}.hero,.hero .eyebrow,.notice{background:white;color:black}.hero::after{display:none}.card,details{break-inside:avoid}}
+dd>code{display:block;background:#fff;color:var(--ink)}
