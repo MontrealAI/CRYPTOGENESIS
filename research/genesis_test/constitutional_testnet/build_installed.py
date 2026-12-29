@@ -34,15 +34,14 @@ def wheel(destination, *, stock=False):
         with tarfile.open(fileobj=out, mode="r:") as tar:
             tar.extractall(staging, filter="data")
         checked(staging/"qualification/native_archive.py", READER)
+        # Repository documentation evolves independently of the two retained
+        # offline RC9 qualification artifacts. Both variants embed README.md
+        # as wheel metadata, including the unmodified stock comparison.
+        # Preserve the exact qualified metadata bytes for this builder only.
+        (staging / "README.md").write_bytes(checked(
+            HERE / "README.rc9-metadata.txt",
+            "0b089f05fbbb35732075b5ac86bd31a936928904fb775edec785afaee0ea17eb"))
         if not stock:
-            # Public repository documentation evolves independently of the
-            # retained RC9 TEST product. Its wheel embeds README.md as package
-            # metadata; preserve the exact metadata bytes from the qualified
-            # predecessor, rather than changing the authenticated wheel digest.
-            # This does not affect the ordinary/stock distribution.
-            (staging / "README.md").write_bytes(checked(
-                HERE / "README.rc9-metadata.txt",
-                "0b089f05fbbb35732075b5ac86bd31a936928904fb775edec785afaee0ea17eb"))
             build(staging, installed=True)
             subprocess.run(["git", "apply", "--no-index", "-"], cwd=staging, check=True,
                            input=checked(HERE/"native/evolution.patch", PATCH))
