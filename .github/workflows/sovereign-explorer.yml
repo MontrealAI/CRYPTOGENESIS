@@ -37,6 +37,7 @@ on:
       - 'scripts/public_edition.py'
       - 'tests/test_check_public_release.py'
       - 'tests/test_stellar_explorer.py'
+      - 'tests/check_test_y_browser.py'
       - 'scripts/verify_explorer_snapshot.py'
       - 'scripts/verify_published_explorer.py'
       - '.github/workflows/sovereign-explorer.yml'
@@ -89,6 +90,7 @@ jobs:
           server_pid=$!
           trap 'kill "$server_pid"' EXIT
           python3 scripts/verify_published_explorer.py "$RUNNER_TEMP/public-explorer" --base-url http://127.0.0.1:8765/
+          python3 -IB tests/check_test_y_browser.py staged
 
       - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
         if: github.event_name != 'pull_request'
@@ -161,3 +163,5 @@ jobs:
             echo "Exact-source Explorer readback unavailable on current main." >&2
             exit 1
           fi
+      - name: Verify TEST-Y payment recovery on the published English and French pages
+        run: python3 -IB tests/check_test_y_browser.py published
