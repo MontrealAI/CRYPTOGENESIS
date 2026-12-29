@@ -5,22 +5,36 @@ on:
     paths:
       - .github/workflows/v888-rc5-inputs.yml
       - research/genesis_test/rc5_outbox_review/**
-      - qualification/test_fleet/**
+      - cryptogenesis/**
+      - qualification/**
+      - sovereign_compute/**
+      - docs/WALLET-LICENCE.md
+      - distribution/cryptogenesis/**
+      - README.md
+      - pyproject.toml
+      - setup.py
       - research/genesis_test/constitutional_testnet/**
   push:
     branches: [main]
     paths:
       - .github/workflows/v888-rc5-inputs.yml
       - research/genesis_test/rc5_outbox_review/**
-      - qualification/test_fleet/**
-      - research/genesis_test/constitutional_testnet/build_installed.py
+      - cryptogenesis/**
+      - qualification/**
+      - sovereign_compute/**
+      - docs/WALLET-LICENCE.md
+      - distribution/cryptogenesis/**
+      - README.md
+      - pyproject.toml
+      - setup.py
+      - research/genesis_test/constitutional_testnet/**
 
 permissions:
   contents: read
 env:
   SOURCE: ${{ github.event.pull_request.head.sha || github.sha }}
   WHEEL: cryptogenesis_omega_constitutional_test-8.8.8rc9-py3-none-any.whl
-  SHA256: 4e011b1d3fb3ac2762f7893d18d838850de55a5e2c8958ac8ed3c884b1d61ea5
+  SHA256: 785925266c7e47f359e506531ecd0d9a6faed6cf8995e5cb2e149cbc4dd3ceaa
   Q: research/genesis_test/constitutional_testnet
 
 jobs:
@@ -133,7 +147,7 @@ jobs:
           assert (row['commit'], row['tree']) == (os.environ['SOURCE'], sys.argv[1])
           assert (row['file'], row['sha256']) == (os.environ['WHEEL'], os.environ['SHA256'])
           assert (row['authority'], row['profile']) == ('NONE', 'constitutional-TEST-only')
-          assert pathlib.Path(row['file']).stat().st_size == row['bytes'] == 3393688
+          assert pathlib.Path(row['file']).stat().st_size == row['bytes'] == 3408295
           PY
           )
           python -m pip install --disable-pip-version-check --force-reinstall --require-hashes --only-binary=:all: -r "$root/requirements-build.txt"
@@ -222,5 +236,110 @@ jobs:
         with:
           name: installed-TEST-${{ matrix.os }}-${{ matrix.arch }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/checked.json
+          if-no-files-found: error
+          retention-days: 14
+  history:
+    needs: stage
+    runs-on: ubuntu-24.04
+    container: python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
+    timeout-minutes: 15
+    outputs:
+      pin: ${{ steps.seals.outputs.pin }}
+      proof: ${{ steps.send.outputs.artifact-id }}
+    steps:
+      - run: apt-get update && apt-get install -y --no-install-recommends git openssl libsodium23
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          ref: ${{ env.SOURCE }}
+          persist-credentials: false
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          artifact-ids: ${{ needs.stage.outputs.artifact }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/input
+      - name: Produce a disposable TEST history from the installed wheel
+        id: seals
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          kit="$GITHUB_WORKSPACE/$Q"
+          cd "$RUNNER_TEMP"
+          printf '%s  %s\n' "$SHA256" "input/$WHEEL" | sha256sum -c -
+          python -Im venv producer
+          producer/bin/python -Im pip install --no-index --no-deps --no-compile "input/$WHEEL"
+          export CRYPTOGENESIS_BUNDLED_LIBCRYPTO=/usr/lib/x86_64-linux-gnu/libcrypto.so.3
+          producer/bin/python -B "$kit/evolution_drill.py" "$PWD/transport" 20 > issued.json
+          python -IB - "$kit" <<'PY'
+          import json, pathlib, sys
+          sys.path.insert(0, sys.argv[1])
+          from portable_readback import payload, check
+          folder = pathlib.Path('transport')
+          payload(folder)
+          result = json.loads(pathlib.Path('issued.json').read_bytes())
+          check(result["authorization"] == "NONE" and result["live_hours"] == 0)
+          check(result["pins"] == json.loads((folder/'pins.json').read_bytes()))
+          PY
+          echo "pin=$(sha256sum transport/pins.json | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - id: send
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: disposable-seals-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/transport/
+          if-no-files-found: error
+          retention-days: 2
+  installed-linux:
+    needs: [stage, history]
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            machine: x86_64
+          - runner: ubuntu-24.04-arm
+            machine: aarch64
+    runs-on: ${{ matrix.runner }}
+    container: python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
+    timeout-minutes: 15
+    steps:
+      - run: apt-get update && apt-get install -y --no-install-recommends git openssl libsodium23
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          ref: ${{ env.SOURCE }}
+          persist-credentials: false
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          artifact-ids: ${{ needs.stage.outputs.artifact }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/input
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          artifact-ids: ${{ needs.history.outputs.proof }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/transport
+      - name: Install offline, restore the same H20 and check the wallet after restart
+        shell: bash
+        env:
+          PIN: ${{ needs.history.outputs.pin }}
+          MACHINE: ${{ matrix.machine }}
+        run: |
+          set -euo pipefail
+          umask 077
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          kit="$GITHUB_WORKSPACE/$Q"
+          cd "$RUNNER_TEMP"
+          printf '%s  %s\n' "$SHA256" "input/$WHEEL" | sha256sum -c -
+          python -Im venv reader
+          reader/bin/python -Im pip install --no-index --no-deps --no-compile "input/$WHEEL"
+          export CRYPTOGENESIS_BUNDLED_LIBCRYPTO="/usr/lib/$MACHINE-linux-gnu/libcrypto.so.3"
+          test -f "$CRYPTOGENESIS_BUNDLED_LIBCRYPTO"
+          reader/bin/python -IB "$kit/portable_readback.py" "$SOURCE" "$MACHINE" "input/$WHEEL" transport "$PIN" | tee receipt.json
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: rc9-readback-${{ matrix.machine }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/receipt.json
           if-no-files-found: error
           retention-days: 14

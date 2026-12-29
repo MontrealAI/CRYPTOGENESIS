@@ -8,13 +8,26 @@ Utilisez un nouveau dossier privé. Gardez le réseau Light, les bases actives e
 
 The [RC7 source and hashes](https://github.com/MontrealAI/CRYPTOGENESIS/blob/fee345f67d307b2dae04d3e56c3f843921dc5b24/research/genesis_test/constitutional_testnet/INSTALLED.md)
 remain historical. RC9 incorporates the observed-duration review and the
-integrated Python sources through #405. Extra toolchains, compilers and
+integrated Python sources through #420. Extra toolchains, compilers and
 browser inputs still require the reviewed source tree. Do not substitute
 this wheel into an RC7 launcher, a live chain or an approval for another digest.
 
 Les empreintes RC7 demeurent historiques. RC9 ajoute le contrôle de la durée
-réelle et les sources Python jusqu’à #405. Conserver les outils et les sources
+réelle et les sources Python jusqu’à #420. Conserver les outils et les sources
 séparés. Aucune autorisation de déploiement ni de substitution à RC7.
+
+The [original RC9](https://github.com/MontrealAI/CRYPTOGENESIS/blob/f90d5c30e3b27bae24b031a97aef8f5f415804f2/research/genesis_test/constitutional_testnet/INSTALLED.md)
+and the successor have the same filename. Keep them in separate directories.
+The original SHA-256 was `4e011b1d3fb3ac2762f7893d18d838850de55a5e2c8958ac8ed3c884b1d61ea5`.
+The successor adds seven developer verification modules and updates
+`qualification/prague/developer/rpc.py` and RECORD. Its 3,408,295 bytes
+exclude the separate R3.11 disposable governance trial.
+No prior approval carries over.
+
+Les deux versions portent le même nom. Conservez-les séparément.
+Les sept ajouts et la modification du module RPC proviennent de #413.
+Les 3 408 295 octets excluent l’essai distinct de gouvernance R3.11.
+Une approbation antérieure ne se transfère pas.
 
 ## RC9 · Integrated TEST build / Version d’essai intégrée
 
@@ -28,9 +41,9 @@ RC9 includes the LIGHT operator tools and the offline planner in the build
 inputs. The [historical RC5 input measurement](https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/52038913285/job/160902794974)
 compares two clean builds of each profile under different creation masks.
 The ordinary comparison wheel has SHA-256
-`29f0af12e403f02167115f085d1ebcede7c106c662861e0b5edcc3279397373e`.
+`aaf5fb15362e7c1ef7ff0a4637cb7581a7639e736319f8e0d83846794ca1484c`.
 It is a local control. Never distribute it as a replacement for 3.3.3.
-The TEST wheel below has 1029 members excluding RECORD. For the full working
+The TEST wheel below has 1036 members excluding RECORD. For the full working
 directory, use the exact reviewed Git revision. The wheel alone does not
 contain the LIGHT web assets.
 
@@ -43,7 +56,7 @@ RC9 comprend les outils d’exploitation LIGHT et le planificateur hors ligne.
 L’essai de référence RC5 compare deux compilations propres par profil avec des masques de
 création différents. Le paquet ordinaire sert uniquement de témoin local.
 Conservez la distribution 3.3.3 d’origine. Le paquet TEST ci-dessous comprend
-1029 entrées hors RECORD. Utilisez la révision Git vérifiée pour retrouver
+1036 entrées hors RECORD. Utilisez la révision Git vérifiée pour retrouver
 les fichiers de l’interface LIGHT, qui restent séparés du paquet.
 
 The [TEST wallet](../rc5_outbox_review/README.md) now checks local payment holds before submission.
@@ -74,7 +87,7 @@ python3 -m venv "$WORK/builder"
   --require-hashes --only-binary=:all: -r "$Q/requirements-build.txt"
 "$WORK/builder/bin/python" -B "$Q/build_installed.py" "$WORK/wheels"
 cd "$WORK"
-printf '%s  %s\n' 4e011b1d3fb3ac2762f7893d18d838850de55a5e2c8958ac8ed3c884b1d61ea5 wheels/*.whl | sha256sum -c -
+printf '%s  %s\n' 785925266c7e47f359e506531ecd0d9a6faed6cf8995e5cb2e149cbc4dd3ceaa wheels/*.whl | sha256sum -c -
 export CRYPTOGENESIS_BUNDLED_LIBCRYPTO=/usr/lib/x86_64-linux-gnu/libcrypto.so.3
 export CRYPTOGENESIS_LIBSODIUM=/usr/lib/x86_64-linux-gnu/libsodium.so.23
 printf '%s  %s\n' 95b6c56e628dbd98abd9b4a3c1b1e9784352d9209a05d29eb31e11aeb20178ab "$CRYPTOGENESIS_BUNDLED_LIBCRYPTO" \
@@ -217,7 +230,7 @@ The installed inputs and runtime probes agreed. The original evidence lacks
 layer digests, so the cause of that difference remains unconfirmed.
 The revised recipe stages the offline installation with a fixed timestamp,
 including the containing directories. Only this prepared tree crosses into
-the final pinned image. The probe compares 1029 installed members with the
+the final pinned image. The probe compares 1036 installed members with the
 approved wheel, excluding pip’s regenerated RECORD.
 
 Use the same observer command shown above. Keep the private receipt and build
@@ -231,7 +244,7 @@ identifiants différaient. Les fichiers d’entrée et les contrôles du moteur
 concordaient. Les empreintes de couches manquent pour attribuer la cause.
 La recette prépare maintenant les fichiers et les dossiers avec un horodatage
 fixe. Seule cette arborescence entre dans l’image finale. Le contrôle compare
-1029 entrées installées au paquet approuvé, sauf le fichier RECORD recréé
+1036 entrées installées au paquet approuvé, sauf le fichier RECORD recréé
 par pip.
 
 Réutilisez la commande de contrôle Docker ci-dessus. Gardez le reçu privé et
@@ -239,3 +252,37 @@ le journal si elle échoue. Les identifiants d’image et de configuration, la
 liste ordonnée des couches et les rapports d’exécution doivent concorder.
 Tout écart suspend la qualification, même si la restauration a réussi.
 Aucun déploiement ni aucune clé réelle ne sont nécessaires.
+
+## Same proof on two architectures / Même preuve sur deux architectures
+
+In `v888-rc5-inputs.yml`, a Linux producer creates one disposable H20
+history from the installed TEST wheel. Two other Docker jobs use that
+same evidence on AMD64 and Arm64. Each installs the byte-checked wheel
+offline in a new environment. Signed Debian packages supply runtime
+libraries during setup. Only the separate AMD64 observer image test
+requires identical image IDs. The two architectures do not share binaries.
+
+The producer sends the manifest digest separately from the history.
+The consumer compares all installed members, exercises the pending wallet
+on restart, restores the native receipt and checks a new process against
+the verified store after removing its working copy of the input. Reproduce
+on either Linux architecture from outside the authenticated checkout.
+Use the isolated interpreter from step 1 and separately obtained source,
+wheel and manifest commitments. Use the architecture's own OpenSSL 3.5
+and libsodium. The library hashes in step 1 apply only to AMD64.
+
+```sh
+env/bin/python -IB "$Q/portable_readback.py" "$SOURCE" "$(uname -m)" \
+  "$WHEEL" "$TRANSPORT" "$MANIFEST_SHA256"
+```
+
+The wallet hold test uses a local sink. The H1 payment is a separate
+native transfer. H20 is a historical v888.2 rehearsal, with no R3.11
+adoption, live freshness, signer transfer or independent operator claim.
+
+Le producteur génère un seul historique TEST jetable. Les deux lecteurs
+Docker, AMD64 et Arm64, vérifient la même preuve H20 et le reçu natif H1.
+Chaque lecteur réinstalle le paquet hors ligne et relit le registre à froid.
+Le test de réponse perdue est séparé du paiement certifié. Utilisez les
+bibliothèques de votre architecture. Ces essais ne prouvent ni la garde
+indépendante, ni une relève de signataire, ni l’adoption de R3.11.
