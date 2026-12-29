@@ -90,9 +90,11 @@ def record(directory, name, expected=None):
     return value, digest
 
 
-def replay(directory, height, pins, receipt):
+def replay(directory, height, pins, receipt, preflight=False):
     check_names(directory, height)
-    genesis, _ = record(directory, "genesis.json", GENESIS)
+    genesis, pin = record(directory, "genesis.json", GENESIS)
+    records = [pin]
+    invariant = None
     require(profile.selected(genesis) and
             profile.build_pin() == genesis["constitutional_test"]["mandate"]["build"],
             "runtime_mismatch")
@@ -100,12 +102,19 @@ def replay(directory, height, pins, receipt):
     seen, rows = set(), []
     owner_amount = owner_fees = 0
     for n in range(1, height + 1):
-        block, _ = record(directory, f"block-{n}")
+        block, block_pin = record(directory, f"block-{n}")
         witness, digest = record(directory, f"witness-{n}", pins.get(n))
         # Validates the exact native proposal, dual-family certificates, state
         # transition, execution receipts, supply and the witness signatures.
         ledger = continuity.verify_next(ledger, block, witness)
         require(ledger.height == n, "height_mismatch")
+        if preflight:
+            import transition
+            records.extend((block_pin, digest))
+            if n == node.END:
+                invariant = transition.protected(ledger)
+            elif n > node.END:
+                require(transition.protected(ledger) == invariant, "protected_state_change")
         item, = block["body"]["transactions"]
         txid = continuity.payment_id(item)
         require(txid not in seen, "duplicate_receipt")
@@ -133,6 +142,8 @@ def replay(directory, height, pins, receipt):
             rows.append(row)
     require(rows, "receipt_absent")
     check_names(directory, height)
+    if preflight:
+        return transition.measure(ledger, invariant, records)
     return {"schema": SCHEMA, "status": "VERIFIED_PREFIX", "freshness": "UNKNOWN",
             "network": ledger.genesis["name"], "genesis_sha256": GENESIS,
             "profile_sha256": profile.build_pin(), "head": node.checkpoint(ledger),
@@ -143,14 +154,15 @@ def replay(directory, height, pins, receipt):
             "receipts": rows}
 
 
-def verify(path, height=15, witness=None, receipt=None):
+def verify(path, height=15, witness=None, receipt=None, *, preflight=False):
+    require(not preflight or receipt is None, "incompatible_options")
     pins = anchors(height, witness)
     require(receipt is None or type(receipt) is str and HEX.fullmatch(receipt), "receipt_id")
     fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
     try:
         meta = os.fstat(fd)
         if stat.S_ISDIR(meta.st_mode):
-            return replay(fd, height, pins, receipt)
+            return replay(fd, height, pins, receipt, preflight)
         # The distributed ZIP is a flat H15 snapshot. Never extract members.
         require(height == 15 and stat.S_ISREG(meta.st_mode) and meta.st_nlink == 1
                 and meta.st_size == ARCHIVE_BYTES, "invalid_archive")
@@ -158,9 +170,25 @@ def verify(path, height=15, witness=None, receipt=None):
             raw = stream.read(ARCHIVE_BYTES + 1)
         require(sha256(raw).hexdigest() == ARCHIVE, "archive_digest")
         with zipfile.ZipFile(BytesIO(raw)) as archive:
-            return replay(archive, height, pins, receipt)
+            return replay(archive, height, pins, receipt, preflight)
     finally:
         os.close(fd)
+
+
+def reconcile(report, envelope):
+    """Use only a just-replayed, complete prefix. Absence never permits a retry."""
+    require(type(envelope) is str and HEX.fullmatch(envelope), "receipt_id")
+    require(report["status"] == "VERIFIED_PREFIX" and
+            report["verified_blocks"] == len(report["receipts"]), "incomplete_replay")
+    rows = [r for r in report["receipts"] if r["id"] == envelope]
+    require(len(rows) <= 1, "duplicate_receipt")
+    transfer = rows and rows[0]["kind"] == "transfer"
+    status = "FINALIZED_IN_PREFIX" if transfer else "NOT_A_TRANSFER" if rows else "UNRESOLVED"
+    return {"schema": "sovereign.test-y.payment-recovery.v1", "status": status,
+            "envelope_id": envelope, "receipt": rows[0] if transfer else None,
+            "permissions": [], "retry": False,
+            **{k: report[k] for k in ("head", "genesis_sha256", "profile_sha256",
+                                       "witness_sha256", "freshness", "supply_atoms", "visitor")}}
 
 
 def main(argv=None):
@@ -168,10 +196,17 @@ def main(argv=None):
     parser.add_argument("history", type=Path, help="flat H15 ZIP or directory of detached records")
     parser.add_argument("--through", type=int, default=15, help="expected last block (default 15)")
     parser.add_argument("--witness-sha256", help="independent final witness digest, required after H15")
-    parser.add_argument("--receipt", help="return only this envelope ID after replaying every block")
+    action = parser.add_mutually_exclusive_group()
+    action.add_argument("--receipt", help="return only this envelope ID after replaying every block")
+    action.add_argument("--reconcile", help="recover a payment by original signed envelope ID")
+    action.add_argument("--transition", action="store_true",
+                        help="test the installed predecessor, exit 3 on a verified HOLD")
     args = parser.parse_args(argv)
     try:
-        result = verify(args.history, args.through, args.witness_sha256, args.receipt)
+        result = verify(args.history, args.through, args.witness_sha256, args.receipt,
+                        preflight=args.transition)
+        if args.reconcile is not None:
+            result = reconcile(result, args.reconcile)
     except (ValueError, OSError, TypeError, KeyError, RuntimeError, IndexError, EOFError,
             zipfile.BadZipFile) as exc:
         # Do not echo raw node input, sensitive paths or partially verified rows.
@@ -180,6 +215,10 @@ def main(argv=None):
               file=sys.stderr)
         return 1
     print(json.dumps(result, sort_keys=True, separators=(",", ":")))
+    if args.transition:
+        return 3
+    if args.reconcile is not None and result["status"] != "FINALIZED_IN_PREFIX":
+        return 4
     return 0
 
 

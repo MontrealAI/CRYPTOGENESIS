@@ -61,10 +61,11 @@ jobs:
           sys.path.insert(0, str(root / "scripts"))
           import test_y_portal as portal
           files = portal.publish(root, lambda root, name: (root / name).read_bytes())
-          for name in (portal.OBSERVER, portal.HISTORY, "network.json"):
+          for name in (portal.OBSERVER, portal.HISTORY, "network.json", "check.js", "proof.js", "transition.json"):
               Path(name).write_bytes(files[name])
           PY
           echo 'c346da8b70b52ff577244aa67aab0d0d9f5f8e8a547bef4c131b8a5d62b5b32d  TEST-Y-H15.zip' | sha256sum -c -
+          node candidate/docs/test-y/source/test-recovery.mjs .
           unzip -q TEST-Y-Observer.zip -d observer
           image=$(bash observer/build.sh runtime-426)
           echo "source=$SOURCE image=$image"
@@ -91,6 +92,28 @@ jobs:
           assert load("single.json") == dict(report, receipts=rows[-1:])
           print(json.dumps(dict(report, receipts=[row["id"] for row in rows]), sort_keys=True))
           PY
+          # Reconstruct every state field on the original pins and compare the
+          # failure evidence byte for byte. A successful transition would fail CI.
+          rc=0
+          bash observer/run.sh "$image" TEST-Y-H15.zip --transition > admission.json || rc=$?
+          test "$rc" = 3
+          cmp transition.json admission.json
+          jq -e '.status == "HOLD" and .reason == "NO_ADMITTED_TRANSITION" and
+            .permissions == [] and (.rejected_kind_tags | length) == 37 and
+            .additional_payment_upper_bound == 813' admission.json
+          sha256sum TEST-Y-Observer.zip admission.json
+          # Reconcile the original lost acknowledgement twice from cold storage.
+          id=352e91686ddb0ad244e843b8bdd6f6845e6d88862f69e4b0cd750287987f31a0
+          bash observer/run.sh "$image" TEST-Y-H15.zip --reconcile "$id" > recovery.json
+          bash observer/run.sh "$image" candidate/docs/test-y/ledger --reconcile "$id" > second.json
+          cmp recovery.json second.json
+          jq -e --arg id "$id" '.status == "FINALIZED_IN_PREFIX" and .retry == false and
+            .permissions == [] and .receipt.id == $id and .receipt.height == 13 and
+            .receipt.amount == 250 and .receipt.fee == 9' recovery.json
+          rc=0
+          bash observer/run.sh "$image" TEST-Y-H15.zip --reconcile "$(printf '%064d' 0)" > absent.json || rc=$?
+          test "$rc" = 4
+          jq -e '.status == "UNRESOLVED" and .retry == false and .receipt == null' absent.json
           cp TEST-Y-H15.zip changed.zip
           printf 'X' | dd of=changed.zip bs=1 count=1 conv=notrunc status=none
           rc=0

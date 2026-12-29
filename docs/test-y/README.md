@@ -20,6 +20,14 @@
 | 14 | 700 before shutdown / 700 avant l’arrêt | `58ddcb6fb51760d8479ff2a3f1d4da4a0ea10f622fa74e0c48306a6727c360ed` |
 | 15 | 888 after restart / 888 après redémarrage | `d43b97d82079469e4434f9414f0add0323fc5a53cf5c617be0abbbccb265899a` |
 
+## Constitutional evolution / Évolution constitutionnelle
+
+[Reproduce the native admission result and recover a lost response](observer/README.md) · [Reproduire la décision d’admission et retrouver un paiement](observer/README.md) · [H15 JSON](transition.json)
+
+**HOLD** · The original validator cannot accept a successor instruction. The observer checks the complete witnessed state, inspects all 37 other action tags and confirms that a correctly shaped transfer without signatures still fails. This result does not enable participation. In the [English reader](https://montrealai.github.io/CRYPTOGENESIS/test-y/index.html#blocks), try the lost response at block 13. Verification uses only the public records. Your search stays local.
+
+**EN ATTENTE** · Le validateur d’origine ne peut accepter de changement de protocole. L’observateur vérifie l’état attesté au complet, teste les 37 autres types d’opérations et confirme le refus d’un paiement conforme sans signatures. Ce résultat n’ouvre pas la participation. Dans le [lecteur français](https://montrealai.github.io/CRYPTOGENESIS/test-y/fr.html#blocks), essayez la réponse perdue au bloc 13. Seuls les fichiers publics sont nécessaires. La recherche reste locale.
+
 ## Local WALLET ∞ / Portefeuille local
 
 [Create or recover an offline identity](https://montrealai.github.io/CRYPTOGENESIS/test-y/index.html#wallet) · [Créer ou récupérer une identité hors ligne](https://montrealai.github.io/CRYPTOGENESIS/test-y/fr.html#wallet) · [Format and user guide / Format et guide](identity/README.md)
