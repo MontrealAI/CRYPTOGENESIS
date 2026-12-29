@@ -57,7 +57,7 @@ class Experiment(Simultaneous):
             terms = g[fa.FIELD]["reserve_mandates"][role]
             terms.update(purpose=codec.digest("test-claim", claim(role)), through_height=80,
                          recipients=sorted({PAYEE[role], "payee-1"} | ({"payee-0"} if role == "treasury" else set())),
-                         total_atoms=109 + (109 if role == "treasury" else 0))
+                         per_payment_atoms=109, total_atoms=109 + (109 if role == "treasury" else 0))
         Trial.fixture.opening_duration = 100
         book = g[fa.FIELD][ac.BOOK] = Trial.fixture.make_book(ac.origin(g),"a",f.founder,1,opening=True)
         book["plans"][2]["through_height"] = 14
