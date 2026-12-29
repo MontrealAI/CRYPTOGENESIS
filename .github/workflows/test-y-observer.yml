@@ -1,0 +1,89 @@
+name: TEST-Y | Public checkpoint replay
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - .github/workflows/test-y-observer.yml
+      - docs/test-y/**
+      - scripts/test_y_*.py
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/test-y-observer.yml
+      - docs/test-y/**
+      - scripts/test_y_*.py
+permissions:
+  contents: read
+jobs:
+  replay:
+    if: >-
+      github.repository == 'MontrealAI/CRYPTOGENESIS' && github.event.repository.private == false &&
+      (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-24.04
+    env:
+      SOURCE: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          path: candidate
+          ref: ${{ env.SOURCE }}
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          path: runtime-426
+          ref: cf97c8d2372962af6139e35fb7949cb2ed088c83
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12.16'
+      - name: Check browser verifier against the 31 signed public files
+        working-directory: candidate
+        run: node docs/test-y/source/test-proof.mjs
+      - name: Consume the exact public observer and history with the original TEST-Y runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C candidate rev-parse HEAD)" = "$SOURCE"
+          python -IB - <<'PY'
+          from pathlib import Path
+          import sys
+          root = Path("candidate")
+          sys.path.insert(0, str(root / "scripts"))
+          import test_y_portal as portal
+          files = portal.publish(root, lambda root, name: (root / name).read_bytes())
+          for name in (portal.OBSERVER, portal.HISTORY, "network.json"):
+              Path(name).write_bytes(files[name])
+          PY
+          echo 'c346da8b70b52ff577244aa67aab0d0d9f5f8e8a547bef4c131b8a5d62b5b32d  TEST-Y-H15.zip' | sha256sum -c -
+          unzip -q TEST-Y-Observer.zip -d observer
+          image=$(bash observer/build.sh runtime-426)
+          echo "source=$SOURCE image=$image"
+          test "$(docker image inspect --format '{{.Config.User}}' "$image")" = '10001:10001'
+          bash observer/run.sh "$image" TEST-Y-H15.zip > report.json
+          bash observer/run.sh "$image" candidate/docs/test-y/ledger \
+            --receipt d43b97d82079469e4434f9414f0add0323fc5a53cf5c617be0abbbccb265899a > single.json
+          python -IB - <<'PY'
+          import json
+          from pathlib import Path
+          def load(name):
+              return json.loads(Path(name).read_bytes())
+          report = load("report.json")
+          public = load("network.json")
+          rows = report["receipts"]
+          assert report["status"] == "VERIFIED_PREFIX" and report["freshness"] == "UNKNOWN"
+          assert report["genesis_sha256"] == public["genesis_sha256"] == "49ce73f064d7d091480c608ddfe9df3eef92f33809baa9b979b5b449544f89a8"
+          assert report["head"] == load("candidate/docs/test-y/ledger/witness-15")["claim"]
+          assert report["verified_blocks"] == len(rows) == public["height"] == 15
+          assert report["supply_atoms"] == public["supply_atoms"] == str(10**18)
+          assert report["visitor"] == {"amount_atoms": 1838, "fee_atoms": 27, "balance_atoms": 8135}
+          for row, published in zip(rows, public["receipts"], strict=True):
+              assert all(row[key] == value for key, value in published.items())
+          assert load("single.json") == dict(report, receipts=rows[-1:])
+          print(json.dumps(dict(report, receipts=[row["id"] for row in rows]), sort_keys=True))
+          PY
+          cp TEST-Y-H15.zip changed.zip
+          printf 'X' | dd of=changed.zip bs=1 count=1 conv=notrunc status=none
+          rc=0
+          bash observer/run.sh "$image" changed.zip > refused.out 2> refused.err || rc=$?
+          test "$rc" = 1 && test ! -s refused.out || exit 1
+          jq -e '.status == "REJECTED" and .reason == "archive_digest"' refused.err

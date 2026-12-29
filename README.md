@@ -10,7 +10,11 @@
 
 **[Network status](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/status.html#genesis)** · Public SOV payments will be available after financial Genesis and the authorized opening of the network.
 
-**🌌♾️ SOVEREIGN Ω v8.8.8 — CONSTITUTIONAL TESTNET** is a separate valueless experimental network, with its own Genesis, identities, storage and history. [PR #425](https://github.com/MontrealAI/CRYPTOGENESIS/pull/425) demonstrates the isolated four-NODE Docker profile, a zero-Governor founding TEST mandate, Osaka/Wasm execution, native post-quantum finality and same-history recovery. It does not establish public commissioning, constitutional adoption or production activation. LIGHT / Community TEST 00001 and real SOV remain distinct. [Evidence register](https://github.com/MontrealAI/CRYPTOGENESIS/issues/188) · [Reproduce the isolated experiment](research/genesis_test/constitutional_experiment/README.md).
+**[SOVEREIGN Ω v8.8.8 · Constitutional TESTNET · Verify all 15 blocks](https://montrealai.github.io/CRYPTOGENESIS/test-y/index.html)**
+
+TEST-Y finalized a payment after a cold restart. You can now check the signatures in your browser without an account. The network remains private. All four validators share one host. Public enrollment and payments are closed. TEST has no monetary value. LIGHT, Community TEST 00001 and real SOV remain separate.
+
+[Look up a receipt](https://montrealai.github.io/CRYPTOGENESIS/test-y/index.html#blocks) · [Offline WALLET ∞ and NODE ∞](https://montrealai.github.io/CRYPTOGENESIS/test-y/index.html#downloads) · [Build applications](https://montrealai.github.io/CRYPTOGENESIS/test-y/index.html#build) · [AI agents](https://montrealai.github.io/CRYPTOGENESIS/test-y/index.html#agents) · [Docker replay](docs/test-y/observer/README.md) · [Field evidence](https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-8194268693)
 
 **📖 [CONSTITUTION Ω v8.8.8 ∞ | R3.11 — Read the Constitution](https://montrealai.github.io/CRYPTOGENESIS/constitution/index.html)** · AURARCHY Ω · The Perpetual Ascent. Choose the Stellar or Illustrated English review edition, read online or download the original PDF. All four original documents are preserved in [the repository edition archive](docs/constitution/README.md), with byte-exact reconstruction and SHA-256 verification. **Unsigned · No operative effect.**
 

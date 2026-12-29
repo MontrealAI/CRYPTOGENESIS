@@ -1,5 +1,11 @@
 # Security scope and reporting
 
+## TEST-Y · public verification only / vérification publique seulement
+
+The [TEST-Y checkpoint](docs/test-y/README.md) contains public keys and signed records. Compare the Genesis and witness digests with the [independent reference](https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-8194268693) before trusting a copy. A verified prefix cannot prove freshness or exclude another signer. No public faucet, wallet login, RPC, enrollment or recovery service is authorized. Keep private records, passphrases and signer stores out of uploads, issues and verifier inputs. Reconcile uncertain responses against the original signed envelope without resubmission.
+
+Le [point de contrôle TEST-Y](docs/test-y/README.md) contient des clés publiques et des données signées. Vérifiez les empreintes de la Genèse et des attestations auprès d’une source indépendante. La relecture ne confirme ni l’état actuel ni l’exclusivité de la signature. Aucun service public de distribution, d’inscription, de paiement ou de récupération n’est autorisé. Ne communiquez aucune clé privée ou sauvegarde. Si la réponse manque, cherchez le reçu d’origine sans renvoyer la transaction.
+
 ## GENESIS ∞ v1.0.0
 
 [The immutable release](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-v1.0.0) supports native SOV. Public payments remain closed pending constitutional adoption, production commissioning and financial Genesis. [Check the network record](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/status.html#genesis) and [verify your download](docs/GENESIS-PARTICIPATION-EN.md#verify). Keep recovery words, passphrases and private keys in the verified local wallet. Never include them in an issue, a relay request or a support message.
