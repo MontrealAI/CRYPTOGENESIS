@@ -31,8 +31,8 @@ class BuildPermissions(unittest.TestCase):
                         data = wheel.read_bytes()
                         self.assertEqual(info["sha256"], sha256(data).hexdigest())
                         self.assertEqual(info["sha256"], {
-                            "test": "4e011b1d3fb3ac2762f7893d18d838850de55a5e2c8958ac8ed3c884b1d61ea5",
-                            "ordinary": "29f0af12e403f02167115f085d1ebcede7c106c662861e0b5edcc3279397373e",
+                            "test": "785925266c7e47f359e506531ecd0d9a6faed6cf8995e5cb2e149cbc4dd3ceaa",
+                            "ordinary": "aaf5fb15362e7c1ef7ff0a4637cb7581a7639e736319f8e0d83846794ca1484c",
                         }[profile], "package inputs changed since the RC9 integration build")
                         with ZipFile(wheel) as package:
                             panel = "qualification/internet/panel.html"
@@ -58,8 +58,8 @@ class BuildPermissions(unittest.TestCase):
                         desktop = suite.with_name("check_desktop.py")
                         report = json.loads(subprocess.check_output(
                             [python, "-IB", desktop, wheel], cwd=tmp))
-                        self.assertEqual(report["verified_members"], 1029)
-                        self.assertEqual(report["record_rows"], 1030)
+                        self.assertEqual(report["verified_members"], 1036)
+                        self.assertEqual(report["record_rows"], 1037)
                         self.assertTrue(report["cold_restart"])
                         if sys.platform == "linux" and os.uname().machine == "x86_64":
                             self.check_funded_recovery(python, builder.parent, Path(tmp))

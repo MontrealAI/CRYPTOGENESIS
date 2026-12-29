@@ -5,14 +5,32 @@ on:
     paths:
       - .github/workflows/v888-rc5-inputs.yml
       - research/genesis_test/rc5_outbox_review/**
+      - cryptogenesis/**
+      - qualification/**/*.py
+      - qualification/internet/panel.html
       - qualification/test_fleet/**
+      - sovereign_compute/**
+      - docs/WALLET-LICENCE.md
+      - distribution/cryptogenesis/**
+      - README.md
+      - pyproject.toml
+      - setup.py
       - research/genesis_test/constitutional_testnet/**
   push:
     branches: [main]
     paths:
       - .github/workflows/v888-rc5-inputs.yml
       - research/genesis_test/rc5_outbox_review/**
+      - cryptogenesis/**
+      - qualification/**/*.py
+      - qualification/internet/panel.html
       - qualification/test_fleet/**
+      - sovereign_compute/**
+      - docs/WALLET-LICENCE.md
+      - distribution/cryptogenesis/**
+      - README.md
+      - pyproject.toml
+      - setup.py
       - research/genesis_test/constitutional_testnet/build_installed.py
 
 permissions:
@@ -20,7 +38,7 @@ permissions:
 env:
   SOURCE: ${{ github.event.pull_request.head.sha || github.sha }}
   WHEEL: cryptogenesis_omega_constitutional_test-8.8.8rc9-py3-none-any.whl
-  SHA256: 4e011b1d3fb3ac2762f7893d18d838850de55a5e2c8958ac8ed3c884b1d61ea5
+  SHA256: 785925266c7e47f359e506531ecd0d9a6faed6cf8995e5cb2e149cbc4dd3ceaa
   Q: research/genesis_test/constitutional_testnet
 
 jobs:
@@ -133,7 +151,7 @@ jobs:
           assert (row['commit'], row['tree']) == (os.environ['SOURCE'], sys.argv[1])
           assert (row['file'], row['sha256']) == (os.environ['WHEEL'], os.environ['SHA256'])
           assert (row['authority'], row['profile']) == ('NONE', 'constitutional-TEST-only')
-          assert pathlib.Path(row['file']).stat().st_size == row['bytes'] == 3393688
+          assert pathlib.Path(row['file']).stat().st_size == row['bytes'] == 3408295
           PY
           )
           python -m pip install --disable-pip-version-check --force-reinstall --require-hashes --only-binary=:all: -r "$root/requirements-build.txt"

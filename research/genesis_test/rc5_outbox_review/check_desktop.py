@@ -15,7 +15,7 @@ from zipfile import ZipFile
 
 NAME = "cryptogenesis-omega-constitutional-test"
 VERSION = "8.8.8rc9"
-PIN = "4e011b1d3fb3ac2762f7893d18d838850de55a5e2c8958ac8ed3c884b1d61ea5"
+PIN = "785925266c7e47f359e506531ecd0d9a6faed6cf8995e5cb2e149cbc4dd3ceaa"
 BASE = NAME.replace("-", "_") + "-" + VERSION
 RECORD = BASE + ".dist-info/RECORD"
 
@@ -37,7 +37,7 @@ def installed(wheel):
     check(dist.version == VERSION and dist.metadata["Name"] == NAME, "installed distribution")
     with ZipFile(BytesIO(raw)) as archive:
         names = archive.namelist()
-        check(len(names) == len(set(names)) and RECORD in names and len(set(names) - {RECORD}) == 1029, "wheel inventory")
+        check(len(names) == len(set(names)) and RECORD in names and len(set(names) - {RECORD}) == 1036, "wheel inventory")
         for name in names:
             path = site / name
             check(path.resolve() == path and path.is_file(), "installed path " + name)
