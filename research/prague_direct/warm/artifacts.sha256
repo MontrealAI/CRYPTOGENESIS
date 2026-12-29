@@ -1,0 +1,4 @@
+22f7bf59fab22746c0a6f0c56cabef362cd6c3ebc96ddf9f65ed73a32643d267  qualification/prague/developer/artifacts/@openzeppelin/contracts/token/ERC20/presets/ERC20PresetFixedSupply.sol/ERC20PresetFixedSupply.json
+952e7ce1e69354b9e80d0e68e0cbcc64f9304dd25c17170c3732114ea5421b04  qualification/prague/developer/extended/node_modules/@account-abstraction/contracts/artifacts/EntryPoint.json
+7e666780d3ddf601a17c97dcc6a414dd77f5eae13fb37fce7e0bd282f4f61406  qualification/prague/developer/markets/node_modules/@uniswap/v2-core/build/UniswapV2Factory.json
+bb00cb1d64deea4159731b5957eeb8354531a110fb9120b9ef14edbc950e0736  qualification/prague/developer/markets/node_modules/@uniswap/v2-core/build/UniswapV2Pair.json

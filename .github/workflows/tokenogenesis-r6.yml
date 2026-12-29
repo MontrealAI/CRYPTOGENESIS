@@ -40,6 +40,7 @@ jobs:
           python -m qualification.tokenogenesis.evolution_native verify r6-output/native --stress --pin r6-output/pin.json --restore r6-restored > r6-output/verified.json
           pin=$(sha256sum r6-output/pin.json | cut -d' ' -f1)
           python -m research.service_cash.coverage r6-output/native r6-output/pin.json "$pin" > r6-output/coverage.json
+          node research/service_cash/optimal/check.cjs r6-output/pin.json "$pin" r6-output/coverage.json > r6-output/optimal.json
           python - <<'PY'
           import json
           proof = json.load(open('r6-output/coverage.json'))

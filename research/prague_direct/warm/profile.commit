@@ -1,0 +1,6 @@
+tree f87cb2bc362cf4e0c1c5f65be719e327653ba0ba
+parent a697dce09cce5a0539d406af9fe4c4a29bc56248
+author SOVEREIGN TEST engineering <test@localhost> 1798524594 -0500
+committer SOVEREIGN TEST engineering <test@localhost> 1798524594 -0500
+
+Isolated fixture only: warm the beneficiary for the 3M Prague call successor

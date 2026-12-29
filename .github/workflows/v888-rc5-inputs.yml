@@ -485,10 +485,86 @@ jobs:
           assert all(observed[k] is True for k in ("minority_held", "encrypted_broker_restore",
               "interrupted_intake_recovered", "original_journals_reused", "retired_seat_stopped"))
           assert reader == producer
+          assert [(r["height"], r["issuance_atoms"], r["collector_atoms"], r["seat_atoms"])
+                  for r in reader["accounting"]] == [
+              (0, 0, 0, 0), (1, 0, 7, 2), (2, 0, 7, 2), (3, 0, 7, 2), (4, 0, 13, 5)]
+          policy = reader["eligibility"]
+          assert not any(policy[k] for k in ("signing","votes","original_journal_transferred","live_authority","independent_custody"))
+          assert policy["public_checks"] == [
+              dict(seat=seat, algorithm=alg, eligible_h1=old, eligible_h4=not old,
+                   retained_hold=old, stale_head_refused=True)
+              for seat, old in (("seat-3", True), ("seat-4", False))
+              for alg in ("ml-dsa-65", "slh-dsa-sha2-128f")]
           PY
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
         with:
           name: validator-reader-TEST-${{ github.run_attempt }}
           path: ${{ runner.temp }}/reader/verified.json
+          if-no-files-found: error
+          retention-days: 14
+  developer:
+    needs: [stage, consume]
+    runs-on: ubuntu-24.04
+    container: python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+    steps:
+      - run: apt-get update && apt-get install -y --no-install-recommends git ca-certificates openssl libsodium23 libseccomp2
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          ref: ${{ env.SOURCE }}
+          persist-credentials: false
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          artifact-ids: ${{ needs.stage.outputs.kits }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/kits
+      - name: Verify the installed developer profiles outside the source tree
+        env:
+          NODE_PIN: ${{ needs.stage.outputs.node }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          tree=$(git rev-parse 'HEAD^{tree}')
+          cd "$RUNNER_TEMP/kits"
+          name="SOVEREIGN-NODE-RC9-${SOURCE:0:12}-TEST"
+          printf '%s  %s.zip\n' "$NODE_PIN" "$name" | sha256sum --check --strict -
+          python -IB -m zipfile -e "$name.zip" .
+          cd "$name"
+          test "$(cat SOURCE)" = "$SOURCE"
+          test "$(cat TREE)" = "$tree"
+          sha256sum --check --strict SHA256SUMS
+          cache="$RUNNER_TEMP/verified-cache"
+          dest="$RUNNER_TEMP/developer"
+          result="$RUNNER_TEMP/profile-result"
+          mkdir "$cache" "$result"
+          if python -IB compute/install_compute.py ./*.whl "$cache" "$dest" 2> "$RUNNER_TEMP/empty.log"; then exit 1; fi
+          grep -F 'ValueError: missing pinned wheels' "$RUNNER_TEMP/empty.log"
+          test ! -e "$dest"
+          for lock in compute/prague-linux-x64.txt compute/fork-linux-x64.txt; do
+            python -Im pip download --only-binary=:all: --no-deps --require-hashes -d "$cache" -r "$lock"
+          done
+          export CRYPTOGENESIS_BUNDLED_LIBCRYPTO=/usr/lib/x86_64-linux-gnu/libcrypto.so.3
+          export CRYPTOGENESIS_LIBSODIUM=/usr/lib/x86_64-linux-gnu/libsodium.so.23
+          python -Im pip --version
+          python -IB compute/install_compute.py ./*.whl "$cache" "$dest" > "$result/install.json"
+          if python -IB compute/install_compute.py ./*.whl "$cache" "$dest" 2> "$RUNNER_TEMP/reused.log"; then exit 1; fi
+          grep -F 'ValueError: use a new, unlinked path' "$RUNNER_TEMP/reused.log"
+          "$dest/bin/python" -IB check_desktop.py ./*.whl > "$result/wallet.json"
+          "$dest/bin/python" -IB compute/verify_profiles.py > "$result/profiles.json"
+          cp SOURCE TREE "$result/"
+          cd "$result"
+          python -IB - <<'PY'
+          import json
+          install, wallet, profiles = [json.load(open(name+'.json')) for name in ('install','wallet','profiles')]
+          assert install['checks'] == profiles and profiles['passed'] and len(profiles['checks']) == 4
+          assert wallet['verified_members'] == 1036 and wallet['cold_restart'] and wallet['held'] == 5
+          assert install['authority'] == wallet['authority'] == 'NONE'
+          PY
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: developer-profiles-TEST-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/profile-result/
           if-no-files-found: error
           retention-days: 14

@@ -56,6 +56,9 @@ def kits(source, wheel):
               "check_desktop.py": blob("research/genesis_test/rc5_outbox_review/check_desktop.py")}
     node = {**common, **{n: helper(n) for n in ("Dockerfile.observer", "replay_fixture.py",
                                                "verify_prefix.py", "INSTALLED.md")}}
+    for name in ("install_compute.py", "verify_profiles.py", "README.md",
+                 "prague-linux-x64.txt", "fork-linux-x64.txt"):
+        node["compute/" + name] = helper("compute/" + name)
     for name in ("Dockerfile.validator", "review.sh", "rehearse.py"):
         node[name] = helper("validator/" + name)
     for name in ("rc7_validator/node.py", "rc7_validator/rehearsal.py",

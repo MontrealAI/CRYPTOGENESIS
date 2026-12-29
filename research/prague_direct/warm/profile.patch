@@ -1,0 +1,129 @@
+diff --git a/sovereign_compute/prague_call_lab.py b/sovereign_compute/prague_call_lab.py
+index 83a4820a3ebded69317436064db85f4ca6a71da8..983242eb45409e9d950f87b40bec7fcb025abe28 100644
+--- a/sovereign_compute/prague_call_lab.py
++++ b/sovereign_compute/prague_call_lab.py
+@@ -1,21 +1,26 @@
+ """A separate valueless TEST leaf with three-million-gas Prague calls.
+
+-Only a new, explicitly registered fixture may opt in after v3. The same
+-isolated resource worker, storage and return bounds and fee units apply.
++Only a new, explicitly registered fixture may opt in after v3. The isolated
++worker now initializes the EIP-3651 beneficiary in the warm address set.
++Storage, output bounds, fee units and the separate v3 worker stay unchanged.
+ """
+ from functools import lru_cache
+ from hashlib import sha256
+ from pathlib import Path
++from socket import socketpair
++from subprocess import DEVNULL, Popen, SubprocessError
++import sys
++from time import monotonic
+
+ from cryptogenesis import native_accounts
+-from cryptogenesis.codec import digest
++from cryptogenesis.codec import MAX_BYTES, canonical, digest, loads
+ from cryptogenesis.ledger import LedgerError, _integer, _object
+
+ from . import evm, prague, prague_resource_execution as prior, prague_resources
+ from .isolated_vm import WorkerUnavailable
+
+
+-PROFILE = "eels-prague-call3m-test-v1"
++PROFILE = "eels-prague-call3m-warm-test-v1"
+ MAX_CALL_GAS = 3_000_000
+
+
+@@ -26,7 +31,7 @@ def registration(source):
+
+ def require_lab(genesis, successor):
+     original = genesis.get("evolution_registry", {}).get("active", {}).get("evm", {})
+-    proof = digest("direct-call-lab-v1", registration(successor["source"]))
++    proof = digest("direct-call-warm-lab-v1", registration(successor["source"]))
+     if ("financial_authority" in genesis or genesis.get("launch_profile") != "pq-only-valueless-v1"
+             or genesis.get("name") != "SOVEREIGN Compute qualification"
+             or original.get("source") != successor["source"] or original.get("evidence") != proof
+@@ -38,9 +43,9 @@ def require_lab(genesis, successor):
+ def specification():
+     root = Path(__file__).resolve().parent.parent
+     files = ("cryptogenesis/evolution_registry.py", "cryptogenesis/ledger.py", "cryptogenesis/state_pages.py",
+-             "sovereign_compute/prague_call_lab.py", "sovereign_compute/native.py",
++             "sovereign_compute/prague_call_warm_worker.py", "sovereign_compute/prague_call_lab.py", "sovereign_compute/native.py",
+              "sovereign_compute/prague_client.py", "sovereign_compute/evm_review.py")
+-    return digest("sovereign-prague-call3m-test-v1", {
++    return digest("sovereign-prague-call3m-warm-test-v1", {
+         "predecessor": prior.specification(), "max_call": MAX_CALL_GAS,
+         "files": {name: sha256((root / name).read_bytes()).hexdigest() for name in files},
+     })
+@@ -92,8 +97,49 @@ def validate_receipt(receipt, action):
+     evm.validate_output({**receipt, "gas_used": 0})
+
+
++def _exchange(request, lookup):
++    deadline = monotonic() + prague._DEADLINE
++    accessed = set()
++    parent, child = socketpair()
++    with parent, child, parent.makefile("rb") as stream:
++        process = None
++        try:
++            program = Path(__file__).with_name("prague_call_warm_worker.py")
++            process = Popen([sys.executable, "-I", "-B", str(program)], stdin=child, stdout=child,
++                            stderr=DEVNULL, close_fds=True, env={"LANG": "C"})
++            child.close()
++            reply = request
++            for _ in range(prague.MAX_ADDRESSES + 1):
++                remaining = deadline - monotonic()
++                if remaining <= 0:
++                    raise TimeoutError("Prague resource worker deadline exceeded")
++                parent.settimeout(remaining)
++                parent.sendall(canonical(reply) + b"\n")
++                line = stream.readline(MAX_BYTES + 2)
++                if not line.endswith(b"\n"):
++                    raise ValueError("incomplete Prague resource worker frame")
++                message = _object(loads(line[:-1]), label="Prague resource worker frame")
++                if set(message) == {"result"}:
++                    if process.wait(timeout=max(0, deadline - monotonic())):
++                        raise ValueError("Prague resource worker failed")
++                    return message["result"], accessed
++                _object(message, {"read"}, "Prague resource state read")
++                address = message["read"]
++                evm.hex_bytes(address, 20, exact=20, label="state address")
++                if len(accessed) >= prague.MAX_ADDRESSES or address in accessed:
++                    raise ValueError("Prague resource worker violated the state read protocol")
++                accessed.add(address)
++                reply = {"row": lookup(address)}
++        except (OSError, SubprocessError, ValueError) as error:
++            raise WorkerUnavailable("isolated Prague resource worker unavailable") from error
++        finally:
++            if process is not None and process.poll() is None:
++                process.kill()
++                process.wait()
++
++
+ # Keep v3 byte-identical. The v3 execution routine is reproduced below with
+-# profile-local input and receipt checks and the same isolated worker.
++# profile-local input and receipt checks and the separately committed warm worker.
+ def _execute(ledger, state, actor, action, message, height, *, static=False):
+     from .runtime import ExecutionFailure
+
+@@ -122,7 +168,7 @@ def _execute(ledger, state, actor, action, message, height, *, static=False):
+
+     request = {"actor": origin["compute_id"], "chain": ledger.chain_id, "tip": ledger.tip,
+                "height": height, "static": static, "message": message}
+-    result, accessed = prior._exchange(request, lookup)
++    result, accessed = _exchange(request, lookup)
+     if result == {"limit": True}:
+         raise ExecutionFailure("Prague resource message exceeds its state-access or output budget")
+     try:
+diff --git a/sovereign_compute/prague_call_warm_worker.py b/sovereign_compute/prague_call_warm_worker.py
+index 9d9ed4c7fc4078cda006df420d452f4196db07cf..138ea1b4f2600bf32c62c77ccc1957f57b9c65b9 100644
+--- a/sovereign_compute/prague_call_warm_worker.py
++++ b/sovereign_compute/prague_call_warm_worker.py
+@@ -37,7 +37,7 @@ def transition(request, lookup):
+                              hashes, Address(bytes(20)), Uint(request["height"]), Uint(0),
+                              U256(request["height"]), zero, U64(0), zero)
+     gas = Uint(message["gas"])
+-    environment = TransactionEnvironment(origin, Uint(0), gas, set(), set(), world.TransientStorage(),
++    environment = TransactionEnvironment(origin, Uint(0), gas, {block.coinbase}, set(), world.TransientStorage(),
+                                          (), (), None, None, [])
+     creating = "to" not in message
+     destination = Bytes0(b"") if creating else Address(unhex(message["to"]))
