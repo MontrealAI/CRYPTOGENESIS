@@ -41,7 +41,7 @@ def wheel(destination, *, stock=False):
             # predecessor, rather than changing the authenticated wheel digest.
             # This does not affect the ordinary/stock distribution.
             (staging / "README.md").write_bytes(checked(
-                HERE / "README.rc9-metadata.md",
+                HERE / "README.rc9-metadata.txt",
                 "0b089f05fbbb35732075b5ac86bd31a936928904fb775edec785afaee0ea17eb"))
             build(staging, installed=True)
             subprocess.run(["git", "apply", "--no-index", "-"], cwd=staging, check=True,
