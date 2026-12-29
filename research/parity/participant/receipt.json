@@ -1,0 +1,48 @@
+{
+  "code": "e7dff542e8914a838584ff612ef77c0d77f77ae0",
+  "scope": "isolated-prague-#401-source-fixture",
+  "production_parity": "HOLD",
+  "fixture_base_descriptor": "31122067454524c44aa08b03b299a596aecd8865",
+  "runtime": {
+    "python": "3.12.16",
+    "node": "24.24.0",
+    "openssl": "3.5.10",
+    "solc": "0.8.30",
+    "chromium": "158.0.8127.0",
+    "playwright": "1.62.0"
+  },
+  "client_tests_passed": 9,
+  "genesis_sha256": "b4eb2f9c05f33cd3c3e641478058c9b69eb04a46c51750e55fe9bc53c1229eed",
+  "events_sha256": "ab077e5c3ebb9fbd674c8002da14b94f8b1764669c1a3f6dd7be8c421fa155c0",
+  "wallet_http_200": [
+    "restore",
+    "inspect",
+    "sign",
+    "assemble",
+    "verify"
+  ],
+  "direct_replay": {
+    "pin_sha256": "b02b9c43d435647075c01387ef94bb7190491c8e9cd47c1798f9aa6302977c3f",
+    "certified": 21,
+    "receipts": 19,
+    "reverted": [
+      9,
+      10,
+      17,
+      19
+    ],
+    "units": 300260000,
+    "escrow_remaining": 25,
+    "fees": 38009391,
+    "reverted_fees": 8000012,
+    "height_7_transaction_id": "c3a4b7697253aab1558d8986bb635c62a1e598bf83245964e0f7fb2cc02e1b6c"
+  },
+  "fixture_verifier": "PASS",
+  "wrong_pin": "REJECTED",
+  "local_lost_reply_height_7": "VERIFIED_ONCE",
+  "separate_archive_trial": {
+    "transaction_id": "c2acf7fad2d61a9b7ba60ed4338d010c4b899241a5babbd5e128af75e2e27c50",
+    "proof_height": 3,
+    "observer_height": 35
+  }
+}

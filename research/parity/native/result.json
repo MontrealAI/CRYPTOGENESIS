@@ -1,0 +1,280 @@
+{
+  "X": {
+    "balances_h13": {
+      "builder": "786148",
+      "ecosystem": "150000000000000000",
+      "fees": "136087",
+      "founder": "52199999998999991",
+      "frontier-reserve": "500000000000000000",
+      "network-security": "200000000000000000",
+      "pay-node1": "17009",
+      "pay-node2": "17008",
+      "pay-node3": "17008",
+      "pay-node4": "17008",
+      "treasury": "97800000000000000",
+      "visitor": "9741"
+    },
+    "build": "e969e5ca641b51152d65b4f5cd0790abe50877af9850c37a9bb164fc3b2b2d15",
+    "closing_mode": "ordinary",
+    "edition": "87a02b34af942bbcb7b3fe67376ac623a960f0c96ae366f038bea16bddaf2950",
+    "evm": {
+      "fees": 200077,
+      "malformed_static_call": "reverted",
+      "value": 888
+    },
+    "families": [
+      "ml-dsa-65",
+      "slh-dsa-sha2-128f"
+    ],
+    "fee_fraction": 1960,
+    "fees_h13": 204120,
+    "h14_proposals": {
+      "appoint_after_payment": "ADMITTED",
+      "builder_to_visitor": "ADMITTED",
+      "contract_write": "ADMITTED",
+      "sponsored_enrollment": "ADMITTED"
+    },
+    "normalized": [
+      "6e13cbff4d2de07a6ce92af06fa5084afdae20aaa73928f8505f6792a94c8d40",
+      "6614bbb8701542b5ebb0935294612e4596d582ea86344501749609736c840b18",
+      "1dbb53f06747d6ac82709b8af0c0ebc8e74685f1cf0e0f838b36bd3290e48cdc",
+      "db873a57e93bab48ed2bdc1ac9d85b0da011f7144dc388dfdd8d4a12d7b992f3",
+      "29e75d3a31648f7768c495ba0259d4ba1504e46e57467f11254af1be39c51c39",
+      "1fc1fe624745844bfad30331985ae716b0abe24a6a12033cb35d2d14ff95ab6f",
+      "0dd2ae43f0cd16f491da972255d76a78ae65a9be15874c4f70fdfe077588e1d7",
+      "3579978f410af7d36039572e8762728659d3cd6fece873b30ddf0c080a52f205",
+      "74643f30c7854493f527362159dd1e7e4c456b2059602f11929525ce08af650c",
+      "8cd01febd103fbe0fddb2761fe9adfedc006b20d0c1b00e600f441e292f9f6e0",
+      "254a98b7b2c645428809af60eb965e130ed05c8bd8321832d11415a35ba80645",
+      "2c32ab9a18120c692892fc4e3f9318fe1adfe18abf856cc357cc7b67dc9530ac",
+      "db0dc011c56282a6d953bafa637f4f90147fe8f9401dd18c3ca27d63d0bddf9c",
+      "fd23ba50608a1e2e8bf997172708783eb55e086b5448e14bb8eca947c6cf069a",
+      "5393f0dfcbc5ff7a9145ad3b679805b2c9e554f11601a5a66501bb0775b1923b",
+      "89ef68370207a6ded9be8a13ac27216e6c6470fd8d8a45ce6f483a14346d04b2",
+      "7d56072878e56ea951adff3d7f7ba090247c5a8b4c798b0c3c15aa02a7ba9829",
+      "84c6ed51d37bb1ec664760714b5ecf79664300cf02974d815c40b87fd57ba37d",
+      "28b476a3427e7f198271335c98de12927d937649e02a793b8a4c9a73f007167d",
+      "3dffba020016c1de085b7ce4903a984469979bc1066fd31e6a9d17148bb87e16",
+      "6871e3b83c129a8c52709abb52365a84fa07ca4c4755cb87ee2bef2f6aa386b7"
+    ],
+    "openssl": "OpenSSL 3.5.10 1 Dec 2026 (Library: OpenSSL 3.5.10 1 Dec 2026)",
+    "payment_occurrences": [
+      13
+    ],
+    "preflight": {
+      "owner_write_h14": {
+        "native_admission": "PROPOSAL_VALID",
+        "sdk_simulation": {
+          "evm": "success",
+          "status": "committed"
+        }
+      },
+      "owner_write_h5": {
+        "native_admission": "PROPOSAL_VALID",
+        "sdk_simulation": {
+          "evm": "success",
+          "status": "committed"
+        }
+      },
+      "wrong_role_h5": {
+        "native_admission": "REFUSED",
+        "sdk_simulation": {
+          "evm": "success",
+          "status": "committed"
+        }
+      }
+    },
+    "refused": {
+      "held_ecosystem": "legacy institutional powers are outside this TEST profile",
+      "held_frontier-reserve": "legacy institutional powers are outside this TEST profile",
+      "held_network-security": "legacy institutional powers are outside this TEST profile",
+      "held_treasury": "legacy institutional powers are outside this TEST profile",
+      "holder_is_not_owner": "invalid cryptographic signature",
+      "missing_approvals": "readiness differs from signed appointment",
+      "missing_consent": "invalid additive appointment",
+      "missing_ml-dsa-65": "proof of possession requires every new key",
+      "missing_review": "missing full-roster quorum or ineligible identity",
+      "missing_slh-dsa-sha2-128f": "proof of possession requires every new key",
+      "obsolete_owner": "invalid cryptographic signature",
+      "one_of_three_witnesses": "witness quorum",
+      "operator_is_not_owner": "invalid cryptographic signature",
+      "retired_founder": "mandate inactive",
+      "two_of_four_validators": "3 distinct validator approvals are required",
+      "unavailable_governor": "missing full-roster quorum or ineligible identity",
+      "unlisted_spend_action": "unauthorized action",
+      "unsigned_preview": "requires a signed Compute envelope for this chain"
+    },
+    "replayed": 20,
+    "resubmissions": 0,
+    "retirement": 14,
+    "reward_cursor": 1,
+    "validator_threshold": 3,
+    "variant": "X",
+    "wasm": {
+      "balances": {
+        "lot": {
+          "actor": 963,
+          "issued": 1000,
+          "recipient": 37
+        },
+        "unique": {
+          "actor": 0,
+          "issued": 1,
+          "recipient": 1
+        }
+      },
+      "fees": 4016,
+      "refused_simulations": [
+        "second-unique-issuance",
+        "overdrawn-transfer"
+      ]
+    },
+    "wheel": "785925266c7e47f359e506531ecd0d9a6faed6cf8995e5cb2e149cbc4dd3ceaa",
+    "witnesses": 2
+  },
+  "X_Y_common_rejections": 12,
+  "X_Y_matched_heights": [
+    0,
+    13
+  ],
+  "Y": {
+    "balances_h13": {
+      "builder": "786148",
+      "ecosystem": "150000000000000000",
+      "fees": "136087",
+      "founder": "52199999998999991",
+      "frontier-reserve": "500000000000000000",
+      "network-security": "200000000000000000",
+      "pay-node1": "17009",
+      "pay-node2": "17008",
+      "pay-node3": "17008",
+      "pay-node4": "17008",
+      "treasury": "97800000000000000",
+      "visitor": "9741"
+    },
+    "build": "5d68af3fcab59df2734a28a58bd4a30009bde01ec704b14a21930b416e08a048",
+    "closing_mode": "founding",
+    "edition": "87a02b34af942bbcb7b3fe67376ac623a960f0c96ae366f038bea16bddaf2950",
+    "evm": {
+      "fees": 200077,
+      "malformed_static_call": "reverted",
+      "value": 888
+    },
+    "families": [
+      "ml-dsa-65",
+      "slh-dsa-sha2-128f"
+    ],
+    "fee_fraction": 1960,
+    "fees_h13": 204120,
+    "h14_proposals": {
+      "appoint_after_payment": "REFUSED",
+      "builder_to_visitor": "REFUSED",
+      "contract_write": "REFUSED",
+      "sponsored_enrollment": "REFUSED"
+    },
+    "normalized": [
+      "6e13cbff4d2de07a6ce92af06fa5084afdae20aaa73928f8505f6792a94c8d40",
+      "6614bbb8701542b5ebb0935294612e4596d582ea86344501749609736c840b18",
+      "1dbb53f06747d6ac82709b8af0c0ebc8e74685f1cf0e0f838b36bd3290e48cdc",
+      "db873a57e93bab48ed2bdc1ac9d85b0da011f7144dc388dfdd8d4a12d7b992f3",
+      "29e75d3a31648f7768c495ba0259d4ba1504e46e57467f11254af1be39c51c39",
+      "1fc1fe624745844bfad30331985ae716b0abe24a6a12033cb35d2d14ff95ab6f",
+      "0dd2ae43f0cd16f491da972255d76a78ae65a9be15874c4f70fdfe077588e1d7",
+      "3579978f410af7d36039572e8762728659d3cd6fece873b30ddf0c080a52f205",
+      "74643f30c7854493f527362159dd1e7e4c456b2059602f11929525ce08af650c",
+      "8cd01febd103fbe0fddb2761fe9adfedc006b20d0c1b00e600f441e292f9f6e0",
+      "254a98b7b2c645428809af60eb965e130ed05c8bd8321832d11415a35ba80645",
+      "2c32ab9a18120c692892fc4e3f9318fe1adfe18abf856cc357cc7b67dc9530ac",
+      "db0dc011c56282a6d953bafa637f4f90147fe8f9401dd18c3ca27d63d0bddf9c",
+      "fd23ba50608a1e2e8bf997172708783eb55e086b5448e14bb8eca947c6cf069a"
+    ],
+    "openssl": "OpenSSL 3.5.10 1 Dec 2026 (Library: OpenSSL 3.5.10 1 Dec 2026)",
+    "payment_occurrences": [
+      13
+    ],
+    "preflight": {
+      "owner_write_h14": {
+        "native_admission": "REFUSED",
+        "sdk_simulation": {
+          "evm": "success",
+          "status": "committed"
+        }
+      },
+      "owner_write_h5": {
+        "native_admission": "PROPOSAL_VALID",
+        "sdk_simulation": {
+          "evm": "success",
+          "status": "committed"
+        }
+      },
+      "wrong_role_h5": {
+        "native_admission": "REFUSED",
+        "sdk_simulation": {
+          "evm": "success",
+          "status": "committed"
+        }
+      }
+    },
+    "refused": {
+      "appoint_after_payment": "expected a native owner payment",
+      "builder_to_visitor": "outside the visitor payment scope",
+      "contract_write": "outside the visitor payment scope",
+      "held_ecosystem": "legacy institutional powers are outside this TEST profile",
+      "held_frontier-reserve": "legacy institutional powers are outside this TEST profile",
+      "held_network-security": "legacy institutional powers are outside this TEST profile",
+      "held_treasury": "legacy institutional powers are outside this TEST profile",
+      "holder_is_not_owner": "invalid cryptographic signature",
+      "missing_ml-dsa-65": "proof of possession requires every new key",
+      "missing_slh-dsa-sha2-128f": "proof of possession requires every new key",
+      "one_of_three_witnesses": "witness quorum",
+      "operator_is_not_owner": "invalid cryptographic signature",
+      "sponsored_enrollment": "expected a native owner payment",
+      "two_of_four_validators": "3 distinct validator approvals are required",
+      "unlisted_spend_action": "unauthorized action",
+      "unsigned_preview": "requires a signed Compute envelope for this chain"
+    },
+    "replayed": 13,
+    "resubmissions": 0,
+    "retirement": null,
+    "reward_cursor": 1,
+    "validator_threshold": 3,
+    "variant": "Y",
+    "wasm": {
+      "balances": {
+        "lot": {
+          "actor": 963,
+          "issued": 1000,
+          "recipient": 37
+        },
+        "unique": {
+          "actor": 0,
+          "issued": 1,
+          "recipient": 1
+        }
+      },
+      "fees": 4016,
+      "refused_simulations": [
+        "second-unique-issuance",
+        "overdrawn-transfer"
+      ]
+    },
+    "wheel": "785925266c7e47f359e506531ecd0d9a6faed6cf8995e5cb2e149cbc4dd3ceaa",
+    "witnesses": 2
+  },
+  "admission_source_sha256": "a2f1f4a27fa68662de8ed67e9962ec69ca937f47b446c9cf31288686e7ad2d5e",
+  "differences": [
+    "appoint_after_payment",
+    "builder_to_visitor",
+    "contract_write",
+    "sponsored_enrollment"
+  ],
+  "distinct_disposable_origins": 3,
+  "distinct_keys_and_actual_roots": true,
+  "financial_parity": "UNTESTED",
+  "identical_X_runs": 2,
+  "input_review_sha256": "7b55d73ee082ad6fa95fc05280b81396d06e9c6b2e6a5b9045296488e3d788d9",
+  "journey_source_sha256": "f30386d847660a5b2af1fc29e6d5555ed598117013f1ee1333242483ae174927",
+  "operational_authority": [],
+  "schema": "parity-derived-test-v1",
+  "status": "HOLD"
+}
