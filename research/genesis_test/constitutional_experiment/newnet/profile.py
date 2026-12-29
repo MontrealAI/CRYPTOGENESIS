@@ -128,12 +128,13 @@ def handle(ledger, state, item, height):
         raise LedgerError("invalid action")
     active = state["founding"]
     if kind != KIND:
-        if kind in {"replace_governor", "rotate_governor"}:
-            raise LedgerError("this profile admits additive appointments only")
-        if mandate.mode_at(active, height) != "ordinary" and (
-            kind in _GOVERNANCE or kind == FOUNDER_DECISION or
-            body["actor"] in state["founder_authority"]["institutional_accounts"]):
-            raise LedgerError("outside the narrow founding mandate")
+        # Neither handoff nor expiry admits the wheel's older policy surface.
+        # All institutional decisions in this experiment use the scoped action
+        # below. Ordinary owners still use their own native account policies.
+        if kind == FOUNDER_DECISION:
+            raise LedgerError("legacy holder decisions are outside this TEST profile")
+        if kind in _GOVERNANCE or body["actor"] in state["founder_authority"]["institutional_accounts"]:
+            raise LedgerError("legacy institutional powers are outside this TEST profile")
         return False
     args = _object(body["payload"], {"action", "policy", "parent"})
     action = _object(args["action"])

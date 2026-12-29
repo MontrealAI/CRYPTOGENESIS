@@ -7,7 +7,7 @@ from copy import deepcopy
 import secrets
 import unittest
 
-from cryptogenesis import constitutional_test
+from cryptogenesis import constitutional_test, founder_authority
 from cryptogenesis.crypto import OpenSSLCrypto
 from cryptogenesis.ledger import (Ledger, LedgerError, PQ_ONLY_ALGORITHMS,
                                   envelope, make_policy)
@@ -100,6 +100,25 @@ class NativeProfile(unittest.TestCase):
             with self.assertRaises(LedgerError):
                 constitutional_test.check(other)
 
+    def assert_legacy_closed(self, chain):
+        root = chain.state_commitment()
+        for legacy in ("set_reserve_mandate", "authorize", "suspend"):
+            body = chain.transaction("founder_decision", profile.HOLDER, {"decision": legacy}, valid_for=1)
+            holder = self.sign(profile.HOLDER, founder_authority.message(body))
+            with self.assertRaisesRegex(LedgerError, "legacy holder decisions"):
+                chain.prepare_block([envelope(body, holder)])
+        self.assertEqual(chain.state_commitment(), root)
+        self.assertFalse(chain.state["founder_authority"]["permits"])
+        for held in chain.state["founder_authority"]["reserve_mandates"].values():
+            self.assertEqual(held["terms"]["total_atoms"], 0)
+
+    def test_termination_cannot_open_legacy_decisions(self):
+        chain = self.base.fork()
+        self.assert_legacy_closed(chain)
+        self.commit(chain, self.entry(chain, "terminate"))
+        self.assertEqual(chain.state["founding"]["mode"], "held")
+        self.assert_legacy_closed(chain)
+
     def test_signed_mandate_handoff_and_replay(self):
         chain = self.base.fork()
         entry = self.entry(chain, "record", subject=profile.sha(b"TEST report nomination"))
@@ -137,6 +156,7 @@ class NativeProfile(unittest.TestCase):
         self.assertEqual((current["mode"], current["retired_at"]), ("ordinary", 2))
         self.assertEqual(current["last"]["governor_votes"], 0)
         self.assertEqual(chain.state["governors"], {"g1": self.g1})
+        self.assert_legacy_closed(chain)
         with self.assertRaises(ValueError):
             chain.prepare_block([self.entry(chain, "record", subject=profile.sha(b"retired"))])
         vote = self.entry(chain, "authorize", holder=False, review=True, seat_proof=True,
@@ -149,6 +169,7 @@ class NativeProfile(unittest.TestCase):
         self.assertEqual((chain.height, chain.tip, chain.state_commitment()),
                          (3, replay.tip, replay.state_commitment()))
         self.assertEqual(replay.state["founding"], chain.state["founding"])
+        self.assert_legacy_closed(replay)
 
 
 if __name__ == "__main__":
