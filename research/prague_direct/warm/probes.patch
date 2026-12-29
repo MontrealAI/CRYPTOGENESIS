@@ -1,0 +1,241 @@
+--- a/warm/boundary_checks.py
++++ b/warm/boundary_checks.py
+@@ -9,12 +9,12 @@
+ from sovereign_compute import prague_resource_execution as v3, prague_resources as policy
+
+
+-SOURCE = 'a697dce09cce5a0539d406af9fe4c4a29bc56248'
++SOURCE = '809ca4b4b092e01410d3121939ed624806cd18a2'
+
+
+ class TestLeaf(unittest.TestCase):
+     def setUp(self):
+-        self.proof = digest('direct-call-lab-v1', lab.registration(SOURCE))
++        self.proof = digest('direct-call-warm-lab-v1', lab.registration(SOURCE))
+         self.message = dict(runtime=lab.PROFILE, to='01'*20, gas=3_000_000,
+                             value=0, data='c9c65396', code=evm.code_commitment('00'))
+         self.before = registry.descriptor(policy.PROFILE, SOURCE, prague.dependencies(),
+@@ -43,6 +43,23 @@
+                     registry._edge('evm',before,after)
+         with self.assertRaises(LedgerError):
+             registry._edge('evm',self.after,self.before)
++
++    def test_beneficiary_precompile_and_cold_address(self):
++        # 14 is a Prague precompile. 61 is an ordinary address. PUSH1 costs one more than COINBASE.
++        contract='44'*20
++        for opcode, old, new in [('41',2600,100),('600e',100,100),('603d',2600,2600)]:
++            code='5a'+opcode+'315a905090036004900360005260206000f3'
++            world={evm.native_address(1):dict(balance=10000,nonce=0),
++                   contract:dict(balance=0,nonce=1,code=code,storage={})}
++            request=dict(actor=1,chain=f'{1:016x}'+'00'*24,tip='00'*32,height=1,static=True,
++                         message=dict(to=contract,data='',gas=100000,value=0))
++            for engine,cost in [(v3,old),(lab,new)]:
++                with self.subTest(opcode=opcode,profile=engine.__name__):
++                    result,_=engine._exchange(request,world.get)
++                    receipt=result['receipt']
++                    self.assertEqual(receipt['outcome'],'success')
++                    self.assertEqual(int(receipt['output'],16)-int(opcode!='41'),cost)
++                    self.assertEqual((result['balances'],result['records'],receipt['logs']),({},{},[]))
+
+     def test_call_bound_and_profile(self):
+         self.assertEqual(lab.prepare('evm_call',self.message)['gas'],3_000_000)
+--- a/warm/checkpoint.py
++++ b/warm/checkpoint.py
+@@ -18,7 +18,7 @@
+     need(sha256(raw).hexdigest()==fingerprint,'wrong anchor')
+     head = json.loads(raw)
+     genesis = wallet.read_json(root/'genesis.json')
+-    need('financial_authority' not in genesis and head['height']==16,'only the direct TEST history')
++    need('financial_authority' not in genesis and head['height']==17,'only the direct TEST history')
+     read = seal_reader(root/'seals')
+     history = NativeHistory(genesis,head['chain_id'],read)
+     try:
+@@ -27,7 +27,7 @@
+         lab.require_lab(genesis,current.state['evolution_registry']['active']['evm'])
+         with TemporaryDirectory() as temporary:
+             folder = Path(temporary)
+-            witness = _snapshot(current,[read(i) for i in range(1,17)],folder)
++            witness = _snapshot(current,[read(i) for i in range(1,18)],folder)
+             def fetch(commitment):
+                 return wallet.read_json(folder/'snapshot'/'pages'/page_name(commitment))
+             restored,_ = restore_ledger(genesis,head['chain_id'],wallet.read_json(folder/'witness-policy.json'),
+@@ -41,7 +41,7 @@
+             for key,row in receipts.items():
+                 proof=native_sdk.record_proof(restored,'receipts',key)
+                 need(native_sdk.verify_record_proof(proof,restored.state_commitment(),'receipts',key)==row,'receipt')
+-            need(len(receipts)==12,'receipt count')
++            need(len(receipts)==13,'receipt count')
+             print(json.dumps(dict(height=restored.height,origin=head['chain_id'],root=head['state_root'],
+                                   profile=lab.PROFILE,receipts=len(receipts),supply=sdk.native_supply(restored)['total'],
+                                   scope='temporary local TEST witness policy and checkpoint restore'),indent=2))
+--- a/warm/reference.py
++++ b/warm/reference.py
+@@ -13,7 +13,6 @@
+     from argparse import ArgumentParser
+     parser=ArgumentParser()
+     parser.add_argument('report',type=Path)
+-    parser.add_argument('--mode',choices=('matched','nonzero-beneficiary','initial'),default='matched')
+     args=parser.parse_args()
+     report=json.loads(args.report.read_bytes())
+     cid=int(report['head']['chain_id'][:16],16)
+@@ -42,17 +41,17 @@
+                 if rpc('eth_chainId')==hex(cid): break
+             except OSError: sleep(.05)
+         else: raise ValueError('reference unavailable')
+-        beneficiary='0x'+('99' if args.mode=='nonzero-beneficiary' else '00')*20
++        beneficiary='0x'+'00'*20
+         rpc('anvil_setCoinbase',beneficiary)
+         rpc('anvil_setBalance',account,hex(10**18))
+         rpc('anvil_impersonateAccount',account)
+         results=[]
+         for i,row in enumerate(report['records']):
+             gas=6_500_000
+-            if i in (5,6):
++            if i in (5,6,7):
+                 raw=bytes.fromhex(row['data'])
+                 intrinsic=21_000+sum(16 if b else 4 for b in raw)
+-                gas=row['reserved']+(25_000 if args.mode=='initial' else intrinsic)
++                gas=row['reserved']+intrinsic
+             req={'from':account,'data':'0x'+row['data'],'gas':hex(gas)}
+             if row['target']: req['to']='0x'+row['target']
+             h=rpc('eth_sendTransaction',req)
+@@ -67,35 +66,40 @@
+                 if rpc('eth_getCode',receipt['contractAddress'],'latest')!='0x'+row['runtime']: raise ValueError('runtime')
+             entry = dict(name=row['name'],hash=h,native=row['id'],status=receipt['status'],
+                          nativeFee=row['fee'],executionGas=row['gas'],totalGas=int(receipt['gasUsed'],16))
+-            if i in (5,6):
+-                if i==6 and (row['data']!=report['records'][5]['data'] or row['target']!=report['records'][5]['target']):
++            if i in (5,6,7):
++                if i in (6,7) and (row['data']!=report['records'][5]['data'] or row['target']!=report['records'][5]['target']):
+                     raise ValueError('direct call changed')
+                 entry['intrinsicGas']=intrinsic
+                 entry['totalBudget']=gas
+                 delta=entry['totalGas']-entry['intrinsicGas']-row['gas']
+                 entry['referenceMinusNativeExecutionGas']=delta
+-                expected=0 if i==6 else {'matched':-2500,'nonzero-beneficiary':0,'initial':650}[args.mode]
++                expected=-2500 if i==5 else 0
+                 if delta!=expected:
+                     raise ValueError('execution gas changed')
++                if i in (5,6):
++                    data='0x'+keccak(b'allPairsLength()').hex()[:8]
++                    registered=rpc('eth_call',{'from':account,'to':req['to'],'data':data},'latest')
++                    if receipt['status']!='0x0' or int(registered,16)!=0:
++                        raise ValueError('factory state after failed attempt')
+             results.append(entry)
+         def read(i,sig,args=''):
+             data='0x'+keccak(sig.encode()).hex()[:8]+args
+             return rpc('eth_call',{'from':account,'to':'0x'+report['records'][i]['address'],'data':data},'latest')
+         token=max(range(2),key=lambda x:report['records'][x]['address'])
+         pair=read(2,'allPairs(uint256)','0'*64)[-40:]
+-        if pair!=report['pair'] or pair!=report['records'][9]['address']:
++        if pair!=report['pair'] or pair!=report['records'][10]['address']:
+             raise ValueError('CREATE2 address')
+         if rpc('eth_getCode','0x'+pair,'latest')!='0x'+report['records'][3]['runtime']:
+             raise ValueError('pair runtime')
+-        if int(read(9,'balanceOf(address)',account[2:].zfill(64)),16)!=9000:
++        if int(read(10,'balanceOf(address)',account[2:].zfill(64)),16)!=9000:
+             raise ValueError('LP ownership')
+-        if read(9,'getReserves()')[2:130]!=f'{11000:064x}{9094:064x}':
++        if read(10,'getReserves()')[2:130]!=f'{11000:064x}{9094:064x}':
+             raise ValueError('reserves')
+         if int(read(token,'balanceOf(address)',report['recipient'][2:].zfill(64)),16)!=906:
+             raise ValueError('balance')
+         if int(read(2,'allPairsLength()'),16)!=1:
+             raise ValueError('factory state')
+-        print(json.dumps(dict(reference='Anvil 1.3.1 Prague',mode=args.mode,beneficiary=beneficiary,cases=results,
++        print(json.dumps(dict(reference='Anvil 1.3.1 Prague',mode="matched",beneficiary=beneficiary,cases=results,
+                          reserves=[11000,9094],recipient=906,pair=pair,liquidity=9000),indent=2))
+     finally:
+         p.terminate()
+--- a/warm/run.py
++++ b/warm/run.py
+@@ -21,7 +21,7 @@
+ from sovereign_compute import prague_call_lab as lab, prague_resources, prague_resource_execution as v3
+
+
+-SOURCE = 'a697dce09cce5a0539d406af9fe4c4a29bc56248'
++SOURCE = '809ca4b4b092e01410d3121939ed624806cd18a2'
+
+
+ def actions(owner, recipient, addresses):
+@@ -29,7 +29,8 @@
+     old = plan(owner, recipient, True)(addresses)
+     for _ in range(6):
+         yield next(old)
+-    yield 'direct after vote', addresses[2], call('createPair(address,address)', addresses[0], addresses[1])
++    for label in ('warm bounded revert','warm direct success'):
++        yield label, addresses[2], call('createPair(address,address)', addresses[0], addresses[1])
+     pair = addresses[5]
+     first, second = sorted(addresses[:2])
+     for i, token in enumerate([first, second]):
+@@ -51,7 +52,7 @@
+         chain = history.ledger
+     else:
+         cfg = lab.registration(SOURCE)
+-        campaign = NativeCampaign(root, cfg, digest('direct-call-lab-v1',cfg), StandardCrypto(
++        campaign = NativeCampaign(root, cfg, digest('direct-call-warm-lab-v1',cfg), StandardCrypto(
+             memory_library='/lib/x86_64-linux-gnu/libcrypto.so.3'))
+         chain = campaign.chain
+
+@@ -83,7 +84,7 @@
+         if i==6:
+             chain = govern(lab.PROFILE,lab.specification())
+         profile = chain.compute_config()['evm']
+-        gas = lab.MAX_CALL_GAS if i==6 else 6_000_000 if to is None and i else 2_000_000
++        gas = lab.MAX_CALL_GAS if i==7 else 6_000_000 if to is None and i else 2_000_000
+         message = dict(data=data,value=0,gas=gas)
+         action = 'evm_create' if to is None else 'evm_call'
+         if to is not None:
+@@ -96,7 +97,7 @@
+         review = evm_review.signing_review(chain,payload)
+         need(review['evm_runtime']==profile and review['evm_gas']==str(gas) and
+              review['evm_native_debit']==str(payload['fee']), 'review')
+-        if i==6:
++        if i in (6,7):
+             need(records[5]['data']==data and records[5]['target']==message['to'] and
+                  review['evm_selector']==data[:8] and review['evm_code']==message['code'], 'direct replay')
+         prior = chain.state['accounts'][OWNER]['balance']
+@@ -115,7 +116,7 @@
+         result = receipt['evm']
+         need(prior-chain.state['accounts'][OWNER]['balance']==receipt['fee']==payload['fee'],'charge')
+         need(sdk.native_supply(chain)['total']==supply,'supply')
+-        need((result['outcome']=='success')==(i!=5),'outcome for '+name)
++        need((result['outcome']=='success')==(i not in (5,6)),'outcome for '+name)
+         need(result['gas_used']<=gas and (i==0 or receipt['evm_profile']==profile),'profile')
+         native.validate_snapshot(chain,chain.state,chain.height)
+         deployed = None
+@@ -124,18 +125,20 @@
+             deployed = chain.state['compute']['evm'][result['address']]['code']
+             if i:
+                 need(result['creation']['code_commitment']==evm.code_commitment(deployed),'runtime')
+-        if i==5:
++        if i in (5,6):
++            need(result['gas_used']==(1_972_167 if i==5 else 1_969_667), 'beneficiary cost')
++            need(receipt['status']=='reverted' and receipt['fee']==2_000_003,'bounded refusal')
+             need(not result['logs'] and result['gas_used']<=2_000_000,'failed call effects')
+             a = message['to']
+-            answer = v3.query(chain,OWNER,a,message['code'],call('allPairsLength()'))
++            answer = (v3 if i==5 else lab).query(chain,OWNER,a,message['code'],call('allPairsLength()'))
+             need(answer['outcome']=='success' and answer['output']==word(0),'unchanged factory')
+-        if i==6:
++        if i==7:
+             event, = [e for e in result['logs'] if e['address']==message['to'] and
+                       e['topics'][0]==keccak(b'PairCreated(address,address,address,uint256)').hex()]
+             pair = event['data'][24:64]
+             addresses.append(int(pair,16))
+             need(chain.state['compute']['evm'][pair]['code']==records[3]['runtime'],'pair runtime')
+-            need(result['gas_used']>2_000_000 and receipt['fee']==3_000_003,'changed budget')
++            need(result['gas_used']==2_502_304 and receipt['fee']==3_000_003,'changed budget')
+         records.append(dict(name=name,id=key,height=chain.height,profile=profile,reserved=gas,
+                             gas=result['gas_used'],fee=receipt['fee'],logs=result['logs'],
+                             status=result['outcome'],target=message.get('to'),data=data,runtime=deployed,
+@@ -155,6 +158,9 @@
+     need(read_word(addresses[2],'allPairsLength()')==word(1),'pair count')
+     prior = chain.state['compute']['receipts'][records[5]['id']]
+     need(prior['status']=='reverted' and prior['evm_profile']==prague_resources.PROFILE,'preserve v3')
++    warmed=chain.state['compute']['receipts'][records[6]['id']]
++    need(warmed['status']=='reverted' and warmed['evm_profile']==lab.PROFILE,'preserve warm revert')
++    need(chain.height==17 and len(records)==13 and supply=='200260000','terminal')
+     head = state_head(chain)
+     report = dict(head=head,fromAddress=f'0x{owner:040x}',recipient=f'0x{recipient:040x}',
+                   records=records,supply=supply,source=SOURCE,prior=v3.specification(),specification=lab.specification(),

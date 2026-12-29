@@ -133,3 +133,45 @@ hôte, transférer seulement les dix fichiers publics et conserver séparément
 l’empreinte du point de contrôle. Le lecteur vérifie les deux paiements, le
 renouvellement et le remplacement sans importer de clé. Aucune autorisation
 de mise en service n’est accordée.
+
+## Optional developer installation / Installation facultative
+
+The NODE kit includes a separate, hash-locked Linux x86-64 installation
+for Prague, warm Prague and Osaka in compute/README.md. It requires an
+offline dependency cache and a new environment. Use it only for development.
+A reader or wallet works without these packages.
+
+Le dossier compute du kit NODE contient la procédure pour isoler les
+versions de Prague et Osaka sous Linux x86-64. Réservez un nouvel
+environnement au développement. Le portefeuille et le lecteur
+fonctionnent sans ces dépendances.
+
+## Eligibility after restoration / Admissibilité après restauration
+
+The validator reader compares both post-quantum families against the signed
+history. The former seat is eligible at H1 and excluded at H4. The successor
+has the opposite result. After reopening each temporary public-only journal,
+the installed device policy refuses to regress from H4 to the once valid H1.
+A local operator hold on the retiring seat survives reopening. The reader
+uses no private keys, original journals or votes. It cannot prove that a
+disconnected clone learned of the handover or stopped signing. No temporary
+journal may be used for service or substituted for a lost live journal.
+
+Le lecteur vérifie les deux familles de signatures et le retrait de l’ancien
+siège au bloc 4. Après réouverture du journal temporaire, le retour au bloc
+1 est refusé et la suspension locale demeure en vigueur. Ces journaux sans
+clé ni vote ne remplacent jamais un journal opérationnel. Un appareil isolé
+peut ignorer le changement de titulaire. Son arrêt reste à établir.
+
+The same reader reconstructs all five allocations and checks each account
+at opening and every certified height. For these two transfers the collector
+receives 13 atoms and the four payout accounts receive 2, 1, 1 and 1. The
+9,994 ten-thousandths carried forward do not create a spendable unit.
+This checks the existing seat-based schedule. It cannot establish contribution,
+beneficial ownership or earned service compensation. No fee policy changes.
+
+Le lecteur reconstitue les cinq dotations et chaque solde du bloc initial
+au bloc 4. Sur les 18 unités minimales de frais, le collecteur reçoit 13
+et les comptes de rémunération reçoivent 2, 1, 1 et 1. Le reste fractionnaire
+n’ajoute aucune unité dépensable. Ces comptes ne démontrent pas à eux seuls
+la prestation d’un service.

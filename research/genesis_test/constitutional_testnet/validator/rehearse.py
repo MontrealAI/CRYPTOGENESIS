@@ -109,6 +109,100 @@ def produce(public, r, node):
         return pin, fleet.witness.count
 
 
+def check_balances(chain, height):
+    """Independent cumulative arithmetic for these two transfers and one replacement only."""
+    whole = {"frontier-reserve": 500_000_000, "network-security": 200_000_000,
+             "ecosystem": 150_000_000, "treasury": 97_800_000, "founder": 52_200_000}
+    require(chain.genesis["native_asset"] == {"symbol": "TEST", "decimals": 9} and
+            chain.genesis["validator_economics"]["share_bps"] == 3333, "asset and fee schedule")
+    expected = {role: units * 10**9 for role, units in whole.items()}
+    moved = (0, 7, 7, 7, 18)[height]
+    fees = (0, 9, 9, 9, 18)[height]
+    expected["founder"] -= moved + fees
+    expected["ecosystem"] += moved
+    # On this ordered roster the fourth payout account is retained after
+    # replacement. Across both fees, every fourth whole atom returns to
+    # the same payout account. The fractional remainder is never an atom.
+    payout, fraction = divmod(fees * 3333, 10000)
+    expected["fees"] = fees - payout
+    state = chain.state
+    seats = ["seat-0", "seat-1", "seat-2", "seat-3" if height < 3 else "seat-4"]
+    targets = ["payee-" + str(i) for i in range(4)]
+    require(state["validator_payees"] == dict(zip(seats, targets, strict=True)), "payout destinations")
+    expected.update({target: len(range(i, payout, 4)) for i, target in enumerate(targets)})
+    actual = {n: row["balance"] for n, row in state["accounts"].items()}
+    require(actual == expected and all(type(x) is int and x >= 0 for x in actual.values())
+            and sum(actual.values()) == 10**18 and state["fee_fraction"] == fraction
+            and state["reward_cursor"] == payout % 4, "per-height account reconciliation")
+    return dict(height=height, balances=actual, transferred_atoms=moved, fee_atoms=fees,
+                collector_atoms=expected["fees"], seat_atoms=payout, carry_per_10000=fraction,
+                issuance_atoms=sum(actual.values()) - 10**18)
+
+
+def retired_on_restore(r, read, final, first, last):
+    """Check public H1 and H4 eligibility in empty throwaway journals. Never sign."""
+    from contextlib import closing
+
+    def denied(action, reason):
+        try:
+            action()
+        except r.ledger.LedgerError as exc:
+            require(str(exc) == reason, "unexpected journal refusal")
+        else:
+            raise ValueError("HOLD · unexpected availability")
+
+    def observe(guard, history, checkpoint):
+        seen = guard.observe_certified_head(history, checkpoint["height"], checkpoint["block_id"],
+                                            checkpoint=checkpoint)
+        require(seen.state_commitment() == checkpoint["state_root"], "journal state")
+        return seen
+
+    def history():
+        return closing(r.NativeHistory(final.genesis, final.chain_id, lambda h: read(str(h))))
+
+    require((first["height"], last["height"]) == (1, 4), "wrong journal checkpoints")
+    lost = "device has no active signing seat at this certified parent"
+    stale = "device history is below its durable certified head or vote parent"
+    stopped = "local device signing is held pending authorized recovery"
+    checks = []
+    with TemporaryDirectory(dir="/tmp", prefix="public-check-") as work, history() as early, history() as late:
+        for seat, outgoing in ((r.SEATS[3], True), (r.EXTRA, False)):
+            roster = final.genesis["validators"] if outgoing else final.state["validators"]
+            for alg in sorted(r.ledger.PQ_ONLY_ALGORITHMS):
+                public = roster[seat]["keys"][alg]
+                args = Path(work) / seat / alg, final.chain_id, seat, alg, public
+                with r.device_broker.SignerJournal(*args, initialize=True) as guard:
+                    before = observe(guard, early, first)
+                    if outgoing:
+                        guard.require_seat(before)
+                    else:
+                        denied(lambda: guard.require_seat(before), lost)
+                    after = observe(guard, late, last)
+                    if outgoing:
+                        denied(lambda: guard.require_seat(after), lost)
+                        guard.hold("operator-hold")
+                    else:
+                        guard.require_seat(after)
+                        guard.require_available()
+                # Reopen the same journal with a fresh H1-only reader. Neither
+                # endpoint may retreat to the old, once authenticated parent.
+                with history() as fresh, r.device_broker.SignerJournal(*args) as guard:
+                    denied(lambda: observe(guard, fresh, first), stale)
+                    require(guard._certified_head() == (4, final.tip), "lost H4 after stale read")
+                    if outgoing:
+                        denied(lambda: guard.require_seat(final), lost)
+                        denied(guard.require_available, stopped)
+                    else:
+                        guard.require_seat(final)
+                        guard.require_available()
+                    require(guard._last_vote() is None, "unexpected vote")
+                checks.append(dict(seat=seat, algorithm=alg, eligible_h1=outgoing,
+                                   eligible_h4=not outgoing, stale_head_refused=True,
+                                   retained_hold=outgoing))
+    return dict(public_checks=checks, original_journal_transferred=False, signing=False,
+                independent_custody=False, live_authority=False, votes=0)
+
+
 def replay(public, pin, r, node):
     require(public.resolve(strict=True) == public and {p.name for p in public.iterdir()} ==
             {name + ".json" for name in PUBLIC} and
@@ -129,10 +223,12 @@ def replay(public, pin, r, node):
     r.history.require_dual_family_witnesses(policy)
     require(len(policy["witnesses"]) == 3 and policy["witness_threshold"] == 2, "witness quorum")
     initial = chain.state["accounts"]
+    accounting = [check_balances(chain, 0)]
     blocks = []
     for height in range(1, 5):
         seal = read(str(height))
         chain = r.verify_certified(chain, seal)
+        accounting.append(check_balances(chain, height))
         blocks.append(seal["native_block"])
         if height == 1:
             previous = None
@@ -169,7 +265,13 @@ def replay(public, pin, r, node):
             and initial["founder"]["balance"] - final["founder"]["balance"] == 36
             and all(sum(a["balance"] for a in accounts.values()) == 10**18 for accounts in (initial, final)),
             "transfers, fees and conservation")
+    bundle = read("checkpoint")
+    last, _ = r.history.authenticate(policy, binding["policy"], bundle, previous=previous,
+                                      at_unix=bundle["statement"]["issued_at"], minimum_height=4)
+    require(last == binding["anchor"], "terminal witness history")
+    eligibility = retired_on_restore(r, read, chain, previous, last)
     return dict(chain_id=chain.chain_id, anchor_sha256=pin, wheel_sha256=WHEEL, cold=cold,
+                eligibility=eligibility, accounting=accounting,
                 approved_roles=len(consents["approvals"]), payments=payments, h1_issued_at=ticks,
                 algorithm_families=sorted(r.ledger.PQ_ONLY_ALGORITHMS),
                 certificates=[sorted(b["certificate"]) for b in blocks],
