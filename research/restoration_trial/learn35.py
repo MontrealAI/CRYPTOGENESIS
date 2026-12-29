@@ -68,3 +68,28 @@ def cycle(out, prior=None):
 
 if __name__ == "__main__":
     print(cycle(Path(sys.argv[1]), *sys.argv[2:]))
+
+
+def compare36(options):
+    """A24 screen for matched, already assessed TEST options. Retain counterexamples."""
+    context = {"purpose","parties","rights","security","quality","authority","exit","funding",
+               "consent","law","failure","remedy","dependencies","residual"}
+    costs = {"setup","operation","maintenance","recovery","exit_cost","risk","interventions",
+             "commitments","third_party"}
+    need(len(options) >= 3 and len({x["name"] for x in options}) == len(options), "alternatives")
+    result = {}
+    base = options[0]
+    for x in options:
+        need(set(x) == context | costs | {"name","qualified"}, "incomplete lifecycle")
+        need(all(type(x[k]) is str and x[k].strip() for k in context | {"name"}), "evidence")
+        need(all(type(x[k]) is int and x[k] >= 0 for k in costs), "unmeasured exposure")
+        need(base["qualified"] is True, "baseline")
+        if x["qualified"] is not True or any(x[k] != base[k] for k in context-{"dependencies","residual"}):
+            result[x["name"]] = "refuse substitution"
+        elif any(x[k] > base[k] for k in costs):
+            result[x["name"]] = "retain or reassess tradeoff"
+        elif any(x[k] < base[k] for k in costs):
+            result[x["name"]] = "refer improvement for review"
+        else:
+            result[x["name"]] = "reuse"
+    return result

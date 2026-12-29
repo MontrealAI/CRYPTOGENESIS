@@ -3,6 +3,7 @@
 set -eu
 python -B research/restoration_trial/checks34.py
 PYTHONPATH="$PWD" python -B research/restoration_trial/checks35.py
+PYTHONPATH="$PWD" python -B research/restoration_trial/checks36.py
 export PYTHONDONTWRITEBYTECODE=1
 suite=research/restoration_trial
 tmp=$(mktemp -d)

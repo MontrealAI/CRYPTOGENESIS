@@ -111,3 +111,46 @@ The cost comparator is a conservative research filter. Its inputs require
 external substantiation. No metric, role label or record can approve
 activation. Preserve old receipts, balances, obligations, recovery, title,
 Founder protections and supply through an admitted predecessor procedure.
+
+### R3.6 private review and Q16 controls
+
+Use the integrated base built above, the assigned archive, its out-of-band
+digest and a fresh absolute output directory outside Git. Keep every
+output private. The two generated TEST profiles verify different synthetic
+histories. Do not use either to replace an existing operator or history.
+
+```sh
+sh research/restoration_trial/private36.sh "$work"/base/*.whl "$archive" "$pin" "$work/out"
+# Optional separate Linux compute fixture with the project's pinned Wasmtime
+PYTHONPATH=. python -B research/restoration_trial/assets36.py >"$work/out/assets.json"
+# Disposable developer extension with eth-hash and Wasmtime installed
+sh research/restoration_trial/kit36.sh "$work"/out/review/*.whl
+```
+
+* The binder and installation reader check exact review bytes, inherited
+  material, two distribution trees, six origins and the dual instrument
+  commitments. Signer-free readers reconstruct 33, 10, 13, 81, 30 and 2
+  blocks. Same operator and implementation family. No real operator
+  mandate, admission, independent administration or adoption is inferred.
+* The two-block test preserves one authorized unpaid envelope through
+  replacement of its local journal. It checks custody, governor approval,
+  mandate, duplicate recovery and every balance including validator fees.
+  It is neither protocol succession nor proof of exclusive custody.
+* The separate compute experiment commits the source of a receipt checker,
+  tests revocable service rights and an optional priced licence. Fees exist
+  in both arms. The fixed off-chain checker validates arithmetic only.
+  No external title, legal classification or commercial outcome follows.
+* Q16 extends A24 with matched alternatives and negative comparisons.
+  Use the existing standing decision for unchanged work. On material change
+  require complete evidence before referring an improvement. Missing costs,
+  disputed effects or new obligations cannot justify substitution. Inputs
+  here are synthetic. No permission or automatic upgrade is emitted.
+* The shadow book serializes clones sharing one database. A reviewed
+  principal, fee and downstream amount are reserved together. A final
+  remedy can pay accrued amounts after revocation. No external signing,
+  network-wide budget enforcement, copied-database protection or real
+  consent is represented. The sole controller and LIGHT remain untouched.
+* The isolated developer kit supplies the exact missing ERC-1155 plan to
+  a disposable install. The unextended wheel remains unchanged. Four RPC
+  tests cover batch boundaries only. Route independence, sustained service
+  and complete costs remain unmeasured.

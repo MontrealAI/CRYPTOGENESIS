@@ -4,12 +4,15 @@ from hashlib import sha256
 from base64 import urlsafe_b64encode
 import json, re, sys, tempfile, zipfile, subprocess
 here=Path(__file__).resolve().parent
+edition36 = sys.argv[1:2] in (["--review36"], ["--forward36"])
 edition35 = sys.argv[1:2] in (["--review35"], ["--forward35"])
 edition34 = sys.argv[1:2] in (['--review34'], ['--forward34'])
-forward = sys.argv[1:2] == ["--forward35"] or sys.argv[1:2] == ['--forward34'] or sys.argv[1:2] == ['--forward32']
-review = edition35 or edition34 or forward or sys.argv[1:2] == ['--review32']
+forward = sys.argv[1:2] == ["--forward36"] or sys.argv[1:2] == ["--forward35"] or sys.argv[1:2] == ['--forward34'] or sys.argv[1:2] == ['--forward32']
+review = edition36 or edition35 or edition34 or forward or sys.argv[1:2] == ['--review32']
 if review:
-    if edition35:
+    if edition36:
+        from bind36 import qualify
+    elif edition35:
         from bind35 import qualify
     elif edition34:
         from bind34 import qualify
@@ -35,10 +38,10 @@ dest.mkdir(exist_ok=True)
 version='8.8.8rc9+r32.test1' if review else '8.8.8rc9+r31.test3'
 if forward:
     version='8.8.8rc9+r32.forward1'
-if edition34 or edition35:
-    suffix = '35' if edition35 else '34'
+if edition34 or edition35 or edition36:
+    suffix = '36' if edition36 else '35' if edition35 else '34'
     version=version.replace('r32','r'+suffix)
-if not edition35: version += '.kit413'
+if not (edition35 or edition36): version += '.kit413'
 stem='cryptogenesis_omega_constitutional_test-'+version
 with tempfile.TemporaryDirectory() as tmp:
     root=Path(tmp)
@@ -100,12 +103,14 @@ with tempfile.TemporaryDirectory() as tmp:
             if r31.admit(self, state, item, height):''')
         (app/'forward_review.py').write_bytes((here/'forward_review.py').read_bytes())
         live.write_text(live.read_text().replace('("r31-finding",', '("forward-review", "r31-finding",'))
-    if edition34 or edition35:
-        edit('constitutional_test','R3.2 isolated experiment','R3.'+suffix+' isolated experiment')
+    if edition34 or edition35 or edition36:
+        # R3.5 shipped with a double-digit label. Keep its exact historical bytes.
+        minor = '35' if edition35 else suffix[-1]
+        edit('constitutional_test','R3.2 isolated experiment','R3.'+minor+' isolated experiment')
         profile = 'forward' if forward else 'isolated'
         edit(r,'sovereign.r32.'+profile,'sovereign.r'+suffix+'.'+profile)
         for label in ('opening','TEST origin','TEST instruments'):
-            edit(r,'R3.2 '+label,'R3.'+suffix+' '+label)
+            edit(r,'R3.2 '+label,'R3.'+minor+' '+label)
     # Keep provenance, licence and key-derivation identifiers intact.
     for name,old in [('cryptogenesis/operator_web/index.html','MONTREAL.AI'),
                      ('cryptogenesis/dashboard.html','MONTREAL.AI · CRYPTOGENESIS Ω'),

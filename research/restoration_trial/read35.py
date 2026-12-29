@@ -8,7 +8,13 @@ from qualification.unified_network import StandardCrypto
 from qualification.unified_rules import StandardNativeLedger
 from qualification.chartered_controller import installed_host
 from bind32 import need
-from bind35 import PIN
+if sys.argv[1:2] == ["--review36"]:
+    from bind36 import PIN
+    del sys.argv[1]
+    EDITION = "36"
+else:
+    from bind35 import PIN
+    EDITION = "35"
 from ordering34 import Request, audit
 
 

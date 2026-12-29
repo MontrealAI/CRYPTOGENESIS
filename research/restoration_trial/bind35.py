@@ -26,6 +26,11 @@ def qualify(package, expected, matrix=None):
                 print("R3.4 refused", exc, file=sys.stderr)
             else:
                 raise ValueError("predecessor accepted")
+    link(matrix)
+    return pins
+
+
+def link(matrix):
     if matrix is not None:
         ids = {r["case_id"] for r in matrix["cases"]}
         for row in matrix["clauses"]:
@@ -40,7 +45,6 @@ def qualify(package, expected, matrix=None):
         for row in matrix["cases"]:
             row["linked_clauses"] = [c["clause"] for c in matrix["clauses"]
                                      if row["case_id"] in c["resolved_cases"]]
-    return pins
 
 
 if __name__ == "__main__":
