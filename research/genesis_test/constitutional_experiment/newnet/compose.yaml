@@ -1,0 +1,55 @@
+# Four disposable TEST seats on one Docker host. Select an experiment-specific
+# project with -p. Reuse that project only when recovering this same history.
+# Only signed records on the private peer network advance the ledger. The encrypted
+# store and its local TEST wrapping material are on distinct seat-specific
+# volumes. All seats share host administration. No host paths or published ports.
+x-node: &node
+  image: ${COMPOSE_PROJECT_NAME}-test-node:rc9
+  platform: linux/amd64
+  pull_policy: never
+  user: "10001:10001"
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  tmpfs: ["/tmp:rw,nosuid,nodev,noexec,mode=1777"]
+  networks: [private]
+  init: true
+  restart: "no"
+  ulimits:
+    core: 0
+
+services:
+  node1:
+    <<: *node
+    build: .
+    command: ["--seat", "node1", "--data", "/var/lib/sovereign", "--wrapping", "/var/lib/wrapping"]
+    volumes: [seat1:/var/lib/sovereign, wrapping1:/var/lib/wrapping, public1:/exchange]
+  node2:
+    <<: *node
+    command: ["--seat", "node2", "--data", "/var/lib/sovereign", "--wrapping", "/var/lib/wrapping"]
+    volumes: [seat2:/var/lib/sovereign, wrapping2:/var/lib/wrapping, public2:/exchange]
+  node3:
+    <<: *node
+    command: ["--seat", "node3", "--data", "/var/lib/sovereign", "--wrapping", "/var/lib/wrapping"]
+    volumes: [seat3:/var/lib/sovereign, wrapping3:/var/lib/wrapping, public3:/exchange]
+  node4:
+    <<: *node
+    command: ["--seat", "node4", "--data", "/var/lib/sovereign", "--wrapping", "/var/lib/wrapping"]
+    volumes: [seat4:/var/lib/sovereign, wrapping4:/var/lib/wrapping, public4:/exchange]
+
+networks:
+  private:
+    internal: true
+volumes:
+  seat1: {}
+  seat2: {}
+  seat3: {}
+  seat4: {}
+  wrapping1: {}
+  wrapping2: {}
+  wrapping3: {}
+  wrapping4: {}
+  public1: {}
+  public2: {}
+  public3: {}
+  public4: {}
