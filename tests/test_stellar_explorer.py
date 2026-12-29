@@ -69,14 +69,15 @@ class StellarExplorerTests(unittest.TestCase):
 
     def test_constitutional_testnet_branding_is_separate_and_not_live(self):
         for home, status, label in [
-                ('index.html', 'Qualification in progress · Not live', 'Follow qualification'),
-                ('fr.html', 'Qualification en cours · Non opérationnel', 'Suivre la qualification')]:
+                ('index.html', 'Private TEST-Y · Public participation closed', 'Follow qualification'),
+                ('fr.html', 'TEST-Y privé · Participation publique fermée', 'Suivre la qualification')]:
             page = self.files[home].decode()
             self.assertEqual(page.count('id="constitutional-testnet"'), 1)
             self.assertIn('href="#constitutional-testnet"', page)
             card = page.split('id="constitutional-testnet"', 1)[1].split('</section>', 1)[0]
             self.assertIn('SOVEREIGN Ω v8.8.8 — CONSTITUTIONAL TESTNET', card)
             self.assertIn(status, card)
+            self.assertIn(f'href="test-y/{home}"', card)
             self.assertIn(label, card)
             self.assertIn('Qualification is non-negotiable.' if home == 'index.html' else
                           'La qualification est non négociable.', card)
@@ -94,6 +95,55 @@ class StellarExplorerTests(unittest.TestCase):
             self.assertNotIn('button primary', card)
             self.assertNotIn('<script', card)
             self.assertEqual(page.count('id="test-room"'), 1)
+
+    def test_test_y_checkpoint_is_closed_exact_and_reproducible(self):
+        y = publication.test_y_portal
+        section = {k[7:]: v for k, v in self.files.items() if k.startswith('test-y/')}
+        net = loads(section['network.json'])
+        self.assertEqual(net['mode'], 'snapshot')
+        self.assertEqual(net['freshness'], 'unknown')
+        self.assertIs(net['public_admission'], False)
+        for key in ('submission_endpoints', 'peer_endpoints', 'permissions'):
+            self.assertEqual(net[key], [])
+        self.assertEqual(net['supply_atoms'], str(10**18))
+        self.assertEqual(net['height'], 15)
+        self.assertEqual(len(net['receipts']), 15)
+        self.assertEqual(net['receipts'][-1]['id'],
+                         'd43b97d82079469e4434f9414f0add0323fc5a53cf5c617be0abbbccb265899a')
+        self.assertEqual([(r['amount'], r['fee']) for r in net['receipts'][12:]],
+                         [(250, 9), (700, 9), (888, 9)])
+        self.assertEqual(set(net['downloads']), {y.HISTORY, y.OBSERVER, y.NODE, y.WALLET, y.LOCAL})
+        for name, record in net['downloads'].items():
+            self.assertEqual(record['sha256'], sha256(section[name]).hexdigest())
+            self.assertEqual(record['bytes'], len(section[name]))
+        with ZipFile(BytesIO(section[y.HISTORY])) as z:
+            self.assertEqual(z.namelist(), list(y.RECORDS))
+            self.assertEqual(len(z.namelist()), 31)
+            self.assertEqual(sha256(z.read('genesis.json')).hexdigest(), y.GENESIS)
+        with ZipFile(BytesIO(section[y.LOCAL])) as z:
+            self.assertEqual(z.namelist(), ['WALLET-TEST-Y.html', y.HISTORY, 'README.md'])
+            self.assertEqual(z.read(y.HISTORY), section[y.HISTORY])
+            html = z.read('WALLET-TEST-Y.html').decode()
+            from test_y_wallet import csp
+            for tag in ('script', 'style'):
+                raw, = re.findall(f'<{tag}>(.*?)</{tag}>', html, re.S)
+                self.assertIn(f'{tag}-src {csp(raw)};', html)
+            self.assertIn("connect-src 'none'", html)
+            self.assertIn(y.GENESIS, html)
+            self.assertNotIn('<script src=', html)
+        with ZipFile(BytesIO(section[y.OBSERVER])) as z:
+            self.assertEqual(z.namelist(), list(y.TOOLS))
+        for route in ('index.html', 'fr.html'):
+            self.assertIn(('href="test-y/' + route + '"').encode(), self.files[route])
+            self.assertIn(y.GENESIS.encode(), section[route])
+            self.assertNotIn(b'<form', section[route])
+            for receipt in net['receipts']:
+                self.assertIn(receipt['id'].encode(), section[route])
+        def changed(root, path):
+            raw = publication.read_file(root, path)
+            return raw + b' ' if path == y.SOURCE + 'ledger/witness-14' else raw
+        with self.assertRaisesRegex(ValueError, 'changed TEST-Y history'):
+            y.publish(ROOT, changed)
 
     def test_bilingual_routes_match_the_registered_source_and_freeze(self):
         publication.verify_links(self.files)

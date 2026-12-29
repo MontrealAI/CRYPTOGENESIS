@@ -12,6 +12,7 @@ import sys
 from tempfile import TemporaryDirectory
 from urllib.parse import unquote, urlsplit
 
+import test_y_portal
 import portable_test
 import constitution_editions
 import public_edition
@@ -52,7 +53,7 @@ GENESIS = ('index.html', 'fr.html', 'theme.css', 'home.css', 'manifesto-en.txt',
            'SOVEREIGN_OMEGA_Public_Vision_Kit.zip')
 GENESIS_SOURCE = 'docs/genesis-premier/'
 DEVELOPERS = ('index.html', 'fr.html', 'developer.css')
-SECTIONS = {'developers': DEVELOPERS, 'stellar': MODELS, 'tokenogenesis': ECONOMIC, 'validation': VALIDATION, 'discovery': DISCOVERY, 'genesis': GENESIS, 'ecosystem': public_gateway.FILES, 'constitution': constitution_editions.STATIC}
+SECTIONS = {'test-y': test_y_portal.FILES, 'developers': DEVELOPERS, 'stellar': MODELS, 'tokenogenesis': ECONOMIC, 'validation': VALIDATION, 'discovery': DISCOVERY, 'genesis': GENESIS, 'ecosystem': public_gateway.FILES, 'constitution': constitution_editions.STATIC}
 STATIC_PUBLIC_FILES = ROOT_FILES | {f'{section}/{name}' for section, names in SECTIONS.items() for name in names}
 SECTIONS['continuity'] = (*CONTINUITY, *CONTINUITY_HOME, NODE_R2, NODE_R7, portable_test.PROOF, mirror.CAR)
 STATIC_PUBLIC_FILES.update('continuity/' + name for name in SECTIONS['continuity'])
@@ -263,16 +264,19 @@ def light_testnet_preview(lang):
 def constitutional_testnet_preview(lang):
     """Display the final TESTnet's approved name without a live-network action."""
     en = lang == 'en'
-    status = 'Qualification in progress · Not live' if en else 'Qualification en cours · Non opérationnel'
+    status = 'Private TEST-Y · Public participation closed' if en else 'TEST-Y privé · Participation publique fermée'
     title = '🌌♾️ SOVEREIGN Ω v8.8.8 — CONSTITUTIONAL TESTNET'
     description = (
-        'The final pre-production TESTnet is a separate proposed one-billion-TEST environment. '
-        'TEST has no monetary value. The original v3.3.3 core qualification, Community TEST 00001 history '
-        'and financial SOV remain distinct. A separate four-node Docker experiment with zero Governors and Osaka/Wasm passed its dedicated hosted check in PR #425. No public commissioning or production activation is implied.'
+        'TEST-Y reached block 15 after a cold restart on one private host. Verify its signed history '
+        'in your browser. The four validators share administration. No public enrollment or payments. '
+        'One billion TEST have no monetary value. The v3.3.3 qualification, Community TEST 00001 and real SOV remain separate.'
         if en else
-        'Le dernier réseau d’essai avant la production est un environnement distinct prévu pour un milliard de TEST. '
-        'Les TEST n’ont aucune valeur monétaire. La qualification du noyau original v3.3.3, l’historique de Community TEST 00001 '
-        'et le SOV financier restent distincts. Une expérience Docker distincte à quatre nœuds, sans gouverneurs au départ, avec Osaka/Wasm, a réussi son essai hébergé dans la PR n° 425. Cela ne signifie ni mise en service publique ni mise en production.')
+        'TEST-Y a atteint le bloc 15 après le redémarrage à froid d’un hôte privé. Vérifiez son historique signé '
+        'dans votre navigateur. Les quatre validateurs relèvent d’une même administration. Les inscriptions et paiements '
+        'publics sont fermés. Le milliard de TEST est sans valeur monétaire. La qualification v3.3.3, Community TEST 00001 '
+        'et le SOV réel restent distincts.')
+    route = 'test-y/' + ('index.html' if en else 'fr.html')
+    visit = 'Verify the 15 blocks' if en else 'Vérifier les 15 blocs'
     evidence = 'Follow qualification' if en else 'Suivre la qualification'
     standard = ('Qualification is non-negotiable.' if en else 'La qualification est non négociable.')
     requirements = (
@@ -290,6 +294,7 @@ def constitutional_testnet_preview(lang):
             f'<p class="eyebrow">{status}</p><h2 id="constitutional-testnet-title">{title}</h2>'
             f'<p>{description}</p><p><strong>{standard}</strong> {requirements}</p>'
             f'<p>{vision}</p><p>{motto}</p><div class="actions">'
+            f'<a class="button secondary" href="{route}">{visit}</a>'
             f'<a class="button secondary" href="https://github.com/MontrealAI/CRYPTOGENESIS/issues/188">{evidence}</a>'
             f'<a class="button secondary" href="constitution/{constitution_editions.route(lang)}">{constitution_editions.label(lang)}</a>'
             + testnet_language(lang, 'constitutional-testnet') + '</div></section>')
@@ -309,6 +314,9 @@ def founding_edition_hero(page, home, lang, old_release, stable_release=None):
         label = 'Download GENESIS ∞' if lang == 'en' else 'Télécharger GENESIS ∞'
         new_actions = (f'<a class="button primary" href="{stable_release}">{label}</a>'
                        f'<a class="button secondary" href="genesis/{home}">{read}</a>')
+    visit = 'Explore TEST-Y · 15 blocks' if lang == 'en' else 'Explorer TEST-Y · 15 blocs'
+    new_actions = f'<a class="button primary" href="test-y/{home}">{visit}</a>' + new_actions.replace(
+        'class="button primary"', 'class="button secondary"')
     verify = 'Verify SOVEREIGN yourself' if lang == 'en' else 'Vérifiez SOVEREIGN vous-même'
     new_actions += f'<a class="button secondary" href="continuity/{home}">{verify}</a>'
     new_actions += f'<a class="button secondary" href="constitution/{constitution_editions.route(lang)}">{constitution_editions.label(lang)}</a>'
@@ -536,6 +544,7 @@ def expected(root=ROOT):
     stable_published = state['founding_software']['status'] == 'published'
     short_release = release['release'].split('-')[-1].upper()
     files.update({'constitution/'+name: raw for name, raw in constitution_editions.publish(root, read_file).items()})
+    files.update({'test-y/'+name: raw for name, raw in test_y_portal.publish(root, read_file).items()})
     files.update({'developers/'+name: read_file(root, 'docs/developer/'+name) for name in DEVELOPERS})
     for name, lang in PORTALS.items():
         routes = public_gateway.ROUTES[lang]
@@ -547,7 +556,8 @@ def expected(root=ROOT):
         discover_label = 'Discovery Studio' if lang == 'en' else 'Studio de découverte'
         lab = ECONOMIC_COPY[lang]
         developer_label = 'Developer quickstart' if lang == 'en' else 'Guide de développement'
-        links = (f'<a href="developers/{lab["home"]}">{developer_label}</a> '
+        links = (f'<a href="test-y/{lab["home"]}">TEST-Y</a> '
+                 f'<a href="developers/{lab["home"]}">{developer_label}</a> '
                  f'<a href="stellar/model-{lang}.html">{label}</a> '
                  f'<a href="tokenogenesis/{lab["home"]}">{lab["back"]}</a> '
                  f'<a href="validation/{lab["home"]}">{verify_label}</a> '
@@ -824,7 +834,8 @@ def stage(output, files):
 
 
 def current_inputs(root, previous, candidate):
-    paths = ['explorer', 'docs/developer', constitution_editions.SOURCE, 'scripts/constitution_editions.py', CONTINUITY_SOURCE, 'scripts/portable_test.py', 'scripts/stage_public_explorer.py', 'scripts/verify_explorer_snapshot.py',
+    paths = [test_y_portal.SOURCE, 'scripts/test_y_portal.py', 'scripts/test_y_pages.py', 'scripts/test_y_wallet.py',
+             'explorer', 'docs/developer', constitution_editions.SOURCE, 'scripts/constitution_editions.py', CONTINUITY_SOURCE, 'scripts/portable_test.py', 'scripts/stage_public_explorer.py', 'scripts/verify_explorer_snapshot.py',
              'qualification/tokenogenesis', 'docs/evidence/tokenogenesis', VALIDATION_SOURCE, DISCOVERY_SOURCE, GENESIS_SOURCE,
              *public_gateway.INPUTS, public_gateway.READBACK, *sorted(set(MODELS.values()))]
     return subprocess.run(['git','-C',str(root),'diff','--quiet',previous,candidate,'--',*paths], check=False).returncode
