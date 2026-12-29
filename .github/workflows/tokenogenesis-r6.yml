@@ -1,10 +1,10 @@
 name: TOKENOGENESIS service incentives
 on:
   pull_request:
-    paths: ['docs/tokenogenesis/**', 'qualification/tokenogenesis/**', 'cryptogenesis/validator_compensation.py', 'sovereign_compute/native_jobs.py', 'tests/test_tokenogenesis_service_round.py', '.github/workflows/tokenogenesis-r6.yml']
+    paths: ['research/service_cash/**', 'docs/tokenogenesis/**', 'qualification/tokenogenesis/**', 'cryptogenesis/validator_compensation.py', 'sovereign_compute/native_jobs.py', 'tests/test_tokenogenesis_service_round.py', '.github/workflows/tokenogenesis-r6.yml']
   push:
     branches: [main]
-    paths: ['docs/tokenogenesis/**', 'qualification/tokenogenesis/**', 'cryptogenesis/validator_compensation.py', 'sovereign_compute/native_jobs.py', 'tests/test_tokenogenesis_service_round.py', '.github/workflows/tokenogenesis-r6.yml']
+    paths: ['research/service_cash/**', 'docs/tokenogenesis/**', 'qualification/tokenogenesis/**', 'cryptogenesis/validator_compensation.py', 'sovereign_compute/native_jobs.py', 'tests/test_tokenogenesis_service_round.py', '.github/workflows/tokenogenesis-r6.yml']
 permissions:
   contents: read
 jobs:
@@ -35,11 +35,19 @@ jobs:
           JS
           printf '%s\n' 'wasmtime==51.0.0 --hash=sha256:cb4a48bae3de3c0ca99a67e05debbe4bfe48bea7f25ac71ee42fb3fd681ef93c' > r6-output/lock.txt
           python -m pip install --only-binary=:all: --no-deps --require-hashes -r r6-output/lock.txt
-          python -m unittest tests.test_tokenogenesis_service_round tests.test_tokenogenesis_evolution
+          python -m unittest research.service_cash.test_coverage tests.test_tokenogenesis_service_round tests.test_tokenogenesis_evolution
           python -m qualification.tokenogenesis.evolution_native create r6-output/native --stress --source "$SOURCE" > r6-output/pin.json
           python -m qualification.tokenogenesis.evolution_native verify r6-output/native --stress --pin r6-output/pin.json --restore r6-restored > r6-output/verified.json
+          pin=$(sha256sum r6-output/pin.json | cut -d' ' -f1)
+          python -m research.service_cash.coverage r6-output/native r6-output/pin.json "$pin" > r6-output/coverage.json
           python - <<'PY'
           import json
+          proof = json.load(open('r6-output/coverage.json'))
+          assert proof['supply'] == 700 and proof['worker_net'] == 183
+          assert proof['observations']['repeat']['deficits'] == {'service-payer':26, 'service-reviewer':10}
+          assert proof['observations']['drought']['decision'] == 'HOLD'
+          assert proof['observations']['premium_quote']['decision'] == 'HOLD'
+          assert proof['observations']['before']['decision'] == 'COVERED_ONLY'
           r=json.load(open('r6-output/native/evolution.json'))
           assert (r['terminal']['height'], r['terminal']['supply'], r['terminal']['escrow']) == (37,700,0)
           assert r['r6']['paid']==1 and len(r['checks'])==15 and r['maximum_prefunded_escrow']==207

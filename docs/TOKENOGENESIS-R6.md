@@ -76,3 +76,13 @@ After finding the censorship counterexample, we tested an unbonded rule on both 
 The 150-credit screen delivers only 3/96 and 2/96 complete paths. Lower detection makes every quote infeasible under buyer value or funding constraints. Do not count abstention as security. This simulation excludes side payments beyond the bound, concealed control, future strategic repricing, unknown attack mixtures and verification costs. It neither changes native terms nor certifies an optimum. Repeat with `node docs/tokenogenesis/coalition.cjs | diff - docs/tokenogenesis/coalition.json`. A is the frozen market cohort, B uses the first eight digits of GitHub revision 89748cbf. Both were visible during design.
 
 **Résultat exploratoire.** Une prime de censure de 150 crédits peut être compensée dans le jeu fini déclaré. La première offre passe de 173 à 338 crédits. Seules 456 périodes sur 1 152 demeurent admissibles dans la première cohorte. Avec une probabilité de détection plafonnée à 30 %, aucune offre ne passe. Une interruption ne constitue pas une preuve de sécurité.
+
+## Same four providers • prospective TEST quotes
+
+Run `node docs/tokenogenesis/fixed-slate.cjs`. The original 207-credit contract stays unchanged. Before entering a new contract with the same four providers, search for the smallest equal integer increase that leaves every non-honest action profile strictly worse. Use only unencumbered funds and require positive buyer surplus. The research function takes a generated R6 market, available cash and an explicit external premium bound. It cannot authenticate those inputs or authorize native settlement.
+
+In the original case at 90% detection and a 150-credit external payment, raising each offer by 35 to 88, 91, 86 and 82 costs 347 against buyer value 369. The maximum three-deviator gain moves from +92.5 to −2. All 1,295 deviations lose at least one credit. With a 153-credit payment the same offer fails. At 30% detection the quote is withheld. The proof assumes R6 costs, independent owners, the specified additive group premiums and verifiable service. It excludes governance capture and unbounded side payments.
+
+Across three exploratory cohorts the rule serves 435, 450 and 420 of 1,152 periods. Only two full paths per cohort survive. The earlier flexible slate covers 456 periods in cohort A. Keep compensation off for live use. A refusal preserves the budget but supplies no service.
+
+**FR** · À prestataires identiques, le coût proposé passe de 207 à 347 crédits. Pour une prime externe de 150 crédits, le gain maximal de trois déviants passe de +92,5 à −2. À 153 crédits la même offre échoue. Aucun engagement existant ne change. Aucune activation réelle.
