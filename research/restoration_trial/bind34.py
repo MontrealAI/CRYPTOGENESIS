@@ -29,12 +29,14 @@ def qualify(package, expected):
     return inspect_review(package, expected, False)
 
 
-def inspect_review(package, expected, latest, matrix=None, r36=False, r37=False):
+def inspect_review(package, expected, latest, matrix=None, r36=False, r37=False, r38=False):
     edition, old_version = ("R3.5", "R3.4") if latest else ("R3.4", "R3.3")
     if r36:
         edition, old_version = "R3.6", "R3.5"
     if r37:
         edition, old_version = "R3.7", "R3.6"
+    if r38:
+        edition, old_version = "R3.8", "R3.7"
     data, manifest = inventory(package.read_bytes(), expected, 18 if r36 else 17)
 
     def src(name):
@@ -61,7 +63,7 @@ def inspect_review(package, expected, latest, matrix=None, r36=False, r37=False)
         for n, b in data.items():
             if n.startswith("source/historical-"):
                 need(b == old.read(n.replace("historical-", "")), "historical record")
-    need(len(prior) == (190 if r37 else 186 if r36 else 183 if latest else 178), "prior clauses")
+    need(len(prior) == (195 if r38 else 190 if r37 else 186 if r36 else 183 if latest else 178), "prior clauses")
     parsed = [(i, title, n, b.strip()) for n in names[:2] for i, title, b in clauses(src(n))]
     actual = {i: b for i, _, _, b in parsed}
     additions = {"8.5", "16.5", "19.9"} if latest else {"5.6", "6.6", "12.6", "15.7", "19.8"}
@@ -71,15 +73,17 @@ def inspect_review(package, expected, latest, matrix=None, r36=False, r37=False)
              spec["encyclopedia_reference_sha256"], "reference")
     if r37:
         additions = {"7.11", "8.6", "9.15", "9.16", "9.17"}
+    if r38:
+        additions = {"7.12", "8.7", "17.8", "21.5"}
     need(len(actual) == len(parsed) == len(prior) + len(additions) and set(actual) == set(prior) | additions,
          "clause identifiers")
-    need([i for i in prior if actual[i] != prior[i]] == ("3.5 7.2 8.1 9.1 9.2 9.3 9.4 12.2 12.6 13.2 17.3 17.6 21.3".split() if r37 else [] if latest else ["3.5"]), "predecessor changes")
+    need([i for i in prior if actual[i] != prior[i]] == (["3.5"] if r38 else "3.5 7.2 8.1 9.1 9.2 9.3 9.4 12.2 12.6 13.2 17.3 17.6 21.3".split() if r37 else [] if latest else ["3.5"]), "predecessor changes")
     for row, (i, title, n, b) in zip(rows(book), parsed, strict=True):
         need((row["clause"], row["title"], row["source"], row["canonical_body_sha256"]) ==
              (i, title, n, sha(b.encode())) and row["disposition"] == "HOLD", "clause " + i)
     a, q = assurance.decode(), supplement.decode()
     sections = re.findall(r"^## (A\d+) · ([^\n]+)\n(.*?)(?=^## |\Z)", a, re.M | re.S)
-    need([s[0] for s in sections] == [f"A{i}" for i in range(1, 28 if r37 else 27 if r36 else 26 if latest else 24)]
+    need([s[0] for s in sections] == [f"A{i}" for i in range(1, 29 if r38 else 28 if r37 else 27 if r36 else 26 if latest else 24)]
          and all(b.strip() for _, _, b in sections), "schedules")
     cases = rows(register)
     ids = [f"Q10/{i:02}" for i in range(1, 30)] + [f"R3.1/F{i:02}" for i in range(1, 12)]
@@ -87,16 +91,18 @@ def inspect_review(package, expected, latest, matrix=None, r36=False, r37=False)
     ids += [f"R33-{i:02}" for i in range(1, 9)] + [f"R34-{i:02}" for i in range(1, 13)]
     if latest:
         ids += [f"R35-{i:02}" for i in range(1, 9)]
-    if r36 or r37:
+    if r36 or r37 or r38:
         ids += [f"R36-{i:02}" for i in range(1, 9)]
-    if r37:
+    if r37 or r38:
         ids += [f"R37-{i:02}" for i in range(1, 9)]
+    if r38:
+        ids += [f"R38-{i:02}" for i in range(1, 9)]
     need([r["case_id"] for r in cases] == ids, "case identifiers")
-    need(cases[:88 if r37 else 80 if r36 else 72 if latest else 60] == rows(minimum), "inherited cases")
+    need(cases[:96 if r38 else 88 if r37 else 80 if r36 else 72 if latest else 60] == rows(minimum), "inherited cases")
     for j, row in enumerate(cases):
         i = ids[j]
         subject, test, refs = (row[k] for k in ("subject", "minimum_demonstration", "references"))
-        group = 10 + sum(j >= k for k in (29, 40, 52, 60, 72, 80, 88))
+        group = 10 + sum(j >= k for k in (29, 40, 52, 60, 72, 80, 88, 96))
         need(row["disposition"] == "HOLD" and row["schedule"] == f"Q{group}"
              and all((subject, test, refs)) and not any(list(row.values())[6:]), "decision " + i)
         if j < 29:

@@ -21,8 +21,8 @@ def read(path):
     return data
 
 
-def replay(root, trust, height):
-    chain = F.TrialLedger(read(root/"origin"), trust)
+def replay(root, trust, height, ledger_type=F.TrialLedger):
+    chain = ledger_type(read(root/"origin"), trust)
     for i in range(1, height+1):
         record = read(root/str(i))
         receipt = chain.commit(record["block"])
@@ -40,7 +40,7 @@ def report(chain):
     return dict(height=chain.height, tip=chain.tip, balances=balances, **F.status(b))
 
 
-def run(root, build):
+def run(root, build, ledger_type=F.TrialLedger, extend=None):
     root.mkdir()
     c = crypto.OpenSSLCrypto()
     people = ["human", "agent", "reserve", "provider"]
@@ -67,7 +67,7 @@ def run(root, build):
     origin = dict(instrument=x, signatures=approved(x, ["admitter", "founder", "reserve"]+reviewers))
     (root/"origin").write_bytes(codec.canonical(origin))
     (root/"trust").write_bytes(codec.canonical(trust))
-    chain = F.TrialLedger(origin, trust, c)
+    chain = ledger_type(origin, trust, c)
     failures = {}
     founder = []
 
@@ -111,7 +111,7 @@ def run(root, build):
             partial = deepcopy(block)
             del partial["certificate"]["v3"]
             refuse("interrupted finality", lambda: chain.commit(partial))
-            chain = replay(root, trust, chain.height)
+            chain = replay(root, trust, chain.height, ledger_type)
         receipt = chain.commit(block)
         if "founder" in item["signatures"]:
             founder.append(chain.height)
@@ -150,7 +150,7 @@ def run(root, build):
     short = dict(x, expiry=1)
     short_origin = dict(instrument=short, signatures=approved(short, ["admitter", "founder", "reserve"]+reviewers))
     short_trust = dict(trust, origin=codec.digest("instrument37", short))
-    probe = F.TrialLedger(short_origin, short_trust, c)
+    probe = ledger_type(short_origin, short_trust, c)
     payment = probe.transaction("transfer", "agent", dict(to="human", amount=1))
     block = probe.prepare_block([L.envelope(payment, sign("agent", L.tx_message(payment)))])
     cert = {v: sign(v, probe.finality_message(block)) for v in validators[:3]}
@@ -172,7 +172,7 @@ def run(root, build):
     reject("no revival", commit(3))
     seal(transfer("agent", "human", 1))
     seal(commit(3, governors[:4]))
-    chain = replay(root, trust, chain.height)
+    chain = replay(root, trust, chain.height, ledger_type)
     body = chain.transaction("set_recovery", "human", {"policy": policies["backup"]})
     seal(L.envelope(body, sign("human", L.tx_message(body)), sign("backup", L.proof_message(body))))
     body = chain.transaction("recover", "human", {"policy": dict(policies["fresh"], version=2)})
@@ -182,7 +182,10 @@ def run(root, build):
     seal(transfer("human", "agent", 1))
     seal(transfer("reserve", "provider", 12))
     reject("repeat settlement", transfer("reserve", "provider", 12))
-    return dict(result=report(chain), refusals=failures, founder_blocks=founder,
+    initial = report(chain)
+    if extend is not None:
+        return extend(chain, root, trust, keys, failures, founder)
+    return dict(result=initial, refusals=failures, founder_blocks=founder,
                 founder_origin=True, external_independence="HOLD", adoption="HOLD")
 
 
