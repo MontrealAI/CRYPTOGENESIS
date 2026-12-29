@@ -8,6 +8,7 @@ on:
       - research/genesis_test/rc5_outbox_review/**
       - research/genesis_test/wallet_receipts/**
       - research/restoration_trial/**
+      - research/prague_admission/**
       - wallet-adapters/browser/**
       - cryptogenesis/**
       - qualification/**
@@ -26,6 +27,7 @@ on:
       - research/genesis_test/rc5_outbox_review/**
       - research/genesis_test/wallet_receipts/**
       - research/restoration_trial/**
+      - research/prague_admission/**
       - wallet-adapters/browser/**
       - cryptogenesis/**
       - qualification/**
@@ -553,6 +555,9 @@ jobs:
           grep -F 'ValueError: use a new, unlinked path' "$RUNNER_TEMP/reused.log"
           "$dest/bin/python" -IB check_desktop.py ./*.whl > "$result/wallet.json"
           "$dest/bin/python" -IB compute/verify_profiles.py > "$result/profiles.json"
+          lab="$GITHUB_WORKSPACE/research/prague_admission"
+          git -C "$GITHUB_WORKSPACE" apply --check --directory=qualification/prague/developer "$lab/clients.patch"
+          "$dest/bin/python" -IB "$lab/test_admission.py" -v
           cp SOURCE TREE "$result/"
           cd "$result"
           python -IB - <<'PY'

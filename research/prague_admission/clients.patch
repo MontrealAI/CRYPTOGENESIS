@@ -1,0 +1,132 @@
+diff --git a/browser.cjs b/browser.cjs
+index f13b135..140946e 100644
+--- a/browser.cjs
++++ b/browser.cjs
+@@ -24,7 +24,7 @@ async function request({method,params}) {
+     const next = await request({method:'eth_getTransactionCount',params:[session.account,'latest']});
+     assert.equal(next,'0x7');
+   }
+-  const reply=await fetch(url,{method:'POST',headers,body,signal:AbortSignal.timeout(90000)});
++  const reply=await fetch(url,{method:'POST',headers,body,signal:AbortSignal.timeout(360000)});
+   const value=await reply.json();
+   assert.equal(value.id,JSON.parse(body).id);
+   assert.ok(!value.error,JSON.stringify(value.error));
+@@ -39,7 +39,7 @@ async function main() {
+     await page.evaluate(info=>{window.testSession=info;window.ethereum={request:window.requestNative};},session);
+     await page.setContent(fs.readFileSync('journal.html','utf8'));
+     await page.getByRole('button').click({timeout:30000});
+-    await page.waitForSelector('output[data-id]',{timeout:110000});
++    await page.waitForSelector('output[data-id]',{timeout:420000});
+     const hash=await page.locator('output').getAttribute('data-id');
+     const receipt=await request({method:'eth_getTransactionReceipt',params:[hash]});
+     const height=Number(process.env.TEST_OPENING)+7;
+diff --git a/client.cjs b/client.cjs
+index 21cbd39..411338c 100644
+--- a/client.cjs
++++ b/client.cjs
+@@ -37,7 +37,7 @@ async function main() {
+   }
+   assert.equal(hre.network.name,'native');
+   const rpc = new JsonRpcProvider(endpoint, undefined, {batchMaxCount:1,cacheTimeout:-1});
+-  const viem = createPublicClient({transport:http(endpoint,{retryCount:0,timeout:90000})});
++  const viem = createPublicClient({transport:http(endpoint,{retryCount:0,timeout:360000})});
+   const web = new Web3(endpoint);
+   const results = [];
+   try {
+@@ -99,7 +99,7 @@ async function main() {
+     const deployed = await factory.deploy();
+     const pending = deployed.deploymentTransaction();
+     assert.equal(pending.signature,null);
+-    const finalized = await pending.wait(1,90000);
++    const finalized = await pending.wait(1,360000);
+     const vhash = finalized.hash;
+     assert.equal(await deployed.getAddress(),finalized.contractAddress);
+     const contract = (await check('ethers',vhash,4,'0x'+variance.runtime)).contractAddress;
+diff --git a/hardhat.config.cjs b/hardhat.config.cjs
+index a987498..92301d6 100644
+--- a/hardhat.config.cjs
++++ b/hardhat.config.cjs
+@@ -6,5 +6,5 @@ subtask(TASK_COMPILE_SOLIDITY_GET_SOLC_BUILD).setAction(async ({solcVersion}) =>
+ });
+ module.exports = {
+   solidity:{version:'0.8.30',settings:{optimizer:{enabled:true,runs:200},evmVersion:'prague'}},
+-  networks: process.env.TEST_RPC ? {native:{url:process.env.TEST_RPC,accounts:'remote',gasPrice:0,timeout:90000}} : {},
++  networks: process.env.TEST_RPC ? {native:{url:process.env.TEST_RPC,accounts:'remote',gasPrice:0,timeout:360000}} : {},
+ };
+diff --git a/rpc.py b/rpc.py
+index 5d3a40d..ebb57b0 100644
+--- a/rpc.py
++++ b/rpc.py
+@@ -277,7 +277,12 @@ class LocalTest(ReplayReads):
+                                  'password': b64encode(self.password.encode()).decode('ascii')}]})
+         assembly = self.app.assemble({**fields, 'fragments': [signed['fragments']]})
+         self.halted = True
+-        identifier = intent.submit(self.app, body, assembly)
++        try:
++            identifier = intent.submit(self.app, body, assembly)
++        except (KeyError, ValueError):
++            if self.app.gateway.pending:
++                raise ValueError('admission unknown, retain ID ' + self.app.gateway.pending) from None
++            raise
+         blocks = [s['native_block'] for s in self.fixture.seals]
+         plans = self.pool._plans(chain, blocks, reserve=False, count=1)
+         need(len(plans) == 1 and plans[0][0] == identifier, 'unexpected admission order')
+@@ -371,7 +376,9 @@ def open_test(root, library, allowed, *, osaka_source=None, review_only=False):
+         password = token_urlsafe(32)
+         vault.restore('owner', backup._seal(canonical(wallet.wallet_document(campaign.keys.pop(OWNER))), password), password)
+         with serving(submission.AdmissionServer(0, SimpleNamespace(current=history.ledger), pool)) as gateway:
+-            app = WalletApplication(history, vault, wallet_sdk.Gateway(gateway, allow_loopback=True))
++            from .admission import Readback
++            local = wallet_sdk.Gateway(gateway, allow_loopback=True)
++            app = WalletApplication(history, vault, Readback(local, history.ledger, root / 'attempts', drop_reply=True))
+             service = LocalTest(root, fixture, history, app, pool, password, allowed)
+             service.review_only = review_only
+             route = '/' + token_urlsafe(24)
+diff --git a/run.py b/run.py
+index 0c3a835..94db018 100644
+--- a/run.py
++++ b/run.py
+@@ -11,17 +11,18 @@ from .rpc import HERE, OWNER, SECOND, account_alias, open_test, put, state_head
+ def run(root, library, solc, *, osaka=False):
+     env = dict(os.environ, RUST_LOG='off', TEST_FROM='0x'+'ff'*11+'01'+'00'*7+'07', TEST_TO='0x'+'ff'*11+'01'+'00'*7+'08')
+     def execute(*args):
+-        return check_output(args, cwd=HERE, env=env, text=True, timeout=420).strip()
++        return check_output(args, cwd=HERE, env=env, text=True, timeout=1800).strip()
+     allowed = json.loads(execute('node','client.cjs','--plan'))
+     source = execute('git','rev-parse','HEAD') if osaka else None
+     env['TEST_OPENING'] = '4' if osaka else '2'
+     with open_test(root, library, allowed, osaka_source=source) as (url, service):
++        reader = service.app.gateway
+         chain = service.history.ledger()
+         if service.account != env['TEST_FROM'] or account_alias(chain, SECOND) != env['TEST_TO']:
+             raise ValueError('unexpected native accounts')
+         env.update(TEST_RUNTIME=chain.compute_config()["evm"], TEST_RPC=url, TEST_CHAIN=chain.chain_id, HARDHAT_NETWORK='native')
+         options = ['--unlocked','--legacy','--gas-price','0','--gas-limit','2000000','--from',service.account,
+-                   '--rpc-url',url,'--rpc-timeout','90']
++                   '--rpc-url',url,'--rpc-timeout','360']
+         output = execute('forge','create','contracts/Journal.sol:Journal','--broadcast',*options,
+                                     '--nonce','0','--use',solc,'--offline','--json')
+         result = json.loads(output[output.index('{'):])
+@@ -34,6 +35,9 @@ def run(root, library, solc, *, osaka=False):
+         report = json.loads(execute('node','client.cjs'))
+         env['TEST_JOURNAL'] = result['deployedTo']
+         report.append(json.loads(execute('node','browser.cjs')))
++        put(root,'admission.json',reader.events)
++        if len(reader.events) != 7 or not any(r['forced_drop'] and r['lookups'] for r in reader.events):
++            raise ValueError('incomplete admission exercise')
+         put(root,'clients.json',report)
+         put(root,'head.json',state_head(service.history.ledger()))
+         print(json.dumps(report,indent=2))
+diff --git a/test/journal.cjs b/test/journal.cjs
+index 7645c86..77a7b5f 100644
+--- a/test/journal.cjs
++++ b/test/journal.cjs
+@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
+ const {Interface} = require('ethers');
+ const {artifacts,network} = require('hardhat');
+ describe('Native certified Journal', function () {
+-  this.timeout(90000);
++  this.timeout(360000);
+   it('matches the Forge deployment and reads the Cast write', async function () {
+     assert.equal(network.name,'native');
+     const request = (method,params=[]) => network.provider.send(method,params);
