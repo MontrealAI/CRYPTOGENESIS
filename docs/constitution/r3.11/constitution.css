@@ -1,0 +1,23 @@
+.constitution-library { background: radial-gradient(ellipse at 50% 0, #352148 0, #16111f 43rem, #121118 82rem); }
+.constitution-library .wrap { max-width: 75rem; }
+.constitution-hero { padding-block: clamp(3rem,8vw,6rem) clamp(2rem,5vw,3.5rem); border: 0; }
+.constitution-hero h1 { font-size: clamp(2.35rem,6.8vw,5.8rem); letter-spacing: -.04em; overflow-wrap: anywhere; }
+.constitution-hero h1 span, .constitution-hero h1 small { color: var(--gold); }
+.constitution-hero h1 small { display:block; font-size: .52em; margin-top:.25em; letter-spacing:.04em; }
+.constitution-motto { color:var(--gold); font: italic clamp(1rem,2.5vw,1.4rem) Georgia,serif; }
+.review-status { color:#f5d39c; border:1px solid #9c784e; display:inline-block; border-radius:999px; padding:.35rem .85rem; font-size:.82rem; font-weight:750; letter-spacing:.05em; }
+.edition-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(1rem,3vw,2rem); padding:0 0 3rem; border:none; }
+.edition-card { overflow:hidden; border-radius:1.1rem; border:1px solid #685575; background:linear-gradient(150deg,#2b2038,#1a1524); box-shadow:0 14px 36px #09070f66; display:flex; flex-direction:column; }
+.edition-card img { width:100%; height:clamp(20rem,43vw,33rem); object-fit:contain; display:block; background:#100c18; border-bottom:1px solid #685575; }
+.edition-copy { padding:clamp(1.15rem,3vw,2rem); display:flex; flex:1; flex-direction:column; align-items:flex-start; }
+.edition-copy h2 { margin:.3rem 0; font-size:clamp(1.65rem,3.5vw,2.35rem); color:var(--gold); }
+.edition-copy p { margin:.5rem 0; }
+.edition-choice { font-weight:700; color:#eedeba; letter-spacing:.04em; font-size:.8rem; }
+.edition-meta { color:var(--muted); font-size:.9rem; }
+.edition-buttons { display:flex; flex-wrap:wrap; gap:.65rem; margin-top:auto; padding-top:1rem; }
+.edition-buttons .button { flex:1 1 auto; text-align:center; }
+.download-links { font-size:.88rem; color:var(--muted); padding-top:.45rem; }
+.constitution-verify h2 { font-size:clamp(1.65rem,3vw,2.2rem); }
+.constitution-library footer { padding:1.5rem 0; }
+@media(max-width:760px) { .edition-grid { grid-template-columns:1fr; } .edition-card img { height:clamp(17rem,80vw,29rem); } }
+@media(prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto!important; } }
