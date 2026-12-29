@@ -209,6 +209,9 @@ class Experiment(Simultaneous):
             financial_gate.verify(f.chain,t.policy,{},release_sha="",topology_sha256="",at_unix=t.now)
         t.seal(f.control(dict(decision="veto", action=f.payment(payee="payee-1"), evidence=f.evidence)))
         t.seal(f.spending_envelope(f.payment()))
+        self.refuse(f.spending_envelope(f.payment(amount=1)), "lose coverage")
+        self.refuse(f.spending_envelope(f.payment(source=RESERVES[0],payee=PAYEE[RESERVES[0]],amount=99)),
+                    "exact funded claim")
         for role in RESERVES:
             self.custody(role, "set_recovery", role, "backup-"+role, 1)
         stable = f.chain.state
@@ -302,6 +305,12 @@ class Experiment(Simultaneous):
         for role in RESERVES:
             self.custody(role, "recover", "backup-"+role, "fresh-"+role, 2)
         h.restart()
+        for role in (*RESERVES, "founder"):
+            for field in ("policy","recovery"):
+                if field in stable["accounts"][role]:
+                    with self.assertRaisesRegex(ledger.LedgerError, "retired TEST credential"):
+                        f.chain._ensure_distinct_keys(f.chain.state, stable["accounts"][role][field])
+        print("PASS no re-enrollment of 5 obsolete spending and 4 consumed recovery policies")
         for role in RESERVES:
             self.custody(role, "set_recovery", role, "renewed-"+role, 2)
         # Restore a further independent owner recovery credential after personal rekey.
@@ -325,6 +334,11 @@ class Experiment(Simultaneous):
             self.refuse(forbidden_debit(f.payment(source=role,payee="payee-1")), "veto")
             self.refuse(forbidden_debit(f.payment(source=role,payee=PAYEE[role],amount=101)), "ceiling")
             tx = f.spending_envelope(p)
+            for removed in ("governor-0", "governor-3"):
+                weak = deepcopy(tx)
+                weak["approvals"].popitem()
+                weak["approvals"][removed] = former(removed,m)
+                self.refuse(weak, "governor|vacant|member")
             t.seal(tx)
             self.refuse(tx, "ceiling|nonce")
             self.refuse(forbidden_debit(f.payment(source=role,payee=PAYEE[role])), "ceiling")

@@ -84,4 +84,16 @@ edit("../qualification/live_admission", '    if standard and kind == "admit_capa
      '''    if standard and kind in ("set_recovery", "recover"):
         limit = SOV_DYNAMIC_ROSTER_BODY_BYTES - 4096
     if standard and kind == "admit_capability":''')
+(app / "monetary_guard.py").write_bytes(Path(__file__).with_name("monetary_guard.py").read_bytes())
+edit("ledger", "            self._apply(candidate, item, height)", '''            money = "opening_continuity" in self._genesis and "constitutional_test" in self._genesis
+            if money:
+                from . import monetary_guard
+                prior_keys = monetary_guard.key_ids(candidate)
+            self._apply(candidate, item, height)
+            if money:
+                monetary_guard.reconcile(candidate, item["body"], height, prior_keys)''')
+edit("ledger", '        proposed = set(policy["keys"].values())', '''        proposed = set(policy["keys"].values())
+        if set(state.get("r31", {}).get("retired_credentials", [])).intersection(
+                digest("retired-money-key", k) for k in proposed):
+            raise LedgerError("retired TEST credential")''')
 print("Installed disposable R3.11 monetary TEST", mode)

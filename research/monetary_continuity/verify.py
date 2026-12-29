@@ -81,6 +81,8 @@ spent = dict.fromkeys(roles,0)
 tip = origin
 chain = StandardNativeLedger(g,suite)
 fraction = cursor = 0
+retired = set()
+discharged = {}
 for i in range(1,53):
     block = read(f"block-{i:03}.json")
     b = block["body"]
@@ -95,6 +97,22 @@ for i in range(1,53):
     def message(role):
         return b"SOVEREIGN/TEST/panels/v1\0"+canon([role,x])
     m = b"CRYPTOGENESIS/transaction/v1\0"+canon(x)
+    def personal(label):
+        return b"SOVEREIGN/TEST/r31/v1\0"+canon([x,label])
+    if i == 11:
+        for purpose, sig in (("pause",tx["signatures"]), ("restore",tx["proof"]["restore"])):
+            signatures(g["founder_authority"]["policy"],sig,message(purpose))
+        signatures(policies["founder"],tx["proof"]["wallet_mandate"],
+                   message("personal-custody-and-appointment-only"))
+        votes(gov,tx["approvals"],message("governors"))
+        votes(review,tx["proof"]["reviewers"],message("reviewers"))
+    if i == 12:
+        check(q["sender"] == "worker", "community sender")
+        signatures(g["accounts"]["worker"]["policy"],tx["signatures"],personal("request"))
+        votes(plan["identity"],tx["proof"],message("receipt"))
+    if i == 13:
+        votes(plan["identity"],tx["approvals"],message("identity"))
+        votes(plan["custody"],tx["proof"],message("custody-review"))
     if i in (14,15,19,20,21,22,23,24,25):
         for role in ("certification","confirmation"):
             votes(plan[role],tx["approvals"][role],message(role))
@@ -114,6 +132,9 @@ for i in range(1,53):
         del group[old]
         group[new] = plan["reserves"][slot]["policy"]
         signatures(group[new],tx["proof"]["possession"],message("possession"))
+        votes(plan["custody"],tx["proof"]["owners"]["founder"],message("appointment-only"))
+        for court in ("hearing","appeal"):
+            votes(panels["adjudication"][court],tx["proof"][court],message("appointment-clear-"+court))
     if decision == "authorize":
         votes(review,tx["proof"],message("custody-change"))
         check("reader-b" not in tx["proof"] or i<11, "vacant reviewer")
@@ -125,6 +146,11 @@ for i in range(1,53):
             if kind != "transfer":
                 check(permitted == x, "permit")
                 permitted = None
+        if kind in ("recover","set_recovery"):
+            signatures(q["policy"],tx["proof"],b"CRYPTOGENESIS/possession/v1\0"+canon(x))
+        if kind == "recover":
+            for policy in (policies[actor],backups[actor]):
+                retired.update(digest("retired-money-key",k) for k in policy["keys"].values())
         signatures(backups.pop(actor) if kind == "recover" else policies[actor],tx["signatures"],m)
         if kind == "set_recovery":
             backups[actor] = q["policy"]
@@ -138,6 +164,7 @@ for i in range(1,53):
             else:
                 check(47 <= i <= 50 and actor == roles[i-47], "one payment per reserve")
                 claim = claims.pop(actor)
+                discharged[actor] = dict(height=i,payment=digest("claim-payment",x))
                 expected = (actor,claim["recipient"],claim["net"],claim["fee"])
             check((actor,q["to"],q["amount"],q["fee"]) == expected,"settlement")
             if actor in roles:
@@ -151,10 +178,19 @@ for i in range(1,53):
                 cursor = (cursor+1)%4
     if i == 28:
         check(decision == "r31-wallet", "separate owner")
+        signatures(q["replacement"],tx["proof"]["possession"],personal("wallet-possession"))
+        signatures(g["founder_authority"]["continuity_book"]["plans"][2]["policy"],
+                   tx["signatures"],personal("holder"))
+        votes(gov,tx["approvals"],personal("governors"))
+        for group in ("identity","custody"):
+            votes(plan[group],tx["proof"][group],message("wallet-"+group))
+        retired.update(digest("retired-money-key",k) for k in policies["founder"]["keys"].values())
         policies["founder"] = q["replacement"]
     chain.commit(block)
     s = chain.state
     a = s["founder_authority"]
+    check(s["r31"]["retired_credentials"] == sorted(retired), "retirement history")
+    check(s["r31"]["discharged"] == discharged, "once-only claims")
     check({k:v["balance"] for k,v in s["accounts"].items()} == amounts and sum(amounts.values()) == 10**18, "all balances")
     check(all(s["accounts"][k]["policy"] == v and s["accounts"][k].get("recovery") == backups.get(k)
               for k,v in policies.items()),"independent custody")
@@ -169,7 +205,7 @@ for i in range(1,53):
     tip = digest("block", b)
     print(i,decision,actor,"outstanding",len(claims),chain.state_commitment())
 check(head["tip"] == chain.tip == tip and head["state"] == chain.state_commitment(), "terminal receipt")
-check(not claims and len(backups)==5 and s["r31"]["stopped"] and not a["permits"],"closure")
+check(len(retired)==18 and not claims and len(backups)==5 and s["r31"]["stopped"] and not a["permits"],"closure")
 check(all(v["version"]==2 for v in policies.values()),"five distinct rekeys")
 print("PASS", recovery.PROFILE, "52 certificates, 5 rekeys, 4 funded claims, 10^18 TEST atoms", spent)
 print("CHECKPOINT",hashlib.sha256((root/"head.json").read_bytes()).hexdigest())

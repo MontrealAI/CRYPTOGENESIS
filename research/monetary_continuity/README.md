@@ -102,6 +102,11 @@ gets 100 and the owner transfer adds 1 there. Direct institutional payments
 to payee-1 remain vetoed. The veto does not cancel the validator's earned
 share. Each due claim has a single payer, committed purpose, beneficiary,
 rank, net and fee. The experiment covers fixed, fully funded claims.
+A native TEST-only guard records each discharge, prevents other payments
+from consuming its coverage and retains fingerprints of obsolete spending
+and consumed recovery keys. Check all 18 retired public key fingerprints
+through STOP. This deliberately small model binds one invoice per named
+beneficiary for the duration of the experiment.
 General insolvency, partial satisfaction, priority disputes and external
 performance are outside this proof.
 
