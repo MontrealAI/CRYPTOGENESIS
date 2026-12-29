@@ -1,4 +1,4 @@
-"""Private R3.4 and R3.5 review. No document content in the output."""
+"""Shared private review checks from R3.4 onward. No document content in the pins."""
 import io
 import json
 from pathlib import Path
@@ -29,7 +29,8 @@ def qualify(package, expected):
     return inspect_review(package, expected, False)
 
 
-def inspect_review(package, expected, latest, matrix=None, r36=False, r37=False, r38=False):
+def inspect_review(package, expected, latest, matrix=None, r36=False, r37=False, r38=False,
+                   r310=False, r311=False):
     edition, old_version = ("R3.5", "R3.4") if latest else ("R3.4", "R3.3")
     if r36:
         edition, old_version = "R3.6", "R3.5"
@@ -37,7 +38,12 @@ def inspect_review(package, expected, latest, matrix=None, r36=False, r37=False,
         edition, old_version = "R3.7", "R3.6"
     if r38:
         edition, old_version = "R3.8", "R3.7"
-    data, manifest = inventory(package.read_bytes(), expected, 18 if r36 else 17)
+    if r310:
+        edition, old_version = "R3.10", "R3.8"
+    if r311:
+        edition, old_version = "R3.11", "R3.10"
+    aurarchy = r310 or r311
+    data, manifest = inventory(package.read_bytes(), expected, 18 if r36 or aurarchy else 17)
 
     def src(name):
         need("source/" + name in data, "edition or missing source")
@@ -56,14 +62,15 @@ def inspect_review(package, expected, latest, matrix=None, r36=False, r37=False,
     minimum = src(f"historical-{old_version}-unified-acceptance-register.csv")
     previous = data[f"{old_version}-original-review.zip"]
     need(sha(previous) == spec["predecessor_zip_sha256"], "predecessor")
-    inventory(previous, spec["predecessor_zip_sha256"], 18 if r37 else 17)
+    inventory(previous, spec["predecessor_zip_sha256"], 18 if r37 or r311 else 17)
     with ZipFile(io.BytesIO(previous)) as old:
         prior = {i: b.strip() for n in old.namelist() if n.startswith(("source/01-", "source/02-"))
                  for i, _, b in clauses(old.read(n))}
         for n, b in data.items():
             if n.startswith("source/historical-"):
                 need(b == old.read(n.replace("historical-", "")), "historical record")
-    need(len(prior) == (195 if r38 else 190 if r37 else 186 if r36 else 183 if latest else 178), "prior clauses")
+    prior_count = {"R3.3": 178, "R3.4": 183, "R3.5": 186, "R3.6": 190, "R3.7": 195, "R3.8": 199, "R3.10": 203}
+    need(len(prior) == prior_count[old_version], "prior clauses")
     parsed = [(i, title, n, b.strip()) for n in names[:2] for i, title, b in clauses(src(n))]
     actual = {i: b for i, _, _, b in parsed}
     additions = {"8.5", "16.5", "19.9"} if latest else {"5.6", "6.6", "12.6", "15.7", "19.8"}
@@ -75,6 +82,16 @@ def inspect_review(package, expected, latest, matrix=None, r36=False, r37=False,
         additions = {"7.11", "8.6", "9.15", "9.16", "9.17"}
     if r38:
         additions = {"7.12", "8.7", "17.8", "21.5"}
+    if aurarchy:
+        need(register.startswith(minimum), "inherited case bytes")
+    if r310:
+        additions = {"8.8", "8.9", "8.10", "17.9"}
+        need(sha(data["AURARCHY-Omega-EN-reference.pdf"]) ==
+             spec["aurarchy_reference_sha256"], "design reference")
+    if r311:
+        additions = {"8.11", "16.6"}
+        need(sha(data["AURARCHY-expanded-user-proposal.txt"]) ==
+             spec["aurarchy_expanded_reference_sha256"], "expanded design reference")
     need(len(actual) == len(parsed) == len(prior) + len(additions) and set(actual) == set(prior) | additions,
          "clause identifiers")
     need([i for i in prior if actual[i] != prior[i]] == (["3.5"] if r38 else "3.5 7.2 8.1 9.1 9.2 9.3 9.4 12.2 12.6 13.2 17.3 17.6 21.3".split() if r37 else [] if latest else ["3.5"]), "predecessor changes")
@@ -83,26 +100,21 @@ def inspect_review(package, expected, latest, matrix=None, r36=False, r37=False,
              (i, title, n, sha(b.encode())) and row["disposition"] == "HOLD", "clause " + i)
     a, q = assurance.decode(), supplement.decode()
     sections = re.findall(r"^## (A\d+) · ([^\n]+)\n(.*?)(?=^## |\Z)", a, re.M | re.S)
-    need([s[0] for s in sections] == [f"A{i}" for i in range(1, 29 if r38 else 28 if r37 else 27 if r36 else 26 if latest else 24)]
+    schedules = {"R3.4": 23, "R3.5": 25, "R3.6": 26, "R3.7": 27, "R3.8": 28, "R3.10": 29, "R3.11": 30}
+    need([s[0] for s in sections] == [f"A{i}" for i in range(1, schedules[edition]+1)]
          and all(b.strip() for _, _, b in sections), "schedules")
     cases = rows(register)
     ids = [f"Q10/{i:02}" for i in range(1, 30)] + [f"R3.1/F{i:02}" for i in range(1, 12)]
     ids += [f"R32-{i:02}" for i in range(1, 13)]
     ids += [f"R33-{i:02}" for i in range(1, 9)] + [f"R34-{i:02}" for i in range(1, 13)]
-    if latest:
-        ids += [f"R35-{i:02}" for i in range(1, 9)]
-    if r36 or r37 or r38:
-        ids += [f"R36-{i:02}" for i in range(1, 9)]
-    if r37 or r38:
-        ids += [f"R37-{i:02}" for i in range(1, 9)]
-    if r38:
-        ids += [f"R38-{i:02}" for i in range(1, 9)]
+    for successor in list(schedules)[1:list(schedules).index(edition)+1]:
+        ids += [f"{successor.replace('.', '')}-{i:02}" for i in range(1, 9)]
     need([r["case_id"] for r in cases] == ids, "case identifiers")
-    need(cases[:96 if r38 else 88 if r37 else 80 if r36 else 72 if latest else 60] == rows(minimum), "inherited cases")
+    need(cases[:60 if not latest else -8] == rows(minimum), "inherited cases")
     for j, row in enumerate(cases):
         i = ids[j]
         subject, test, refs = (row[k] for k in ("subject", "minimum_demonstration", "references"))
-        group = 10 + sum(j >= k for k in (29, 40, 52, 60, 72, 80, 88, 96))
+        group = 10 + sum(j >= k for k in (29, 40, 52, 60, 72, 80, 88, 96, 104, 112))
         need(row["disposition"] == "HOLD" and row["schedule"] == f"Q{group}"
              and all((subject, test, refs)) and not any(list(row.values())[6:]), "decision " + i)
         if j < 29:

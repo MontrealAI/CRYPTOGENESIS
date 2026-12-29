@@ -4,15 +4,22 @@ from hashlib import sha256
 from base64 import urlsafe_b64encode
 import json, re, sys, tempfile, zipfile, subprocess
 here=Path(__file__).resolve().parent
+edition311 = sys.argv[1:2] == ["--review311"]
+edition310 = sys.argv[1:2] == ["--review310"]
 edition38 = sys.argv[1:2] == ["--review38"]
+evolution = edition38 or edition310 or edition311
 edition37 = sys.argv[1:2] == ["--review37"]
 edition36 = sys.argv[1:2] in (["--review36"], ["--forward36"])
 edition35 = sys.argv[1:2] in (["--review35"], ["--forward35"])
 edition34 = sys.argv[1:2] in (['--review34'], ['--forward34'])
 forward = sys.argv[1:2] == ["--forward36"] or sys.argv[1:2] == ["--forward35"] or sys.argv[1:2] == ['--forward34'] or sys.argv[1:2] == ['--forward32']
-review = edition38 or edition37 or edition36 or edition35 or edition34 or forward or sys.argv[1:2] == ['--review32']
+review = evolution or edition37 or edition36 or edition35 or edition34 or forward or sys.argv[1:2] == ['--review32']
 if review:
-    if edition38:
+    if edition311:
+        from bind311 import qualify
+    elif edition310:
+        from bind310 import qualify
+    elif edition38:
         from bind38 import qualify
     elif edition37:
         from bind37 import qualify
@@ -44,10 +51,10 @@ dest.mkdir(exist_ok=True)
 version='8.8.8rc9+r32.test1' if review else '8.8.8rc9+r31.test3'
 if forward:
     version='8.8.8rc9+r32.forward1'
-if edition34 or edition35 or edition36 or edition37 or edition38:
-    suffix = "38" if edition38 else "37" if edition37 else '36' if edition36 else '35' if edition35 else '34'
+if edition34 or edition35 or edition36 or edition37 or evolution:
+    suffix = sys.argv[1].removeprefix("--review").removeprefix("--forward")
     version=version.replace('r32','r'+suffix)
-if not (edition35 or edition36 or edition37 or edition38): version += '.kit413'
+if not (edition35 or edition36 or edition37 or evolution): version += '.kit413'
 stem='cryptogenesis_omega_constitutional_test-'+version
 with tempfile.TemporaryDirectory() as tmp:
     root=Path(tmp)
@@ -100,15 +107,18 @@ with tempfile.TemporaryDirectory() as tmp:
     check(text.count(marker)==1)
     live.write_text(text.replace(marker,'("r31-finding", "r31-wallet", "r31-support", "r31-stop", "r31-petition", '+marker[1:]))
     (app/'r31.py').write_bytes((here/'r31.py').read_bytes())
-    if edition38:
+    if evolution:
         (app/"evolution38.py").write_bytes((here/"evolution38.py").read_bytes())
-    if edition37 or edition38:
+    if edition37 or evolution:
         (app/"founding37.py").write_bytes((here/"founding37.py").read_bytes())
-    if edition38:
+    if evolution:
         edit("wallet_sdk", '            payload = tx["payload"]',
              '            if tx["kind"] in ("a27", "a28"):\n                continue\n            payload = tx["payload"]')
-        edit("founding37", "r37-disposable-test-1", "r38-disposable-test-1")
-        edit("founding37", "reserve-test-service-only", "service-and-prospective-contest-test-38")
+        edit("founding37", "r37-disposable-test-1", f"r{suffix}-disposable-test-1")
+        edit("founding37", "reserve-test-service-only", f"service-and-prospective-contest-test-{suffix}")
+        if edition310 or edition311:
+            edit("evolution38", "r38-disposable-test-1", f"r{suffix}-disposable-test-1")
+            edit("evolution38", "sovereign.r38.isolated.test.1", f"sovereign.r{suffix}.isolated.test.1")
     if forward:
         edit(r,'sovereign.r32.isolated.test.1','sovereign.r32.forward.test.1')
         edit('ledger','            if r31.admit(self, state, item, height):',
@@ -118,9 +128,9 @@ with tempfile.TemporaryDirectory() as tmp:
             if r31.admit(self, state, item, height):''')
         (app/'forward_review.py').write_bytes((here/'forward_review.py').read_bytes())
         live.write_text(live.read_text().replace('("r31-finding",', '("forward-review", "r31-finding",'))
-    if edition34 or edition35 or edition36 or edition37 or edition38:
+    if edition34 or edition35 or edition36 or edition37 or evolution:
         # R3.5 shipped with a double-digit label. Keep its exact historical bytes.
-        minor = '35' if edition35 else suffix[-1]
+        minor = '35' if edition35 else suffix[1:]
         edit('constitutional_test','R3.2 isolated experiment','R3.'+minor+' isolated experiment')
         profile = 'forward' if forward else 'isolated'
         edit(r,'sovereign.r32.'+profile,'sovereign.r'+suffix+'.'+profile)

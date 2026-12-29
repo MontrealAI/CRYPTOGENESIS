@@ -30,12 +30,12 @@ def summary(chain):
     return dict(tip=chain.tip, height=chain.height, balances=money, **F.status(b))
 
 
-def extend(chain, root, trust, keys, refusals, founder):
+def extend(chain, root, trust, keys, refusals, founder, continuation=None):
     c = chain.crypto
     keys["watch1"] = wallet.new_keys(c, L.PQ_ONLY_ALGORITHMS)
 
     class Store(node.Store):
-        class _ledger_type(Companion):
+        class _ledger_type(type(chain)):
             def __init__(self, genesis, crypto=None):
                 super().__init__(genesis, trust, crypto)
 
@@ -56,7 +56,7 @@ def extend(chain, root, trust, keys, refusals, founder):
         if action in E.GOV:
             body["kind"] = "a28"
         def signer(role):
-            return data.get("seat", "watch1") if role in ("accept","ready") else role
+            return data.get("seat", "watch1") if role in ("accept","ready","holder") else role
         return dict(body=body, signatures={r:sign(signer(r), F.message(r, body)) for r in roles})
 
     def refuse(label, item, reason):
@@ -205,14 +205,18 @@ def extend(chain, root, trust, keys, refusals, founder):
         seal(due)
         refuse("repeated settlement",due,"accrued")
         check(store.db.execute("PRAGMA integrity_check").fetchone()==("ok",), "store")
-        return dict(result=summary(store.ledger),founder_blocks=founder,refusals=refusals,
+        observed = summary(store.ledger)
+        if continuation:
+            observed = continuation(lambda: store.ledger, proposal, seal, refuse, pay, assign, sign)
+            check(store.db.execute("PRAGMA integrity_check").fetchone()==("ok",), "successor store")
+        return dict(result=observed,founder_blocks=founder,refusals=refusals,
                     scope="one operator, synthetic identities and obligations",formal="HOLD")
     finally:
         store.close()
 
 
-def cold(root, trust, n):
-    chain = Companion(read(root/"origin"), trust)
+def cold(root, trust, n, ledger_type=Companion, report=summary):
+    chain = ledger_type(read(root/"origin"), trust)
     history, decisions = [], []
     for i in range(1,n+1):
         row = read(root/str(i))
@@ -230,7 +234,7 @@ def cold(root, trust, n):
             detail = tx["data"]
             decisions.append(dict(height=i,action=action,roles=sorted(item["signatures"]),
                                   leads=detail.get("leads",{}),detail=detail))
-    return summary(chain), history, decisions
+    return report(chain), history, decisions
 
 
 if __name__ == "__main__":
