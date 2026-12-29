@@ -4,7 +4,11 @@ on:
     branches: [main]
     paths:
       - .github/workflows/v888-rc5-inputs.yml
+      - research/genesis_test/rc7_validator/**
       - research/genesis_test/rc5_outbox_review/**
+      - research/genesis_test/wallet_receipts/**
+      - research/restoration_trial/**
+      - wallet-adapters/browser/**
       - cryptogenesis/**
       - qualification/**
       - sovereign_compute/**
@@ -18,7 +22,11 @@ on:
     branches: [main]
     paths:
       - .github/workflows/v888-rc5-inputs.yml
+      - research/genesis_test/rc7_validator/**
       - research/genesis_test/rc5_outbox_review/**
+      - research/genesis_test/wallet_receipts/**
+      - research/restoration_trial/**
+      - wallet-adapters/browser/**
       - cryptogenesis/**
       - qualification/**
       - sovereign_compute/**
@@ -49,6 +57,9 @@ jobs:
       artifact: ${{ steps.upload.outputs.artifact-id }}
       manifest: ${{ steps.package.outputs.manifest }}
       archive: ${{ steps.upload.outputs.artifact-digest }}
+      kits: ${{ steps.kits.outputs.artifact-id }}
+      wallet: ${{ steps.pair.outputs.wallet }}
+      node: ${{ steps.pair.outputs.node }}
     steps:
       - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
         with:
@@ -86,6 +97,26 @@ jobs:
           path: ${{ runner.temp }}/rc9/
           if-no-files-found: error
           compression-level: 0
+          retention-days: 14
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.24.0'
+          package-manager-cache: false
+      - name: Build the two offline TEST kits from the checked delivery
+        id: pair
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm --prefix wallet-adapters/browser ci --ignore-scripts --no-fund --no-audit
+          python -IB "$Q/paired_delivery.py" build "$SOURCE" "$RUNNER_TEMP/rc9/$WHEEL" "$RUNNER_TEMP/kits"
+          echo "wallet=$(sha256sum "$RUNNER_TEMP/kits/SOVEREIGN-WALLET-RC9-${SOURCE:0:12}-TEST.zip" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "node=$(sha256sum "$RUNNER_TEMP/kits/SOVEREIGN-NODE-RC9-${SOURCE:0:12}-TEST.zip" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - id: kits
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: TEST-kits-${{ env.SOURCE }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/kits/
+          if-no-files-found: error
           retention-days: 14
   consume:
     needs: stage
@@ -159,6 +190,21 @@ jobs:
           python -m pip install --disable-pip-version-check --only-binary=:all: cryptography==50.0.0
           python -IB "$root/field_review/check_installed.py" "$RUNNER_TEMP/clean/bin/python"
           echo 'Same repository, separate hosted runners. TEST only. No custody or deployment.' >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.24.0'
+          package-manager-cache: false
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          artifact-ids: ${{ needs.stage.outputs.kits }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/kits
+      - name: Reconstruct every kit byte before extraction on the second runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm --prefix wallet-adapters/browser ci --ignore-scripts --no-fund --no-audit
+          python -IB "$Q/paired_delivery.py" compare "$SOURCE" "$RUNNER_TEMP/rebuild/$WHEEL" "$RUNNER_TEMP/kits"
   desktop:
     needs: stage
     strategy:
@@ -257,8 +303,15 @@ jobs:
           artifact-ids: ${{ needs.stage.outputs.artifact }}
           merge-multiple: true
           path: ${{ runner.temp }}/input
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          artifact-ids: ${{ needs.stage.outputs.kits }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/kits
       - name: Produce a disposable TEST history from the installed wheel
         id: seals
+        env:
+          WALLET_PIN: ${{ needs.stage.outputs.wallet }}
         shell: bash
         run: |
           set -euo pipefail
@@ -268,9 +321,16 @@ jobs:
           kit="$GITHUB_WORKSPACE/$Q"
           cd "$RUNNER_TEMP"
           printf '%s  %s\n' "$SHA256" "input/$WHEEL" | sha256sum -c -
+          (cd "$GITHUB_WORKSPACE/research/restoration_trial" && python -B -m unittest test_aur_cases test_rise_work test_rise_causal test_rise_series)
           python -Im venv producer
           producer/bin/python -Im pip install --no-index --no-deps --no-compile "input/$WHEEL"
           export CRYPTOGENESIS_BUNDLED_LIBCRYPTO=/usr/lib/x86_64-linux-gnu/libcrypto.so.3
+          wallet="SOVEREIGN-WALLET-RC9-${SOURCE:0:12}-TEST"
+          printf '%s  %s\n' "$WALLET_PIN" "kits/$wallet.zip" | sha256sum -c -
+          python -IB -m zipfile -e "kits/$wallet.zip" extracted
+          cmp "extracted/$wallet/$WHEEL" "input/$WHEEL"
+          producer/bin/python -IB "$kit/verify_targets.py" "$PWD/extracted/$wallet" "$SOURCE"
+          producer/bin/python -IB -m unittest discover -s "$kit/../wallet_receipts" -v
           producer/bin/python -B "$kit/evolution_drill.py" "$PWD/transport" 20 > issued.json
           python -IB - "$kit" <<'PY'
           import json, pathlib, sys
@@ -341,5 +401,94 @@ jobs:
         with:
           name: rc9-readback-${{ matrix.machine }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/receipt.json
+          if-no-files-found: error
+          retention-days: 14
+  validator:
+    needs: [stage, consume]
+    runs-on: ubuntu-24.04
+    outputs:
+      pin: ${{ steps.verify.outputs.pin }}
+      proof: ${{ steps.upload.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          ref: ${{ env.SOURCE }}
+          persist-credentials: false
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          artifact-ids: ${{ needs.stage.outputs.kits }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/kits
+      - name: Exercise native supervised replacement on isolated loopback
+        id: verify
+        env:
+          NODE_PIN: ${{ needs.stage.outputs.node }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          kit="$RUNNER_TEMP/kits/SOVEREIGN-NODE-RC9-${SOURCE:0:12}-TEST.zip"
+          out="$RUNNER_TEMP/validator"
+          bash "$Q/validator/review.sh" "$kit" "$NODE_PIN" "$SOURCE" "$out"
+          echo "pin=$(sha256sum "$out/proof/history/anchor.json" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          # Never include a home, a device or a process journal in the upload.
+          mkdir -p "$RUNNER_TEMP/public/history"
+          for f in genesis policy anchor checkpoint consents renewal 1 2 3 4; do
+            install -m 0400 "$out/proof/history/$f.json" "$RUNNER_TEMP/public/history/"
+          done
+          cp "$out"/{SOURCE,TREE,verified.json} "$RUNNER_TEMP/public/"
+      - id: upload
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: validator-public-TEST-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/public/
+          if-no-files-found: error
+          retention-days: 14
+  validator-reader:
+    needs: [stage, validator]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          ref: ${{ env.SOURCE }}
+          persist-credentials: false
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          artifact-ids: ${{ needs.stage.outputs.kits }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/kits
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          artifact-ids: ${{ needs.validator.outputs.proof }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/public
+      - name: Check the same payments and signatory change without a signer
+        env:
+          NODE_PIN: ${{ needs.stage.outputs.node }}
+          ANCHOR: ${{ needs.validator.outputs.pin }}
+          READBACK: ${{ runner.temp }}/public
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          kit="$RUNNER_TEMP/kits/SOVEREIGN-NODE-RC9-${SOURCE:0:12}-TEST.zip"
+          out="$RUNNER_TEMP/reader"
+          bash "$Q/validator/review.sh" "$kit" "$NODE_PIN" "$SOURCE" "$out" "$ANCHOR"
+          cmp "$READBACK/SOURCE" "$out/SOURCE"
+          cmp "$READBACK/TREE" "$out/TREE"
+          python3 -IB - "$out/verified.json" "$READBACK/verified.json" <<'PY'
+          import json, sys
+          reader, producer = (json.load(open(p)) for p in sys.argv[1:])
+          observed = producer.pop("fixture")
+          assert observed["independent_custody"] is False and observed["live_hours"] == 0
+          assert observed["supervisor_restarts"] == 1
+          assert all(observed[k] is True for k in ("minority_held", "encrypted_broker_restore",
+              "interrupted_intake_recovered", "original_journals_reused", "retired_seat_stopped"))
+          assert reader == producer
+          PY
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: validator-reader-TEST-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/reader/verified.json
           if-no-files-found: error
           retention-days: 14

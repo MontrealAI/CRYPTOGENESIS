@@ -1,0 +1,457 @@
+diff --git a/cryptogenesis/evolution_registry.py b/cryptogenesis/evolution_registry.py
+index fe63d92309b10d514d7ddb79e0855b780c61cfaa..5167fa8aa03a9feb2d90e2d595eadb9073bab1d5 100644
+--- a/cryptogenesis/evolution_registry.py
++++ b/cryptogenesis/evolution_registry.py
+@@ -168,7 +168,7 @@ def _edge(component, previous, successor):
+         from sovereign_compute.wasm_memory import validate_descriptor as validate_wasm
+         validate_wasm(successor)
+     if component == "evm":
+-        from sovereign_compute import evm, forks, prague, prague_resources, prague_state_intent, prague_temporal_intent
++        from sovereign_compute import evm, forks, prague, prague_call_lab, prague_resources, prague_state_intent, prague_temporal_intent
+
+         edge = (previous["implementation"], successor["implementation"])
+         if successor["implementation"] in forks.PROFILES:
+@@ -184,6 +184,13 @@ def _edge(component, previous, successor):
+             if previous["specification"] != prague.specification() or previous["dependencies"] != prague.dependencies():
+                 raise LedgerError("Prague resource admission requires the exact active sparse predecessor")
+             specification = prague_resource_execution.specification()
++        elif edge == (prague_resources.PROFILE, prague_call_lab.PROFILE):
++            from sovereign_compute import prague_resource_execution
++
++            if (previous["specification"] != prague_resource_execution.specification()
++                    or previous["dependencies"] != prague.dependencies()):
++                raise LedgerError("the TEST call profile requires the exact v3 predecessor")
++            specification = prague_call_lab.specification()
+         elif edge == (prague_resources.PROFILE, prague_temporal_intent.PROFILE):
+             from sovereign_compute import prague_resource_execution, prague_temporal_execution
+
+@@ -237,6 +244,10 @@ def requirements(ledger, state, payload):
+         from sovereign_compute import forks, prague_state_intent, prague_temporal_intent
+
+         implementation = payload["successor"]["implementation"]
++        from sovereign_compute import prague_call_lab
++
++        if implementation == prague_call_lab.PROFILE:
++            prague_call_lab.require_lab(ledger._genesis, payload["successor"])
+         if implementation in forks.PROFILES and "financial_authority" in ledger._genesis:
+             raise LedgerError("execution fork restricted to TEST")
+         if implementation == forks.OSAKA and forks.P256 in state.get("compute", {}).get("evm", {}):
+@@ -345,6 +356,10 @@ def validate_snapshot(genesis, state, height):
+         raise LedgerError("the certified compensation cutover cannot retain unpaid legacy fee carry")
+     from sovereign_compute import prague_state_intent, prague_temporal_intent
+
++    from sovereign_compute import prague_call_lab
++
++    if expected["evm"]["implementation"] == prague_call_lab.PROFILE:
++        prague_call_lab.require_lab(genesis, expected["evm"])
+     if (expected["evm"]["implementation"] in (prague_temporal_intent.PROFILE, prague_state_intent.PROFILE)
+             and "certified_time" not in genesis):
+         raise LedgerError("certified-time execution requires its immutable genesis policy")
+diff --git a/cryptogenesis/ledger.py b/cryptogenesis/ledger.py
+index 576db34017c5da07a68301fb480dfe650516e698..99f775233d242cc07ee26a5dd66d33f33bd6c52d 100644
+--- a/cryptogenesis/ledger.py
++++ b/cryptogenesis/ledger.py
+@@ -626,14 +626,16 @@ class Ledger:
+         state = self._state if state is None else state
+         config = deepcopy(active_config(self._genesis, state))
+         if config and "evolution_registry" in self._genesis:
+-            from sovereign_compute import forks, native, prague, prague_resources, prague_state_intent, prague_temporal_intent
++            from sovereign_compute import forks, native, prague, prague_call_lab, prague_resources, prague_state_intent, prague_temporal_intent
+             from . import application_storage
+
+             storage = state.get("evolution_registry", {}).get("active", {}).get(application_storage.COMPONENT, {})
+             if "reservation" in storage:
+                 config["storage"] = deepcopy(storage["reservation"])
+             if config["profile"] == native.STRICT_PROFILE:
+-                if prague_state_intent.active(state):
++                if prague_call_lab.active(state):
++                    profile = prague_call_lab.PROFILE
++                elif prague_state_intent.active(state):
+                     profile = prague_state_intent.PROFILE
+                 elif prague_temporal_intent.active(state):
+                     profile = prague_temporal_intent.PROFILE
+diff --git a/cryptogenesis/state_pages.py b/cryptogenesis/state_pages.py
+index 7d5fbd98f57ddd95a8962719891da62947d42a64..377d6ed8a7505c6507316e1c9778e88dfce08a10 100644
+--- a/cryptogenesis/state_pages.py
++++ b/cryptogenesis/state_pages.py
+@@ -207,12 +207,12 @@ def _index(state, account_digests):
+ def _pooled_schema(state):
+     if "evm" not in state["compute"]:
+         return POOLED_COMPUTE_SCHEMA
+-    from sovereign_compute import forks, prague, prague_resources, prague_state_intent, prague_temporal_intent
++    from sovereign_compute import forks, prague, prague_call_lab, prague_resources, prague_state_intent, prague_temporal_intent
+
+     descriptor = state.get("evolution_registry", {}).get("active", {}).get("evm", {})
+     if descriptor.get("implementation") == prague_state_intent.PROFILE:
+         return SLOT_EVM_COMPUTE_SCHEMA
+-    sparse = (*forks.PROFILES, prague.PROFILE, prague_resources.PROFILE, prague_temporal_intent.PROFILE)
++    sparse = (*forks.PROFILES, prague.PROFILE, prague_call_lab.PROFILE, prague_resources.PROFILE, prague_temporal_intent.PROFILE)
+     return (SPARSE_EVM_COMPUTE_SCHEMA if descriptor.get("implementation") in sparse
+             else EVM_COMPUTE_SCHEMA)
+
+diff --git a/sovereign_compute/evm_review.py b/sovereign_compute/evm_review.py
+index 63e2a1d75ba429baa5476e373efd76a541616a8d..da0860026752ff4fe05789545420a34de9dc2063 100644
+--- a/sovereign_compute/evm_review.py
++++ b/sovereign_compute/evm_review.py
+@@ -4,7 +4,7 @@ from functools import lru_cache
+ from importlib.resources import files
+ import json
+
+-from . import evm, forks, prague, prague_resources, prague_state_intent, prague_temporal_intent
++from . import evm, forks, prague, prague_call_lab, prague_resources, prague_state_intent, prague_temporal_intent
+
+
+ @lru_cache(maxsize=1)
+@@ -17,7 +17,10 @@ def signing_review(ledger, payload):
+     if payload.get("action") not in evm.ACTIONS:
+         return {}
+     profile = (ledger.compute_config() or {}).get("evm")
+-    if profile == prague_state_intent.PROFILE:
++    if profile == prague_call_lab.PROFILE:
++        data = prague_call_lab.prepare(payload["action"], payload["input"])
++        fields = prague_call_lab.signing_review(payload, data)
++    elif profile == prague_state_intent.PROFILE:
+         data = prague_state_intent.prepare(payload["action"], payload["input"])
+         fields = prague_state_intent.signing_review(payload, data)
+     elif profile == prague_temporal_intent.PROFILE:
+@@ -38,7 +41,7 @@ def signing_review(ledger, payload):
+         leg = data["wasm"]
+         if leg["call"]["operation"] in omega_assets.OPS.values():
+             fields.update(omega_assets.review(ledger, {"action": "invoke", "input": leg}))
+-    message = evm.intent(payload["action"], data)
++    message = data if profile == prague_call_lab.PROFILE else evm.intent(payload["action"], data)
+     selected = _enrolled().get(message["code"])
+     if not selected:
+         return fields
+diff --git a/sovereign_compute/native.py b/sovereign_compute/native.py
+index 99c8599590305b5ef2447ede01d5c4d547a70dae..4c370e8b944cb0c3798eceef18e151fe37b5e45d 100644
+--- a/sovereign_compute/native.py
++++ b/sovereign_compute/native.py
+@@ -11,7 +11,7 @@ from cryptogenesis.ledger import (LedgerError, MAX_NATIVE_BATCH_BYTES, MAX_TRANS
+                                   _identifier, _integer, _object, fee_sponsor_message)
+
+ from . import ordinary_job_archive, wide_economy
+-from . import evm, forks, portable_runtime, isolated_vm, native_jobs, omega_capital, omega_commerce, omega_meter, omega_protocol, prague, prague_resources, prague_state_intent, prague_temporal_intent, wasm_memory
++from . import evm, forks, portable_runtime, isolated_vm, native_jobs, omega_capital, omega_commerce, omega_meter, omega_protocol, prague, prague_call_lab, prague_resources, prague_state_intent, prague_temporal_intent, wasm_memory
+
+
+ PROFILE = "sovereign-native-compute-valueless-v1"
+@@ -157,11 +157,14 @@ def required_fee(config, payload, *, economic=False):
+         return _integer(config["base_fee"] + config["fuel_price"] * fuel, 1, label="portable runtime fee")
+     if action in evm.ACTIONS:
+         profile = config.get("evm")
+-        if (profile not in (evm.PROFILE, *forks.PROFILES, prague.PROFILE, prague_resources.PROFILE,
++        if (profile not in (evm.PROFILE, *forks.PROFILES, prague.PROFILE, prague_call_lab.PROFILE, prague_resources.PROFILE,
+                             prague_temporal_intent.PROFILE, prague_state_intent.PROFILE)
+                 or "batch" in fields):
+             raise LedgerError("Prague messages require their separately admitted profile and one transaction per block")
+-        if profile == prague_state_intent.PROFILE:
++        if profile == prague_call_lab.PROFILE:
++            data = prague_call_lab.prepare(action, data)
++            gas = data["gas"]
++        elif profile == prague_state_intent.PROFILE:
+             data = prague_state_intent.prepare(action, data)
+             gas = data["gas"]
+         elif profile == prague_temporal_intent.PROFILE:
+@@ -237,6 +240,8 @@ def declared_fuel(payload):
+     if action == portable_runtime.ACTION:
+         return portable_runtime.inputs(data)[2]
+     if action in evm.ACTIONS:
++        if data.get("runtime") == prague_call_lab.PROFILE:
++            return prague_call_lab.prepare(action, data)["gas"]
+         if data.get("runtime") == prague_state_intent.PROFILE:
+             return prague_state_intent.prepare(action, data)["gas"]
+         if data.get("runtime") == prague_temporal_intent.PROFILE:
+@@ -537,7 +542,10 @@ def apply(ledger, state, item, height, *, charge=True):
+     elif action in evm.ACTIONS:
+         from .runtime import ExecutionFailure
+         profile = config["evm"]
+-        if profile == prague_state_intent.PROFILE:
++        if profile == prague_call_lab.PROFILE:
++            adapter = prague_call_lab
++            message = data
++        elif profile == prague_state_intent.PROFILE:
+             from . import prague_state_execution as adapter
+
+             message = data
+@@ -555,7 +563,7 @@ def apply(ledger, state, item, height, *, charge=True):
+         else:
+             adapter = prague if profile == prague.PROFILE else evm
+             message = prague.inputs(profile, data)
+-        sparse_message = (profile in (*forks.PROFILES, prague.PROFILE, prague_resources.PROFILE,
++        sparse_message = (profile in (*forks.PROFILES, prague.PROFILE, prague_call_lab.PROFILE, prague_resources.PROFILE,
+                                       prague_temporal_intent.PROFILE, prague_state_intent.PROFILE)
+                           and action in ("evm_call", "evm_create"))
+         if sparse_message:
+@@ -654,7 +662,7 @@ def apply(ledger, state, item, height, *, charge=True):
+         receipt[economic_delegation.FIELD] = economic_receipt
+     if evm_receipt is not None:
+         receipt["evm"] = evm_receipt
+-        if profile in (prague_resources.PROFILE, prague_temporal_intent.PROFILE):
++        if profile in (prague_resources.PROFILE, prague_call_lab.PROFILE, prague_temporal_intent.PROFILE):
+             receipt["evm_profile"] = profile
+     if evm_meter is not None:
+         receipt["evm_profile"] = prague_state_intent.PROFILE
+@@ -693,12 +701,19 @@ def validate_snapshot(ledger, state, height):
+         fields.update({ordinary_job_archive.SECTION, ordinary_job_archive.BYTES})
+     registered = config["profile"] == STRICT_PROFILE and "evolution_registry" in ledger.genesis
+     profile = config.get("evm")
+-    resource_profiles = (prague_resources.PROFILE, prague_temporal_intent.PROFILE, prague_state_intent.PROFILE)
++    resource_profiles = (prague_resources.PROFILE, prague_call_lab.PROFILE, prague_temporal_intent.PROFILE, prague_state_intent.PROFILE)
+     resource_activation = temporal_activation = storage_activation = None
+     if profile in resource_profiles:
+         resource_activation = next((entry["height"] for entry in state["evolution_registry"]["transitions"]
+                                     if entry["component"] == "evm"
+                                     and entry["successor"]["implementation"] == prague_resources.PROFILE), None)
++    call_activation = None
++    if profile == prague_call_lab.PROFILE:
++        call_activation = next((entry["height"] for entry in state["evolution_registry"]["transitions"]
++                                if entry["component"] == "evm"
++                                and entry["successor"]["implementation"] == profile), None)
++        if call_activation is None or resource_activation is None or call_activation <= resource_activation:
++            raise LedgerError("TEST call activation requires explicit v3 lineage")
+     if profile in (prague_temporal_intent.PROFILE, prague_state_intent.PROFILE):
+         temporal_activation = state["certified_time"]["activation_height"]
+     if profile == prague_state_intent.PROFILE:
+@@ -831,6 +846,8 @@ def validate_snapshot(ledger, state, height):
+             fields.add("evm")
+             marked = "evm_profile" in receipt
+             marker = receipt.get("evm_profile")
++            if (marker == prague_call_lab.PROFILE) != (call_activation is not None and receipt_height > call_activation):
++                raise LedgerError("TEST call receipt differs from its activation height")
+             if not slot_receipt:
+                 if temporal_activation is not None and receipt_height > temporal_activation:
+                     if marker != prague_temporal_intent.PROFILE:
+@@ -844,8 +861,10 @@ def validate_snapshot(ledger, state, height):
+                 from . import prague_resource_execution
+
+                 fields.add("evm_profile")
+-                prague_resource_execution.validate_receipt(receipt["evm"], receipt["action"])
++                validator = prague_call_lab if marker == prague_call_lab.PROFILE else prague_resource_execution
++                validator.validate_receipt(receipt["evm"], receipt["action"])
+                 max_fuel = (prague_resources.MAX_CREATE_GAS if receipt["action"] == "evm_create"
++                            else prague_call_lab.MAX_CALL_GAS if marker == prague_call_lab.PROFILE
+                             else prague_resources.MAX_CALL_GAS)
+             else:
+                 evm.validate_output(receipt["evm"])
+diff --git a/sovereign_compute/prague_call_lab.py b/sovereign_compute/prague_call_lab.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..83a4820a3ebded69317436064db85f4ca6a71da8
+--- /dev/null
++++ b/sovereign_compute/prague_call_lab.py
+@@ -0,0 +1,192 @@
++"""A separate valueless TEST leaf with three-million-gas Prague calls.
++
++Only a new, explicitly registered fixture may opt in after v3. The same
++isolated resource worker, storage and return bounds and fee units apply.
++"""
++from functools import lru_cache
++from hashlib import sha256
++from pathlib import Path
++
++from cryptogenesis import native_accounts
++from cryptogenesis.codec import digest
++from cryptogenesis.ledger import LedgerError, _integer, _object
++
++from . import evm, prague, prague_resource_execution as prior, prague_resources
++from .isolated_vm import WorkerUnavailable
++
++
++PROFILE = "eels-prague-call3m-test-v1"
++MAX_CALL_GAS = 3_000_000
++
++
++def registration(source):
++    return {"base": source, "scope": PROFILE,
++            "native_actor_roles": {"owner": "sponsor-0", "receiver": "sponsor-1"}}
++
++
++def require_lab(genesis, successor):
++    original = genesis.get("evolution_registry", {}).get("active", {}).get("evm", {})
++    proof = digest("direct-call-lab-v1", registration(successor["source"]))
++    if ("financial_authority" in genesis or genesis.get("launch_profile") != "pq-only-valueless-v1"
++            or genesis.get("name") != "SOVEREIGN Compute qualification"
++            or original.get("source") != successor["source"] or original.get("evidence") != proof
++            or successor["evidence"] != proof):
++        raise LedgerError("this experimental profile requires its own registered disposable TEST origin")
++
++
++@lru_cache(maxsize=1)
++def specification():
++    root = Path(__file__).resolve().parent.parent
++    files = ("cryptogenesis/evolution_registry.py", "cryptogenesis/ledger.py", "cryptogenesis/state_pages.py",
++             "sovereign_compute/prague_call_lab.py", "sovereign_compute/native.py",
++             "sovereign_compute/prague_client.py", "sovereign_compute/evm_review.py")
++    return digest("sovereign-prague-call3m-test-v1", {
++        "predecessor": prior.specification(), "max_call": MAX_CALL_GAS,
++        "files": {name: sha256((root / name).read_bytes()).hexdigest() for name in files},
++    })
++
++
++def active(state):
++    value = state.get("evolution_registry", {}).get("active", {}).get("evm")
++    return bool(value and value["implementation"] == PROFILE and value["specification"] == specification()
++                and value["dependencies"] == prague.dependencies())
++
++
++def prepare(action, data):
++    _object(data, label="native EVM action")
++    if data.get("runtime") != PROFILE or action not in prague_resources.ACTIONS:
++        raise LedgerError("sign the exact TEST call profile for creation or call")
++    if action == "evm_create":
++        return prague_resources.prepare(action, {**data, "runtime": prague_resources.PROFILE})
++    from .native import commitment
++
++    message = {k: v for k, v in data.items() if k != "runtime"}
++    _object(message, {"data", "gas", "value", "to", "code"}, "native EVM call")
++    evm.hex_bytes(message["data"], evm.MAX_INPUT, label="EVM input")
++    evm.hex_bytes(message["to"], 20, exact=20, label="EVM destination")
++    commitment(message["code"])
++    _integer(message["gas"], 1, MAX_CALL_GAS, "TEST call gas")
++    _integer(message["value"], label="EVM native value")
++    return message
++
++
++def signing_review(payload, message):
++    if payload["action"] == "evm_create":
++        return {**prague_resources.signing_review(payload, message), "evm_runtime": PROFILE}
++    debit = message["value"] + (0 if "fee_sponsor" in payload else payload["fee"])
++    return {"evm_runtime": PROFILE, "evm_action": "evm_call", "evm_selector": message["data"][:8],
++            "evm_address": message["to"], "evm_code": message["code"], "evm_gas": str(message["gas"]),
++            "evm_value": str(message["value"]), "evm_bytes": str(len(message["data"]) // 2),
++            "evm_input": digest("sovereign-prague-call-data-v1", message["data"]),
++            "evm_native_debit": str(debit)}
++
++
++def validate_receipt(receipt, action):
++    if action == "evm_create":
++        return prior.validate_receipt(receipt, action)
++    if action != "evm_call":
++        raise LedgerError("unsupported TEST action")
++    _object(receipt, {"address", "output", "logs", "gas_used", "outcome"}, "TEST call receipt")
++    _integer(receipt["gas_used"], 0, MAX_CALL_GAS, "consumed call gas")
++    # The v3 validator uses the same split between profile gas limits and common output checks.
++    evm.validate_output({**receipt, "gas_used": 0})
++
++
++# Keep v3 byte-identical. The v3 execution routine is reproduced below with
++# profile-local input and receipt checks and the same isolated worker.
++def _execute(ledger, state, actor, action, message, height, *, static=False):
++    from .runtime import ExecutionFailure
++
++    compute, accounts = state["compute"], state["accounts"]
++    records = compute.get("evm", {})
++    origin = accounts[actor]
++    if action == "evm_call":
++        target = records.get(message["to"])
++        if not target or evm.code_commitment(target["code"]) != message["code"]:
++            raise LedgerError("EVM target differs from the exact signed runtime commitment")
++    if message["value"] > origin["balance"]:
++        raise LedgerError("insufficient native funds for the signed EVM message")
++    prefix = evm.ADDRESS_PREFIX.hex()
++    principals = {}
++
++    def lookup(address):
++        if not address.startswith(prefix):
++            return records.get(address)
++        number = int(address[len(prefix):], 16)
++        name = actor if number == origin["compute_id"] else native_accounts.compute_name(accounts, number)
++        if name is None:
++            return None
++        account = accounts[name]
++        principals[address] = (name, account)
++        return {"balance": account["balance"], "nonce": account["nonce"]}
++
++    request = {"actor": origin["compute_id"], "chain": ledger.chain_id, "tip": ledger.tip,
++               "height": height, "static": static, "message": message}
++    result, accessed = prior._exchange(request, lookup)
++    if result == {"limit": True}:
++        raise ExecutionFailure("Prague resource message exceeds its state-access or output budget")
++    try:
++        _object(result, {"records", "balances", "receipt"}, "Prague resource execution result")
++        receipt = _object(result["receipt"], label="Prague resource receipt")
++        validate_receipt(receipt, action)
++        if receipt["gas_used"] > message["gas"]:
++            raise LedgerError("Prague resource effects exceed the signed gas reservation")
++        if action == "evm_call" and receipt["address"] != message["to"]:
++            raise LedgerError("Prague call receipt changes the signed destination")
++        changed = _object(result["records"], label="updated Prague resource records")
++        balances = _object(result["balances"], label="updated native balances")
++        if (len(changed) > prague.MAX_RECORDS or not changed.keys() <= accessed or not balances.keys() <= principals.keys()
++                or any(address.startswith(prefix) for address in changed)
++                or ((static or receipt["outcome"] != "success") and (changed or balances))):
++            raise LedgerError("Prague resource effects exceed the read set or modify a static or failed message")
++        if receipt["outcome"] != "success" or static:
++            return receipt
++        total = 0
++        for address, record in changed.items():
++            if record is not None:
++                evm.validate_world({address: record})
++            before = records.get(address)
++            if record == before:
++                raise LedgerError("Prague worker returned a redundant state delta")
++            total += (record or {}).get("balance", 0) - (before or {}).get("balance", 0)
++        for address, value in balances.items():
++            name, account = principals[address]
++            delta = _integer(value, label="Prague native balance") - account["balance"]
++            if not delta or (delta < 0 and (actor != name or -delta > message["value"])):
++                raise LedgerError("Prague effects exceeded the signed native debit")
++            if delta > 0 and not ledger._account_ready(account, set(state["retired_families"])):
++                raise ExecutionFailure("native EVM recipient has no active ownership policy")
++            total += delta
++        if total:
++            raise LedgerError("Prague resource effects failed native currency reconciliation")
++        if action == "evm_create":
++            prior._validate_creation(receipt, changed, records, origin)
++    except LedgerError as error:
++        raise WorkerUnavailable("Prague resource worker returned invalid effects") from error
++
++    world = compute.setdefault("evm", {})
++    for address, record in changed.items():
++        if record is None:
++            del world[address]
++        else:
++            world[address] = record
++    for address, value in balances.items():
++        principals[address][1]["balance"] = value
++    return receipt
++
++
++def apply(ledger, state, actor, action, data, height):
++    if not active(state):
++        raise LedgerError("missing TEST call activation")
++    require_lab(ledger._genesis, state["evolution_registry"]["active"]["evm"])
++    message = prepare(action, data)
++    receipt = _execute(ledger, state, actor, action, message, height)
++    return receipt, receipt["gas_used"], []
++
++
++def query(ledger, actor, address, code, data, *, gas=100_000):
++    config = ledger.compute_config()
++    if not config or config.get("evm") != PROFILE:
++        raise LedgerError("Prague resource message execution is disabled")
++    message = prepare("evm_call", {"runtime": PROFILE, "to": address, "code": code, "data": data, "gas": gas, "value": 0})
++    return _execute(ledger, ledger._state, actor, "evm_call", message, ledger.height + 1, static=True)
+diff --git a/sovereign_compute/prague_client.py b/sovereign_compute/prague_client.py
+index 6ac1140a7f8d75abec5dc4ef0c122e2174c96ff7..c909e35febd259ea46173ee9e2cabfc57b92f6e7 100644
+--- a/sovereign_compute/prague_client.py
++++ b/sovereign_compute/prague_client.py
+@@ -1,14 +1,16 @@
+ """Dispatch checkpoint reads to the authenticated Prague profile."""
+
+-from . import evm, forks, prague, prague_resources, prague_state_intent, prague_temporal_intent
++from . import evm, forks, prague, prague_call_lab, prague_resources, prague_state_intent, prague_temporal_intent
+
+
+-PROFILES = (evm.PROFILE, *forks.PROFILES, prague.PROFILE, prague_resources.PROFILE, prague_temporal_intent.PROFILE,
++PROFILES = (evm.PROFILE, prague_call_lab.PROFILE, *forks.PROFILES, prague.PROFILE, prague_resources.PROFILE, prague_temporal_intent.PROFILE,
+             prague_state_intent.PROFILE)
+
+
+ def query(ledger, actor, address, code, data, *, gas=100_000):
+     profile = (ledger.compute_config() or {}).get("evm")
++    if profile == prague_call_lab.PROFILE:
++        return prague_call_lab.query(ledger, actor, address, code, data, gas=gas)
+     if profile in forks.PROFILES:
+         return forks.query(ledger, actor, address, code, data, gas=gas)
+     if profile == prague_state_intent.PROFILE:

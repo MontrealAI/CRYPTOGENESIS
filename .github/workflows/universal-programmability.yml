@@ -46,7 +46,7 @@ jobs:
             tests.test_prague_public_clients tests.test_prague_resource_execution tests.test_prague_resource_governance \
             tests.test_certified_time_policy tests.test_certified_time_governance tests.test_prague_certified_time \
             tests.test_prague_certified_events tests.test_prague_checkpoint_selectors tests.test_prague_rpc_units \
-            tests.test_prague_state_governance
+            tests.test_prague_state_governance research.participant_fees.test_guard
       - name: Measure the sparse Prague reservation check separately from block finality
         run: python -m qualification.prague_reservation_cost
       - name: Certify both runtimes, exercise native escrow and verify the ethers read client

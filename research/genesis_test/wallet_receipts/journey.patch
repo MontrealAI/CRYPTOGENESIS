@@ -1,0 +1,58 @@
+diff --git a/qualification/wallet_journey.py b/qualification/wallet_journey.py
+index 0a05987..6ba3ea1 100644
+--- a/qualification/wallet_journey.py
++++ b/qualification/wallet_journey.py
+@@ -384,4 +384,7 @@ def check_receipt_refusals(page, identity, chain):
+     with page.expect_request("**/api/verify"):
+         button.click()
++    deadline = monotonic() + 30
++    while not held and monotonic() < deadline:
++        page.wait_for_timeout(15)  # pump Playwright events until the interceptor receives the request
+     route, = held
+     assert route.request.post_data_json == lookup
+@@ -412,4 +415,7 @@ def verify_received_refresh(page, identity, receipt, chain):
+         go(page, "activity")
+     expect(row).to_be_visible()
++    deadline = monotonic() + 30
++    while not held and monotonic() < deadline:
++        page.wait_for_timeout(15)  # pump Playwright events until the interceptor receives the request
+     route, = held
+     assert route.request.post_data_json == {"account": "recipient", "before": None}
+@@ -598,13 +604,18 @@ def exercise(page, fixture, store, root, output):
+     payment = authorise(page, (("authorize", "new-owner"),))
+
++    observed_submissions = []
++    page.on("request", lambda request: observed_submissions.append(1)
++            if request.url.endswith("/api/submit") else None)
+     fixture.deliver.clear()
+     fixture.interrupt.set()
+     result = click_request(page, "submit", "#submit-envelope")
+     assert result == {"id": payment["id"], "delivery": "unknown"}
+-    action = page.locator("#outbox-list li").filter(has_text=payment["id"]).get_by_role("button", name="Retry")
++    action = page.locator("#outbox-list li").filter(has_text=payment["id"]).get_by_role("button", name="Check receipt", exact=True)
+     with page.expect_response(lambda result: result.url.endswith("/api/retry"), timeout=30_000) as event:
+         action.click()
+-    retry = event.value.json()
+-    assert retry["id"] == payment["id"] and retry["gateway_report"] == "queued"
++    assert event.value.status == 400
++    assert event.value.json()["error"].startswith("Check the retained payment")
++    expect(page.locator("#notice")).to_contain_text("Payment on hold")
++    assert observed_submissions == [1]
+     fixture.deliver.set()
+     receipt = fixture.wait_receipt(payment["id"])
+@@ -612,4 +623,8 @@ def exercise(page, fixture, store, root, output):
+     verify_receipt(page, payment["id"], receipt, fixture.initial.chain_id)
+     go(page, "activity")
++    with page.expect_response(lambda result: result.url.endswith("/api/retry"), timeout=30_000) as event:
++        action.click()
++    assert event.value.ok and event.value.json() == {"id": payment["id"], "delivery": "verified"}
++    assert observed_submissions == [1]
+     expect(page.locator("#activity-list")).to_contain_text("Sent 31", timeout=30_000)
+
+@@ -643,5 +658,5 @@ def exercise(page, fixture, store, root, output):
+     assert fixture.ledger.state["accounts"]["recipient"]["balance"] == 32
+     return {"funded": funding["id"], "transferred": payment["id"], "rotated": rotated,
+-            "recovery_prepared": recovery, "recovered": recovered, "replayed_exact_retry": True,
++            "recovery_prepared": recovery, "recovered": recovered, "original_receipt_confirmed_without_resend": True,
+             "verified_activity": True, "verified_pre_checkpoint_activity": True,
+             "qr_read_verified": True, "transfer_handoff_exact_review": True,

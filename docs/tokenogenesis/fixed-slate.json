@@ -1,0 +1,63 @@
+{
+  "before": {
+    "profiles": 1296,
+    "maxima": [
+      0,
+      -100,
+      -200,
+      9250,
+      9150
+    ],
+    "worst": 9250
+  },
+  "after": {
+    "providers": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "pay": [
+      88,
+      91,
+      86,
+      82
+    ],
+    "uplift": 35,
+    "total": 347,
+    "audit": {
+      "profiles": 1296,
+      "maxima": [
+        0,
+        -100,
+        -200,
+        -200,
+        -300
+      ],
+      "worst": -100
+    }
+  },
+  "cohorts": [
+    {
+      "key": 470598196,
+      "served": 435,
+      "complete": 2,
+      "paid": 160885,
+      "worst": -10
+    },
+    {
+      "key": 2306116799,
+      "served": 450,
+      "complete": 2,
+      "paid": 165538,
+      "worst": -5
+    },
+    {
+      "key": 2449717842,
+      "served": 420,
+      "complete": 2,
+      "paid": 155654,
+      "worst": -5
+    }
+  ]
+}
