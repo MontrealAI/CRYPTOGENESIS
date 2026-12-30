@@ -11,7 +11,7 @@ test('Unanimity of remaining members does not remove a mixed loss',()=>{
     assert.equal(assess('serving','serving').code,'THRESHOLD_POSSIBLE');
     assert.equal(assess('unavailable','unavailable').trigger,false);
     assert.deepEqual(assess('irrevocable-resignation','expired'),{body,full:4,threshold:3,
-      available:2,qualified:1,trigger:false,authority:false,code:'DEPENDENT_DECISIONS_HELD'});
+      structural:3,shortfall:0,available:2,qualified:1,trigger:false,authority:false,code:'DEPENDENT_DECISIONS_HELD'});
     assert.equal(assess('irrevocable-resignation','death').trigger,true);
     assert.equal(assess('permanent-incapacity','death',{alternatesExhausted:false}).code,'CHECK_ALTERNATES');
     assert.equal(assess('permanent-incapacity','death',{constituted:false}).trigger,false);
@@ -48,4 +48,24 @@ test('Distinguish mandatory expiry, absent proof and denial',()=>{
   assert.equal(unknown(121,null).code,'TIME_UNPROVEN');
   assert.equal(unknown(122,8).code,'TIME_UNPROVEN');
   assert.equal(windowReader({...plan,upheld:false})(121,null).code,'DENIED');
+});
+test('Strict thresholds, ordinary alternates, exclusions and votes remain distinct',()=>{
+  const {counts,illustration}=require('./capacity.cjs');
+  const a={full:4,stricter:0,permanent:2,excluded:1,condition:'valid',requested:1};
+  assert.deepEqual(counts(a),{threshold:3,structural:2,shortfall:1,available:1});
+  assert.equal(illustration(a).availableNow,2);
+  assert.equal(illustration({...a,alternates:1}).disposition,'no_trigger');
+  assert.equal(illustration({...a,requested:2}).disposition,'wrong_count');
+  assert.equal(illustration({...a,returned:1,yes:2}).voteTest,'votes_short');
+  const r=illustration({...a,returned:1,yes:3});
+  assert.equal(r.voteTest,'votes_met');assert.equal(r.authority,false);assert.equal(r.finality,false);
+  assert.equal(illustration({...a,condition:'first_G'}).disposition,'reassess');
+  assert.equal(illustration({...a,condition:'combined'}).filled,0);
+  assert.equal(illustration({...a,condition:'never'}).disposition,'no_prior_body');
+  assert.equal(illustration({...a,condition:'common_loss'}).filled,0);
+  assert.equal(illustration({...a,full:7,permanent:4,stricter:6,requested:3}).filled,3);
+  for(const bad of [{stricter:5},{excluded:3},{alternates:3},{yes:3},{returned:2},{full:'4'},
+                    {condition:'unverified'},{requested:1.2},{alternates:-1},{permanent:Infinity}]){
+    assert.equal(illustration({...a,...bad}).code,'INVALID_ROSTER');
+  }
 });

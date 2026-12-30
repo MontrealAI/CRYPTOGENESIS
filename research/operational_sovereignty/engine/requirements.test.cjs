@@ -259,3 +259,32 @@ test('Reviewers use the same qualified plan with live or retired founding author
     }
   }
 });
+test('The mixed-loss predecessor counterexample is refused in both directions',()=>{
+  for(const name of ['reviewers','governors'])for(const state of ['unavailable','recused','expired','suspended']){
+    for(const fill of ['1','2']){
+      const p=fallback('current',fill,name);
+      p.s.roster.seats[2].state=state;
+      const r=read(p);
+      assert.equal(r.status,fill==='1'?'REVIEW_ONLY':'HOLD');
+      if(fill==='2')assert.ok(r.reasons.includes('INSUFFICIENT_OR_EXCESS_FILL'));
+      assert.deepEqual(r.restoration,{full:4,threshold:3,structural:2,shortfall:1,availableBefore:1,
+        availableIfRepaired:2,votesSupplied:0,dependent:'CAPACITY_SHORT'});
+      p.s.roster.stricter=4;
+      assert.equal(read(p).status,fill==='2'?'REVIEW_ONLY':'HOLD');
+    }
+  }
+});
+test('Unaffected work is separate. A return restores capacity but cannot supply a vote',()=>{
+  const p=fallback('advance','1','reviewers');
+  p.s.holderEvent='authenticationCompromise';
+  assert.equal(read(p).restoration.dependent,'FRESH_VOTES_REQUIRED');
+  p.s.roster.seats[2].state='unavailable';
+  p.s.roster.seats[3].state='unavailable';
+  assert.equal(read(p).restoration.availableIfRepaired,1);
+  p.s.roster.seats[3].state='serving';
+  assert.equal(read(p).restoration.availableIfRepaired,2);
+  p.s.roster.seats[2].state='serving';
+  assert.equal(read(p).restoration.votesSupplied,0);
+  p.s.roster.seats[0].state='serving';
+  hold(p,'NO_EXCEPTIONAL_TRIGGER');
+});

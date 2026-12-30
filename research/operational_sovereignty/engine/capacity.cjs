@@ -2,7 +2,7 @@
 // Replay only. The supplying verifier authenticates the roster, alternates,
 // findings and contiguous certified time observations. No votes or authority.
 require('./rules.js');
-const {capacity,decisionWindow} = globalThis.OmegaRules;
+const {capacity,counts,illustration,decisionWindow} = globalThis.OmegaRules;
 const count = n => Number.isSafeInteger(n) && n >= 0;
 // Bind observations to a single opportunity. An append cannot reset, replace
 // or omit a certified boundary. No activation request is required to close it.
@@ -20,4 +20,4 @@ function windowReader(terms) {
     return Object.freeze({...last,height,authority:false});
   };
 }
-module.exports={capacity,windowReader};
+module.exports={capacity,counts,illustration,windowReader};

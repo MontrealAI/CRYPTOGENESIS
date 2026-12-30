@@ -23,12 +23,12 @@ def resolve(args, reg, index):
         site, count = install(Path(d),FILENAME,artifact)
         # Only use the keyless receipt reader shipped in the authenticated wheel.
         reader = (args.engine/'receipt.py').read_bytes()
-        need((site/'omega317/receipt.py').read_bytes() == reader, 'unexpected receipt reader')
+        need((site/'omega318/receipt.py').read_bytes() == reader, 'unexpected receipt reader')
         write(site/'lookup_fixture.py',b"""
 import json
 from pathlib import Path
 import sys
-from omega317.receipt import lookup
+from omega318.receipt import lookup
 
 folder=Path(sys.argv[1])
 final=json.loads(sys.argv[2])

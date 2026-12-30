@@ -182,3 +182,125 @@ class ReviewerRules(unittest.TestCase):
         self.assertEqual(result['roles'],['appeal'])
         self.assertEqual(self.r['generation'],0)
         self.assertEqual(self.r['roster'],rr.ROSTER)
+
+
+class StructuralShortfall(unittest.TestCase):
+    """Pure checks. All seat identities and evidence are disposable fixtures."""
+
+    def setUp(self):
+        self.x=dict(edition='fixture',genesis={},roles={},terms={},build={},profile='valueless')
+        self.seed()
+
+    def seed(self,threshold=3,alternate=False):
+        from research.operational_sovereignty.engine import shortfall_trial as trial
+        self.trial=trial
+        extras=[rr.ALTERNATE] if alternate else []
+        self.x['reviewPlan']=rr.plan(self.x,{n:{} for n in rr.SPECIAL+extras},threshold,extras)
+        self.pd=dict(roles={'founder':{'version':1}},first=None,retired=None,frozen=[],epoch=0,
+                     grants={'sample':dict(active=True)},claims={'earned':65})
+        self.t=SimpleNamespace(pd=self.pd)
+        rr.install(self.x,self.pd)
+        self.r=self.pd['reviewRepair']
+        self.q,self.d=proposal(self.t)
+        self.apply('reviewplan',dict(plan=self.r['plan']),height=1)
+
+    def call(self,action,d,height=2,now=0):
+        facts={}
+        rr.admission(self.pd,action,d,height,now,facts)
+        return facts
+
+    def apply(self,action,d,height=2,now=0):
+        facts=self.call(action,d,height,now)
+        rr.apply(self.pd,dict(action=action,data=d,utc=now),height)
+        return facts
+
+    def deny(self,msg,action,d,now=0):
+        before=deepcopy(self.pd)
+        with self.assertRaisesRegex(rr.L.LedgerError,msg):
+            self.call(action,d,now=now)
+        self.assertEqual(before,self.pd)
+
+    def test_counts_on_small_bodies_and_stricter_thresholds(self):
+        for full in range(1,10):
+            for threshold in range(2*full//3+1,full+1):
+                for loss in range(full+1):
+                    for absent in range(full-loss+1):
+                        x=rr.counts(full,threshold,loss,absent)
+                        self.assertEqual(x['structural'],full-loss)
+                        self.assertEqual(x['available'],full-loss-absent)
+                        self.assertEqual(x['shortfall'],max(0,loss+threshold-full))
+        for invalid in ((4,2,1,0),(4,5,1,0),(0,1,0,0),(4,3,2,3),(True,1,0,0)):
+            with self.assertRaisesRegex(rr.L.LedgerError,'BAD_BODY_COUNTS'):
+                rr.counts(*invalid)
+
+    def test_ordinary_alternate_first(self):
+        self.seed(alternate=True)
+        self.deny('ALTERNATES_REMAIN','reviewnotice',self.d)
+        d=self.trial.attendance(self.t,'reviewalternate','review4',candidate=rr.ALTERNATE,cause='death')
+        self.apply('reviewalternate',d)
+        self.assertIn(rr.ALTERNATE,self.r['roster'])
+        self.assertIn('review4',rr.unavailable(self.pd))
+        self.deny('NO_MINIMUM_REPAIR','reviewnotice',self.trial.bind(self.d,losses={'review3':'death'}))
+        self.deny('NOT_AN_ACTIVE_SEAT','reviewalternate',d)
+
+    def test_dissent_recusal_and_absence_are_distinct(self):
+        self.apply('reviewqueue',self.q)
+        for action,seat in [('reviewdissent','review1'),('reviewrecuse','review2')]:
+            self.apply(action,self.trial.attendance(self.t,action,seat,id=self.q['id']))
+        self.assertEqual(set(self.r['dissent']),{'review1'})
+        self.assertEqual(self.r['recused'],['review2'])
+        self.assertEqual(rr.unavailable(self.pd),[])
+        self.apply('reviewavailability',self.trial.attendance(self.t,'reviewavailability','review1'))
+        self.deny('NO_MINIMUM_REPAIR','reviewnotice',self.trial.bind(self.d,losses={'review3':'death'}))
+        self.assertEqual(rr.unavailable(self.pd),['review1'])
+
+    def test_exact_fill_can_leave_pending_act_unavailable(self):
+        self.apply('reviewqueue',self.q)
+        self.apply('reviewavailability',self.trial.attendance(self.t,'reviewavailability','review1'))
+        notice=self.apply('reviewnotice',self.d)
+        self.assertEqual(notice['requested'],1)
+        before=self.call('reviewinstall',self.trial.args_for(self.t),now=15*rr.DAY)
+        self.assertEqual(before['calculation'],dict(available=1,structural=2,shortfall=1))
+        self.apply('reviewinstall',self.trial.args_for(self.t),now=15*rr.DAY)
+        self.assertEqual(len(set(self.r['roster'])-set(rr.unavailable(self.pd))),2)
+        self.assertEqual(self.pd['claims'],{'earned':65})
+        self.assertEqual(self.r['pending']['state'],'restart')
+        self.assertEqual(self.call('reviewrestart',self.q)['thresholds'],{'review':3})
+        self.assertFalse(self.r['reports'])
+        self.apply('reviewreturn',self.trial.attendance(self.t,'reviewreturn','review1'))
+        self.assertEqual(len(set(self.r['roster'])-set(rr.unavailable(self.pd))),3)
+        self.assertFalse(self.r['reports'])
+
+    def test_strict_threshold_demands_two_separate_acceptances(self):
+        self.seed(threshold=4)
+        self.deny('WRONG_RESTORATION_ORDER','reviewnotice',self.d)
+        two=self.trial.bind(self.d,outgoing=['review3','review4'],candidate=rr.RESERVES)
+        self.deny('WRONG_RESTORATION_ORDER','reviewnotice',self.trial.bind(two,candidate=rr.RESERVES[::-1]))
+        self.deny('INSUFFICIENT_RESERVE','reviewnotice',self.trial.bind(two,losses=dict(two['losses'],review2='death')))
+        self.apply('reviewqueue',self.q)
+        self.apply('reviewnotice',two)
+        command=self.trial.args_for(self.t)
+        self.deny('DIFFERENT_RESTORATION','reviewinstall',dict(command,candidate=rr.RESERVES[0]),15*rr.DAY)
+        facts=self.apply('reviewinstall',command,now=15*rr.DAY)
+        self.assertTrue(set(rr.RESERVES)<=set(facts['roles']))
+        self.assertEqual(self.r['retired'],['review3','review4'])
+        self.assertEqual(self.call('reviewrestart',self.q)['thresholds'],{'review':4})
+
+    def test_return_requires_recomputation_without_an_extra_seat(self):
+        self.apply('reviewavailability',self.trial.attendance(self.t,'reviewavailability','review1'))
+        self.apply('reviewnotice',self.d)
+        command=self.trial.args_for(self.t)
+        prior=self.call('reviewinstall',command,now=15*rr.DAY)
+        self.apply('reviewreturn',self.trial.attendance(self.t,'reviewreturn','review1'))
+        current=self.call('reviewinstall',command,now=15*rr.DAY)
+        self.assertNotEqual(prior['calculation']['available'],current['calculation']['available'])
+        self.assertEqual(prior['requested'],current['requested'])
+
+    def test_first_governors_require_current_branch(self):
+        self.pd['first']=5
+        self.deny('FIRST_QUORUM_REASSESS','reviewnotice',self.d)
+        ordinary=proposal(self.t)[1]
+        current=self.apply('reviewnotice',ordinary)
+        self.assertEqual(current['thresholds'],{'restorecert':3})
+        self.assertFalse(any(n.startswith('gov') for n in current['roles']))
+        self.assertEqual(self.pd['first'],5)

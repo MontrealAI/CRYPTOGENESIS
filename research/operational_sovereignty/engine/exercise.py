@@ -77,7 +77,8 @@ class Trial:
         x = dict(genesis=L.make_genesis(accounts, validators, profile, pq_only=True), roles={n:self.new(n) for n in m.ROLES},
                  edition=edition, profile=profile, build=m.build(), terms=m.TERMS, admission=m.opening_rule(opening_mode))
         if reviewer_plan:
-            m.reviewers.enroll(self,x)
+            m.reviewers.enroll(self,x,reviewer_plan)
+            x['admission']=m.opening_rule(opening_mode,x['reviewPlan']['threshold'])
         m.opening.prepare(self,x,opening_mode)
         self.origin = codec.digest('os-instrument', x)
         signers = select(x['admission'], dict(seats=x['opening']['record']['seats'], absent=[]))

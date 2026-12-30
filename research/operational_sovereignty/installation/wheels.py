@@ -15,13 +15,13 @@ KITS = {
 }
 WHEEL = '785925266c7e47f359e506531ecd0d9a6faed6cf8995e5cb2e149cbc4dd3ceaa'
 FOUNDER = 'f2fd2a4881f1531c1193be5b68c563e4b5e9927f6a3c576c99617e2e8c4dd242'
-REGISTER = 'e8c15a0c97a7e2bbfc657e7c019e8d6bf39c8ae11ec952b7102134c6eed33998'
+REGISTER = '29606968e067150fc54b461b183a980df3c88e8e642bf58881b9e1b589b19bf1'
 ENGINE = ('model.py', 'exercise.py', 'rules.js', 'decision.cjs',
           'opening.py', 'opening_test.py', 'holds.py', 'receipt.py', 'capacity.cjs', 'continuity.py',
-          'reviewers.py', 'reviewer_trial.py', 'audit.py')
+          'reviewers.py', 'reviewer_trial.py', 'shortfall_trial.py', 'audit.py')
 OLD = 'cryptogenesis_omega_constitutional_test-8.8.8rc9.dist-info/'
 NAME = 'sovereign_omega_isolated_test'
-VERSION = '8.8.8rc9+r317.test1'
+VERSION = '8.8.8rc9+r318.test1'
 DIST = NAME + '-' + VERSION + '.dist-info/'
 FILENAME = NAME + '-' + VERSION + '-py3-none-any.whl'
 
@@ -79,20 +79,20 @@ def wheel(data, engine, registration):
          'unexpected distribution')
     f = 'cryptogenesis/founder_authority.py'
     files[f] = guard(files[f])
-    files['omega317/__init__.py'] = b'"""Isolated, disposable TEST only."""\n'
+    files['omega318/__init__.py'] = b'"""Isolated, disposable TEST only."""\n'
     engine_digests = {}
     for n in ENGINE:
-        files['omega317/'+n] = b = (engine/n).read_bytes()
+        files['omega318/'+n] = b = (engine/n).read_bytes()
         engine_digests[n] = digest(b)
-    check_edition(files['omega317/model.py'])
-    files['omega317/review-binding.json'] = encode(registration)
+    check_edition(files['omega318/model.py'])
+    files['omega318/review-binding.json'] = encode(registration)
     files[DIST+'METADATA'] = (
         f'Metadata-Version: 2.4\nName: {NAME.replace("_","-")}\nVersion: {VERSION}\n'
         'Summary: Isolated TEST derivative for private receipt verification only\n'
         'Requires-Python: >=3.12\nLicense-File: docs/WALLET-LICENCE.md\n'
         'License-File: cryptogenesis/wallet_web/jsqr-LICENSE.txt\n\n').encode()
     files[DIST+'WHEEL'] = b'Wheel-Version: 1.0\nGenerator: isolated-review\nRoot-Is-Purelib: true\nTag: py3-none-any\n'
-    files[DIST+'top_level.txt'] = b'cryptogenesis\nqualification\nsovereign_compute\nomega317\n'
+    files[DIST+'top_level.txt'] = b'cryptogenesis\nqualification\nsovereign_compute\nomega318\n'
     # No console entry points. No deployment or network operation is launched.
     result = BytesIO()
     hashes = []

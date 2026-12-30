@@ -24,7 +24,7 @@ The H36 local output lists the beneficiary, reservation, principal due, availabl
 
 ## Run and verify
 
-From the repository root use the same environment as the engine README. MANIFEST is the separately authenticated four-source commitment. OUTPUT must be a fresh local path with an existing parent. The example below uses a source checkout. For the isolated installed package, set MODULE to omega317 instead and use only its matching library path.
+From the repository root use the same environment as the engine README. MANIFEST is the separately authenticated four-source commitment. OUTPUT must be a fresh local path with an existing parent. The example below uses a source checkout. For the isolated installed package, set MODULE to omega318 instead and use only its matching library path.
 
 ~~~sh
 export PYTHONPATH="$PWD"

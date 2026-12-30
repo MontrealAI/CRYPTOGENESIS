@@ -106,9 +106,10 @@ def opening_proof(path,root,policies,approve):
     signed=set(root['signatures'])
     required=(set(x['roles'])-review)|set(validators)|payers|set(owners)|{'fees'}
     voters=set(seats) if ordinary else set()
-    need(required<=signed<=required|review|voters and len(signed & review)>=3 and
+    q=x.get('reviewPlan',{}).get('threshold',3)
+    need(required<=signed<=required|review|voters and len(signed & review)>=q and
          (not ordinary or len(signed & voters)*3>2*len(voters)),'opening assent')
-    thresholds={'review':3}
+    thresholds={'review':q}
     if ordinary:
         thresholds['governors']=3
     need(raw(x['admission'])==raw(dict(capacity='Founder+'+component,code='OK',kind='origin',
@@ -124,6 +125,14 @@ class ReviewerAudit:
         self.seats=['review1','review2','review3','review4']
         self.vacant={}
         self.retired=set()
+        self.absent=set()
+        self.gov_losses={}
+        self.recused=set()
+        self.dissent={}
+        self.alt=None
+        self.alternates=[]
+        self.threshold=3
+        self.restart=False
         self.generation=0
         self.pending=self.case=self.assent=None
         self.held=self.revoked=False
@@ -138,11 +147,16 @@ class ReviewerAudit:
             p=x['reviewPlan']
             anchor={k:x[k] for k in ('edition','genesis','roles','terms','build','profile')}
             special={'seat-witness','seat-custody',*self.reserves,*self.cert,*self.confirm}
+            self.threshold=p['threshold']
+            self.alternates=p['alternates']
+            need(type(self.threshold) is int and self.threshold in (3,4) and self.alternates in ([],['alternate-review4'])
+                 and p['version']==2 and p['remit']=='constituted-reviewers-only','binding threshold or scope')
+            special.update(self.alternates)
             roles=set(self.seats)|special|{'founder','examiner','hearing','appeal','operator'}
             need(p['constituted'] is True and p['body']=='reviewers' and
-                 p['anchor']==digest('reviewer-test-scope',anchor) and p['threshold']==3 and
+                 p['anchor']==digest('reviewer-test-scope',anchor) and
                  p['order']==p['roster']==self.seats and p['reserve']==self.reserves and
-                 p['alternates']==[] and p['through']==90 and p['benefit']==0 and
+                 p['through']==90 and p['benefit']==0 and
                  p['advance']==dict(holderGeneration=1,event='authentication-loss',planOrder=self.seats,
                     sequence=[['review3','reserve-review1'],['review2','reserve-review2']],
                     witness='seat-witness',revocable=True,scope='reviewer-repair-only') and
@@ -155,19 +169,32 @@ class ReviewerAudit:
 
     @property
     def available(self):
-        return set(self.seats)-set(self.vacant)
+        return set(self.seats)-set(self.vacant)-self.absent
 
     def step(self,cmd,signed,pd,first,accounts,previous):
         a,d,h,time=cmd['action'],cmd['data'],cmd['height'],cmd['utc']
         sig=set(signed)
-        need(time>=self.clock and sig.isdisjoint(set(self.vacant)|self.retired)
+        prior_recused=self.recused.copy()
+        excluded=self.absent-({d['seat']} if a=='reviewreturn' else set())
+        invalid=set(self.vacant)|self.retired|excluded|({'review4'} if self.alt else set())
+        need(time>=self.clock and sig.isdisjoint(invalid)
              and not (self.held and 'founder' in sig),'ineligible signer or time')
         self.clock=time
         if a in ('appoint','freeze','restore','renew','loss','return','casehold'):
-            need(len(sig & self.available)>=3,'reviewer quorum')
+            need(len(sig & self.available)>=self.threshold,'reviewer quorum')
         if not self.plan:
             need(not a.startswith('review') and 'reviewRepair' not in pd,'missing prior plan')
             return
+        if a=='governorvacancies':
+            losses=d['losses']
+            need(first is not None and not self.gov_losses and sig=={'witness','identity','examiner'}
+                 and losses and set(losses)<=set(pd['seats']) and raw(accounts)==raw(previous)
+                 and all(v in ('death','permanent-incapacity','irrevocable-resignation') for v in losses.values())
+                 and d['evidence']==digest('reviewer-test-governor-loss',[cmd['origin'],cmd['roster'],losses]),
+                 'Governor evidence')
+            self.gov_losses=dict(losses)
+        need(pd.get('governorVacancies',{})==self.gov_losses
+             and set(self.gov_losses)<=set(pd['absent']),'Governor loss changed')
         record=pd['reviewRepair']
         if a=='restore' and d['target']=='founder':
             self.held,self.revoked=False,True
@@ -184,13 +211,13 @@ class ReviewerAudit:
                 c['referredAt']=time
         signed_body=digest('reviewer-test-signed',cmd)
         if a.startswith('review'):
-            need(first is None and h<=90 and raw(previous)==raw(accounts) and
+            need(h<=90 and raw(previous)==raw(accounts) and
                  cmd['admission']['plan']==self.plan and cmd['admission']['generation']==self.generation and
                  cmd['admission']['capacity']=='separate-review-plan','reviewer scope')
             roles=set()
             if a=='reviewplan':
                 need(h==1 and not self.assent and d['plan']==self.plan,'enrollment')
-                roles={'founder','examiner','operator','seat-witness','seat-custody',*self.reserves}
+                roles={'founder','examiner','operator','seat-witness','seat-custody',*self.reserves,*self.alternates}
                 self.assent=signed_body
             else:
                 need(self.assent,'missing prior enrollment')
@@ -201,13 +228,49 @@ class ReviewerAudit:
                 need(not self.pending and not c and d['report']==digest('reviewer-test-report',d['id']),'queue')
                 self.pending=d
                 roles={'operator',next(i for i in self.seats if i in self.available)}
+            if a in ('reviewavailability','reviewreturn','reviewrecuse','reviewdissent','reviewalternate'):
+                seat=d['seat']
+                need(seat in self.seats and seat not in self.vacant
+                     and d['evidence']==digest('reviewer-test-'+a,[self.plan,self.generation,seat,d.get('id'),
+                                                                 d.get('cause')]),'eligibility evidence')
+                if a=='reviewavailability':
+                    need(seat not in self.absent,'duplicate absence')
+                    self.absent.add(seat)
+                    roles={'seat-witness','examiner'}
+                elif a=='reviewreturn':
+                    need(seat in self.absent,'invalid return')
+                    self.absent.remove(seat)
+                    roles={seat,'seat-witness','examiner'}
+                elif a=='reviewalternate':
+                    need(not self.alt and not c and seat=='review4' and [d['candidate']]==self.alternates
+                         and d['cause'] in ('death','irrevocable-resignation','permanent-incapacity'),
+                         'wrong alternate')
+                    self.alt=signed_body
+                    self.seats[self.seats.index(seat)]=d['candidate']
+                    self.absent.discard(seat)
+                    self.restart=bool(self.pending)
+                    roles={d['candidate'],'seat-custody','examiner','seat-witness'}
+                else:
+                    need(self.pending and self.pending['id']==d['id'] and seat in self.available-self.recused,
+                         'incorrect conflict scope')
+                    if a=='reviewrecuse':
+                        self.recused.add(seat)
+                    else:
+                        self.dissent[seat]=signed_body
+                    roles={seat}
             if a=='reviewnotice':
                 losses=d['losses']
+                need(d['branch']==('initial' if first is None else 'ordinary')
+                     and not ('review4' in losses and self.alternates and not self.alt),'wrong route or alternate')
+                need_count=self.threshold-(len(self.seats)-len(losses))
+                next_reserves=self.reserves[len(self.retired):][:need_count]
+                next_seats=[k for k in self.seats if k in losses][:need_count]
                 need(not c and d['id']=='repair'+str(self.generation+1) and d['plan']==self.plan and d['exhausted'] is True
-                     and set(losses)<=set(self.seats) and len(losses)==2 and self.vacant.items()<=losses.items()
+                     and set(losses)<=set(self.seats) and 0<need_count==len(next_reserves) and self.vacant.items()<=losses.items()
                      and all(reason in ('death','permanent-incapacity','irrevocable-resignation') for reason in losses.values())
-                     and d['outgoing']==next(n for n in self.seats if n in losses)
-                     and d['candidate']==self.reserves[self.generation] and d['conflict'] is False,
+                     and d['outgoing']==(next_seats[0] if need_count==1 else next_seats)
+                     and d['candidate']==(next_reserves[0] if need_count==1 else next_reserves)
+                     and d['conflict'] is False,
                      'wrong vacancies, alternates or order')
                 self.held=d['basis']=='prior'
                 if self.held:
@@ -216,17 +279,18 @@ class ReviewerAudit:
                          and cmd['admission']['assent']==self.assent,'prior assent')
                 else:
                     need(d['basis']=='current' and d['event']=='present','current assent')
-                source=[d[k] for k in ('id','plan','losses','basis','candidate','outgoing','event')]
+                source=[d[k] for k in ('id','plan','branch','losses','basis','candidate','outgoing','event')]
                 need(all(d[k]==digest('reviewer-test-'+k,source) for k in ('evidence','publication','delivery')),
                      'loss evidence and notice')
                 need(len(sig&self.cert)>=3,'certification panel')
                 roles={'seat-witness','examiner','operator'}|(sig&self.cert)
                 need(not any(g['active'] for g in pd['grants'].values()),'stale reviewer authority')
                 self.vacant=dict(losses)
-                self.case=dict(**d,notice=signed_body,deadline=(time//86400+15)*86400,appeal=None,
+                self.absent.difference_update(losses)
+                self.case=dict(**d,first=first,notice=signed_body,deadline=(time//86400+15)*86400,appeal=None,
                                challenged=False,assigned=False,ruled=False,disposition=None,referral=None,referredAt=None)
             if a in ('reviewchallenge','reviewjudgment','reviewappeal','reviewinstall'):
-                need(c and c['id']==d['id'],'different case')
+                need(c and c['id']==d['id'] and c['first']==first,'different case')
             if a=='reviewchallenge':
                 need(not c['challenged'],'repeat challenge')
                 c.update(challenged=True,received=time,ground=d['grounds'])
@@ -260,19 +324,30 @@ class ReviewerAudit:
                      all(d[k]==digest('reviewer-test-'+k,c['notice']) for k in ('rights','custody')),
                      'scope or notice')
                 need(len(sig&self.cert)>=3 and len(sig&self.confirm)>=3,'panel threshold')
-                roles={'seat-witness','seat-custody','operator','examiner',c['candidate']}|(sig&(self.cert|self.confirm))
+                n=self.threshold-(len(self.seats)-len(self.vacant))
+                next_seats=[seat for seat in self.seats if seat in self.vacant][:n]
+                next_reserves=self.reserves[len(self.retired):][:n]
+                need(n>0 and len(next_reserves)==n and c['outgoing']==(next_seats[0] if n==1 else next_seats)
+                     and c['candidate']==(next_reserves[0] if n==1 else next_reserves),'changed shortfall')
+                roles={'seat-witness','seat-custody','operator','examiner',*next_reserves}|(sig&(self.cert|self.confirm))
                 if c['basis']=='current':
                     roles.add('founder')
                 else:
                     need(self.held and not self.revoked and cmd['admission']['assent']==self.assent,'spent assent')
-                self.retired.add(c['outgoing'])
-                self.seats[self.seats.index(c['outgoing'])]=c['candidate']
-                del self.vacant[c['outgoing']]
+                self.restart=bool(self.pending)
+                for seat,reserve in zip(next_seats,next_reserves,strict=True):
+                    self.retired.add(seat)
+                    self.seats[self.seats.index(seat)]=reserve
+                    del self.vacant[seat]
                 self.generation+=1
-                need(len(self.available)==3,'wrong minimum')
+                need(len(self.seats)-len(self.vacant)==self.threshold,'wrong minimum')
                 self.case=None
             if a=='reviewrestart':
-                need(not c and self.pending==d and len(sig&self.available)>=3,'fresh approvals')
+                need(self.restart and not c and self.pending==d and sig.isdisjoint(self.recused)
+                     and len(sig&self.available)>=self.threshold,'fresh approvals')
+                self.restart=False
+                self.recused.clear()
+                self.dissent.clear()
                 self.reports[d['id']]=dict(report=d['report'],approval=signed_body,height=h,scope='review-only')
                 self.pending=None
                 roles={'operator'}|(sig&self.available)
@@ -282,19 +357,45 @@ class ReviewerAudit:
             need(actual['referral']==self.case['referral'] and actual['referredAt']==self.case['referredAt']
                  and actual['status']==self.case.get('status') and actual['assignment']==self.case.get('assignment'),
                  'reviewer clock discrepancy')
-        need(record['roster']==self.seats and record['vacant']==self.vacant
+        need(record['threshold']==self.threshold and set(record['absent'])==self.absent
+             and set(record['recused'])==self.recused and record['substitution']==self.alt
+             and record['alternates']==self.alternates and record['dissent']==self.dissent
+             and record['roster']==self.seats and record['vacant']==self.vacant
              and record['generation']==self.generation and set(record['retired'])==self.retired
              and record['reports']==self.reports and record['plan']==self.plan
              and record['holderLost']==self.held and record['revoked']==self.revoked
              and bool(record['pending'])==bool(self.pending) and bool(record['case'])==bool(self.case),
              'reviewer register discrepancy')
+        ballots=0
+        if 'review' in cmd['admission']['thresholds']:
+            need(cmd['admission']['thresholds']['review']==self.threshold,'approval threshold')
+            ballots=len(sig & self.available)
+            need(ballots>=self.threshold,'missing affirmative votes')
+        structural=len(self.seats)-len(self.vacant)
+        report_conflicts=prior_recused if a=='reviewrestart' else self.recused
+        blocked=report_conflicts if a.startswith('review') else set(cmd['admission'].get('excluded',[]))
+        ready=self.available-blocked
+        requested=0
+        if a in ('reviewinstall','reviewnotice'):
+            requested=len(d['candidate']) if type(d['candidate']) is list else 1
+            before=structural-(requested if a=='reviewinstall' else 0)
+            need(cmd['admission']['calculation']==dict(structural=before,shortfall=self.threshold-before,
+                 available=before-len(self.absent)) and cmd['admission']['requested']==requested,
+                 'independent arithmetic')
         self.events.append(dict(height=h,action=a,roles=sorted(sig),first=pd['first'],retired=pd['retired'],
             phase=cmd['phase'],generation=self.generation,roster=self.seats[:],vacant=sorted(self.vacant),
-            eligible=len(self.available),required=3,case=(self.case or c or {}).get('id'),
+            eligible=len(ready),required=self.threshold,full=len(self.seats),stricter=4 if self.threshold==4 else 0,
+            permanent=len(self.vacant)+int('alternate-review4' in self.seats and 'alternate-review4' not in self.vacant),
+            alternates=int('alternate-review4' in self.seats and 'alternate-review4' not in self.vacant),
+            excluded=structural-len(ready),available=len(ready),validVotes=ballots,threshold=self.threshold,
+            structural=structural,shortfall=max(0,self.threshold-structural),requested=requested,
+            filled=requested if a=='reviewinstall' else 0,absent=sorted(self.absent),recused=sorted(report_conflicts),
+            body='reviewers',governors=dict(full=len(pd['seats']),absent=sorted(pd['absent']),first=pd['first'],permanent=sorted(self.gov_losses)),
+            case=(self.case or c or {}).get('id'),
             basis=(self.case or c or {}).get('basis'),owed=sum(
                 item['principalDue']+item['feeRoom'] for item in pd['claims'].values() if item['status']=='due'),
             repairApprovals=dict(certification=len(sig&self.cert),confirmation=len(sig&self.confirm)),
-            reviewVotes=0 if a=='reviewinstall' else len(sig&self.available)))
+            reviewVotes=ballots))
 
 
 def audit(path,edition,origin,height,tip,profile):
@@ -367,12 +468,21 @@ def audit(path,edition,origin,height,tip,profile):
             need(d['seat'] not in appointments and 'founder' in sigs and 'incoming' in sigs,'appointment')
             appointments.add(d['seat'])
             policies[d['seat']]=d['policy']
+        if act=='governorvacancies':
+            need(set(d['losses'])<=appointments and not absent,'unavailable roster')
+            absent=set(d['losses'])
         if act in ('loss','return'):
             absent=set(d['seats']) if act=='loss' else set()
+        need(set(state['operating']['absent'])==absent,'unavailable Governor mismatch')
         available=appointments-absent
         permits=set(sigs)
+        # Provider interests attach to reserve decisions and effect holds only.
+        # Procedure votes bind the actual full roster on their own terms.
+        if act in ('mandate','authorize','reuse','reissue','discharge','revoke','settle','casehold'):
+            need(permits.isdisjoint({'review4','gov4'})
+                 and cmd['admission']['excluded']==['gov4','review4'],'provider conflict')
         if act in ('mandate','authorize','reuse','reissue','discharge','revoke','ratify','activate'):
-            need(len(roster.available & permits)>=3,'review votes')
+            need(len(roster.available & permits)>=roster.threshold,'review votes')
             if act!='reuse':
                 need('founder' in permits,'missing strategic assent')
             if first is not None:

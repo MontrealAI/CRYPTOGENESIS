@@ -1,4 +1,4 @@
-"""Private offline R3.17 installation and cold cross-read. No live adapter."""
+"""Private offline R3.18 installation and cold cross-read. No live adapter."""
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 import json
@@ -62,7 +62,7 @@ def install_pair(args, registration, source, mode):
             report['node'] = subprocess.check_output(['node','--version'],text=True).strip()
             report['openssl'] = subprocess.check_output(['openssl','version'],text=True).strip()
             report['platform'] = [platform.system(),platform.machine()]
-            need(checked(site/'omega317/review-binding.json',report['binding'])==encode(registration),
+            need(checked(site/'omega318/review-binding.json',report['binding'])==encode(registration),
                  'register not present')
             if mode == 'build':
                 if role == ROLES[0]:
@@ -81,19 +81,23 @@ def install_pair(args, registration, source, mode):
                     receipt = args.checkpoint['origins'][profile]
                     need(receipt['producer'] != role and receipt['wheel'] == report['derivative_sha256'],
                          'same issuer or changed wheel')
-                    worker(site, 'omega317.exercise', 'verify', *cmd, '--origin', receipt['origin'],
+                    worker(site, 'omega318.exercise', 'verify', *cmd, '--origin', receipt['origin'],
                            '--tip', receipt['tip'], '--height', receipt['height'])
                 else:
-                    worker(site, 'omega317.exercise', 'run', *cmd)
+                    worker(site, 'omega318.exercise', 'run', *cmd)
                 summary = json.loads((location/'summary.json').read_bytes())
                 x = json.loads((location/'origin').read_bytes())['instrument']
                 pins = {k:summary[k] for k in ('origin','height','tip')}
                 need(x['profile'] == summary['profile'] == profile
                      and x['edition'] == summary['edition'] == EDITION and x['build']==summary['build'],
                      'signed instrument mismatch')
+                need(set(x['build']) == {
+                    'model.py', 'rules.js', 'decision.cjs', 'opening.py', 'reviewers.py',
+                    'ledger.py', 'sov_constitution.py', 'chartered_procedure.py',
+                    'reserve_mandates.py', 'codec.py'}, 'signed module inventory')
                 for name, pin in x['build'].items():
                     need(Path(name).name==name,'invalid build label')
-                    checked(site/('omega317' if name in ENGINE else 'cryptogenesis')/name,pin)
+                    checked(site/('omega318' if name in ENGINE else 'cryptogenesis')/name,pin)
                 report.update(profile=profile, history=pins, summary_sha256=digest((location/'summary.json').read_bytes()))
                 if mode=='verify':
                     need(report['summary_sha256']==receipt['summary_sha256'] and

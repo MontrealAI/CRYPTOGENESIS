@@ -14,10 +14,10 @@ MANIFEST = "a891ba17d7ba22cedba70e0bee2f45843d6ab6f450140c1342d51eedd538b59e"
 TRIALS = "8ca3b9d2a48dd4a99a460e122275fa8d5f2f45816aa394bf6cc533a62dc933db"
 ALLOCATIONS = "9c579b14b9f1a37a1af88a50b3b92ab18b20f5fd0a4b690b895c8a1a94f30869"
 PINS = {
-    "source-commitments.json": "be5a55af2f8a2677105aa0481d613de5bf7810db94b3536a44f989660aa55804",
+    "source-commitments.json": "ec014c285cc6d027032bebac26a2057db791bb56eba25cd7014383c3a7e3b843",
     "case-index.csv": "6a7e8a5852116754ab6d92f930c505513c92a6a200cda95661072c0201d75030",
     "clause-case-links.csv": "5318444ec347948a7f4c40c17f56643980dee00a83fd91af948b40297d4a0461",
-    "consolidated-clause-register.csv": "2155a145de255bb1d4dacac029ce91a0f6df6b0f418fd4639430efd14022c982",
+    "consolidated-clause-register.csv": "8e9da6e3f35fc18b0f5edba6ee440075094c482369eb4aa2be4a3eba154f5239",
     "schedule-case-links.csv": "db0e8cd3340d9c5e7addc5b953c332be3909331873003447b0fe53b63452e424",
     "unified-acceptance-register.csv": "e7f93ddaa816f31302f7ecd4871be8ddc48769e3f1126dc000e2d5404893a4f1",
 }
@@ -98,10 +98,10 @@ def history(folder):
 
 def sources(folder):
     for name, pin in PINS.items():
-        require(digest((folder/("R3.17-"+name)).read_bytes()) == pin, "Different review file "+name)
+        require(digest((folder/("R3.18-"+name)).read_bytes()) == pin, "Different review file "+name)
     index = {}
     by_case = {}
-    for f in [folder/"01-Constitution-R3.17.md",folder/"02-Dynasty-Charter-R3.17.md"]:
+    for f in [folder/"01-Constitution-R3.18.md",folder/"02-Dynasty-Charter-R3.18.md"]:
         for m in re.finditer(r"^### (D?\d+\.\d+) +([^\n]+)\n(.+?)(?=^##|\Z)",
                              f.read_text(encoding="utf-8"), re.S | re.M):
             key, title, body = m.groups()
@@ -127,12 +127,12 @@ def sources(folder):
         require(key not in index, "Repeated identifier " + key)
         index[key] = [r["subject"], r["minimum_demonstration"], by_case.get(key, []), cases.name]
     require(set(by_case) <= set(index), "Unknown case")
-    for f in [folder/"03-Adoption-and-Assurance-R3.17.md"]:
+    for f in [folder/"03-Adoption-and-Assurance-R3.18.md"]:
         for m in re.finditer(r"^## (A\d+) +[^\w\n]*([^\n]+)\n(.+?)(?=^## |\Z)",
                              f.read_text(encoding="utf-8"), re.S | re.M):
             key, title, body = m.groups()
             index[key] = [title.strip(), body.strip(), [], f.name]
-    for f in [folder/"04-TESTNET-Supplement-R3.17.md"]:
+    for f in [folder/"04-TESTNET-Supplement-R3.18.md"]:
         for m in re.finditer(r"^## Q(\d+A?)(?:–Q(\d+))? +[^\w\n]*([^\n]+)\n(.+?)(?=^## |\Z)",
                              f.read_text(encoding="utf-8"), re.S | re.M):
             first, last, title, body = m.groups()
@@ -154,7 +154,7 @@ def sources(folder):
             index[cid][2].append(ref)
     edges = {}
     for category, count in [("clause", 2994), ("schedule", 464)]:
-        records = rows(folder / f"R3.17-{category}-case-links.csv")
+        records = rows(folder / f"R3.18-{category}-case-links.csv")
         require(len(records) == count, "Incomplete link register")
         for row in records:
             a, b = row[category], row["case_id"]
@@ -357,7 +357,7 @@ def guides(review, payload):
         return rows(path)
 
     tasks={}
-    for r in records("R3.17-GENESIS-CONTROL-workflows.csv", "f438f3922db1c0b713a395b0f952cd2db565e190b80275c0825ab9a4108401bf"):
+    for r in records("R3.18-GENESIS-CONTROL-workflows.csv", "0485fa29138cd3ebbfa7d6beb5ced5527efe690003949d8045b4c928d180b1e6"):
         wid=r["workflow"]
         require(wid not in tasks, "Repeated task")
         pair=lambda name: [r[name+"_en"],r[name+"_fr"]]
@@ -370,7 +370,7 @@ def guides(review, payload):
                         kind=r["kind"],refs=links,terms=r["aliases"],trials=r["original_trials"].split())
     require(sorted(tasks)==[f"W{x:02}" for x in range(1,20)],"Incomplete guide")
     routes={}
-    for r in records("R3.17-case-routes.csv", "f8ec68ed7658fbf85cb1bcf368678419a7db3a4c3550843db0fe75af9ec3ee87"):
+    for r in records("R3.18-case-routes.csv", "f8ec68ed7658fbf85cb1bcf368678419a7db3a4c3550843db0fe75af9ec3ee87"):
         key=r["case_id"]
         require(key in payload["index"] and key not in routes and r["source_status"]=="HOLD",
                 "Wrong source disposition")
@@ -381,7 +381,7 @@ def guides(review, payload):
     require(all(tag in tids for row in routes.values() for values in row.values() for tag in values)
             and all(tag in tids for row in tasks.values() for tag in row["trials"]), "Unknown trial")
     starts={}
-    for r in records("R3.17-evidence-starts.csv","4fd35edf30d59a82bf261e0d771fcd10b36002a94d1447d18776f33cd3aa523c"):
+    for r in records("R3.18-evidence-starts.csv","4fd35edf30d59a82bf261e0d771fcd10b36002a94d1447d18776f33cd3aa523c"):
         key=r["case_id"]
         require(key in routes and not routes[key]["stated"] and key not in starts and
                 r["source_status"]=="HOLD" and r["actual_minimum_demonstration"]==payload["index"][key][1],
@@ -389,11 +389,16 @@ def guides(review, payload):
         starts[key]=[r["suggested_start"],r["review_lens_only"]]
     require(set(starts)=={k for k,v in routes.items() if not v["stated"]},"Missing evidence routes")
     # Only import inert text from the authenticated practice material.
-    guide=review/"Genesis-Control-Omega-R3.17.html"
+    guide=review/"Genesis-Control-Omega-R3.18.html"
     practice=review/"fieldwork"/"Rehearse-EN-FR.html"
-    require(digest(guide.read_bytes())=="598720d4687e53b3402a85dd9a267c38a22a1f3a46e1c6267a20094d959ab65f"
-            and digest(practice.read_bytes())=="235176d599e3c482fa2615b84e79dd0599c717fc998f5b5965a8c81a80f972a9",
+    require(digest(guide.read_bytes())=="cae25a333ff54cf9f1d9eccb4bbd28e291021d81db737b543ec95b3ecfb7f976"
+            and digest(practice.read_bytes())=="0d5cc021c6cbccaf51ff04c8b51d19fdcac2359cf4ca92023984feefdb39b3d3",
             "Different practice package")
+    catalogue,_=json.JSONDecoder().raw_decode(guide.read_text(encoding="utf8").split("const catalogue=",1)[1])
+    require(set(catalogue["terms"])==set(tasks) and len(catalogue["exact"])==57 and len(catalogue["phrase"])==51
+            and all(k in tasks for k in catalogue["exact"].values()) and
+            all(k in tasks for group in catalogue["phrase"].values() for k in group),"Unexpected task search data")
+    payload["searchTerms"]=catalogue
     exercises={}
     for n,block in re.findall(r'<article id="(r[0-9]+)"(.*?)</article>',practice.read_text(encoding="utf8"),re.S):
         refs=re.findall(r'<a href=.*?>(.*?)</a>',block)
@@ -412,7 +417,16 @@ def guides(review, payload):
             "Incomplete practice links")
     for wid,n in mapping.items():
         tasks[wid]["practice"]=n
-    payload.update(tasks=tasks,routes=routes,starts=starts,exercises=exercises)
+    variants={}
+    for r in records("R3.18-restoration-vectors.csv","f8a304c5ae411bea17fdf9b66e7a64c146489a9d5911b7badf2db340d47b5a52"):
+        key=r["variant"]
+        require(key not in variants,"Duplicate illustration")
+        facts={k:int(r[k]) for k in ("full","stricter","permanent","alternates","excluded","requested")}
+        facts.update(returned=int(r["return_after"]),yes=int(r["fresh_yes"]),condition=r["condition"])
+        expected=[int(r[k]) for k in ("threshold","structural_before","shortfall","filled","available_now")]
+        variants[key]=dict(facts=facts,expected=expected+[r["disposition"],r["vote_test"]])
+    require(len(variants)==29,"Incomplete example register")
+    payload.update(tasks=tasks,routes=routes,starts=starts,exercises=exercises,variants=variants)
 
 
 def opening_report(path, fingerprint, source):
@@ -452,11 +466,14 @@ def opening_report(path, fingerprint, source):
 def reviewer_histories(root, pin_path, payload):
     """Project selected signed facts only. Native signatures require the separate reader."""
     pins=json.loads(pin_path.read_bytes())
-    require(set(pins)=={"reviewers","reviewers-inert"},"Both reviewer reports required")
+    require(set(pins)=={"reviewers","reviewers-inert","shortfall","shortfall-inert"},"All reviewer reports required")
     origins={v["audit"]["origin"] for v in payload.get("runs",{}).values()}
     origins.update(v["origin"] for v in payload.get("opening",{}).get("profiles",{}).values())
     out={}
-    for folder,profile in (("reviewers","constitutional-test"),("reviewers-inert","inert-comparison-test")):
+    for folder in ("shortfall","shortfall-inert","reviewers","reviewers-inert"):
+        profile="inert-comparison-test" if folder.endswith("-inert") else "constitutional-test"
+        names=(("partial","strict","both","expiry","alternate","permanent") if folder.startswith("shortfall")
+               else ("target","crossing","drift","dependency"))
         where=root/folder
         raw=(where/"report.json").read_bytes()
         require(digest(raw)==pins[folder],"Wrong reviewer report")
@@ -464,9 +481,9 @@ def reviewer_histories(root, pin_path, payload):
         checkpoints=json.loads((where/"checkpoints.json").read_bytes())
         require(report["edition"]==payload["source"] and report["profile"]==profile
                 and report["status"]=="ISOLATED_TEST_ONLY" and report["authority"] is False
-                and set(report["profiles"])==set(checkpoints)=={"target","crossing","drift","dependency"},
+                and set(report["profiles"])==set(checkpoints)==set(names),
                 "Wrong reviewer study")
-        for name in ("target","crossing","drift","dependency"):
+        for name in names:
             item=report["profiles"][name]
             anchor=checkpoints[name]
             origin=previous=item["origin"]
@@ -478,6 +495,11 @@ def reviewer_histories(root, pin_path, payload):
             require(instrument["edition"]==report["edition"] and instrument["profile"]==profile,
                     "Wrong reviewer instrument")
             methods={instrument["terms"]["exact"]:"exact",instrument["terms"]["standing"]:"standing"}
+            if folder.startswith("shortfall"):
+                require(item["observations"]==anchor["observations"] and item["denials"] and
+                        all(type(d["height"]) is int and 0<=d["height"]<=item["height"] and
+                            set(d)=={"action","height","reason","label"} for d in item["denials"]),
+                        "Wrong refusal register")
             frames=[]
             last=None
             for h,event in enumerate(item["events"],1):
@@ -492,25 +514,59 @@ def reviewer_histories(root, pin_path, payload):
                 roster=repair["roster"]
                 absent=sorted(repair["vacant"])
                 panel=[sum(key.startswith(prefix) for key in roles) for prefix in ("restorecert","restoreconfirm")]
-                # An incoming seat signs acceptance. It cannot vote on its own installation.
-                excluded={act["data"]["candidate"]} if act["action"]=="reviewinstall" else set()
-                votes=len(set(roles).intersection(roster)-excluded)
+                # Read each signed role in its actual capacity. Acceptance,
+                # return, recusals, queues and dissent are never review votes.
+                action=act["action"]
+                adm=act["admission"]
+                full=len(roster)
+                threshold=repair["threshold"]
+                stricter=threshold if threshold>2*full//3+1 else 0
+                alt=int(bool(set(repair["alternates"]) & (set(roster)-set(absent))))
+                unavailable=set(repair["absent"])
+                # The post-state clears a completed report. The vote itself
+                # remains subject to all recusals at its certified predecessor.
+                recusals=set(frames[-1]["recused"] if action=="reviewrestart" else repair["recused"])
+                blocked=recusals if action.startswith("review") else set(adm.get("excluded",[]))
+                electorate=set(roster)-set(absent)-unavailable-blocked
+                votes=len(electorate.intersection(roles)) if "review" in adm["thresholds"] else 0
+                structural=full-len(absent)
+                available=len(electorate)
+                shortfall=max(0,threshold-structural)
+                requested=filled=0
+                if action in ("reviewnotice","reviewinstall"):
+                    candidates=act["data"]["candidate"]
+                    requested=len(candidates) if isinstance(candidates,list) else 1
+                    filled=requested if action=="reviewinstall" else 0
+                    before=structural-filled
+                    require(requested==threshold-before==adm["requested"] and requested>0
+                            and adm["calculation"]==dict(structural=before,shortfall=requested,
+                                available=before-len(unavailable)),
+                            "Changed restoration count")
+                governor=dict(full=len(state["seats"]),absent=sorted(state["absent"]),first=state["first"],
+                              permanent=sorted(state.get("governorVacancies",{})))
+                counts=dict(full=full,stricter=stricter,threshold=threshold,structural=structural,
+                    permanent=len(absent)+alt,alternates=alt,excluded=structural-available,
+                    shortfall=shortfall,available=available,requested=requested,filled=filled,
+                    validVotes=votes,absent=sorted(unavailable),recused=sorted(recusals),
+                    governors=governor,body="reviewers")
+                require(all(event[k]==v for k,v in counts.items()) and
+                        (votes==0 or votes>=threshold) and threshold in (3,4),
+                        f"Capacity mismatch at {folder}/{name}/{h}")
                 due=sum(x["principalDue"]+x["feeRoom"] for x in state["claims"].values() if x["status"]=="due")
                 require(h==event["height"]==act["height"]==block["height"]==rcpt["height"]
                         and previous==act["parent"]==block["parent_hash"]
                         and origin==act["origin"]==block["chain_id"] and act["edition"]==payload["source"]
                         and act["network"]==profile and rcpt["state_root"]==block["state_root"]
                         and event["receipt"]==rcpt["block_hash"] and event["action"]==act["action"]
-                        and sorted(event["roles"])==roles and event["required"]==3 and len(set(roster))==4
+                        and sorted(event["roles"])==roles and event["required"]==threshold and len(set(roster))==4
                         and event["reviewVotes"]==votes and event["repairApprovals"]==dict(zip(("certification","confirmation"),panel))
-                        and event["eligible"]==4-len(absent) and event["generation"]==repair["generation"]
+                        and event["eligible"]==available and event["generation"]==repair["generation"]
                         and event["roster"]==roster and sorted(event["vacant"])==absent
                         and repair["plan"]==item["plan"] and state["retired"]==event["retired"]
                         and state["first"]==event["first"] and event["owed"]==due
                         and sum(a["balance"] for a in row["state"]["accounts"].values())==10**18,
                         f"Restoration record mismatch at {folder}/{name}/{h}")
                 previous=rcpt["block_hash"]
-                action=act["action"]
                 case=repair["case"]
                 data_fields=act["data"]
                 kind=methods.get(data_fields.get("method"))
@@ -524,17 +580,17 @@ def reviewer_histories(root, pin_path, payload):
                 if action=="reviewinstall":
                     case=repair["history"][-1]
                     require(panel==[3,3] and votes==0 and not any(s.startswith("gov") for s in roles)
-                            and act["utc"]>=case["earliest"] and len(absent)==1
-                            and row["state"]["accounts"]==last and state["first"] is None,
+                            and act["utc"]>=case["earliest"] and structural==threshold
+                            and row["state"]["accounts"]==last and (state["first"] is None or name in ("both","permanent")),
                             "Wrong restoration effect")
                 if action=="reviewrestart":
-                    require(votes==3 and row["state"]["accounts"]==last,"Missing fresh votes")
+                    require(votes==threshold and row["state"]["accounts"]==last,"Missing fresh votes")
                 require((case or {}).get("basis")==event["basis"] and (case or {}).get("id")==event["case"],
                         "Reviewer case mismatch")
                 last=row["state"]["accounts"]
                 frames.append(dict(height=h,action=action,sha256=digest(data),roles=roles,validators=sorted(row["block"]["certificate"]),
                    retired=state["retired"],first=state["first"],generation=repair["generation"],roster=roster,
-                   vacant=absent,eligible=4-len(absent),votes=votes,panel=panel,receipt=previous,due=due,
+                   **counts,vacant=absent,eligible=available,votes=votes,panel=panel,receipt=previous,due=due,
                    current=act["utc"]//86400,stage=data_fields.get("stage"),
                    instrumentKind=kind,effect=data_fields.get("effect"),
                    inactive=inactive,grants=len(state["grants"]),
@@ -542,7 +598,7 @@ def reviewer_histories(root, pin_path, payload):
                    pending=(repair["pending"] or {}).get("state"),case=(case or {}).get("id")))
             require(previous==item["tip"],"Reviewer tip mismatch")
             out[folder+"/"+name]=dict(origin=origin,profile=profile,plan=item["plan"],pin=pins[folder],
-                                       tip=previous,frames=frames)
+                                       tip=previous,frames=frames,denials=item.get('denials',[]))
     return out
 
 
@@ -569,7 +625,7 @@ def compose(rules, folder=None, binder=None, trials=None, trial_map=None, histor
             by_id[row["trial"]]["prompt"] = [row["english"],row["francais"]]
         for filename,pin in [
             ("historical-R3.14-Q23-trial-map.csv","fdc4914c6586223bad2218f0dbb452f63e50315e294af579dae036d53f10e856"),
-            ("R3.17-Q26-trial-map.csv","2c215fb41fe4af83b15362e6f30385d576e55059aafe17ce0b8c3d5bd6811e56"),
+            ("R3.18-Q26-trial-map.csv","2c215fb41fe4af83b15362e6f30385d576e55059aafe17ce0b8c3d5bd6811e56"),
             ("historical-R3.16-Q25-trial-map.csv","5c633a207b0bf0016ae24ff044b88b191ef33adddde20c5903d9883189b663ca"),
             ("historical-R3.15-Q24-trial-map.csv","d635b265bab6b041ee2a33b65676c8d32d8898f280b353d96f47f36911778f89")]:
             path=review_root/"operations"/filename

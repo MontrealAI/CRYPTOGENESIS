@@ -28,11 +28,11 @@ def proposal(t,prior=False):
     else:
         losses.update(review3='death')
         outgoing='review3'
-    notice=dict(id=id_,plan=r['plan'],losses=losses,exhausted=True,
+    notice=dict(id=id_,plan=r['plan'],branch='initial' if t.pd['first'] is None else 'ordinary',losses=losses,exhausted=True,
                 candidate=rr.RESERVES[r['generation']],outgoing=outgoing,
                 basis='prior' if prior else 'current',event='authentication-loss' if prior else 'present',
                 conflict=False)
-    source=[notice[k] for k in ('id','plan','losses','basis','candidate','outgoing','event')]
+    source=[notice[k] for k in ('id','plan','branch','losses','basis','candidate','outgoing','event')]
     for key in ('evidence','publication','delivery'):
         notice[key]=rr.receipt(key,source)
     return queue,notice
@@ -45,7 +45,7 @@ def check_origin(t):
     for reason,edit in (
         ('REVIEWERS_NOT_CONSTITUTED',lambda p:p.update(constituted=False)),
         ('WRONG_RESTORATION_PANELS',lambda p:p.update(panels=m.BODIES)),
-        ('WRONG_RESTORATION_ORDER',lambda p:p.update(threshold=2)),
+        ('WRONG_BINDING_THRESHOLD',lambda p:p.update(threshold=2)),
         ('SHARED_DEPENDENCY',lambda p:p['dependencies'].update(restorecert1=p['dependencies']['restoreconfirm1']))):
         envelope=deepcopy(base)
         x=envelope['instrument']

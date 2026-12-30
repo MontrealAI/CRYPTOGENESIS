@@ -224,3 +224,67 @@ class AssignedWork(unittest.TestCase):
         unresolved=self.compare(work,[dict(self.out,eligible_items='9',unresolved_eligibility='1')])[0]
         self.assertIsNone(unresolved['timely_fraction'])
         self.assertIsNotNone(unresolved['known_eligible_fraction'])
+
+
+class Recorder(unittest.TestCase):
+    def setUp(self):
+        from research.operational_sovereignty.observations import event_summary
+        self.project=event_summary
+        self.events=[]
+        for item in ('a','b'):
+            self.put('assign',item=item,eligible='yes')
+        self.put('start',item='a',attempt='one',assisted=True)
+        self.put('start',item='a',attempt='two',assisted=False)
+        self.put('outcome',item='a',attempt='two',status='timely',proof='p')
+        self.put('effect',item='a',effect='f',proof='v')
+        self.data=dict(schema='R318-service-v1',workload='lab',method=METHODS[0],
+                       complete_roles=list(ROLES),events=self.events)
+
+    def put(self,kind,**parts):
+        self.events.append(dict(kind=kind,id=str(len(self.events)),**parts))
+
+    def test_first_attempt_and_unstarted_assignment_remain(self):
+        self.events.append(self.events[-1].copy())
+        result=self.project(self.data)
+        self.assertEqual((result['service'],result['success_among_eligible_starts']),('0.5','1'))
+        self.assertEqual((result['first_start_unassisted_timely'],result['unattempted']),(0,1))
+        self.assertEqual((result['distinct_effect_refs'],result['replayed_events_ignored']),(1,1))
+        self.assertNotIn('workload',result)
+        self.assertIsNone(result['field_finding'])
+
+    def test_unique_event_and_effect(self):
+        self.events.append(dict(self.events[2],assisted=1))
+        with self.assertRaisesRegex(ValueError,'CONFLICTING_EVENT'):
+            self.project(self.data)
+        self.events.pop()
+        self.put('effect',item='a',effect='f',proof='v')
+        with self.assertRaisesRegex(ValueError,'REPEATED_REFERENCE'):
+            self.project(self.data)
+
+    def test_partial_labour_is_unknown_and_cost_buckets_survive(self):
+        self.data['complete_roles']=list(ROLES[:-1])
+        self.put('work',activity='z',role=ROLES[2],stage='setup',seconds=72)
+        for i,unit in enumerate(('CAD','TEST')):
+            self.put('cost',unit=unit,period='sample',amount='1.20',charge=str(i),category='one_off')
+        result=self.project(self.data)
+        self.assertIsNone(result['person_minutes'])
+        self.assertEqual(len(result['reported_costs']),2)
+        self.data['complete_roles']=list(ROLES)
+        self.assertEqual(self.project(self.data)['person_minutes'],'1.2')
+
+    def test_visibility_is_not_staff_time(self):
+        sample=dict(sequence=1,language='fr',role='0',section='W11',visible_ms=123)
+        data=dict(schema='R318-visible-v1',observations=[sample])
+        self.assertIsNone(self.project(data)['person_minutes'])
+        self.assertEqual(self.project(data)['visible_ms_by_view'],{'unassigned':123})
+        sample['text']='unrequested'
+        with self.assertRaisesRegex(ValueError,'EVENT_FIELDS'):
+            self.project(data)
+
+    def test_invalid_order_and_wrong_assignment_fail_closed(self):
+        self.events[4]['item']='b'
+        with self.assertRaisesRegex(ValueError,'BAD_OUTCOME'):
+            self.project(self.data)
+        self.events.reverse()
+        with self.assertRaisesRegex(ValueError,'MISSING_ASSIGNMENT'):
+            self.project(self.data)

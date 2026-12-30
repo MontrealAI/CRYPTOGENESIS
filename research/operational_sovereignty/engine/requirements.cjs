@@ -3,7 +3,7 @@
 // This module neither verifies signatures nor emits a permit, vote or transaction.
 require('./rules.js');
 const R = globalThis.OmegaRules;
-const edition = 'be5a55af2f8a2677105aa0481d613de5bf7810db94b3536a44f989660aa55804';
+const edition = 'ec014c285cc6d027032bebac26a2057db791bb56eba25cd7014383c3a7e3b843';
 const routes = {
   strategy: ['W01','7.2 7.7 7.9 7.10'],
   createOffice: ['W02','7.12 7.13 8.7 17.8'],
@@ -11,7 +11,7 @@ const routes = {
   veto: ['W07','7.3 7.8'],
   suspend: ['W07','7.4 12.3'],
   sameHolder: ['W14','9.13 9.14 9.18 D5.5 D5.7 D5.9'],
-  restoreBody: ['W11','9.4 9.5 9.6 9.7 9.8 9.9 9.10 9.11 9.12 9.13 9.14 9.17 Q26 R317-01'],
+  restoreBody: ['W11','8.1 9.4 9.5 9.6 9.7 9.8 9.9 9.10 9.11 9.12 9.13 9.14 9.17 Q26 R317-01'],
   firstBook: ['W04','D2.1 D2.2 D2.3 13.2 21.3'],
   renewal: ['W10','D2.3 D2.4 D9.3'],
   repair: ['W10','D5.9 D9.2 D9.3'],
@@ -90,7 +90,7 @@ function examine(x,s) {
     ['ratification','activation'].includes(x.kind)?['classId']:[];
   need(Object.keys(x).every(k=>['kind','binding',...fields].includes(k)) &&
        fields.every(k=>Object.hasOwn(x,k)&&id(x[k])),'UNSUPPORTED_TERMS');
-  let exposure=null;
+  let exposure=null,restoration=null;
   switch(x.kind){
     case 'strategy':
       check('activeUndisputedFounder authenticDirection accessToInformation noImplicitPower noFinancialEffect');
@@ -133,9 +133,17 @@ function examine(x,s) {
             'noPendingAuthority protectionsAndClocksPreserved samePhaseOrRefreshed');
       need(s.roster.body===x.body && result.trigger===true && s.roster.constituted===true &&
            (x.body!=='governors'||phase==='lost'),'NO_EXCEPTIONAL_TRIGGER');
-      const count=result.threshold-result.available;
+      // Permanent vacancies govern the candidate count. A repair is separate
+      // from the eligibility and fresh votes required for the underlying act.
+      const count=result.shortfall;
       need(safe(count)&&count>0&&count<=result.qualified&&String(count)===x.fill,
            'INSUFFICIENT_OR_EXCESS_FILL');
+      if(result.trigger){
+        const after=result.available+count;
+        restoration={full:result.full,threshold:result.threshold,structural:result.structural,
+          shortfall:count,availableBefore:result.available,availableIfRepaired:after,votesSupplied:0,
+          dependent:after<result.threshold?'CAPACITY_SHORT':'FRESH_VOTES_REQUIRED'};
+      }
       pair();
       check('separatePriorPlan unexpiredPlan eligibleLossProof exactFormerRoster orderedSeats orderedPool '+
             'noIncompatibleMember conditionalAssents incomingAcceptance incomingPossession rightsConsents '+
@@ -143,7 +151,7 @@ function examine(x,s) {
             'samePlanAndTransition currentPredecessor existingFinality retireOutgoing restartPendingVotes');
       if(x.basis==='current')check('activeUndisputedFounder freshAssent');
       else {
-        need(x.basis==='advance'&&['vacant','establishedIncapacity','authenticationLoss'].includes(s.holderEvent),
+        need(x.basis==='advance'&&['vacant','establishedIncapacity','authenticationLoss','authenticationCompromise'].includes(s.holderEvent),
              'CURRENT_ASSENT_REQUIRED');
         check('holderGenerationMatched exactAdvanceAssent eventIndependentlyProven designatedWitness eligibilityResolved');
         need(s.revoked===false&&s.contradiction===false,'PRIOR_ASSENT_BLOCKED');
@@ -298,7 +306,7 @@ function examine(x,s) {
   if(missing.length)reasons.add('MISSING_CHECKS');
   return {...result, workflow, label:w.label, guidance:w.guidance,
     clauses:[...new Set([...refs.split(' '),'8.3','9.1','9.2','9.3'])],
-    required:[...checks], missing, bodies:[...bodies], tallies, exposure, reasons:[...reasons],
+    required:[...checks], missing, bodies:[...bodies], tallies, exposure, restoration, reasons:[...reasons],
     status:reasons.size?'HOLD':'REVIEW_ONLY'};
 }
 module.exports=Object.freeze({inspect,bindingFor,edition,window:R.decisionWindow});

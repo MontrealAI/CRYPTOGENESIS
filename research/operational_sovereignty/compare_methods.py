@@ -10,7 +10,7 @@ from pathlib import Path
 if __package__:
     from .engine.exercise import Trial, add, check, manifest, mandate, order, pay, terms, m, read, replay
 else:
-    from omega317.exercise import Trial, add, check, manifest, mandate, order, pay, terms, m, read, replay
+    from omega318.exercise import Trial, add, check, manifest, mandate, order, pay, terms, m, read, replay
 
 METHODS=('individual','advance','standing')
 

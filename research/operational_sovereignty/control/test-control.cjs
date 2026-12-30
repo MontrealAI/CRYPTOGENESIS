@@ -96,6 +96,51 @@ async function run(){
     }));
    });
    assert.deepEqual(titles,[]);
+   const cases=await page.evaluate(()=>{
+    const input=document.getElementById('query');
+    return Array.from({length:20},(_,i)=>'T'+String(i+1).padStart(2,'0')).flatMap(id=>[id,id.toLowerCase()].map(q=>{
+     input.value=q;input.dispatchEvent(new Event('input',{bubbles:true}));
+     return [id,document.querySelector('#hits button')?.dataset.trial];
+    }));
+   });
+   assert.ok(cases.every(([a,b])=>a===b));
+   await nav('decisions');
+   const taskTrials=await page.evaluate(()=>{
+    const input=document.getElementById('taskFind');
+    return Array.from({length:20},(_,i)=>'T'+String(i+1).padStart(2,'0')).flatMap(id=>[id,id.toLowerCase()].map(q=>{
+     input.value=q;input.dispatchEvent(new Event('input',{bubbles:true}));
+     return [id,document.querySelector('#taskHits button')?.dataset.trial];
+    }));
+   });
+   assert.deepEqual(cases,taskTrials);result.trialSearches=cases.length*2;
+   if(process.env.TEST_REVIEW_ROOT){
+    // Read pinned comparison data as text. No external code runs.
+    const study=(name,pin)=>{
+     const data=fs.readFileSync(path.join(process.env.TEST_REVIEW_ROOT,name));
+     assert.equal(createHash('sha256').update(data).digest('hex'),pin);
+     return String(data);
+    };
+    const tests=study('guide_test.cjs','5777be2e3a2450e30225b7131df381196c7052728bb1564a85c5d1a81fd77aeb');
+    const queries=JSON.parse(tests.match(/for\(const \[target,lang,q\] of (\[\[.*?\]\])\)/)[1]);
+    const queryChecks=queries.map(([id,,q])=>[q,[id]]);
+    const clarifications=tests.match(/for\(const \[q,expected\] of (\[\[.*?\]\])\)/)[1];
+    const pairs=[...clarifications.matchAll(/\['([^']+)','([W0-9,]+)'\]/g)].map(([,q,ids])=>[q,ids.split(',')]);
+    assert.equal(pairs.length,6);
+    const earlier=JSON.parse(study('review/R3.18-guide-check.json','472d0d4e723d9c008ea3e80ca6cc5134849b7c24f56c2f2c911078cd8e48b00b'));
+    const probes=[...queryChecks,...pairs,...earlier.audit.map(x=>[x.q,x.filter])];
+    const checkQueries=async (id,pane)=>page.evaluate(([id,pane,cases])=>{
+      const input=document.getElementById(id);
+      return cases.flatMap(([q,expected])=>{
+       input.value=q;input.dispatchEvent(new Event('input',{bubbles:true}));
+       const ids=Array.from(document.querySelectorAll('#'+pane+' button[data-openwork]'),b=>b.dataset.openwork);
+       return ids.join()===expected.join()?[]:[{q,ids,expected}];
+      });
+    },[id,pane,probes]);
+    assert.deepEqual(await checkQueries('taskFind','taskHits'),[]);
+    await nav('sources');assert.deepEqual(await checkQueries('query','hits'),[]);
+    result.natural=queries.length;result.clarifications=pairs.length;result.additional=earlier.audit.length;
+   }
+
    await page.reload();
 
   }
@@ -106,6 +151,16 @@ async function run(){
    await nav('decisions');await choice('role','0');
    await page.setViewportSize({width:lang==='en'?1280:375,height:840});
    await scan(lang+'-founder');
+   await click('#captureOptions summary');await choice('captureRole','1');
+   assert.equal(await page.locator('[data-timer=export]').isDisabled(),true);
+   await click('[data-timer=switch]');await nav('guide');await choice('captureRole','8');
+   await scan(lang+'-timing');
+   const times=await download('[data-timer=export]');
+   assert.equal(times.schema,'R318-visible-v1');
+   assert.deepEqual(times.observations.map(r=>[r.role,r.language,r.section]),[['1',lang,'W01'],['1',lang,'guide'],['8',lang,'guide']]);
+   assert(times.observations.every((r,i)=>r.visible_ms>=0&&r.sequence===i+1));
+   await click('[data-timer=clear]');await click('#captureOptions summary');
+   await nav('decisions');result.timerChecks=(result.timerChecks||0)+1;
    const routing=await page.evaluate(()=>{
     const failures=[],control=id=>document.getElementById(id);
     document.querySelector('[data-clear="taskFind"]').click();
@@ -179,6 +234,22 @@ async function run(){
       const read=async code=>assert.equal(await page.locator('#capacityResult code').textContent(),code);
       await read('EXAMINE_EXCEPTIONAL_ROUTE');
       await choice('phase','gap');await read('EXAMINE_EXCEPTIONAL_ROUTE');
+      await choice('loss','short');await read('EXAMINE_EXCEPTIONAL_ROUTE');
+      assert.match(await page.locator('#capacityResult').innerText(),/Two available|deux membres disponibles/);
+      const variants=await page.evaluate(()=>Object.keys(evidence.variants||{}));
+      if(privateBuild)assert.equal(variants.length,29);
+      for(const name of variants){
+       await choice('variant',name);
+       const e=await page.evaluate(name=>{
+        const {facts,expected}=evidence.variants[name],x=OmegaRules.illustration(facts);
+        return [expected,[x.threshold,x.structural,x.shortfall,x.filled,x.availableNow,x.disposition,x.voteTest]];
+       },name);
+       assert.deepEqual(e[0],e[1]);
+       assert.equal((await page.locator('#countResult dd').allTextContents())[3],e[0][2]+' / '+await page.evaluate(name=>evidence.variants[name].facts.requested,name)+' / '+e[0][3]);
+       await inspect(lang+'-count-'+name);
+       result.vectorViews=(result.vectorViews||0)+1;
+      }
+      await choice('variant','mixed');
       assert.doesNotMatch(await page.locator('#assessment').innerText(),/WRONG_PHASE/);
       for(const [loss,code] of [['mixed','DEPENDENT_DECISIONS_HELD'],['absent','DEPENDENT_DECISIONS_HELD'],
         ['dissent','THRESHOLD_POSSIBLE'],['never','NEVER_CONSTITUTED'],['two','EXAMINE_EXCEPTIONAL_ROUTE']]){
@@ -200,7 +271,7 @@ async function run(){
       await scan(lang+'-restoration');
       if(await page.locator('#reviewStudy').count()){
        const reviews=await page.evaluate(()=>Object.keys(evidence.reviewers));
-       assert.equal(reviews.length,8);
+       assert.equal(reviews.length,20);
        for(const key of reviews){
         await choice('reviewKey',key);
         const frames=await page.evaluate(key=>evidence.reviewers[key].frames,key);
@@ -208,14 +279,28 @@ async function run(){
          await choice('reviewHeight',String(b.height));
          assert.equal(await page.locator('#reviewHeight').inputValue(),String(b.height));
          assert.ok((await page.locator('#reviewStudy details').textContent()).includes(b.receipt));
+         const projected=await page.evaluate(row=>OmegaRules.counts(row),b);
+         assert.deepEqual(projected,{threshold:b.threshold,structural:b.structural,shortfall:b.shortfall,available:b.available});
          if(b.action==='reviewinstall'){
           assert.deepEqual(b.panel,[3,3]);assert.equal(b.votes,0);
-          assert.equal(b.eligible,3);assert.equal(b.vacant.length,1);
-          assert.ok((await page.locator('#reviewSummary').innerText()).includes('3 / 0'));
+          assert.equal(b.structural,b.threshold);assert.equal(b.filled,b.requested);
+          assert.equal(b.available,key.endsWith('/partial')?2:b.threshold);
+          assert.ok((await page.locator('#reviewSummary').innerText()).includes(b.threshold+' / 0'));
          }
-         if(b.action==='reviewrestart')assert.equal(b.votes,3);
+         if(b.action==='reviewrestart')assert.equal(b.votes,b.threshold);
          await inspect('reviewer-'+key+'-'+b.height);
          result.reviewerViews=(result.reviewerViews||0)+1;
+        }
+        if(key.startsWith('shortfall')){
+         assert.ok(await page.locator('#denials li').count()>0);
+         if(key.endsWith('/partial')){
+          assert.deepEqual(frames.slice(10,14).map(b=>[b.available,b.votes,b.due]),[[2,0,65],[2,0,65],[3,0,65],[3,3,65]]);
+          await click('[data-review-height="11"]');
+          assert.match(await page.locator('#reviewSummary').innerText(),/Do not fill|Ne pourvoyez/);
+         }
+         if(key.endsWith('/permanent'))assert.equal(frames.at(-1).governors.permanent.length,2);
+         if(key.endsWith('/strict'))assert.equal(frames[3].filled,2);
+         if(key.endsWith('/alternate'))assert.equal(frames[3].alternates,1);
         }
         if(key.endsWith('/target')){
          assert.deepEqual(frames.filter(b=>b.action==='reviewinstall').map(b=>b.height),[13,23]);
@@ -303,12 +388,12 @@ async function run(){
    await fill('fee',7);
    await nav('sources');
    if(privateBuild){
-    for(const [term,expected] of [['paiement conteste',['W06','W12']],['lost my device',['W14']],
+    for(const [term,expected] of [['paiement conteste',['W12']],['lost my device',['W14']],
       ['confirmation manquante',['W15']],['genèse',['W04']]]){
      await fill('query',term);
      for(const id of expected)assert.equal(await page.locator('#hits [data-openwork="'+id+'"]').count(),1);
     }
-    for(const [type,n] of [['clauses',210],['schedules',34],['supplement',27],['cases',163],['tasks',19],['all',453]]){
+    for(const [type,n] of [['clauses',210],['schedules',34],['supplement',27],['cases',163],['tasks',19],['trials',20],['all',473]]){
      await choice('scopeFilter',type);await click('[data-clear="query"]');
      assert.equal(await page.locator('#hits button').count(),n);
     }
@@ -522,13 +607,17 @@ async function run(){
       await page.locator('[id^="mins-"]').evaluateAll(items=>items.forEach(e=>{e.value='1';e.dispatchEvent(new Event('input',{bubbles:true}))}));
      }
      await page.locator('[id^="svc-"]').evaluateAll(items=>items.forEach(e=>{e.value='0';e.dispatchEvent(new Event('input',{bubbles:true}))}));
-     await fill('svc-assigned',3);await fill('svc-eligible',2);await fill('svc-correct',i);
+     await fill('svc-assigned',3);await fill('svc-attempted',2);await fill('svc-eligible',2);await fill('svc-intersection',2);await fill('svc-correct',i);
      await fill('svc-first',300);await fill('svc-repeat',200);
     }
     const costs=await download('[data-save="costs"]');
     assert.deepEqual(costs.methods.map(m=>m.totals.unit),[null,72,36]);
     assert.deepEqual(costs.methods.map(m=>m.totals.perSuccessCents),[null,500,250]);
     await fill('svc-correct',4);await click('[data-save="costs"]');assert.equal(await page.locator('dialog[open]').count(),1);await click('#close');await fill('svc-correct',2);
+    assert.deepEqual(costs.methods.map(m=>m.totals.timelyShare),[0,0.5,1]);
+    await fill('svc-correct',0);await fill('svc-intersection',0);
+    await click('[data-save="costs"]');assert.equal(await page.locator('dialog[open]').count(),1);
+    await click('#close');await fill('svc-intersection',2);await fill('svc-correct',2);
     result.workloadMethods=3;
    }
    await nav('guide');assert.match(await page.locator('.remedy').innerText(),/Article 10/);await inspect('guide');await scan(lang+'-guide');

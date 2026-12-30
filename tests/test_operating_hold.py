@@ -1,5 +1,6 @@
 """Small state tests only. They neither enroll authorities nor create certificates."""
 from types import SimpleNamespace
+import shutil
 import unittest
 
 from research.operational_sovereignty.engine import model as m
@@ -29,6 +30,16 @@ class ReviewEffects(unittest.TestCase):
         self.record('casehold')
         self.assertTrue(m.effect_held(self.state,self.ref))
         self.assertFalse(m.effect_held(self.state,'other:1'))
+        self.assertEqual(m.restrictions(self.state,'other:1'),[])
+        alert,=m.distribution_alerts(self.state)
+        self.assertTrue(alert['blocked'])
+        self.assertEqual(alert['reasons'],['EFFECT_UNDER_REVIEW'])
+        self.assertEqual(alert['reserved'],109)
+        self.assertEqual(self.state['claims']['invoice']['settled'],[])
+
+    @unittest.skipUnless(shutil.which('node'), 'cross-runtime check requires the Node.js rule engine')
+    def test_payment_proposals_use_the_bound_rule_engine(self):
+        self.record('casehold')
         view=SimpleNamespace(height=31,_state={'operating':self.state})
         order=dict(claim='invoice',effect=self.ref,recipient='provider',amount=100,fee=9)
         for action in ('settle','discharge'):

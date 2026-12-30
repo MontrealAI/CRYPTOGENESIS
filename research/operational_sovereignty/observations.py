@@ -16,6 +16,8 @@ ROLES = ('Founder','Governor','independent reviewer','custodian','operator',
          'participant or claimant','witness or ratifier','support or other affected role')
 PHASES = ('setup','advance_order','other_approval','routine','intervention',
           'assistance','recovery','renewal','exit')
+CONTACTS = ('required_routine_founder_contacts','strategic_or_exception_contacts',
+            'observed_assistance_contacts','duplicate_alerts')
 TRIALS = tuple(f'T{n:02}' for n in range(1,21))
 
 
@@ -249,8 +251,7 @@ def rate(total,denominator):
 
 def workload_items(items):
     """Separate attributable effort from monetary lines, regardless of CSV order."""
-    contacts=('required_routine_founder_contacts','strategic_or_exception_contacts',
-              'observed_assistance_contacts','duplicate_alerts')
+    contacts=CONTACTS
     spend=('one_off_external_cost','recurring_external_cost')
     costs=defaultdict(list)
     activities=defaultdict(list)
@@ -398,6 +399,136 @@ def compare(work, outcomes):
     return results
 
 
+def event_summary(data):
+    """Optional local projections from an existing recorder. No identifiers in output."""
+    import re
+    def reference(v):
+        need(type(v) is str and re.fullmatch(r'[A-Za-z0-9_.-]{1,64}',v),'BAD_REFERENCE')
+        return v
+
+    def natural(v):
+        need(type(v) is int and v>=0,'BAD_DURATION')
+        return v
+
+    def shape(v, fields):
+        need(type(v) is dict and set(v)==set(fields.split()),'EVENT_FIELDS')
+
+    def ratio(n,d):
+        return str(Decimal(n)/d) if n is not None and d else None
+
+    projection=dict(authority=None,field_finding=None,status='UNVERIFIED')
+    need(type(data) is dict,'EVENT_FORMAT')
+    if data.get('schema')=='R318-visible-v1':
+        shape(data,'schema observations')
+        need(type(data['observations']) is list,'EVENT_FORMAT')
+        visible=Counter()
+        for sequence,e in enumerate(data['observations'],1):
+            shape(e,'sequence language role section visible_ms')
+            need(natural(e['sequence'])==sequence and e['language'] in ('en','fr','both')
+                 and e['role'] in tuple(map(str,range(9))) and
+                 re.fullmatch(r'guide|W(?:0[1-9]|1[0-9])|trial-T(?:0[1-9]|1[0-9]|20)',reference(e['section'])),
+                 'UNKNOWN_VIEW')
+            visible[('unassigned',*ROLES)[int(e['role'])]]+=natural(e['visible_ms'])
+        return dict(projection,visible_ms_by_view=dict(visible),person_minutes=None,
+                    scope='VISIBILITY_ONLY')
+    shape(data,'schema method workload complete_roles events')
+    need(data['schema']=='R318-service-v1' and data['method'] in METHODS,'UNKNOWN_PROJECTOR')
+    reference(data['workload'])
+    roles=data['complete_roles']
+    need(type(roles) is list and all(r in ROLES for r in roles) and len(set(roles))==len(roles)
+         and type(data['events']) is list,'INCOMPLETE_FORMAT')
+    schema={'assign':'item eligible','start':'item attempt assisted','outcome':'item attempt status proof',
+            'work':'activity stage role seconds','effect':'item effect proof','contact':'contact category',
+            'cost':'category amount charge unit period'}
+    items={}
+    attempts={}
+    seen={}
+    refs=set()
+    by_role=Counter()
+    by_phase=Counter()
+    contacts=Counter()
+    costs=defaultdict(Decimal)
+    replayed=0
+    for e in data['events']:
+        need(type(e) is dict and type(e.get('kind')) is str and e['kind'] in schema,'UNKNOWN_EVENT')
+        t=e['kind']
+        shape(e,'id kind '+schema[t])
+        eid=reference(e['id'])
+        # JSON values 0 and false compare equal in Python, but must never coalesce.
+        encoded=json.dumps(e,sort_keys=True,allow_nan=False)
+        if eid in seen:
+            need(encoded==seen[eid],'CONFLICTING_EVENT')
+            replayed+=1
+            continue
+        seen[eid]=encoded
+        if 'proof' in e:
+            reference(e['proof'])
+        if 'item' in e:
+            item=reference(e['item'])
+            if t=='assign':
+                need(item not in items and e['eligible'] in ('yes','no','unknown'),'BAD_ASSIGNMENT')
+                items[item]=dict(eligible=e['eligible'],first=None,result=None)
+                continue
+            need(item in items,'MISSING_ASSIGNMENT')
+            state=items[item]
+        if t=='start':
+            key=reference(e['attempt'])
+            need(type(e['assisted']) is bool and key not in attempts,'BAD_ATTEMPT')
+            attempts[key]=(item,e['assisted'])
+            if state['first'] is None:
+                state['first']=key
+        elif t=='outcome':
+            key=reference(e['attempt'])
+            status=e['status']
+            need(attempts.get(key,(None,))[0]==item and state['result'] is None and
+                 status in ('pending','late','timely','abandoned','blocked','wrong','refused'),'BAD_OUTCOME')
+            need(status not in ('timely','late') or state['eligible']=='yes','ELIGIBILITY_UNPROVED')
+            state.update(result=status,finished=key)
+        else:
+            key={'contact':'contact','effect':'effect','cost':'charge','work':'activity'}[t]
+            one=(key,reference(e[key]))
+            need(one not in refs,'REPEATED_REFERENCE')
+            refs.add(one)
+            if t=='effect':
+                need(state['first'] is not None,'NO_ATTEMPT')
+            if t=='work':
+                need(e['role'] in ROLES and e['stage'] in PHASES,'UNKNOWN_LABOUR')
+                by_role[e['role']]+=natural(e['seconds'])
+                by_phase[e['stage']]+=e['seconds']
+            if t=='contact':
+                need(e['category'] in CONTACTS,'UNKNOWN_CONTACT')
+                contacts[e['category']]+=1
+            if t=='cost':
+                need(e['category'] in ('one_off','recurring'),'UNKNOWN_COST')
+                amount=number(str(e['amount']))
+                need(amount is not None,'MISSING_COST')
+                costs[reference(e['unit']),reference(e['period']),e['category']]+=amount
+    rows=list(items.values())
+    results=Counter(r['result'] for r in rows if r['result'])
+    active=[r for r in rows if r['first']]
+    eligible=sum(r['eligible']=='yes' for r in rows)
+    started=sum(r['eligible']=='yes' for r in active)
+    timely=results['timely']
+    unassisted=sum(r['finished']==r['first'] and not attempts[r['first']][1]
+                   for r in active if r['result']=='timely')
+    total=sum(by_role.values()) if set(roles)==set(ROLES) else None
+    return dict(projection,method=data['method'],distinct_assignments=len(rows),attempted_items=len(active),
+        replayed_events_ignored=replayed,attempts=len(attempts),unattempted=len(rows)-len(active),
+        outcomes=dict(results),abandoned=results['abandoned'],starts_without_disposition=len(active)-sum(results.values()),
+        eligible=eligible,attempted_eligible=started,unresolved_eligibility=sum(r['eligible']=='unknown' for r in rows),
+        first_start_unassisted_timely=unassisted,correct_timely=timely,service=ratio(timely,eligible),
+        success_among_eligible_starts=ratio(timely,started),distinct_effect_refs=sum(k=='effect' for k,v in refs),
+        seconds_by_role={r:by_role[r] if r in roles else None for r in ROLES},reported_stage_seconds=dict(by_phase),
+        reported_contacts=dict(contacts),person_minutes=ratio(total,60),minutes_per_assignment=ratio(total,60*len(rows)),
+        minutes_per_correct_timely=ratio(total,60*timely),
+        reported_costs=[dict(unit=u,period=p,category=c,amount=str(a)) for (u,p,c),a in sorted(costs.items())])
+
+
+def unique_fields(pairs):
+    need(len(dict(pairs))==len(pairs),'REPEATED_FIELD')
+    return dict(pairs)
+
+
 def main(folder):
     work,out=rows(folder/'Workload-comparison.csv'),rows(folder/'Workload-outcomes.csv')
     current=bool(out and 'assigned_work_items' in out[0])
@@ -408,5 +539,12 @@ def main(folder):
 
 if __name__=='__main__':
     ap=argparse.ArgumentParser()
-    ap.add_argument('folder',type=Path)
-    print(json.dumps(main(ap.parse_args().folder),indent=2))
+    ap.add_argument('source',type=Path)
+    ap.add_argument('--events',action='store_true',help='Read one redacted local service or view export')
+    options=ap.parse_args()
+    try:
+        summary=(event_summary(json.loads(options.source.read_bytes(),object_pairs_hook=unique_fields))
+                 if options.events else main(options.source))
+    except (ValueError,OSError,InvalidOperation):
+        ap.error('Invalid local record. Verify source, event order, fields, references and amounts.')
+    print(json.dumps(summary,indent=2))

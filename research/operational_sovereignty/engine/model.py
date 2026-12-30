@@ -12,7 +12,7 @@ from pathlib import Path
 from cryptogenesis import chartered_procedure as procedure, codec, ledger as L, reserve_mandates, sov_constitution as money
 from cryptogenesis.ledger import _identifier, _integer, _object
 
-EDITION = 'be5a55af2f8a2677105aa0481d613de5bf7810db94b3536a44f989660aa55804'
+EDITION = 'ec014c285cc6d027032bebac26a2057db791bb56eba25cd7014383c3a7e3b843'
 ROOT = Path(__file__).resolve().parent
 PROFILES = ('constitutional-test', 'inert-comparison-test')
 PURPOSE = dict(frontier='discovery', security='operations', ecosystem='builders', treasury='continuity')
@@ -30,7 +30,7 @@ UNION = [['nand',0,0],['nand',1,1],['nand',2,3]]
 GRANT = 'id payer method purpose recipient amount fee cap until mandate installments independence previous service'
 DRAW = 'claim effect recipient amount fee'
 INSTITUTIONAL = ('mandate','authorize','reissue','reuse','revoke','discharge')
-TERMS = dict(name='isolated-operating-test/6', openingDirection='automatic-at-final-qualified-addition',
+TERMS = dict(name='isolated-operating-test/7', openingDirection='automatic-at-final-qualified-addition',
              readiness='independent-review+operator+witness+individual-seat-acceptances',
              evidenceMachine=procedure.VM, evidenceProgram=UNION, procedureRule='strict-subset-of-predecessor-v1', units='valueless-TEST', opening=4, foundingThrough=24,
              continuityThrough=100, renewal='same-trust-anchors', standing='named-service-v2', exact='exact-order-v1',
@@ -64,6 +64,7 @@ SHAPES = {**reviewers.ACTIONS,
     'intervene': 'id effect', 'earn': 'id claim service amount fee purpose recipient evidence',
     'settle': DRAW, 'discharge': DRAW, 'freeze': 'case', 'restore': 'target policy case',
     'renew': 'case backups', 'loss': 'seats', 'return': 'seats',
+    'governorvacancies':'losses evidence',
     'owner': 'ref recipient amount fee', 'grant': 'id cap until recipient',
     'delegated': 'id agent ref amount fee recipient', 'withdraw': 'id', 'strategy': 'direction',
     'observe': '', 'publish': 'id noticeDays activation expires program reports successor', 'ratify': 'id', 'activate': 'id'
@@ -115,8 +116,11 @@ def roster_count(pd):
     return {name: len(v) for name, v in bodies(pd).items()}
 
 
-def opening_rule(mode='zero'):
-    return opening.admission(rule, ROLES, PAYERS, BODIES, VALIDATORS, mode)
+def opening_rule(mode='zero',threshold=3):
+    facts=opening.admission(rule, ROLES, PAYERS, BODIES, VALIDATORS, mode)
+    require(type(threshold) is int and threshold in (3,4),'WRONG_BINDING_THRESHOLD')
+    facts['thresholds']['review']=threshold
+    return facts
 
 
 def gross(data):
@@ -384,7 +388,7 @@ class OperatingLedger(L.Ledger):
                 and origin == codec.digest('os-instrument', x)
                 and x['profile'] in PROFILES and x['build'] == build()
                 and codec.canonical(x['terms']) == codec.canonical(TERMS)
-                and codec.canonical(x['admission']) == codec.canonical(opening_rule(opening.mode(x))), 'UNTRUSTED_INSTRUMENT')
+                and codec.canonical(x['admission']) == codec.canonical(opening_rule(opening.mode(x),x.get('reviewPlan',{}).get('threshold',3))), 'UNTRUSTED_INSTRUMENT')
         genesis = x['genesis']
         require(genesis == L.make_genesis(genesis['accounts'], genesis['validators'], x['profile'], pq_only=True)
                 and set(genesis['validators']) == set(VALIDATORS)
@@ -422,7 +426,13 @@ class OperatingLedger(L.Ledger):
             permitted.update(electorate)
         require(required <= signers <= permitted, 'MISSING_OR_UNEXPECTED_CAPACITY')
         inactive = [] if body.get('action') == 'return' else pd['absent']
-        require(signers.isdisjoint(pd['frozen'] + inactive + reviewers.unavailable(pd)), 'INELIGIBLE_SIGNER')
+        unavailable=set(reviewers.unavailable(pd))
+        # A returning member proves possession only for their own return.
+        if body.get('action')=='reviewreturn':
+            unavailable.discard(body['data']['seat'])
+        if body.get('action')=='reviewrestart':
+            unavailable.update(facts['excluded'])
+        require(signers.isdisjoint(set(pd['frozen'] + inactive)|unavailable), 'INELIGIBLE_SIGNER')
         if body.get('action') in INSTITUTIONAL + ('settle','casehold'):
             require(signers.isdisjoint(TERMS['conflicts']), 'CONFLICT_OF_INTEREST')
         policies = {name: record['policy'] for name, record in state['accounts'].items()}
@@ -480,6 +490,8 @@ class OperatingLedger(L.Ledger):
                      agent=agent, amounts=amounts, cases=cases, mirrored=pd['revision']>0, preserved=preserved, reused=bool(reused),
                      opens=pd['first'] is None and len(pd['seats'])+1==TERMS['opening'])
         reviewers.admission(pd,action,data,h,utc,facts)
+        if 'reviewRepair' in pd and 'review' in facts['thresholds']:
+            facts['thresholds']['review']=pd['reviewRepair']['threshold']
         if reused:
             facts['founderAssent'] = reused
         if action in ('settle','discharge'):
@@ -558,6 +570,17 @@ class OperatingLedger(L.Ledger):
         elif a == 'terminate':
             require(phase == 'founding', 'ALREADY_RETIRED')
             retire(pd, height, 'terminated')
+        elif a=='governorvacancies':
+            # The origin admits evidence of permanent unavailability only.
+            # There is no Governor reserve pool, panel appointment, or emergency seat here.
+            losses=_object(d['losses'])
+            require('reviewRepair' in pd and pd['first'] is not None and not pd['absent'] and losses
+                    and set(losses)<=set(pd['seats']) and all(v in reviewers.PERMANENT for v in losses.values())
+                    and d['evidence']==reviewers.receipt('governor-loss',[self.chain_id,pd['roster'],losses]),
+                    'NO_PERMANENT_GOVERNOR_EVIDENCE')
+            pd['governorVacancies']=deepcopy(losses)
+            pd['absent']=sorted(losses)
+            pd['epoch']+=1
         elif a in ('loss', 'return'):
             # Temporary unavailability and return of the original seats. Never
             # permanent vacancy adjudication or admission of new Governors.
@@ -568,6 +591,7 @@ class OperatingLedger(L.Ledger):
                 require(not pd['absent'], 'ALREADY_UNAVAILABLE')
                 pd['absent'] = deepcopy(seats)
             else:
+                require(not pd.get('governorVacancies'),'PERMANENT_GOVERNOR_VACANCY')
                 require(pd['absent'] == seats, 'WRONG_ORIGINAL_SEATS')
                 for n in seats:
                     require(n in item['signatures'], 'MISSING_RETURN_PROOF')
