@@ -1,0 +1,77 @@
+'use strict';
+const test=require('node:test');
+const assert=require('node:assert/strict');
+require('./rules.js');
+const {quorum,exposure,explain,requirements,workflows,decisionWindow}=globalThis.OmegaRules;
+test('A full electorate and an empty body',()=>{
+  assert.deepEqual([0,1,2,3,4,5,6,7].map(quorum),[null,1,2,3,3,4,5,5]);
+  for(const n of ['4',-1,false,1.5,Infinity])assert.equal(quorum(n),null);
+});
+test('Recusal never lowers threshold, one vote per seat',()=>{
+  let x={phase:'ordinary',seats:4,conflicted:2,yes:2};
+  assert.deepEqual(explain('W08',x).codes,['QUORUM_MISSING']);
+  assert.ok(explain('W08',{...x,yes:3}).codes.includes('INVALID_ROSTER'));
+  assert.equal(explain('W08',{...x,yes:3,conflicted:1}).status,'REVIEW');
+});
+test('Bilingual explanations must carry identical machine facts across all five states',()=>{
+  assert.equal(workflows.length,19);
+  assert.equal(new Set(workflows.flatMap(x=>x.trials)).size,20);
+  for(const {id} of workflows)for(const phase of ['founding','gap','first','ordinary','lost']){
+    const x={phase,seats:4,yes:3,conflicted:0};
+    const en=explain(id,x),fr=explain(id,{...x,lang:'fr'});
+    for(const key of ['codes','status','clauses','threshold','trials'])assert.deepEqual(en[key],fr[key]);
+    assert.notEqual(en.title,fr.title);
+    assert.notEqual(en.requirements[0],fr.requirements[0]);
+    assert.notEqual(en.authority,fr.authority);
+    assert.ok(['REVIEW','HOLD'].includes(en.status));
+  }
+});
+test('Prospective appointments, continuity and operational debits have separate routes',()=>{
+  const counts={review:4,governors:4,cert:4,confirm:4,readiness:4};
+  const req=(action,phase)=>requirements({action,phase,counts,target:'founder',payer:'treasury'});
+  for(const phase of ['gap','lost']){
+    assert.equal(req('settle',phase).code,'NO_AUTHORITY');
+    assert.equal(req('authorize',phase).code,'NO_AUTHORITY');
+  }
+  assert.deepEqual(req('restore','gap').thresholds,{review:3,cert:3,confirm:3});
+  assert.deepEqual(req('restore','ordinary').thresholds,{review:3,governors:3});
+  assert.deepEqual(req('appoint','gap').thresholds,{review:3});
+  assert.deepEqual(req('authorize','founding').thresholds,{review:3});
+  assert.deepEqual(req('authorize','ordinary').thresholds,{review:3,governors:3});
+  assert.equal(req('ratify','founding').code,'PRIOR_RULE_REQUIRED');
+  assert.equal(req('extend','ordinary').code,'UNKNOWN_RULE');
+});
+test('Exact integer amounts, including fees, reservations and all five opening shares',()=>{
+  assert.equal([500000000n,200000000n,150000000n,97800000n,52200000n].reduce((a,b)=>a+b)*10n**9n,10n**18n);
+  const x={amount:'100',fee:'9',limit:'9007199254741000',used:'9007199254740888',reserved:'3'};
+  assert.deepEqual(exposure(x),{code:'OK',total:'109',remaining:'0'});
+  assert.equal(exposure({...x,amount:'101'}).code,'EXCEEDS_LIMIT');
+  for(const amount of ['0','1.0','-1','01','+2','1e2',null,1])assert.equal(exposure({...x,amount}).code,'INVALID_AMOUNT');
+});
+test('Contested recovery observes complete evidence at every successor height',()=>{
+  const base={before:12,last:17,ruling:20,minimum:3,interval:30,deadline:60,upheld:true};
+  const decide=(observations,edits={})=>decisionWindow({...base,observations,...edits});
+  assert.equal(decide([]).code,'AWAIT_NEXT_HEIGHT');
+  assert.equal(decide([1,2,3,4,5]).code,'OPEN');
+  assert.deepEqual(decide([5,10,15,20,24,30]),{code:'LAST_ELIGIBLE',close:26});
+  assert.deepEqual(decide([31,32,33,34,35]),{code:'LAST_ELIGIBLE',close:25});
+  assert.deepEqual(decide([31,32,33,34,35,36]),{code:'CLOSED',close:25});
+  assert.deepEqual(decide([10,25,61]),{code:'LEGAL_EXPIRY',close:22});
+  assert.equal(decide([5,null,22]).code,'TIME_UNPROVEN');
+  assert.equal(decide([4,3,45]).code,'TIME_UNPROVEN');
+  assert.equal(decide([10,50],{upheld:false}).code,'DENIED');
+  assert.equal(decide([1,2,3],{minimum:0}).code,'INVALID_WINDOW');
+});
+test('The final qualified appointment has evidence of readiness and no additional Founder decision',()=>{
+  const counts={review:4,governors:3};
+  const final=requirements({action:'appoint',phase:'gap',opens:true,counts});
+  assert.deepEqual(final.roles,['founder','incoming','operator','witness']);
+  assert.deepEqual(final.thresholds,{review:3});
+  assert.equal(final.capacity,'appointment+automatic-handoff');
+  assert.equal(requirements({action:'constitute',phase:'gap',counts}).code,'UNKNOWN_RULE');
+});
+test('Mirrored notice receipt depends on the governing predecessor',()=>{
+  const at=mirrored=>requirements({action:'publish',phase:'ordinary',counts:{},mirrored});
+  assert.ok(!at(false).roles.includes('examiner'));
+  assert.ok(at(true).roles.includes('examiner'));
+});
