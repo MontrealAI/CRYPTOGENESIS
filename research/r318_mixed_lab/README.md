@@ -89,3 +89,26 @@ python -B "$BOX/runtime/verify_membership.py" "$BOX/membership-history" "$BOX/ru
 In the completed 10-block laboratory, first ordinary governance constituted at H7; H9 was signed by the predecessor validators v1/v2/v4, substituting v5 for v4; H10 payment finalized with v1/v2/v5. All seven remaining processes cold-restarted, all 10 witness checkpoints replayed, one billion TEST conserved, and handoff accounts preserved. Detached replay verifies both certificates, exact membership bootstrap, revoked keys and both historical durable vote locks. Four altered fixtures and 19 native refusal observations were refused or recorded as expected, including missing approval, stale predecessor, unsupported independence, incoming or retired signer misuse, retired identity/key reuse and legacy-envelope bypass. Common-controller lab only: same-directory locking is not remote signer fencing.
 
 The origin, source/edition, terminal and checkpoint pins must be authenticated independently. The predecessor validator quorum, eligible distinct governing/reviewer capacities, authentic affected consents and valid actual qualification remain necessary. The native roster effects are replicated after the Class-C verifier rather than accepting the legacy transition; that duplicated logic must be reconciled with native production installation before parity can qualify. Independent custody and field approval, cross-host clone exclusion, involuntary replacement, production parity, public admission, adoption and real SOV remain HOLD. Keep all generated histories and private archive material out of Git.
+
+## Deterministic installed composed TEST profile (separate disposable origin)
+
+This research successor derives a unique unsigned installed wheel from the **exact prepared** f36645fb native runtime and the #439 membership/composed sources. It does not reuse RC9 as an alias, grant authority, migrate old histories or admit public participation. It excludes the private R3.18 archive and source documents. The native replacement mutation is factored into an internal helper shared by the existing native authorization path and the separately admitted R3.18 Class-C authority. Both callers must first verify their own exact authorization, policy, consent and possession. The helper cannot authorize an envelope or sign a vote. Four original native membership unit tests passed against the installed derivative.
+
+Prepare the exact runtime and offline dependencies with the existing preparation utility and hash-locked `fork-linux-x64.txt`. Then, from the source checkout:
+
+```sh
+cp research/r318_mixed_lab/build_profile.py "$BOX/build_profile.py"
+cp research/r318_mixed_lab/verify_installed_profile.py "$BOX/verify_installed_profile.py"
+python -B "$BOX/build_profile.py"
+python -B "$BOX/build_profile.py" --rebuild-only
+# Compare both emitted wheel hashes. Install dependencies from a preverified
+# local wheelhouse with --no-index --require-hashes, then install the wheel
+# --no-index --no-deps into two separate fresh Python 3.12 environments.
+cd /tmp
+"$BOX/installed-a/bin/python" -I -B -m r318_installed_cli run "$BOX/installed-history" "$BOX/runtime/private-source/R3.18-source-commitments.json"
+"$BOX/installed-b/bin/python" -I -B "$BOX/verify_installed_profile.py" "$BOX/installed-history" "$BOX/runtime/private-source/R3.18-source-commitments.json" --origin "$TRUSTED_ORIGIN" --tip "$TRUSTED_TIP" --height "$TRUSTED_HEIGHT" --checkpoint-pin "$TRUSTED_CHECKPOINT_PIN"
+```
+
+The 23-block installed experiment used two reproducible matching wheel builds (SHA-256 1e5bbdabe5f94dec366ed6deb678dee5fb7418fe6729d790042893bcc96278ba; 321 pinned payloads), two fresh offline installs from a 24-wheel hash-locked dependency set, and an independent replay process from the second installation. H4 original payment (888 atoms), H6 recovery, H7 follow-on payment, H8 partial rotation, seven programmable receipts, H20 ordinary Governor governance, H22 predecessor-certified voluntary v4→v5 replacement, H23 successor-certified payment. Seven active processes cold-restarted; all 23 native blocks and witness checkpoints replayed, original payment occurs exactly once, the retired identity/key is refused, and 1B TEST is conserved. The detached reader verified two nonce-bound same-height freshness challenges, two historical durable locks and bootstrap metadata; 25 native refusal observations, 13 network observations and seven detached negative fixtures. Source and private signed evidence are preserved separately; not publication of raw private history.
+
+This is one local common-administration direct-quorum experiment, not the actual native-round networking protocol or field qualification. The deterministic installer is not the production release and does not establish full TESTNET–production parity. Copying a currently valid key still defeats a local directory lock; actual independent nonexportable or revoked-key fencing, current-head authentication under partition, role custody, native round/view-change, qualified public TLS, independent mandate acceptance, field operation and Financial Genesis remain HOLD. No AWS resources, protected release or live blockchain was modified.
