@@ -469,35 +469,31 @@ def event_summary(data):
             item=reference(e['item'])
             if t=='assign':
                 need(item not in items and e['eligible'] in ('yes','no','unknown'),'BAD_ASSIGNMENT')
-                items[item]=dict(eligible=e['eligible'],first=None,result=None,latest=None)
+                items[item]=dict(eligible=e['eligible'],first=None,finished=None,latest=None)
                 continue
             need(item in items,'MISSING_ASSIGNMENT')
             state=items[item]
         if t=='start':
             key=reference(e['attempt'])
             need(type(e['assisted']) is bool and key not in attempts,'BAD_ATTEMPT')
-            need(not per_attempt or state['result'] not in ('late','timely'),'ALREADY_COMPLETED')
+            need(not per_attempt or state['finished'] is None,'ALREADY_COMPLETED')
             attempts[key]=(item,e['assisted'])
             state['latest']=key
-            if per_attempt:
-                state['result']=None
             if state['first'] is None:
                 state['first']=key
         elif t=='outcome':
             key=reference(e['attempt'])
             status=e['status']
             need(attempts.get(key,(None,))[0]==item and key not in outcomes and
-                 (per_attempt or state['result'] is None) and
+                 (per_attempt or state['finished'] is None) and
                  status in ('pending','late','timely','abandoned','blocked','wrong','refused'),'BAD_OUTCOME')
             need(status not in ('timely','late') or state['eligible']=='yes','ELIGIBILITY_UNPROVED')
             # The original format permits one disposition per item. In a retry
             # export keep every outcome. Only one attempt can complete an item.
             outcomes[key]=status
-            if status in ('timely','late'):
-                need(state['result'] not in ('timely','late'),'ALREADY_COMPLETED')
-            elif per_attempt and state['latest']!=key:
-                continue
-            state.update(result=status,finished=key)
+            if not per_attempt or status in ('timely','late'):
+                need(state['finished'] is None,'ALREADY_COMPLETED')
+                state['finished']=key
         else:
             key={'contact':'contact','effect':'effect','cost':'charge','work':'activity'}[t]
             one=(key,reference(e[key]))
@@ -518,6 +514,10 @@ def event_summary(data):
                 need(amount is not None,'MISSING_COST')
                 costs[reference(e['unit']),reference(e['period']),e['category']]+=amount
     rows=list(items.values())
+    # A concurrent failure cannot undo a completion, even if reported last.
+    # Only an unfinished assignment follows its most recent start.
+    for row in rows:
+        row['result']=outcomes.get(row['finished'] or row['latest'])
     results=Counter(r['result'] for r in rows if r['result'])
     active=[r for r in rows if r['first']]
     eligible=sum(r['eligible']=='yes' for r in rows)

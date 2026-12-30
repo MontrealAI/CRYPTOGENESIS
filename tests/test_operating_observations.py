@@ -316,3 +316,25 @@ class Recorder(unittest.TestCase):
         r=self.project(self.data)
         self.assertEqual((r['starts_without_disposition'],r['attempts_without_disposition']),(1,1))
         self.assertEqual(r['first_attempt_outcomes'],{'wrong':1})
+
+    def test_completion_survives_every_concurrent_noncompletion(self):
+        from itertools import product
+        self.data['schema']='R318-service-v2'
+        self.events[2]['assisted']=False
+        for first,success,status,reverse in product(
+                (True,False), ('timely','late'), ('wrong','pending','blocked','abandoned','refused'), (True,False)):
+            with self.subTest(first=first,success=success,status=status,reverse=reverse):
+                del self.events[4:]
+                self.put('outcome',item='a',attempt='one',status=success if first else status,proof='p1')
+                self.put('outcome',item='a',attempt='two',status=status if first else success,proof='p2')
+                if reverse:
+                    self.events[4:]=reversed(self.events[4:])
+                r=self.project(self.data)
+                self.assertEqual(r['outcomes'],{success:1})
+                self.assertEqual(r['attempt_outcomes'],{success:1,status:1})
+                self.assertEqual(r['first_attempt_outcomes'],{success if first else status:1})
+                self.assertEqual(r['first_start_unassisted_timely'],int(first and success=='timely'))
+                self.assertEqual(r['service'],'0.5' if success=='timely' else '0')
+                self.put('start',item='a',attempt='three',assisted=False)
+                with self.assertRaisesRegex(ValueError,'ALREADY_COMPLETED'):
+                    self.project(self.data)
