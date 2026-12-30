@@ -21,3 +21,8 @@
 .constitution-library footer { padding:1.5rem 0; }
 @media(max-width:760px) { .edition-grid { grid-template-columns:1fr; } .edition-card img { height:clamp(17rem,80vw,29rem); } }
 @media(prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto!important; } }
+.current-editions { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.current-editions .edition-card img { height:clamp(15rem,30vw,25rem); }
+.constitution-archive { border-top:1px solid #685575; padding-top:1.25rem; }
+@media(max-width:960px) { .current-editions { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:640px) { .current-editions { grid-template-columns:1fr; } }

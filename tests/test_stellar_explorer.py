@@ -187,11 +187,21 @@ class StellarExplorerTests(unittest.TestCase):
             self.assertEqual(len(data), size)
             self.assertEqual(sha256(data).hexdigest(), digest)
             self.assertIn(f"{digest}  {name}".encode(), self.files["constitution/SHA256SUMS"])
+        current = loads(self.files["constitution/" + edition.CURRENT_MANIFEST])
+        self.assertEqual(current["revision"], "R3.18")
+        self.assertEqual(current["status"], "unsigned-review-no-operative-effect")
+        self.assertEqual({row["name"] for row in current["files"]}, set(edition.CURRENT_PINS))
+        for name, (_, size, digest) in edition.CURRENT_PINS.items():
+            data = self.files["constitution/" + name]
+            self.assertEqual(len(data), size)
+            self.assertEqual(sha256(data).hexdigest(), digest)
+            self.assertIn(f"{digest}  {name}".encode(), self.files["constitution/SHA256SUMS"])
         for lang in ("en", "fr"):
             page = self.files["constitution/" + edition.route(lang)].decode()
-            for name in edition.PINS:
+            for name in (*edition.PINS, *edition.CURRENT_PINS):
                 self.assertIn(f'href="{name}"', page)
             self.assertIn("R3.11", page)
+            self.assertIn("R3.18", page)
             self.assertIn("NO OPERATIVE EFFECT" if lang == "en" else "SANS EFFET JURIDIQUE", page)
             self.assertNotIn("<script", page)
             library = publication.public_gateway.ROUTES[lang]["library"]
