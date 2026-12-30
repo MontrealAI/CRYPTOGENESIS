@@ -1,0 +1,189 @@
+{
+  "schema": "constitution-editions/1",
+  "revision": "R3.18",
+  "status": "unsigned-review-no-operative-effect",
+  "language": "en-fr",
+  "files": [
+    {
+      "name": "Constitution-Omega-R3.18-Reader.html",
+      "original_name": "Constitution-Omega-R3.18-Reader.html",
+      "edition": "reader-html",
+      "format": "HTML",
+      "pages": null,
+      "language": "en-fr",
+      "bytes": 26886943,
+      "sha256": "ed882792f45e728f96b01c9829a1f6bba0d8b80f7751e41899fe1dfa356e02c4",
+      "parts": [
+        {
+          "path": "reader-html/part-00",
+          "bytes": 3600000,
+          "sha256": "664aa5c04195463487700357b461473fea1f9563e15a12b87d879c5b73c581bb"
+        },
+        {
+          "path": "reader-html/part-01",
+          "bytes": 3600000,
+          "sha256": "c3b899ee1279431b951bd286c5cd5bda81a41910c7a7a8946edcb56dad44c950"
+        },
+        {
+          "path": "reader-html/part-02",
+          "bytes": 3600000,
+          "sha256": "cadb3870d6d5b145959ca3516ac5190608f80bb857a354b36f65598f54d700e9"
+        },
+        {
+          "path": "reader-html/part-03",
+          "bytes": 3600000,
+          "sha256": "6a41782d2f31a49b1887881d76a38cbf2c339a78e6f856ee41d8ee12b0e96335"
+        },
+        {
+          "path": "reader-html/part-04",
+          "bytes": 3600000,
+          "sha256": "7217047b72811dabd7c03c4cff916016577f04438f07206bd9814970e68950f9"
+        },
+        {
+          "path": "reader-html/part-05",
+          "bytes": 3600000,
+          "sha256": "13ba695ce1860e04bfa9c809c6afc84e7d81ce90377e44ca2b58ed07ff6e44a6"
+        },
+        {
+          "path": "reader-html/part-06",
+          "bytes": 3600000,
+          "sha256": "697ff344b290bd0b369aa6e855e2d934745a7cc306e02e25c47bc320968e73e7"
+        },
+        {
+          "path": "reader-html/part-07",
+          "bytes": 1686943,
+          "sha256": "dd40135673d084fcb511812653fd047e0681c3ec3acecff13bddebba42282667"
+        }
+      ]
+    },
+    {
+      "name": "Constitution-Omega-v8.8.8-R3.18-Illustrated.pdf",
+      "original_name": "Constitution-Omega-v8.8.8-R3.18-Illustrated.pdf",
+      "edition": "illustrated-pdf",
+      "format": "PDF",
+      "pages": 288,
+      "language": "en",
+      "bytes": 45574576,
+      "sha256": "923d95383381d3eb755a6340e391494b16f38e62f87abfa83f4f5f7b9f931c3b",
+      "parts": [
+        {
+          "path": "illustrated-pdf/part-00",
+          "bytes": 3600000,
+          "sha256": "2e8ea33c76be097051b4f7ed64a817b4db86b12356948f7f21ef67e3aa385bbc"
+        },
+        {
+          "path": "illustrated-pdf/part-01",
+          "bytes": 3600000,
+          "sha256": "f964c52731c04dac506344f4624c57da8566fe915aca556501f04a30a356c8c7"
+        },
+        {
+          "path": "illustrated-pdf/part-02",
+          "bytes": 3600000,
+          "sha256": "1b6c9bc1b6ea90bc202c941a82295fd399b3c1e0914b7404f731eb25307441ac"
+        },
+        {
+          "path": "illustrated-pdf/part-03",
+          "bytes": 3600000,
+          "sha256": "c61a310cb5dc084dc01a983eb90bbbfa3d0e15708e4d4b32e140907ed7515c0b"
+        },
+        {
+          "path": "illustrated-pdf/part-04",
+          "bytes": 3600000,
+          "sha256": "443a364cd0ac9952d00a4698f4ac8728777bb0dc168c898984d0fdbe4e6b6003"
+        },
+        {
+          "path": "illustrated-pdf/part-05",
+          "bytes": 3600000,
+          "sha256": "125a09750f7ca597e9a5be04545ed8c824de9913119afec218bc56c97fd213b6"
+        },
+        {
+          "path": "illustrated-pdf/part-06",
+          "bytes": 3600000,
+          "sha256": "31abc5972632d7bec98e58ab10a31b7472e1836562f0bf7b538e831b73c084f7"
+        },
+        {
+          "path": "illustrated-pdf/part-07",
+          "bytes": 3600000,
+          "sha256": "88f068d8f3078ea0948071dbf551afd5b1bad5037c0968be498349f3bd6d2566"
+        },
+        {
+          "path": "illustrated-pdf/part-08",
+          "bytes": 3600000,
+          "sha256": "137452626668eec84f9692342efb93181b46ad8eda4e2ac5727c251a86c4cfae"
+        },
+        {
+          "path": "illustrated-pdf/part-09",
+          "bytes": 3600000,
+          "sha256": "e91c1e0ffd2edca5467ef3ef34d771533847b66128129043400cc70a999e03b7"
+        },
+        {
+          "path": "illustrated-pdf/part-10",
+          "bytes": 3600000,
+          "sha256": "7b6b9a355f974e5d85425bee68a8822635a322397bf411502268b45ec5fb8462"
+        },
+        {
+          "path": "illustrated-pdf/part-11",
+          "bytes": 3600000,
+          "sha256": "0df2e0c1d2caa3cdd45c09882f2e059ee116989d19c165e738c47bd9ecf69a6c"
+        },
+        {
+          "path": "illustrated-pdf/part-12",
+          "bytes": 2374576,
+          "sha256": "13dcc4d4142495a13d423c4412db693fb3660a782bb0418a4afc5241ef0bd6e1"
+        }
+      ]
+    },
+    {
+      "name": "AURARCHY-Omega-R3.18.pdf",
+      "original_name": "AURARCHY-Omega-R3.18.pdf",
+      "edition": "aurarchy-pdf",
+      "format": "PDF",
+      "pages": 15,
+      "language": "en",
+      "bytes": 25652998,
+      "sha256": "7b0748d04ca95ddb3c74ab03271de2d1ad195b78ca32855346dbb86cc7b11978",
+      "parts": [
+        {
+          "path": "aurarchy-pdf/part-00",
+          "bytes": 3600000,
+          "sha256": "28c858f89b5bb681a3cfc91ff7ae55d5485691f396e151dd378810be36b49b3c"
+        },
+        {
+          "path": "aurarchy-pdf/part-01",
+          "bytes": 3600000,
+          "sha256": "a46842845409048babfbcb90e9898f938b0e24fa2098fe5c382e89b4ac798bff"
+        },
+        {
+          "path": "aurarchy-pdf/part-02",
+          "bytes": 3600000,
+          "sha256": "b8643b97b4ad51caf9caae405adfe4fb4f3c892fec4cc6ecde5c21448d698a59"
+        },
+        {
+          "path": "aurarchy-pdf/part-03",
+          "bytes": 3600000,
+          "sha256": "f085ca178cf1af666e6b8e4bda4edba2056246b181a5e8e7578842867927a454"
+        },
+        {
+          "path": "aurarchy-pdf/part-04",
+          "bytes": 3600000,
+          "sha256": "79ed925abb07b83fc432b136b891cdfb6dbca13a0403eca49a097a5005f68b1a"
+        },
+        {
+          "path": "aurarchy-pdf/part-05",
+          "bytes": 3600000,
+          "sha256": "658a0242191af7ddbb24af67c0f44ed030ccc0e6fefc9fb1e0f09d5906c10240"
+        },
+        {
+          "path": "aurarchy-pdf/part-06",
+          "bytes": 3600000,
+          "sha256": "ccfeb59529a86f0bc268aac77be29f41bb80fbc9a61ca1b6b0b917f5ee858334"
+        },
+        {
+          "path": "aurarchy-pdf/part-07",
+          "bytes": 452998,
+          "sha256": "d03404d59864d11ae9db1c0d3c843899583aad57248a8429255f9e2ab8e483e8"
+        }
+      ]
+    }
+  ]
+}

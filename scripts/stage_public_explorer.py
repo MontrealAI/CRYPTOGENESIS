@@ -589,7 +589,7 @@ def expected(root=ROOT):
             support = '<div class="home-support">'
             check(page.count(support) == 1, 'expected one founding support panel')
             page = page.replace(support, support + f'<p class="edition-entry">{edition_link}</p>'
-                                + f'<p class="edition-entry"><a href="constitution/{constitution_editions.route(lang)}">{constitution_editions.label(lang)} · R3.11</a></p>', 1)
+                                + f'<p class="edition-entry"><a href="constitution/{constitution_editions.route(lang)}">{constitution_editions.label(lang)} · {constitution_editions.CURRENT_REVISION}</a></p>', 1)
             marker = '<aside class="vision-status"'
             check(page.count(marker) == 1, 'expected one historical release panel')
             stable = public_gateway.founding_download_section(state, lang, prefix='ecosystem/')
@@ -835,7 +835,7 @@ def stage(output, files):
 
 def current_inputs(root, previous, candidate):
     paths = [test_y_portal.SOURCE, 'scripts/test_y_portal.py', 'scripts/test_y_pages.py', 'scripts/test_y_wallet.py',
-             'explorer', 'docs/developer', constitution_editions.SOURCE, 'scripts/constitution_editions.py', CONTINUITY_SOURCE, 'scripts/portable_test.py', 'scripts/stage_public_explorer.py', 'scripts/verify_explorer_snapshot.py',
+             'explorer', 'docs/developer', constitution_editions.SOURCE, constitution_editions.CURRENT_SOURCE, 'scripts/constitution_editions.py', CONTINUITY_SOURCE, 'scripts/portable_test.py', 'scripts/stage_public_explorer.py', 'scripts/verify_explorer_snapshot.py',
              'qualification/tokenogenesis', 'docs/evidence/tokenogenesis', VALIDATION_SOURCE, DISCOVERY_SOURCE, GENESIS_SOURCE,
              *public_gateway.INPUTS, public_gateway.READBACK, *sorted(set(MODELS.values()))]
     return subprocess.run(['git','-C',str(root),'diff','--quiet',previous,candidate,'--',*paths], check=False).returncode
