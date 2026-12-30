@@ -60,7 +60,7 @@ def main():
         text=text.replace(old,new)
     compile(text,str(core),'exec')
     core.write_text(text)
-    for name in ('mixed_r318.py','verify.py','transport_lab.py','recovery_profile.py','verify_recovery.py','composed_lab.py','verify_composed.py'):
+    for name in ('mixed_r318.py','verify.py','transport_lab.py','recovery_profile.py','verify_recovery.py','composed_lab.py','verify_composed.py','membership_lab.py','verify_membership.py'):
         (runtime/name).write_bytes((HERE/name).read_bytes())
     # Use only the pinned public archive auditor; never execute private review code.
     sys.path.insert(0,str(runtime))
