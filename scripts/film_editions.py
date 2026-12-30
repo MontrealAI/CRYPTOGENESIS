@@ -11,7 +11,7 @@ POSTER = 'The-Last-Window-Poster.png'
 GUIDE = 'Window-Guide.html'
 ONLINE = 'Window-Guide-Online.html'
 PIN = '819037ae8d2506c1b0b9ee23143305763ea232898940a8f1e23947aa9fa57916'
-WEB_PIN = 'pending'
+WEB_PIN = '489fbac5812a3e1057c7df4ff5d5174305595b427cd0dff60feeb7928d34c14f'
 MEDIA = tuple(n for lang in ('EN','FR') for n in (f'Last-Window-{lang}-web.mp4', f'Window-Trailer-{lang}-web.mp4', f'Window-Vertical-{lang}.mp4'))
 STATIC = ('index.html','fr.html','film.css',POSTER,ONLINE,'manifest.json','Window-SHA256.txt','web-manifest.json','film-still-EN.jpg','film-still-FR.jpg',*MEDIA)
 def route(lang):
