@@ -2,7 +2,7 @@
 No installed network, release, admission instrument or financial authority is loaded.
 """
 import re
-from . import opening
+from . import opening, reviewers
 from functools import lru_cache
 import subprocess
 from copy import deepcopy
@@ -12,7 +12,7 @@ from pathlib import Path
 from cryptogenesis import chartered_procedure as procedure, codec, ledger as L, reserve_mandates, sov_constitution as money
 from cryptogenesis.ledger import _identifier, _integer, _object
 
-EDITION = 'f49ddec3c31f5888aa684e6d428b4b68b2ba4113b505551c4667f09a46905b96'
+EDITION = 'be5a55af2f8a2677105aa0481d613de5bf7810db94b3536a44f989660aa55804'
 ROOT = Path(__file__).resolve().parent
 PROFILES = ('constitutional-test', 'inert-comparison-test')
 PURPOSE = dict(frontier='discovery', security='operations', ecosystem='builders', treasury='continuity')
@@ -30,7 +30,7 @@ UNION = [['nand',0,0],['nand',1,1],['nand',2,3]]
 GRANT = 'id payer method purpose recipient amount fee cap until mandate installments independence previous service'
 DRAW = 'claim effect recipient amount fee'
 INSTITUTIONAL = ('mandate','authorize','reissue','reuse','revoke','discharge')
-TERMS = dict(name='isolated-operating-test/5', openingDirection='automatic-at-final-qualified-addition',
+TERMS = dict(name='isolated-operating-test/6', openingDirection='automatic-at-final-qualified-addition',
              readiness='independent-review+operator+witness+individual-seat-acceptances',
              evidenceMachine=procedure.VM, evidenceProgram=UNION, procedureRule='strict-subset-of-predecessor-v1', units='valueless-TEST', opening=4, foundingThrough=24,
              continuityThrough=100, renewal='same-trust-anchors', standing='named-service-v2', exact='exact-order-v1',
@@ -50,7 +50,7 @@ TERMS = dict(name='isolated-operating-test/5', openingDirection='automatic-at-fi
              foundingActs=['mandate','authorize','reissue','revoke','discharge'], commitment='fully-funded-first-earned',
              assumption='one-test-controller-synthetic-evidence', publication='simulated-utc',
              conflicts={'review4':'provider', 'gov4':'provider'}, baseNoticeDays=14, firstBook='limited-rekey-only-no-succession-or-steward')
-SHAPES = {
+SHAPES = {**reviewers.ACTIONS,
     'casecontest': 'case claim effect reservation received evidence material prior',
     'casewithhold': 'case evidence', 'caseconsent': 'case evidence',
     'casereconcile': 'case evidence original outcomeHeight outcomeHash',
@@ -76,7 +76,7 @@ def require(ok, why):
 
 
 def build():
-    files = [Path(__file__), ROOT/'rules.js', ROOT/'decision.cjs', ROOT/'opening.py', Path(L.__file__), Path(money.__file__),
+    files = [Path(__file__), ROOT/'rules.js', ROOT/'decision.cjs', ROOT/'opening.py', ROOT/'reviewers.py', Path(L.__file__), Path(money.__file__),
              Path(procedure.__file__), Path(reserve_mandates.__file__), Path(codec.__file__)]
     return {p.name: sha256(p.read_bytes()).hexdigest() for p in files}
 
@@ -96,7 +96,7 @@ def rule(**params):
 
 
 def bodies(pd):
-    return {**BODIES, 'ratifiers': list(VALIDATORS), 'governors': list(pd['seats']), 'readiness': list(pd['seats'])}
+    return {**BODIES, **reviewers.electorates(pd), 'ratifiers': list(VALIDATORS), 'governors': list(pd['seats']), 'readiness': list(pd['seats'])}
 
 
 def policy_digest(action, data, generation, epoch):
@@ -379,7 +379,7 @@ class OperatingLedger(L.Ledger):
     def __init__(self, envelope, origin, edition, crypto=None):
         _object(envelope, {'instrument', 'signatures'})
         x = _object(deepcopy(envelope['instrument']),
-                    {'genesis', 'roles', 'edition', 'build', 'profile', 'terms', 'admission', 'opening'})
+                    {'genesis', 'roles', 'edition', 'build', 'profile', 'terms', 'admission', 'opening'} | ({'reviewPlan'} & set(_object(envelope['instrument']))))
         require(re.fullmatch(r'[a-f0-9]{64}', edition) and edition == x['edition'] == EDITION
                 and origin == codec.digest('os-instrument', x)
                 and x['profile'] in PROFILES and x['build'] == build()
@@ -393,10 +393,11 @@ class OperatingLedger(L.Ledger):
         self._tip = self._chain_id = origin
         self.edition, self.profile = edition, x['profile']
         pd = self._state['operating'] = dict(
-            roles=_object(x['roles'], set(ROLES)), seats={}, absent=[], used=[], first=None, retired=None, terminal=None,
+            roles=deepcopy(_object(x['roles'], set(ROLES))), seats={}, absent=[], used=[], first=None, retired=None, terminal=None,
             roster=0, epoch=0, distributionCases={}, effectReceipts={}, mandates={}, grants={}, claims={}, effects={}, services={}, queue={p: [] for p in PURPOSE},
             recovery=None, frozen=[], coverage=1, history=[], revision=0, noticeDays=TERMS['baseNoticeDays'],
             clock=0, program=deepcopy(UNION), proposals={}, veto=[], delegations={}, payments={}, direction='initial', foundingCharged=0)
+        reviewers.install(x,pd)
         opening.install(self,x,pd,envelope['signatures'],message)
         for pol in [*pd['roles'].values(), *pd['seats'].values(), *genesis['validators'].values(),
                     *(a['policy'] for a in genesis['accounts'].values())]:
@@ -421,7 +422,7 @@ class OperatingLedger(L.Ledger):
             permitted.update(electorate)
         require(required <= signers <= permitted, 'MISSING_OR_UNEXPECTED_CAPACITY')
         inactive = [] if body.get('action') == 'return' else pd['absent']
-        require(signers.isdisjoint(pd['frozen'] + inactive), 'INELIGIBLE_SIGNER')
+        require(signers.isdisjoint(pd['frozen'] + inactive + reviewers.unavailable(pd)), 'INELIGIBLE_SIGNER')
         if body.get('action') in INSTITUTIONAL + ('settle','casehold'):
             require(signers.isdisjoint(TERMS['conflicts']), 'CONFLICT_OF_INTEREST')
         policies = {name: record['policy'] for name, record in state['accounts'].items()}
@@ -478,6 +479,7 @@ class OperatingLedger(L.Ledger):
         facts = rule(action=action, phase=phase, counts=roster_count(pd), payer=payer, target=data.get('target'),
                      agent=agent, amounts=amounts, cases=cases, mirrored=pd['revision']>0, preserved=preserved, reused=bool(reused),
                      opens=pd['first'] is None and len(pd['seats'])+1==TERMS['opening'])
+        reviewers.admission(pd,action,data,h,utc,facts)
         if reused:
             facts['founderAssent'] = reused
         if action in ('settle','discharge'):
@@ -511,6 +513,7 @@ class OperatingLedger(L.Ledger):
         pd, accounts, phase = state['operating'], state['accounts'], b['phase']
         pd['clock'] = b['utc']
         check_case_clocks(pd,pd['clock'])
+        reviewers.advance_clock(pd,pd['clock'])
         # A previous payment's certified block hash is available on its successor.
         for ref,entry in pd['effects'].items():
             if entry['height']==height-1:
@@ -537,7 +540,9 @@ class OperatingLedger(L.Ledger):
             for n, policy in _object(d['backups'], set(PAYERS)).items():
                 self._fresh(pd, policy, pd['roles']['backup-'+n]['version']+1)
         self._check(state, b, item['signatures'], b['admission'], d.get('policy'))
-        if a.startswith('case'):
+        if a in reviewers.ACTIONS:
+            reviewers.apply(pd,b,height)
+        elif a.startswith('case'):
             distribution_case(pd,b,height)
         elif a == 'strategy':
             pd['direction'] = _identifier(d['direction'])
@@ -580,6 +585,8 @@ class OperatingLedger(L.Ledger):
             elif a == 'restore':
                 if target == 'founder':
                     pd['roles']['founder'] = deepcopy(d['policy'])
+                    if 'reviewRepair' in pd:
+                        pd['reviewRepair'].update(holderLost=False,revoked=True)
                 else:
                     accounts[target]['policy'] = deepcopy(d['policy'])
                 pd['frozen'].remove(target)

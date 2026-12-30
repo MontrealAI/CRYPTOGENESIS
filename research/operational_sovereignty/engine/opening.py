@@ -62,6 +62,8 @@ def predecessor(x, label, owners, seats):
     """The signed mandate covers a commitment to proposed keys, never its own later seal."""
     ordinary = label == 'ordinary'
     anchor = {k:x[k] for k in ('edition','profile','build','terms','roles','genesis')}
+    if 'reviewPlan' in x:
+        anchor['reviewPlan']=x['reviewPlan']
     return dict(
         kind='TEST-prior-instrument-v1', mode=label, sequence=0, opened=False,
         edition=x['edition'], profile=x['profile'], scope=codec.digest('os-test-scope',anchor),

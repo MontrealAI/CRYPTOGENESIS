@@ -55,17 +55,29 @@ async function run(){
    assert.ok(trials.every(id=>linked.includes(id)));
    const bad=await page.evaluate(()=>Object.entries(evidence.index).filter(([k,row])=>row[2].some(id=>!evidence.index[id]?.[2].includes(k))).length);
    assert.equal(bad,0);
+   assert.equal(await page.evaluate(()=>Object.keys(evidence.starts).length),81);
+   assert.equal(await page.evaluate(()=>Object.keys(evidence.exercises).length),14);
+   const titleRoutes=await page.evaluate(()=>{
+    const fields=[document.getElementById('taskFind')];
+    let matched=0;
+    for(const [id,item] of Object.entries(evidence.tasks))for(const title of item.task){
+     fields[0].value=title;fields[0].dispatchEvent(new Event('input',{bubbles:true}));
+     if(document.querySelector('#taskHits button')?.dataset.openwork===id)matched++;
+    }
+    return matched;
+   });
+   assert.equal(titleRoutes,38);result.exactTaskTitles=titleRoutes;
    result.linkedRecords=index.length;
    result.source=await page.evaluate(()=>evidence.source);
    result.q22Links=await page.evaluate(()=>evidence.trials.reduce((n,r)=>n+r.related_case_ids.split(',').filter(id=>id.trim().startsWith('R313-')).length,0));
    assert.equal(result.q22Links,43);
-   assert.equal(index.length,432);
-   const [q23,q24,q25]=await page.evaluate(()=>['R314-','R315-','R316-'].map(p=>evidence.trials.reduce((n,r)=>n+r.related_case_ids.split(',').filter(id=>id.trim().startsWith(p)).length,0)));
-   result.q25Links=q25;assert.equal(q25,13);result.q23Links=q23;result.q24Links=q24;
+   assert.equal(index.length,434);
+   const [q23,q24,q25,q26]=await page.evaluate(()=>['R314-','R315-','R316-','R317-'].map(p=>evidence.trials.reduce((n,r)=>n+r.related_case_ids.split(',').filter(id=>id.trim().startsWith(p)).length,0)));
+   result.q26Links=q26;assert.equal(q26,5);result.q25Links=q25;assert.equal(q25,13);result.q23Links=q23;result.q24Links=q24;
    assert.equal(q23,32);assert.equal(q24,56);
    const uniqueCases=await page.evaluate(()=>new Set(evidence.trials.flatMap(r=>r.related_case_ids.split(',').map(x=>x.trim())).filter(id=>id.startsWith('R313-'))).size);
    assert.equal(uniqueCases,12);
-   assert.equal(await page.evaluate(()=>Object.keys(evidence.routes).length),162);
+   assert.equal(await page.evaluate(()=>Object.keys(evidence.routes).length),163);
    assert.equal(await page.evaluate(()=>Object.keys(evidence.tasks).length),19);
    const ids=await page.evaluate(()=>[...Object.keys(evidence.tasks),...Object.keys(evidence.index)]);
    await click('[data-view="sources"]');
@@ -76,6 +88,14 @@ async function run(){
     return (row?.ref||row?.openwork)!==id;
    }),ids);
    assert.deepEqual(badLookup,[]);result.exactSearches=ids.length;
+   const titles=await page.evaluate(()=>{
+    const input=document.getElementById('query');
+    return Object.entries(evidence.tasks).flatMap(([id,item])=>item.task.filter(title=>{
+     input.value=title;input.dispatchEvent(new Event('input',{bubbles:true}));
+     return document.querySelector('#hits button')?.dataset.openwork!==id;
+    }));
+   });
+   assert.deepEqual(titles,[]);
    await page.reload();
 
   }
@@ -109,6 +129,10 @@ async function run(){
    });
    assert.deepEqual(routing,[]);
    result.perspectiveRoutes=(result.perspectiveRoutes||0)+8*19;
+   await click('#founderScope [data-openwork="W11"]');
+   assert.equal(await page.locator('#workflow').inputValue(),'W11');
+   assert.equal(await page.locator('#role').inputValue(),'0');
+   await choice('role','0');
    await click('#founderScope [data-work="W12"]');
    assert.equal(await page.locator('#workflow').inputValue(),'W12');
    assert.equal(await page.locator('#role').inputValue(),'0');
@@ -134,6 +158,15 @@ async function run(){
       },[id,lang==='fr'?1:0]);
       assert.ok(detail,'wrong task or references '+id);
       result.taskCards=(result.taskCards||0)+1;
+      await click('#practice');
+      assert.equal(await page.locator('#answer').getAttribute('open'),null);
+      await click('#answer summary');await click('[data-practice-lang]');
+      assert.equal(await page.locator('html').getAttribute('lang'),lang==='fr'?'en':'fr');
+      assert.ok(await page.locator('#answer p').isVisible());
+      await click('[data-practice-lang]');await click('dialog [data-resume]');
+      assert.equal(await page.locator('#workflow').inputValue(),id);
+      assert.equal(await page.evaluate(()=>document.activeElement.id),'practice');
+      result.practiceReturns=(result.practiceReturns||0)+1;
       await click('[data-parallel]');assert.ok(await page.locator('#otherGuide').isVisible());
       assert.equal(await page.locator('#otherGuide').getAttribute('lang'),lang==='fr'?'en':'fr');
       await click('[data-parallel]');assert.ok(await page.locator('#otherGuide').isHidden());
@@ -141,6 +174,83 @@ async function run(){
      if(id==='W01'){
       await click('#founderScope summary');await inspect(lang+'-founder-scope');
       assert.equal(await page.locator('#founderScope [data-work="W12"]').count(),1);
+     }
+     if(id==='W11'){
+      const read=async code=>assert.equal(await page.locator('#capacityResult code').textContent(),code);
+      await read('EXAMINE_EXCEPTIONAL_ROUTE');
+      await choice('phase','gap');await read('EXAMINE_EXCEPTIONAL_ROUTE');
+      assert.doesNotMatch(await page.locator('#assessment').innerText(),/WRONG_PHASE/);
+      for(const [loss,code] of [['mixed','DEPENDENT_DECISIONS_HELD'],['absent','DEPENDENT_DECISIONS_HELD'],
+        ['dissent','THRESHOLD_POSSIBLE'],['never','NEVER_CONSTITUTED'],['two','EXAMINE_EXCEPTIONAL_ROUTE']]){
+       await choice('loss',loss);await read(code);
+      }
+      for(const [condition,code] of [['alternate','CHECK_ALTERNATES'],['continuity','REVIEWER_PLAN_REQUIRED'],
+       ['silent','CURRENT_ASSENT_REQUIRED'],['panel','SHARED_CONTROL'],['change','REFRESH_APPROVALS'],
+       ['finality','NO_FINALITY'],['advance','EXAMINE_EXCEPTIONAL_ROUTE']]){
+       await choice('condition',condition);await read(code);
+      }
+      await choice('affectedBody','governors');await read('NEVER_CONSTITUTED');
+      await choice('affectedBody','reviewers');
+      await click('[data-choice="defer"]');await click('[data-confirm]');
+      const preference=await download('[data-save="draft"]');
+      assert.equal(preference.restoration.available,2);assert.equal(preference.restoration.threshold,3);
+      assert.equal(preference.restoration.condition,'advance');assert.equal(preference.restoration.authority,false);
+      await choice('loss','mixed');assert.equal(await page.locator('[data-save="draft"]').count(),0);
+      await choice('loss','two');await choice('condition','qualified');
+      await scan(lang+'-restoration');
+      if(await page.locator('#reviewStudy').count()){
+       const reviews=await page.evaluate(()=>Object.keys(evidence.reviewers));
+       assert.equal(reviews.length,8);
+       for(const key of reviews){
+        await choice('reviewKey',key);
+        const frames=await page.evaluate(key=>evidence.reviewers[key].frames,key);
+        for(const b of frames){
+         await choice('reviewHeight',String(b.height));
+         assert.equal(await page.locator('#reviewHeight').inputValue(),String(b.height));
+         assert.ok((await page.locator('#reviewStudy details').textContent()).includes(b.receipt));
+         if(b.action==='reviewinstall'){
+          assert.deepEqual(b.panel,[3,3]);assert.equal(b.votes,0);
+          assert.equal(b.eligible,3);assert.equal(b.vacant.length,1);
+          assert.ok((await page.locator('#reviewSummary').innerText()).includes('3 / 0'));
+         }
+         if(b.action==='reviewrestart')assert.equal(b.votes,3);
+         await inspect('reviewer-'+key+'-'+b.height);
+         result.reviewerViews=(result.reviewerViews||0)+1;
+        }
+        if(key.endsWith('/target')){
+         assert.deepEqual(frames.filter(b=>b.action==='reviewinstall').map(b=>b.height),[13,23]);
+         assert.deepEqual(frames.filter(b=>b.action==='reviewrestart').map(b=>b.height),[14,24]);
+         assert.equal(frames[2].instrumentKind,'standing');
+         assert.deepEqual(frames.slice(4,7).map(b=>[b.inactive,b.due]),[[0,65],[0,65],[1,65]]);
+         assert.equal(frames[12].pending,'restart');assert.equal(frames[13].pending,null);
+         assert.equal(frames[12].basis,'current');assert.equal(frames[22].basis,'prior');
+         assert.equal(frames[22].due,65);assert.equal(frames[35].first,36);assert.equal(frames[36].due,0);
+         await click('[data-review-height="23"]');
+         const marker=await download('[data-save="review"]');
+         assert.equal(marker.block.receipt,frames[22].receipt);
+         assert.equal(marker.authority,false);
+         if(process.env.TEST_REVIEWERS){
+          await click('#reviewStudy summary');
+          await page.locator('#reviewFile').setInputFiles(path.resolve(process.env.TEST_REVIEWERS,key,'23'));
+          await page.locator('#match').getByText(/Exact file|Fichier identique/).waitFor();
+         }
+        }
+        if(key.endsWith('/crossing')){
+         assert.equal(frames[11].action,'reviewinstall');assert.equal(frames[11].pending,null);
+         assert.equal(frames[11].retired,6);assert.equal(frames[12].first,13);
+         await click('[data-review-height="12"]');
+         assert.match(await page.locator('#reviewSummary').innerText(),/No pending report|Aucun rapport en attente/);
+        }
+        if(key.endsWith('/dependency'))assert.equal(frames.at(-1).eligible,2);
+        if(key.endsWith('/drift'))assert.equal(frames.at(-1).first,frames.at(-1).height);
+        await scan(lang+'-'+key);
+       }
+      }
+     }
+     if(id==='W06'||id==='W15'){
+      const partial=await page.locator('#partialExample dd').allTextContents();
+      assert.match(partial[0],/FEE_EXCEEDED/);assert.doesNotMatch(partial[0],/GROSS_EXCEEDED/);
+      assert.match(partial[1],/FEE_EXCEEDED.*GROSS_EXCEEDED/);assert.doesNotMatch(partial[2],/EXCEEDED/);
      }
      if(id==='W04'){
       await choice('phase','ordinary');await fill('seats',4);await fill('yes',3);
@@ -198,7 +308,7 @@ async function run(){
      await fill('query',term);
      for(const id of expected)assert.equal(await page.locator('#hits [data-openwork="'+id+'"]').count(),1);
     }
-    for(const [type,n] of [['clauses',210],['schedules',34],['supplement',26],['cases',162],['tasks',19],['all',451]]){
+    for(const [type,n] of [['clauses',210],['schedules',34],['supplement',27],['cases',163],['tasks',19],['all',453]]){
      await choice('scopeFilter',type);await click('[data-clear="query"]');
      assert.equal(await page.locator('#hits button').count(),n);
     }
@@ -388,9 +498,17 @@ async function run(){
      assert.ok((await page.locator('#prompt').textContent()).includes(instructions));
      await inspect(lang+'-'+id);result.trials++;
     }
-    await choice('scope','local');await choice('outcome','partial');await fill('errors',1);
+    assert.equal(await page.locator('#scope').inputValue(),'unrun');
+    await choice('scope','local');await choice('outcome','partial');await fill('errors',lang==='en'?1:2);
     const notes=await download('[data-save="observations"]');
-    assert.equal(notes.rows.length,20);assert.equal(notes.rows[19].data.errors,'1');
+    assert.equal(notes.schema,'genesis-control/observations/2');
+    assert.equal(notes.rows.length,40);
+    assert.equal(new Set(notes.rows.map(r=>r.id+'/'+r.language)).size,40);
+    const attempts=notes.rows.filter(r=>r.id==='T20');
+    assert.deepEqual(attempts.map(r=>r.language),['en','fr']);
+    assert.deepEqual(attempts.map(r=>r.data.errors),['1',lang==='fr'?'2':undefined]);
+    assert.ok(notes.rows.every(r=>r.independentReview===null&&r.acceptance===null));
+    result.observationRows=notes.rows.length;
     assert.equal(notes.rows[0].data.scope,'unrun');await scan(lang+'-trials');
    }
    await nav('workload');await inspect(lang+'-workload');await scan(lang+'-workload');

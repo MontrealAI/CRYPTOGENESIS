@@ -9,7 +9,7 @@ from pathlib import Path
 if __package__:
     from .engine.exercise import Trial, add, check, manifest, mandate, order, pay, terms, m, read, replay
 else:
-    from omega316.exercise import Trial, add, check, manifest, mandate, order, pay, terms, m, read, replay
+    from omega317.exercise import Trial, add, check, manifest, mandate, order, pay, terms, m, read, replay
 
 
 def experiment(folder, edition):

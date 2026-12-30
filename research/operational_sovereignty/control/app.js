@@ -14,7 +14,7 @@ const list=items=>'<ul>'+items.map(v=>`<li>${esc(v)}</li>`).join('')+'</ul>';
 const intro=(tag,title,body)=>`<div class="intro"><div class="eyebrow">${esc(tag)}</div><h1>${esc(title)}</h1><p>${esc(body)}</p></div>`;
 const links=ids=>`<div class="tabs">${ids.map(id=>button(id,'ref',id)).join('')}</div>`;
 const roles=[
-  ['Founder','Fondateur',[1,2,3,4,5,7,9,10,12,14,18]],
+  ['Founder','Fondateur',[1,2,3,4,5,7,9,10,11,12,14,18]],
   ['Governor · AURARCHY Ω','Gouverneur · AURARCHY Ω',[8,9,3,2,5,7,11,18]],
   ['Independent reviewer','Examen indépendant',[4,10,11,12,13,18,19]],
   ['Custodian','Garde des actifs',[6,5,14,4,10]],
@@ -34,17 +34,20 @@ function W(id){
  const record=R.workflows.find(w=>w.id===id);
  return evidence.tasks?.[id]?{...record,label:evidence.tasks[id].task}:record;
 }
+// The operational examples have a certified starting point. Preparation is
+// outside the ledger and "first" identifies the initial ordinary boundary.
 const phases=['founding','gap','first','ordinary','lost'];
 const phaseName=p=>R.explain('W01',{phase:p,lang:lang()}).authority;
 const titles=()=>({decisions:t('Decisions','Décisions'),...(evidence.runs?{histories:t('TEST histories','Historiques TEST')}:{}),handoff:t('Handoff · #433','Transition · nº 433'),sources:t('Sources','Sources'),trials:t('Operating trials','Essais opérationnels'),workload:t('Workload','Charge de travail'),guide:t('Quickstart','Démarrage')});
 const inputs={seats:'0',conflicted:'0',yes:'0',amount:'100',fee:'9',limit:'220',used:'0',reserved:'0',mission:'AXIOM',account:'treasury',scope:'specific',admission:'fresh',conflict:'unknown',language:'unknown'};
 const financial=()=>['W05','W06','W15','W16'].includes(work);
 const accountNames=()=>({frontier:'FRONTIER',security:t('Network Security','Sécurité du réseau'),ecosystem:t('Ecosystem','Écosystème'),treasury:t('Treasury','Trésorerie'),personal:t('Founder · personal','Fondateur · personnel')});
-const phasePresets={W10:'gap',W11:'lost',W08:'ordinary',W04:'founding',W09:'founding'};
+const phasePresets={W10:'gap',W11:'founding',W08:'ordinary',W04:'founding',W09:'founding'};
 function changeWork(id){
   work=id; draft=null;review=null;inputs.conflict='unknown';inputs.language='unknown';inputs.yes='0';
   inputs.admission='fresh';
  if(phasePresets[id])phase=phasePresets[id];
+  if(id==='W11')Object.assign(restoreExample,{body:'reviewers',loss:'two',condition:'qualified'});
   if(id==='W04')Object.assign(inputs,{seats:'0',conflicted:'0',yes:'0'});
   if(id==='W08'||id==='W09')Object.assign(inputs,{seats:'4',conflicted:'0',yes:'0'});
   if(id==='W15'||id==='W16')inputs.account='personal';
@@ -77,7 +80,7 @@ function briefing(){
    <details><summary>${t('Alternative, cost and risk','Autre option, coût et risque')}</summary>
    <p>${t('Approve a single exact order if coverage is narrow. A reusable grant reduces repeated decisions but adds renewal and monitoring. Hold affected debits when authority becomes uncertain. Keep the obligation recorded.','Privilégier un ordre exact pour un besoin ponctuel. Une autorisation réutilisable réduit les décisions répétées mais exige suivi et renouvellement. Suspendre tout débit touché en cas de doute sur les pouvoirs. Conserver la créance.')}</p>
    <p>${t('TEST only. No real debit. Field costs and workload are unknown. Neither option supplies missing approval.','TEST seulement. Aucun débit réel. Coûts et charge sur le terrain inconnus. Chaque option exige des accords valides.')}</p>
-   ${button(t('Compare workload','Comparer la charge'),'view','workload')}${links(['9.17','12.3','12.6','A34','Q24','Q25'])}</details>`;
+   ${button(t('Compare workload','Comparer la charge'),'view','workload')}${links(['9.17','12.3','12.6','A34','Q24','Q25','Q26'])}</details>`;
   }
   if(role===0 && work==='W01')return `<section class="card hero"><div class="eyebrow">${t('Strategic question · proposed','Question stratégique · proposition')}</div>
   <h2>${t('Who protects the office if the mandate ends first?','Qui protège la fonction si le mandat expire en premier ?')}</h2>
@@ -140,7 +143,7 @@ function inspectWindow(){
 }
 const examples={
  W01:'strategy',W03:'appoint',W04:'open',W05:'authorize',W06:'discharge',W07:'intervene',W09:'appoint',
- W10:'renew',W11:'loss',W14:'restore',W15:'owner',W16:'grant',W18:'ratify',W19:'observe'
+ W10:'renew',W14:'restore',W15:'owner',W16:'grant',W18:'ratify',W19:'observe'
 };
 function exampleRoles(){
  if(!examples[work])return '';
@@ -159,7 +162,6 @@ function exampleRoles(){
  const special={
   W04:t('Opening uses a prior instrument and separate owner, custody, recovery and validation checks. An existing Governor body can act only on a new origin it lawfully precedes. This exercise never reopens an existing history.','L’ouverture exige un acte antérieur et des vérifications distinctes de propriété, garde, rétablissement et validation. Le collège existant ne peut agir que sur une nouvelle origine qu’il précède légitimement. Cet exercice ne rouvre jamais un historique existant.'),
   W06:retained?t('A prior instruction requires a verified basis, unchanged terms, covered scope, sufficient funding and current custody. In a loss of quorum, an explicit surviving route and every stricter condition remain necessary.','Une instruction antérieure exige un fondement vérifié, des conditions inchangées, la portée couverte, les fonds suffisants et la garde actuelle. En cas de perte du quorum, une voie expressément maintenue et toute exigence plus stricte restent nécessaires.'):t('This example requests fresh institutional approval. A separately admitted standing method may already supply that component. Recheck its exact conditions and current custody.','Cet exemple demande un nouvel accord institutionnel. Un mécanisme permanent admis séparément peut déjà fournir cette composante. Vérifiez ses conditions exactes et la garde actuelle.'),
-  W11:t('This example records evidence of loss only. It cannot restore the body.','Cet exemple consigne uniquement la preuve de perte. Il ne peut rétablir le collège.'),
   W18:t('The exercise covers ratification. Activation is a separate decision.','L’exercice vise la ratification. L’activation fait l’objet d’une décision distincte.')
  };
  return `<details><summary>${t('Who is still needed in the TEST example?','Qui doit encore intervenir dans l’exemple TEST ?')}</summary>
@@ -186,7 +188,8 @@ function founderAuthority(){
  <p>${t('Hold the affected reserved decisions. Continue only expressly covered work. Keep office recovery separate from each account. Check remaining independent safeguards, replacement authority and renewed coverage. If trust no longer survives, preserve the last valid record and refuse the affected act.','Suspendez les décisions réservées touchées. Seul le travail expressément couvert peut continuer. Distinguez le rétablissement de la fonction de celui de chaque compte. Vérifiez les garanties indépendantes restantes, les pouvoirs de remplacement et le renouvellement de la protection. Sans fondement de confiance suffisant, conservez le dernier état valide et refusez l’acte visé.')}</p>
  ${links(['7.3','7.10','7.12','9.16','9.17','9.18','D5.9'])}</details>
  <p>${t('No original device is needed to prepare a petition. A protected request confers no authority. No service is connected here.','Aucun ancien appareil n’est requis pour préparer une demande. Une demande protégée ne confère aucun pouvoir. Aucun service n’est connecté ici.')}</p>
- <div class="tabs">${button(t('Prepare a protected petition','Préparer une demande protégée'),'work','W12')}${taskButtons(['W04','W10','W14'])}</div></section>`;
+ <p>${t('Preparation depends on existing authority before any native effect. The first certified quorum marks the transition to ordinary governance.','La préparation exige une autorité préexistante avant tout effet natif. Le premier quorum certifié marque le passage à la gouvernance ordinaire.')}</p>
+ <div class="tabs">${button(t('Prepare a protected petition','Préparer une demande protégée'),'work','W12')}${taskButtons(['W04','W10','W11','W14'])}</div></section>`;
 }
 let dualGuide=false;
 function parallelText(item){
@@ -213,6 +216,144 @@ function printTasks(){
  document.body.append(sheet);document.body.classList.add('printingTasks');
  try{window.print()}finally{sheet.remove();document.body.classList.remove('printingTasks')}
 }
+function practice(id){
+ const item=evidence.exercises?.[evidence.tasks?.[id]?.practice];
+ if(!item)return;
+ const [title,prompt,a,b,show,answer]=item.texts[L];
+ modal(t('Practice','Exercice')+' · '+id,`
+ <p class="muted">${t('Fictional example only. Keep first attempts separate. No result is recorded.','Exemple fictif. Conservez séparément les premières tentatives. Aucun résultat enregistré.')}</p>
+ <h3>${esc(title)}</h3><p>${esc(prompt)}</p><ol type="A"><li>${esc(a)}</li><li>${esc(b)}</li></ol>
+ <details id="answer"><summary>${esc(show)}</summary><p>${esc(answer)}</p></details>
+ ${links(item.refs)}<div class="tabs">${button(t('Français','English'),'practice-lang',id,'lang="'+t('fr','en')+'"')}${resume()}</div>`);
+}
+function installmentLesson(){
+ if(!['W06','W15'].includes(work))return '';
+ const names={FEE_EXCEEDED:t('Above the fee allowance','Dépassement des frais'),
+   GROSS_EXCEEDED:t('Above the total','Dépassement du total')};
+ return `<section class="card"><h2>${t('Missing payment response','Réponse de paiement manquante')}</h2>
+ <p>${t('Use the original reference and an independent reader. Keep the money reserved until the result is known. Never pay twice to test a response.','Utilisez la référence initiale et un lecteur indépendant. Maintenez la provision jusqu’au résultat certain. Ne payez jamais deux fois pour obtenir une réponse.')}</p>
+ <div class="tabs">${trialButtons(work==='W06'?['T05','T06','T14']:['T14'])}</div>
+ <p class="muted">${t('Use T14 for an uncertain result. T13 covers correction and refusal.','T14 concerne un résultat incertain. T13 vise la correction et le refus.')}</p>
+ <details id="partialExample"><summary>${t('Practice · compare the next installment','Exercice · comparer le versement suivant')}</summary>
+ <p>${t('TEST atoms. After 40 + 4 out of 100 + 9, the remaining principal is 60 and the fee allowance is 5.','Atomes TEST. Après 40 + 4 sur 100 + 9, il reste 60 de principal et 5 pour les frais.')}</p>
+ ${dl([['59','6'],['60','6'],['60','5']].map(([amount,fee])=>{
+  const {reasons}=R.installment({amount,fee,principal:'60',feeRoom:'5'});
+  return [amount+' + '+fee,reasons.length?reasons.map(k=>names[k]+' · <code>'+k+'</code>').join('<br>'):
+   t('Within both limits. Verify authority and custody.','Deux limites respectées. Vérifiez les pouvoirs et la garde.')];
+ }))}</details></section>`;
+}
+const restoreExample={body:'reviewers',loss:'two',condition:'qualified'};
+function restorePanel(){
+ const row=restoreExample;
+ return `<div id="reviewRoute"><div class="pair">
+ ${choices([['reviewers',t('Independent reviewers','Examinateurs indépendants')],['governors',t('Governors','Gouverneurs')]],row.body,'affectedBody',t('Body affected','Organe concerné'))}
+ ${choices([['two',t('Two proven permanent vacancies','Deux vacances permanentes prouvées')],['mixed',t('Resignation and expired term','Démission et mandat expiré')],['absent',t('Two temporary absences','Deux absences temporaires')],['dissent',t('Two opposing votes','Deux votes contre')],['never',t('Never constituted','Jamais constitué')]],row.loss,'loss',t('Four-seat example','Exemple à quatre sièges'))}</div>
+ ${choices([['qualified',t('Separate plan · current Founder assent','Plan distinct · accord actuel du fondateur')],['advance',t('Verified authentication loss · exact prior assent','Perte d’authentification vérifiée · accord préalable exact')],['silent',t('Silence or refusal','Silence ou refus')],['alternate',t('Eligible alternate remains','Suppléant admissible disponible')],['continuity',t('Only an office recovery plan','Plan de rétablissement de la fonction seulement')],['panel',t('Shared control of the two panels','Contrôle commun des deux comités')],['change',t('First Governor quorum during review','Premier quorum en cours d’examen')],['finality',t('Finality unavailable','Finalité indisponible')]],row.condition,'condition',t('Assumed facts · no authorization','Hypothèses · aucun pouvoir'))}
+ <div id="capacityResult" aria-live="polite"></div>
+ <details><summary>${t('Check the remaining conditions','Vérifier les conditions restantes')}</summary>
+ <p>${t('Exhaust alternates first. Confirm a qualified, current plan with a fixed candidate order. Verify the Founder’s current assent. An exception needs the exact unrevoked prior assent, the qualifying event independently established, both panels and the designated witness. Silence never counts.','Épuisez les suppléances. Vérifiez le plan qualifié en vigueur et l’ordre prescrit. Vérifiez l’assentiment actuel du fondateur. Toute exception exige l’accord antérieur exact et non révoqué, le fait admissible établi indépendamment, les deux comités et le témoin désigné. Le silence ne vaut jamais accord.')}</p>
+ <p>${t('Each disjoint four-seat panel needs three votes in this example. Publication on UTC day 1 and notice on day 3 leave days 4 through 17 for objections. Confirmation cannot precede day ','Chaque comité distinct de quatre sièges exige ici trois voix. Après publication le jour UTC 1 et avis le jour 3, les jours 4 à 17 sont réservés aux objections. Confirmation au plus tôt le jour ')}${R.confirmationDay(86400,3*86400)}.</p>
+ <p>${t('Refer objections and appeals independently. Recheck the predecessor, approvals, rights, eligibility, possession, custody and existing finality. Material change reopens the review. Retire outgoing access, recompute capacity and restart all pending votes.','Faites trancher objections et appels de manière indépendante. Revérifiez le prédécesseur, les accords, les droits, l’admissibilité, la possession, la garde et la finalité existante. Tout changement important rouvre l’examen. Retirez les accès sortants, recalculez la capacité et recommencez les votes en attente.')}</p></details>
+ ${links(['9.17','9.7','9.9','9.10','9.12','Q26','R317-01'])}<div class="tabs">${trialButtons(['T01','T04','T07','T09','T20'])}</div></div>`;
+}
+function capacityResult(){
+ const {body,loss,condition}=restoreExample;
+ const pre=['founding','gap'].includes(phase);
+ const seats=['serving','serving',...(loss==='dissent'?['serving','serving']:loss==='absent'?['unavailable','unavailable']:
+   ['irrevocable-resignation',loss==='mixed'?'expired':'permanent-incapacity'])];
+ const x=R.capacity({body,constituted:loss!=='never'&&!(body==='governors'&&pre),
+  alternatesExhausted:condition!=='alternate',seats:seats.map((state,i)=>({id:String(i),state,established:true}))});
+ const blocks={
+  NEVER_CONSTITUTED:t('This body never existed. No seat can be restored.','Cet organe n’a jamais existé. Aucun siège à rétablir.'),
+  THRESHOLD_POSSIBLE:t('Disagreement does not remove capacity. No exceptional appointment.','Un désaccord ne supprime pas la capacité. Aucune nomination exceptionnelle.'),
+  CHECK_ALTERNATES:t('Seat the eligible alternate before reassessing.','Installez le suppléant admissible puis réévaluez la situation.'),
+  DEPENDENT_DECISIONS_HELD:t('The proven permanent vacancies alone do not prevent quorum. Hold dependent acts.','Les seules vacances permanentes prouvées ne rendent pas le quorum impossible. Suspendez les actes dépendants.'),
+  CURRENT_ASSENT_REQUIRED:t('Obtain valid assent. Silence or refusal cannot substitute.','Obtenez un accord valide. Ni le silence ni le refus ne peuvent le remplacer.'),
+  REVIEWER_PLAN_REQUIRED:t('An office recovery panel cannot fill a seat. Verify a separate plan under 9.7.','Un comité de rétablissement de la fonction ne peut pourvoir un siège. Vérifiez un plan distinct selon 9.7.'),
+  SHARED_CONTROL:t('The panels need independent control. Hold the affected act.','Les deux comités doivent agir indépendamment. Suspendez l’acte touché.'),
+  REFRESH_APPROVALS:t('Preserve notices and restrictions. Reassess the new route and renew affected approvals.','Maintenez les avis et restrictions. Réévaluez la nouvelle voie et renouvelez les accords touchés.'),
+  NO_FINALITY:t('Preserve rights and evidence. A panel cannot replace native finality.','Préservez les droits et les preuves. Aucun comité ne remplace la finalité native.'),
+  WRONG_PHASE:t('Reconcile the Governor roster and phase before proceeding.','Rapprochez la composition du collège et la phase avant toute suite.')
+ };
+ const code=!x.trigger?x.code:body==='governors'&&phase!=='lost'?'WRONG_PHASE':
+  ({silent:'CURRENT_ASSENT_REQUIRED',continuity:'REVIEWER_PLAN_REQUIRED',panel:'SHARED_CONTROL',change:'REFRESH_APPROVALS',finality:'NO_FINALITY'})[condition]||x.code;
+ const next=blocks[code]||t('Check one replacement in the prescribed order. Restart the pending votes. This supplies no vote or authorization.','Vérifiez un remplacement dans l’ordre prescrit. Recommencez les votes en attente. Aucun vote ni pouvoir accordé.');
+ $('capacityResult').innerHTML=`<div class="${blocks[code]?'risk':'info'}"><strong>${next}</strong>
+ ${x.full?dl([[t('Full roster / threshold','Effectif complet / seuil'),x.full+' / '+x.threshold],[t('Available / qualifying vacancies','Disponibles / vacances admissibles'),x.available+' / '+x.qualified]]):''}
+ <code>${esc(code)}</code></div>`;
+ return {code,body,loss,condition,phase,authority:false,finality:false,full:x.full??null,threshold:x.threshold??null,available:x.available??null,qualified:x.qualified??null};
+}
+
+let reviewKey='reviewers/target',reviewHeight=1;
+function reviewerStudy(){
+ const report=evidence.reviewers?.[reviewKey];
+ if(!report)return '';
+ const labels={
+  target:t('Live mandate and early end','Mandat actif puis fin anticipée'),
+  crossing:t('Mandate ends during review','Fin du mandat pendant l’examen'),
+  drift:t('First quorum overtakes the proposal','Premier quorum avant la décision'),
+  dependency:t('Appeal unavailable','Appel indisponible')
+ };
+ const options=Object.keys(evidence.reviewers).map(k=>{
+  const [group,key]=k.split('/');
+  return [k,labels[key]+' · '+(group==='reviewers'?t('TEST','TEST'):t('Comparison','Comparaison'))];
+ });
+ const b=report.frames[reviewHeight-1];
+ const name=row=>({
+  reviewplan:t('Enroll the separate plan','Inscrire le plan distinct'),
+  reviewqueue:t('Record the pending matter','Consigner le dossier en attente'),
+  reviewnotice:t('Certify losses and give notice','Certifier les pertes et donner avis'),
+  reviewchallenge:t('Receive the objection','Recevoir l’objection'),
+  reviewjudgment:({assign:t('Assign independent hearing','Attribuer l’audience indépendante'),
+   status:t('Report progress','Signaler les progrès'),escalate:t('Refer a missed deadline','Signaler un délai dépassé'),
+   ruling:t('Record the ruling','Consigner la décision')})[row.stage],
+  reviewappeal:t('Decide the appeal','Statuer sur l’appel'),
+  reviewinstall:t('Restore one reviewer seat','Rétablir un siège d’examinateur'),
+  reviewrestart:t('Count fresh votes on the report','Compter les nouvelles voix sur le rapport'),
+  reviewrevoke:t('Revoke prior assent','Révoquer l’assentiment préalable')
+ })[row.action]||actionName(row);
+ const note=b.action==='reviewinstall'&&!b.pending?t('Capacity restored. No pending report, no review vote and no payment.','Capacité rétablie. Aucun rapport en attente, aucun vote d’examen ni paiement.'):
+  b.action==='reviewinstall'?t('The threshold is reachable again. No vote on the pending report has carried over. No payment or Governor authorization.','Le seuil est de nouveau accessible. Aucun vote antérieur n’est repris pour le rapport en attente. Aucun paiement ni accord du collège des gouverneurs.'):
+  b.action==='reviewrestart'?t('New review votes apply to this report only.','Les nouveaux votes des examinateurs portent sur ce seul rapport.'):
+  b.action==='reviewnotice'&&b.inactive?t('The affected grant is inactive. Preserve the unpaid claim and reservation. Continue unaffected work.','L’autorisation touchée est inactive. Préservez la créance impayée et sa provision. Poursuivez le travail non touché.'):
+  b.eligible<3?t('Keep dependent decisions on hold. Protect obligations and continue unaffected work.','Suspendez les décisions dépendantes. Préservez les obligations et poursuivez le travail non touché.'):
+  t('Read the named action at this height. A later result does not change it.','Examinez l’acte à cette hauteur. Un résultat ultérieur ne le modifie pas.');
+ const dash='—',when=n=>n==null?dash:'H'+n;
+ const reason=reviewKey.endsWith('/dependency')?t('Loss of the appeal function prevented restoration. The unrelated personal payment could proceed.','La perte de la fonction d’appel a empêché le rétablissement. Le paiement personnel distinct a pu continuer.'):
+  reviewKey.endsWith('/drift')?t('The first quorum made the old proposal stale. The earlier route was refused.','Le premier quorum a rendu le projet antérieur caduc. L’ancienne voie a été refusée.'):
+  reviewKey.endsWith('/crossing')?t('The mandate ended while the case was open. Restoration continued under its own terms without a pending report.','Le mandat a pris fin pendant l’examen. Le rétablissement a suivi ses propres conditions sans rapport en attente.'):
+  t('Trace each restoration separately from the fresh vote that follows.','Distinguez chaque rétablissement du nouveau vote qui suit.');
+ return `<section class="card" id="reviewStudy"><div class="eyebrow">${t('Isolated TEST history · read only','Historique TEST isolé · lecture seule')}</div>
+ <h2>${t('Reviewers before the first Governor quorum','Examinateurs avant le premier quorum des gouverneurs')}</h2>
+ <p>${t('Eight distinct origins. One administrator simulated all roles. These records do not establish independent operation or adoption.','Huit origines distinctes. Une seule administration a simulé tous les rôles. Ces dossiers n’établissent ni exploitation indépendante ni adoption.')}</p>
+ ${choices(options,reviewKey,'reviewKey',t('Scenario and origin','Scénario et origine'))}
+ <p>${reason}</p>
+ <div class="tabs">${report.frames.filter(x=>['reviewinstall','reviewrestart','terminate'].includes(x.action)||x.height===x.first||x.height===report.frames.length).map(x=>button(when(x.height)+' · '+name(x),'review-height',x.height)).join('')}</div>
+ ${choices(report.frames.map(x=>[x.height,when(x.height)+' · '+name(x)]),b.height,'reviewHeight',t('Certified TEST record','Dossier TEST certifié'))}
+ <div id="reviewSummary" tabindex="-1"><p class="${b.eligible<3?'risk':'info'}">${note}</p>
+ ${dl([[t('Mandate ended / first quorum','Fin du mandat / premier quorum'),when(b.retired)+' / '+when(b.first)],
+ [t('Available reviewers / full roster','Examinateurs disponibles / effectif complet'),b.eligible+' / '+b.roster.length],
+ [t('Threshold / review signatures here','Seuil / signatures des examinateurs ici'),R.quorum(b.roster.length)+' / '+b.votes],
+ [t('Certification / confirmation signatures here','Signatures de certification / confirmation ici'),b.panel.join(' / ')],
+ [t('Founder assent for this restoration','Accord du fondateur pour ce rétablissement'),b.basis==='prior'?t('Exact prior assent · authentication loss','Accord antérieur exact · perte d’authentification'):b.basis==='current'?t('Current assent','Accord actuel'):dash],
+ [t('UTC day / earliest confirmation day','Jour UTC / premier jour de confirmation'),b.current+' / '+(b.earliest??dash)],
+ [t('Review of a pending report','Examen d’un rapport en attente'),b.pending==='restart'?t('Start again','À reprendre'):b.pending?t('Pending','En attente'):dash],
+ [t('Inactive grants / total','Autorisations inactives / total'),b.inactive+' / '+b.grants],
+ [t('Claims due · gross TEST atoms','Créances dues · atomes TEST bruts'),b.due]])}</div>
+ <details><summary>${t('Evidence and file check','Preuves et contrôle du fichier')}</summary>
+ ${dl([[t('Roster','Effectif'),esc(b.roster.join(' · '))],[t('Vacant','Vacants'),esc(b.vacant.join(' · ')||dash)],
+ [t('Signers','Signataires'),esc(b.roles.join(' · '))],[t('Finality','Finalité'),esc(b.validators.join(' · '))],
+ [t('Origin','Origine'),esc(report.origin)],[t('Prior plan','Plan antérieur'),esc(report.plan)],
+ [t('Block','Bloc'),esc(b.receipt)],[t('Last block','Dernier bloc'),esc(report.tip)],
+ ['SHA-256 · report.json',esc(report.pin)],['SHA-256 · H'+b.height,esc(b.sha256)]])}
+ <label>${esc(reviewKey+'/'+b.height)}<input type="file" id="reviewFile"></label><div id="match" role="status"></div></details>
+ ${button(t('Export proof locator','Exporter la référence de preuve'),'save','review')}${links(['9.17','R317-01','10.1'])}</section>`;
+}
+function reviewRefresh(focus){
+ $('reviewStudy').outerHTML=reviewerStudy();
+ $(focus).focus();
+}
+
 function taskPanel(){
  const item=evidence.tasks?.[work];
  const details=item?`<section class="card" id="taskCard">
@@ -223,15 +364,16 @@ function taskPanel(){
  ${parallelText(item)}${links(item.refs.slice(0,3))}
  <details><summary>${t('Other references and trial protocol','Autres références et protocole d’essai')}</summary>
  ${links(item.refs.slice(3))}<p>${t('Original trials','Essais d’origine')} · ${trialButtons(item.trials)}</p></details>
+ <div class="tabs">${button(t('Try a practice question','Essayer une question'),'practice',work,'id="practice"')}</div>
  <a href="#work=${work}">${t('Link to this task','Lien vers cette tâche')}</a></section>`:'';
- const quick=work==='W01'?founderAuthority():'';
+ const quick=work==='W01'?founderAuthority():work==='W10'?'<div class="tabs">'+taskButtons(['W11'])+'</div>':'';
  const payment=work==='W06'||work==='W12'?`<section class="card">
  <h2>${t('Before releasing an installment','Avant de verser une tranche')}</h2>
  <p>${t('Find every case for this payment. A receipt alone records a request. Check material disputes, protective holds, consent from custody and any earlier unresolved outcome separately. Preserve the claim and its reservation.','Repérez tous les dossiers du même paiement. Un reçu seul consigne une demande. Examinez séparément les contestations sérieuses, les blocages de protection, l’accord de garde et tout résultat antérieur incertain. Préservez la créance et sa provision.')}</p>
  <p>${t('A cleared objection does not settle the balance. Verify all other grounds, authority and custody again before any effect.','Une objection levée ne règle pas le solde. Vérifiez les autres motifs, les pouvoirs et la garde avant tout effet.')}</p>
  ${evidence.runs?.dispute?button(t('Inspect the disputed payment','Examiner le paiement contesté'),'run','dispute'):''}
  ${links(['12.3','10.2','A34','R316-02'])}</section>`:'';
- return quick+details+(work==='W04'?openingPanel():'')+payment;
+ return quick+details+(work==='W11'?reviewerStudy():'')+(work==='W04'?openingPanel():'')+payment+installmentLesson();
 }
 function openingPanel(){
  const report=evidence.opening;
@@ -277,10 +419,11 @@ function decisions(){
  <div class="choices">${options.map(([id,name])=>button(name,'work',id,`aria-pressed="${id===work}"`)).join('')}</div></aside>
  <article>${briefing()}${taskPanel()}${clockPanel()}${['W05','W06','W07','W12','W13','W14'].includes(work)?remedyGap():''}<section class="card"><div class="eyebrow">${work} · ${t('Local exercise','Exercice local')}</div>
  <h2>${esc(W(work).label[L])}</h2><p>${esc(W(work).guidance[L])}</p>
+ ${work==='W11'?`<p>${t('In the source, B means temporary founding authorization and G means the constituted Governors. Neither founding authorization nor an office recovery plan can replace the reviewers’ separate plan.','Dans le texte, B désigne l’autorisation fondatrice temporaire et G le collège des gouverneurs constitué. Ni l’autorisation fondatrice ni le plan de rétablissement de la fonction ne remplacent le plan distinct des examinateurs.')}</p>`:''}
  ${scenario?choices(['AXIOM','CONCORD','NOESIS','VERITAS','PRAXIS','AEON','PLENUM','HORIZON'].map(v=>[v,v+' Ω']),inputs.mission,'mission',t('Mission under review · no seat or budget implied','Mission à examiner · aucun siège ou budget implicite'))+`<p class="muted">${t('Eight missions can share seats. One eligible vote per seat.','Les huit missions peuvent partager les sièges. Une voix admissible par siège.')}</p>`+links(['8.8','8.9']):''}
  ${choices(phases.map(p=>[p,phaseName(p)]),phase,'phase',t('Institutional authority in this example','Pouvoir institutionnel dans cet exemple'))}
- <div class="trio">${field('seats',t('Full roster','Effectif complet'),inputs.seats)}${field('conflicted',t('Conflicted seats','Sièges en conflit'),inputs.conflicted)}${field('yes',t('Eligible yes votes','Voix favorables admissibles'),inputs.yes)}</div>
- <p class="muted">${t('Use zero votes before constitution. A recusal does not reduce the full roster. Separate bodies and stricter rules still apply.','Inscrivez zéro voix avant la constitution du collège. Une récusation ne réduit pas l’effectif complet. Les autres instances et règles plus strictes demeurent applicables.')}</p>
+ ${work==='W11'?restorePanel():`<div class="trio">${field('seats',t('Full roster','Effectif complet'),inputs.seats)}${field('conflicted',t('Conflicted seats','Sièges en conflit'),inputs.conflicted)}${field('yes',t('Eligible yes votes','Voix favorables admissibles'),inputs.yes)}</div>
+ <p class="muted">${t('Use zero votes before constitution. A recusal does not reduce the full roster. Separate bodies and stricter rules still apply.','Inscrivez zéro voix avant la constitution du collège. Une récusation ne réduit pas l’effectif complet. Les autres instances et règles plus strictes demeurent applicables.')}</p>`}
  ${work==='W06'?choices([['fresh',t('Fresh institutional decision','Nouvelle décision institutionnelle')],['prior',t('Prior order · ongoing capacity required','Ordre préalable · capacité continue requise')],['independent',t('Prior order · loss expressly covered','Ordre préalable · perte expressément couverte')]],inputs.admission,'admission',t('Assumed institutional route · TEST only','Voie institutionnelle supposée · TEST seulement')):''}
  ${financial()||work==='W14'?choices(funds,inputs.account,'account',t('Account in scope','Compte visé')):''}
  ${financial()?`<hr><h3>${t('Fee-inclusive exposure · TEST atoms','Exposition frais compris · atomes TEST')}</h3>
@@ -296,7 +439,7 @@ function decisions(){
  assess();
 }
 function evaluate(){
- const numbers=Object.fromEntries(['seats','conflicted','yes'].map(k=>[k,R.atoms(inputs[k])?Number(inputs[k]):-1]));
+ const numbers=work==='W11'?{seats:0,conflicted:0,yes:0,body:restoreExample.body}:Object.fromEntries(['seats','conflicted','yes'].map(k=>[k,R.atoms(inputs[k])?Number(inputs[k]):-1]));
  // W04 covers the founding plan. The separate ordinary opening fixture starts
  // with a pre-existing Governor body. Its vote and its opening checks both apply.
  const reviewRoute=work==='W04'&&phase==='ordinary'?'W08':work;
@@ -313,6 +456,10 @@ function evaluate(){
  if(work==='W06'&&inputs.admission!=='fresh'){
   reasons.push('REVIEW_PRIOR_ONLY');notes.push(t('Inspect the exact prior instrument. This local selection neither admits the method nor supplies current custody.','Examinez l’acte antérieur exact. Ce choix local ne valide ni la méthode ni la garde actuelle.'));
  }
+ if(work==='W11'){
+  const {code}=capacityResult();
+  if(code!=='EXAMINE_EXCEPTIONAL_ROUTE'&&!reasons.includes(code))reasons.push(code);
+ }
  if(work==='W13'){
   const code=inspectWindow();
   if(!['LAST_ELIGIBLE','OPEN'].includes(code)){
@@ -323,7 +470,7 @@ function evaluate(){
   reasons.push(exposure.code);
   notes.push(exposure.code==='EXCEEDS_LIMIT'?t('Exposure exceeds the available limit.','L’exposition dépasse le plafond disponible.'):t('Enter whole atoms, no leading zeros and a positive recipient amount.','Saisissez des atomes entiers sans zéro initial et un montant positif.'));
  }
- if(['founding','gap'].includes(phase)&&inputs.yes!=='0'){
+ if(work!=='W11'&&['founding','gap'].includes(phase)&&inputs.yes!=='0'){
   reasons.push('NO_GOVERNOR_VOTES');notes.push(t('A partial roster cannot vote. Enter zero affirmative votes.','Un collège partiel ne peut voter. Inscrivez zéro voix favorable.'));
  }
  if(inputs.conflict==='conflict'){
@@ -347,7 +494,7 @@ function assess(){
 }
 function packet(action){
  const {reasons,exposure}=evaluate();
- const fields=['seats','conflicted','yes','language','conflict'];
+ const fields=work==='W11'?['language','conflict']:['seats','conflicted','yes','language','conflict'];
  if(work==='W06')fields.push('admission');
  if(financial())fields.push('amount','fee','limit','used','reserved');
  if(financial()||work==='W14')fields.push('account');
@@ -355,7 +502,7 @@ function packet(action){
  return {schema:'genesis-control/preference/1',rules:R.version,edition:evidence.source||null,
   scope:'offline-test',network:null,origin:null,actor:null,signature:null,authority:false,
   role:roles[role][0],workflow:work,phase,action,inputs:Object.fromEntries(fields.map(k=>[k,inputs[k]])),
-  exposure,window:work==='W13'?{...exampleWindow}:null,clauses:W(work).clauses,reasons:[...reasons,'NO_AUTHENTICATED_CONTEXT'],approvals:[],certifiedEffect:null};
+  exposure,restoration:work==='W11'?capacityResult():null,window:work==='W13'?{...exampleWindow}:null,clauses:W(work).clauses,reasons:[...reasons,'NO_AUTHENTICATED_CONTEXT'],approvals:[],certifiedEffect:null};
 }
 function modal(title,html){
  $('modalTitle').textContent=title;$('body').innerHTML=html;
@@ -567,7 +714,7 @@ function histories(){
  <p>${t('Compare the exact file locally. A match establishes file identity only. Use both offline verifiers for full evidence.','Comparez localement le fichier exact. La concordance établit uniquement l’identité du fichier. Utilisez les deux vérificateurs hors ligne pour les preuves complètes.')}</p>
  <label>${esc(selectedRun+'/'+b.height)}<input type="file" id="runProof"></label><div id="match" role="status"></div></details>
  <div class="tabs">${button(t('Export proof locator','Exporter la référence de preuve'),'save','run')}</div>
- ${button(t('Private challenge route','Voie de contestation privée'),'work','W12')}${links(Array.from(new Set([...W(b.workflow).clauses,'A34','Q24','Q25'])))}</div></section></div>`;
+ ${button(t('Private challenge route','Voie de contestation privée'),'work','W12')}${links(Array.from(new Set([...W(b.workflow).clauses,'A34','Q24','Q25','Q26'])))}</div></section></div>`;
 }
 
 
@@ -635,9 +782,11 @@ function reference(id){
  if(!item){modal(id,`<p>${t('Exact private source unavailable. Consult the authenticated edition matching this proposal.','Source privée exacte indisponible. Consultez l’édition authentifiée correspondant à ce projet.')}</p>`);return}
  const page=evidence.pages[id],route=evidence.routes?.[id];
  const navigation=button(t('Français','English'),'localize',id,'lang="'+t('fr','en')+'"')+resume();
+ const start=evidence.starts?.[id];
  const routes=route?'<section><h3>'+t('Original source status · HOLD','État dans le projet initial · HOLD')+'</h3>'+
  dl([[t('Protocol links','Renvois du protocole'),trialButtons(route.stated)],
- [t('Suggested only','Suggestions seulement'),trialButtons(route.suggested)]])+'</section>':'';
+ [t('Suggested only','Suggestions seulement'),trialButtons(route.suggested)]])+
+ (start?`<details class="lens"><summary>${t('Suggested evidence only · English','Piste proposée seulement · anglais')}</summary><p lang="en">${esc(start.join(' · '))}</p></details>`:'')+'</section>':'';
 
  const categories={exact:t('Exact clause','Clause précise'),range:t('Clause range','Plage de clauses'),article_context:t('Article context','Contexte de l’article'),
   home:t('Primary schedule','Annexe principale'),schedule:t('Schedule','Annexe'),schedule_range:t('Schedule range','Plage d’annexes'),
@@ -649,11 +798,14 @@ function reference(id){
 }
 function deepLink(){
  const raw=location.hash.slice(1),params=new URLSearchParams(raw);
- const id=params.get('ref')||raw.replace(/^(case-|c(?=D?[0-9]))/,''),task=params.get('work')||raw;
+ const id=params.get('ref')||raw.replace(/^(case-|evidence-|c(?=D?[0-9]))/,''),task=params.get('work')||raw;
+ const target=raw.replace(/^trial-/,'');
+ if(evidence.trials?.some(x=>x.trial_id===target)&&!$('dialog').open){trial=target;view='trials';draw();$('trialSelect').focus();return}
  if(Object.hasOwn(evidence.index||{},id)&&(!$('dialog').open||historyStack.at(-1)!==id)){
   historyStack=[];reference(id);
  }else if(W(task)&&!$('dialog').open){
   if(task!==work)go(task);else{view='decisions';draw();reflectDraft()}
+  $('workflow').focus();
  }
 }
 function sources(){
@@ -681,8 +833,9 @@ function catalogue(){
 const catalogueRows=catalogue();
 function find(value,filter){
  const q=normalize(value),terms=q.split(' ');
+ const titles=new Set(R.workflows.filter(w=>W(w.id).label.some(label=>normalize(label)===q)).map(w=>w.id));
  return catalogueRows.filter(([id,type,content])=>(filter==='all'||filter===type)&&terms.every(k=>content.includes(k)))
- .map(([id,type,content])=>[id,type,id.toLowerCase()===q?0:id.toLowerCase().startsWith(q)?1:content.includes(q)?2:3])
+ .map(([id,type,content])=>[id,type,id.toLowerCase()===q?0:titles.has(id)?1:id.toLowerCase().startsWith(q)?2:content.includes(q)?3:4])
  .sort((a,b)=>a[2]-b[2]);
 }
 function search(){
@@ -707,12 +860,14 @@ const metricLabels=()=>({
 });
 const condition=()=>[['unrun',t('Not run','Non exécuté')],['local',t('Local only','Local uniquement')],['field',t('Field observation','Observation sur le terrain')]];
 const outcome=()=>[['unknown',t('Unobserved','Non observé')],['failed',t('Failed','Échec')],['partial',t('Partial','Partiel')],['met',t('Observed as expected','Conforme aux attentes observées')]];
+const trialKey=(id=trial,locale=lang())=>id+'/'+locale;
 function trials(){
  $('main').innerHTML=intro(t('Evidence collection','Collecte de preuves'),t('Operating trials','Essais opérationnels'),t('Record only observed, anonymized results. Leave unknowns blank. These notes cannot qualify a release. Export before closing.','Consignez uniquement des observations anonymisées. Laissez les inconnues en blanc. Ces notes ne qualifient aucune version. Exportez avant de fermer.'));
  $('main').innerHTML+=resume();
  if(!evidence.trials){$('main').innerHTML+=`<p class="risk">${t('Private trial protocol not bundled.','Protocole privé non inclus.')}</p>`;return}
- const row=evidence.trials.find(r=>r.trial_id===trial), o=observations[trial]||{};
+ const row=evidence.trials.find(r=>r.trial_id===trial), o=observations[trialKey()]||{};
  $('main').innerHTML+=`<div class="card">${choices(evidence.trials.map((r,i)=>[r.trial_id,r.trial_id+' · '+t(r.task,trialNames[i])]),trial,'trialSelect',t('Trial','Essai'))}
+ <p class="muted">${t('Recording the English attempt. Switch languages for the separate French record.','Saisie de l’essai en français. Changez de langue pour le dossier distinct en anglais.')}</p>
  <p class="info" id="prompt"><strong>${t('Participant prompt','Consigne')}</strong><br>${esc(row.prompt[L])}</p>
  <p class="muted">${t('Linked case requirements','Exigences liées')}</p>${links(row.related_case_ids.split(',').map(x=>x.trim()))}
  <details><summary>${t('Original English trial instructions','Protocole original en anglais')}</summary>
@@ -726,7 +881,7 @@ function trials(){
  trialSummary();
 }
 function trialSummary(){
- const o=observations[trial]||{}, metrics=Object.keys(metricLabels()), workload=metrics.slice(6);
+ const o=observations[trialKey()]||{}, metrics=Object.keys(metricLabels()), workload=metrics.slice(6);
  const valid=metrics.every(k=>!o[k]||R.atoms(o[k]))&&(!o.attempts||!o.unassisted||BigInt(o.attempts)>=BigInt(o.unassisted))
    &&(!o.scope||o.scope!=='unrun'||(o.result==='unknown'&&metrics.every(k=>!o[k])));
  const complete=valid&&workload.every(k=>R.atoms(o[k]));
@@ -738,16 +893,17 @@ function trialSummary(){
 function updateTrial(){
  const o={scope:$('scope').value,result:$('outcome').value};
  for(const k in metricLabels())o[k]=$(k).value;
- observations[trial]=o;
+ observations[trialKey()]=o;
  o.valid=trialSummary();
 }
 function exportTrials(){
- const rows=evidence.trials.map(r=>({id:r.trial_id,cases:r.related_case_ids.split(',').map(x=>x.trim()),
-  data:observations[r.trial_id]||{scope:'unrun',result:'unknown'},independentReview:null,acceptance:null}));
+ const rows=evidence.trials.flatMap(r=>['en','fr'].map(language=>({
+  id:r.trial_id,language,cases:r.related_case_ids.split(',').map(x=>x.trim()),
+  data:observations[trialKey(r.trial_id,language)]||{scope:'unrun',result:'unknown'},independentReview:null,acceptance:null})));
  if(rows.some(r=>r.data.valid===false)){
-  modal(t('Check the entries','Vérifier la saisie'),list(rows.filter(r=>r.data.valid===false).map(r=>r.id)));return;
+  modal(t('Check the entries','Vérifier la saisie'),list(rows.filter(r=>r.data.valid===false).map(r=>trialKey(r.id,r.language))));return;
  }
- save('observations.json',{schema:'genesis-control/observations/1',source:evidence.source||null,rules:R.version,rows});
+ save('observations.json',{schema:'genesis-control/observations/2',source:evidence.source||null,rules:R.version,rows});
 }
 const methods=()=>[t('Individual approval','Approbation individuelle'),t('Exact advance order','Ordre préalable exact'),t('Standing grant','Autorisation permanente')];
 const operators=()=>[...roles.slice(0,5).map(x=>x[L]),t('Participant or claimant','Participant ou requérant'),t('Witness or ratifier','Témoin ou ratificateur'),t('Assistance and other roles','Assistance et autres rôles')];
@@ -823,13 +979,15 @@ function guide(){
  $('main').innerHTML=intro(t('Quickstart','Démarrage'),t('Prepare, inspect, verify','Préparer, examiner, vérifier'),t('Use this offline aid without logging in. Select Français or English in the header at any time.','Utilisez cet outil hors ligne sans connexion. Sélectionnez Français ou English dans l’en-tête à tout moment.'))+
  `<div class="card"><ol>
  <li>${t('Use Sources to search in English or French. Return to the same task from a citation. Search terms are never sent.','Utilisez Sources pour chercher en français ou en anglais. Revenez à la tâche depuis un renvoi. Aucun terme de recherche n’est envoyé.')}</li>
- <li>${t('The R3.15 H75 results from #435 retain their own origins and edition. They do not qualify R3.16.','Les résultats H75 de R3.15 du nº 435 conservent leurs origines et leur édition. Ils ne qualifient pas R3.16.')}</li>
+ <li>${t('Earlier #435 and #436 histories retain their own origins. R3.17 qualification remains open.','Les historiques antérieurs des nos 435 et 436 conservent leurs origines. La qualification R3.17 reste ouverte.')}</li>
+ <li>${t('Use W11 for a lost quorum. A constituted reviewer body has its own plan, distinct from W10 office continuity. This plan supplies neither a Governor vote nor permission to pay.','Utilisez W11 en cas de perte de quorum. Les examinateurs déjà constitués disposent de leur propre plan, distinct de la continuité W10. Ce plan ne fournit ni vote de gouverneur ni permission de payer.')}</li>
  <li>${t('Choose a perspective and decision. The example values are editable and carry no authority. The Founder can open the continuity question immediately.','Choisissez un point de vue et une décision. Les valeurs modifiables ne confèrent aucun pouvoir. Le fondateur peut examiner immédiatement la question de continuité.')}</li>
  <li>${t('Select the authority phase. Enter all seats, conflicts and eligible votes. For payments, account for fees, prior use and reservations across copies.','Choisissez la phase de gouvernance. Indiquez tous les sièges, les conflits et les voix admissibles. Pour les paiements, incluez les frais, les dépenses et les réservations de toutes les copies.')}</li>
  <li>${t('Read the linked English clauses. A material language conflict requires review. Check the exact preference before exporting. Reopen the decision if terms change.','Lisez les clauses anglaises liées. Tout écart linguistique important exige un examen. Vérifiez l’avis exact avant de l’exporter. Réexaminez toute modification.')}</li>
  <li>${t('In Handoff, compare H12 with H19, follow H40 through H46, then inspect H49. Compare the proof file locally and replay the authentic original on a separate verifier.','Dans Transition, comparez H12 et H19, suivez H40 à H46 puis examinez H49. Comparez le fichier localement et rejouez l’original authentifié sur un vérificateur distinct.')}</li>
  <li>${t('If access is lost, choose Lost access. Export only the outline. Confirm the protected route independently before sharing personal evidence.','En cas de perte, choisissez Accès perdu. Exportez uniquement le plan de demande. Vérifiez la voie protégée de façon indépendante avant toute communication de preuve personnelle.')}</li>
  <li>${t('Drafts have no effect. TEST histories show certified fixture outcomes. Read the instrument, then the execution condition. The raw standing flag in exports tracks only the quorum-loss exception.','Les brouillons sont sans effet. Les historiques TEST montrent les résultats certifiés de l’essai. Lisez l’acte puis la condition d’exécution. Dans l’exportation, le champ brut standing indique uniquement l’exception en cas de perte de quorum.')}</li>
+ <li>${t('Keep practice separate from observation. Use the neutral T14 prompt before offering help. For earned claims combine T05, T06 and T14. Keep T13 for correction and refusal.','Séparez l’exercice de l’observation. Donnez la consigne neutre T14 avant toute aide. Pour les créances acquises, combinez T05, T06 et T14. Gardez T13 pour la correction et le refus.')}</li>
  <li>${t('For a missing reply, choose the correct TEST origin and find the original effect. Match the receipt against a pinned file. Resolve conflicting readers before proceeding.','En cas de réponse perdue, choisissez la bonne origine TEST et retrouvez l’effet initial. Comparez le reçu au fichier de référence. Résolvez tout désaccord entre lecteurs avant de poursuivre.')}</li>
  <li>${t('Compare workload across all roles from setup to exit. Use verified zeroes only. Compare equal protections and demand.','Comparez la charge de tous les rôles, de la mise en place à la sortie. Inscrivez uniquement les zéros vérifiés. Comparez à protection et demande égales.')}</li>
  <li>${t('For research, select a trial, enter observed counts and export all rows. Unobserved outcomes stay unknown. Keyboard users can Tab between actions, press Enter to choose and Escape to dismiss a dialog.','Pour la recherche, choisissez un essai, consignez les observations et exportez toutes les lignes. Les résultats non observés restent inconnus. Au clavier, utilisez Tab pour naviguer, Entrée pour choisir et Échap pour fermer une boîte de dialogue.')}</li></ol>
@@ -849,6 +1007,19 @@ document.addEventListener('click',e=>{
  if(b.id==='lang'){L=1-L;draw(false);reflectDraft();$('lang').focus();return}
  if(b.id==='close'){$('dialog').close();return}
  if(b.id==='recover'){role=5;go('W12');return}
+ if(d.reviewHeight){reviewHeight=Number(d.reviewHeight);reviewRefresh('reviewSummary');return}
+ if(d.save==='review'){
+  const {origin,pin,tip,frames}=evidence.reviewers[reviewKey];
+  save('reviewer-H'+reviewHeight+'.json',{schema:'genesis-control/reviewer-locator/1',origin,tip,
+   reportSha256:pin,profile:reviewKey,authority:false,source:evidence.source,status:'ISOLATED_TEST_LOCATOR_ONLY',
+   block:frames[reviewHeight-1]});return
+ }
+ if(d.practice){historyStack=[];practice(d.practice);return}
+ if(d.practiceLang){
+  const shown=$('answer').open;
+  L=1-L;draw(false);reflectDraft();practice(d.practiceLang);$('answer').open=shown;
+  $('body').querySelector('[data-practice-lang]').focus();return;
+ }
  if(d.parallel){dualGuide=!dualGuide;$('otherGuide').hidden=!dualGuide;b.setAttribute('aria-pressed',dualGuide);return}
  if(d.print){printTasks();return}
  if(d.clear==='taskFind'){taskQuery=$('taskFind').value='';findTask();$('taskFind').focus();return}
@@ -856,9 +1027,12 @@ document.addEventListener('click',e=>{
   L=1-L;draw(false);reflectDraft();reference(historyStack.pop());return;
  }
  if(d.resume||d.openwork){
+  const backToPractice=d.resume&&$('dialog').open&&!!$('answer');
   if($('dialog').open)$('dialog').close();
   if(d.openwork&&d.openwork!==work)go(d.openwork);
-  else {view='decisions';draw();reflectDraft()}
+  else {view='decisions';draw();reflectDraft();
+   (backToPractice?$('practice'):$('workflow')).focus();
+  }
   return;
  }
  if(d.clear==='query'){query=$('query').value='';search();$('query').focus();return}
@@ -913,15 +1087,21 @@ document.addEventListener('input',e=>{
  if(view==='trials'&&id!=='trialSelect'){updateTrial();return}
  if(view!=='decisions')return;
  if(work==='W13'&&Object.hasOwn(exampleWindow,id)){exampleWindow[id]=value;draft=null;review=null;assess();return}
- if(id==='phase'){phase=value;if($('admission'))inputs.admission=$('admission').value='fresh';inputs.yes='0';$('yes').value='0';inputs.language='unknown';$('language').value='unknown'}
+ if(work==='W11'&&['affectedBody','loss','condition'].includes(id)){
+  restoreExample[id==='affectedBody'?'body':id]=value;draft=null;review=null;inputs.language='unknown';$('language').value='unknown';assess();return
+ }
+ if(id==='phase'){phase=value;if($('admission'))inputs.admission=$('admission').value='fresh';inputs.yes='0';if($('yes'))$('yes').value='0';inputs.language='unknown';$('language').value='unknown'}
  else if(Object.hasOwn(inputs,id)){
   inputs[id]=value;
-  if(!['yes','language','conflict'].includes(id)){inputs.yes='0';$('yes').value='0';inputs.language='unknown';$('language').value='unknown'}
+  if(!['yes','language','conflict'].includes(id)){inputs.yes='0';if($('yes'))$('yes').value='0';inputs.language='unknown';$('language').value='unknown'}
  }else return;
  draft=null;review=null;assess();
 });
 document.addEventListener('change',e=>{
  const {id,value}=e.target;
+ if(id==='reviewKey'){reviewKey=value;reviewHeight=1;reviewRefresh(id);return}
+ if(id==='reviewHeight'){reviewHeight=Number(value);reviewRefresh(id);return}
+ if(id==='reviewFile')matchProof(e.target.files[0],evidence.reviewers[reviewKey].frames[reviewHeight-1].sha256);
  if(id==='openingMode'){openingMode=value;$('opening').outerHTML=openingPanel();$('openingMode').focus();return}
  if(id==='scopeFilter'){scopeFilter=value;search();return}
  if(id==='relationship'){

@@ -222,7 +222,8 @@ test('Restore seats and the same holder in different acts',()=>{
 });
 test('A review body has its own prior constitution and restoration record',()=>{
   const p=fallback('current','1','reviewers');
-  Object.assign(p.s,{phase:'gap',first:null});
+  Object.assign(p.s,{phase:'gap',first:null,planRule:'9.7',planIndependent:true,
+                     prequalified:true,foundingUsed:false,selfApproval:false});
   const r=hold(p,'MISSING_CHECKS');
   assert.deepEqual(r.missing,['separatelyConstitutedReviewBody','exactPreGovernorRestorationBasis']);
   for(const k of r.missing)p.s.checked[k]=p.x.binding;
@@ -232,4 +233,29 @@ test('A review body has its own prior constitution and restoration record',()=>{
   const q=fallback('current');
   Object.assign(q.s,{phase:'gap',first:null});
   hold(q,'NO_EXCEPTIONAL_TRIGGER');
+});
+test('Reviewers use the same qualified plan with live or retired founding authorization',()=>{
+  for(const phase of ['founding','gap'])for(const basis of ['current','advance']){
+    const p=fallback(basis,'1','reviewers');
+    Object.assign(p.s,{phase,first:null,retired:phase==='gap'?10:null,planRule:'9.7',
+      planIndependent:true,prequalified:true,foundingUsed:false,selfApproval:false});
+    for(const k of read(p).missing)p.s.checked[k]=p.x.binding;
+    const r=read(p);
+    assert.equal(r.status,'REVIEW_ONLY');
+    assert.deepEqual(r.bodies,['certification','confirmation']);
+    assert.ok(r.clauses.includes('9.17'));
+    for(const field of ['planRule','planIndependent','prequalified','foundingUsed','selfApproval']){
+      const x=structuredClone(p);
+      x.s[field]=field==='planRule'?'9.18':!x.s[field];
+      hold(x,['foundingUsed','selfApproval'].includes(field)?'NO_SUBSTITUTION':'REVIEWER_PLAN_REQUIRED');
+    }
+    for(const group of ['governors','review']){
+      const x=structuredClone(p);
+      x.s.bodies[group]=body(group,x.x.binding);
+      hold(x,'UNREQUESTED_VOTE');
+    }
+    for(const field of ['samePhaseOrRefreshed','existingFinality','independentObjectionRoute','restartPendingVotes']){
+      const x=structuredClone(p);delete x.s.checked[field];hold(x,'MISSING_CHECKS');
+    }
+  }
 });

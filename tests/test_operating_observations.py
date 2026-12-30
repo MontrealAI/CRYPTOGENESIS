@@ -135,3 +135,92 @@ class AssignedWork(unittest.TestCase):
             observe([a,dict(b,matched_workload_id='other')])
         with self.assertRaisesRegex(ValueError,'BROKEN_ATTEMPT_CHAIN'):
             observe([a,dict(b,first_attempt='yes',prior_attempt_id='')])
+
+    def test_burden_across_roles_and_shared_cost_units(self):
+        work=[dict(self.item,role=role,activity_ref=str(i),one_off_external_cost='1.50',
+                   recurring_external_cost='0',required_routine_founder_contacts='0')
+              for i,role in enumerate(ROLES)]
+        out=dict(self.out,assigned_work_items='6',attempted_work_items='5',
+                 unattempted_items='1',eligible_items='5',attempted_eligible_items='4',
+                 unresolved_eligibility='1',correct_timely_completions='3',
+                 fixed_person_minutes='8',variable_person_minutes='56',
+                 renewal_or_step_person_minutes='8',elapsed_minutes='312')
+        r=self.compare(work,[out])[0]
+        self.assertEqual((r['person_minutes'],r['minutes_per_assignment'],
+                          r['minutes_per_completion'],r['elapsed_minutes']),('72','12','24','312'))
+        self.assertEqual(set(r['by_role']),set(ROLES))
+        self.assertEqual(set(r['by_stage'].values()),{'8'})
+        self.assertEqual(r['contacts']['required_routine_founder_contacts'],0)
+        self.assertIsNone(r['timely_fraction'])
+        self.assertEqual(r['cost_by_unit_period'][0]['one_off_external_cost'],'12.00')
+        self.assertEqual(r['cost_by_unit_period'][0]['recurring_external_cost'],'0')
+        with self.assertRaisesRegex(ValueError,'PERSON_TIME_DISAGREEMENT'):
+            self.compare(work,[dict(out,variable_person_minutes='55')])
+
+    def test_missing_cost_is_independent_of_elapsed_time_and_labour(self):
+        r=self.compare([dict(self.item,one_off_external_cost='')],[self.out])[0]
+        self.assertEqual(r['person_minutes'],'9')
+        self.assertIsNone(r['elapsed_minutes'])
+        self.assertIsNone(r['by_role']['Founder'])
+        self.assertIsNone(r['cost_by_unit_period'][0]['total'])
+        self.assertIsNone(r['cost_by_unit_period'][0]['per_completion'])
+        self.assertEqual(r['incomplete_cost_rows'],1)
+        r=self.compare([self.item],[dict(self.out,correct_timely_completions='0')])[0]
+        self.assertIsNone(r['minutes_per_completion'])
+        self.assertIsNone(r['cost_by_unit_period'][0]['per_completion'])
+
+    def test_spend_without_person_time_and_missing_demand(self):
+        r=self.compare([dict(self.item,exit_minutes='')],[dict(self.out,assigned_work_items='')])[0]
+        self.assertIsNone(r['person_minutes'])
+        self.assertIsNone(r['minutes_per_assignment'])
+        self.assertIsNone(r['timely_fraction'])
+        self.assertEqual(r['cost_by_unit_period'][0]['total'],'3')
+        with self.assertRaisesRegex(ValueError,'IMPOSSIBLE_DEMAND'):
+            self.compare([self.item],[dict(self.out,eligible_items='4',assigned_work_items='')])
+
+    def test_reported_evidence_is_not_a_verified_result(self):
+        a=dict(trial='T14',session_code='day1',language='en',variant='trial',method=METHODS[2],
+               interface_variant='existing',participant_or_proxy='participant',observation='completed',
+               first_attempt='yes',item_id='one',attempt_id='first',matched_workload_id='batch',
+               first_action='held',first_answer_or_redacted_ref='coded',device='first',help_required='no',
+               help_given='no',consent_scope='record',edition='test',origin='test',installed_build='app',
+               reviewer='external',critical_misunderstanding='no',unassisted_completion='yes',harmful_error='no',
+               false_success='no',verified_state_ref='local',independently_reported_discrepancy='none',
+               first_action_correct='yes',first_action_seconds='0',eligible='yes',eligibility_basis_ref='basis',
+               due_utc='2030-01-02T00:00:00Z',completion_utc='2030-01-01T19:00:00-05:00',
+               independent_correctness='yes',correct_and_timely='yes',first_critical_error='no')
+        b=dict(a,session_code='day2',device='new',first_attempt='no',attempt_id='next',
+               prior_attempt_id='first',recovery_seconds='37')
+        result=observe([a,b])[26]
+        self.assertEqual(result['status'],'HOLD')
+        self.assertEqual(result['counts']['reported_correct_timely_items'],1)
+        self.assertEqual(result['counts']['reported_correct_first_actions'],1)
+        self.assertEqual(result['reported_times']['recovery_seconds'],dict(samples=1,total='37'))
+        self.assertEqual(result['reported_times']['first_action_seconds'],dict(samples=1,total='0'))
+        for change in [dict(completion_utc=''),dict(independent_correctness='no'),
+                       dict(completion_utc='2030-01-02T00:00:01Z')]:
+            r=observe([dict(a,**change)])[26]
+            self.assertEqual(r['counts']['unconfirmed_completion'],1)
+            self.assertNotIn('reported_correct_timely_items',r['counts'])
+        r=observe([dict(a,first_critical_error='oui'),b])[26]
+        self.assertEqual(r['status'],'FAIL')
+        self.assertNotIn('reported_correct_first_actions',r['counts'])
+        r=observe([a,dict(b,origin='other')])[26]
+        self.assertEqual(r['counts']['origin_discrepancy'],1)
+        self.assertEqual(r['counts']['unconfirmed_completion'],1)
+
+    def test_role_total_sheet_matches_its_detailed_equivalent(self):
+        work=[dict(self.item,role=role,activity_ref='') for role in ROLES]
+        totals=self.compare(work,[self.out])[0]
+        details=self.compare([dict(row,activity_ref=str(i)) for i,row in enumerate(work)],[self.out])[0]
+        self.assertEqual(totals.pop('work_basis'),'ROLE_TOTALS')
+        self.assertEqual(details.pop('work_basis'),'ACTIVITIES')
+        self.assertEqual(totals,details)
+        self.assertEqual(totals['person_minutes'],'72')
+        missed=self.compare([dict(row,renewal_minutes='') for row in work],[self.out])[0]
+        self.assertIsNone(missed['person_minutes'])
+        self.assertIsNone(missed['by_stage']['renewal'])
+        self.assertEqual(missed['by_stage']['exit'],'8')
+        unresolved=self.compare(work,[dict(self.out,eligible_items='9',unresolved_eligibility='1')])[0]
+        self.assertIsNone(unresolved['timely_fraction'])
+        self.assertIsNotNone(unresolved['known_eligible_fraction'])

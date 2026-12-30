@@ -78,6 +78,8 @@ def opening_proof(path,root,policies,approve):
         owner=digest('os-owner',owners['owner-'+a]), custody=digest('os-custody',accounts[a]['policy']),
         recovery=digest('os-recovery',x['roles']['backup-'+a])) for a,units in OPENING.items() if units]
     anchor={k:x[k] for k in ('edition','profile','build','terms','roles','genesis')}
+    if 'reviewPlan' in x:
+        anchor['reviewPlan']=x['reviewPlan']
     expected=dict(kind='TEST-prior-instrument-v1',mode=mode,sequence=0,opened=False,
         edition=x['edition'],profile=x['profile'],scope=digest('os-test-scope',anchor),
         units='valueless-TEST',foundingRecognized=not ordinary,liveThrough=0 if ordinary else 1,
@@ -116,6 +118,185 @@ def opening_proof(path,root,policies,approve):
     return dict(mode=mode,prior=prior,financialEffect=False)
 
 
+class ReviewerAudit:
+    """Reconstruct the constitutive register without using the engine's phase or role functions."""
+    def __init__(self,x,policies):
+        self.seats=['review1','review2','review3','review4']
+        self.vacant={}
+        self.retired=set()
+        self.generation=0
+        self.pending=self.case=self.assent=None
+        self.held=self.revoked=False
+        self.clock=0
+        self.reports={}
+        self.events=[]
+        self.plan=None
+        self.cert={'restorecert'+str(n) for n in range(1,5)}
+        self.confirm={'restoreconfirm'+str(n) for n in range(1,5)}
+        self.reserves=['reserve-review1','reserve-review2']
+        if 'reviewPlan' in x:
+            p=x['reviewPlan']
+            anchor={k:x[k] for k in ('edition','genesis','roles','terms','build','profile')}
+            special={'seat-witness','seat-custody',*self.reserves,*self.cert,*self.confirm}
+            roles=set(self.seats)|special|{'founder','examiner','hearing','appeal','operator'}
+            need(p['constituted'] is True and p['body']=='reviewers' and
+                 p['anchor']==digest('reviewer-test-scope',anchor) and p['threshold']==3 and
+                 p['order']==p['roster']==self.seats and p['reserve']==self.reserves and
+                 p['alternates']==[] and p['through']==90 and p['benefit']==0 and
+                 p['advance']==dict(holderGeneration=1,event='authentication-loss',planOrder=self.seats,
+                    sequence=[['review3','reserve-review1'],['review2','reserve-review2']],
+                    witness='seat-witness',revocable=True,scope='reviewer-repair-only') and
+                 set(p['policies'])==special and set(p['dependencies'])==roles and
+                 len(set(p['dependencies'].values()))==len(roles) and
+                 set(p['panels']['restorecert'])==self.cert and set(p['panels']['restoreconfirm'])==self.confirm,
+                 'prior reviewer plan')
+            self.plan=digest('reviewer-test-plan',p)
+            policies.update(p['policies'])
+
+    @property
+    def available(self):
+        return set(self.seats)-set(self.vacant)
+
+    def step(self,cmd,signed,pd,first,accounts,previous):
+        a,d,h,time=cmd['action'],cmd['data'],cmd['height'],cmd['utc']
+        sig=set(signed)
+        need(time>=self.clock and sig.isdisjoint(set(self.vacant)|self.retired)
+             and not (self.held and 'founder' in sig),'ineligible signer or time')
+        self.clock=time
+        if a in ('appoint','freeze','restore','renew','loss','return','casehold'):
+            need(len(sig & self.available)>=3,'reviewer quorum')
+        if not self.plan:
+            need(not a.startswith('review') and 'reviewRepair' not in pd,'missing prior plan')
+            return
+        record=pd['reviewRepair']
+        if a=='restore' and d['target']=='founder':
+            self.held,self.revoked=False,True
+        c=self.case
+        if c and c['challenged'] and not (c['ruled'] or c['referral'] or c['appeal']):
+            deadlines=[(c['received']+30*86400,'reasons')]
+            if c['assigned']:
+                deadlines.append((c['status']+7*86400,'status'))
+            else:
+                deadlines.append((c['received']+7*86400,'assignment'))
+            due,reason=min(deadlines)
+            if time>due:
+                c['referral']=digest('reviewer-test-overdue',[c['notice'],c['ground'],c['received'],reason,due])
+                c['referredAt']=time
+        signed_body=digest('reviewer-test-signed',cmd)
+        if a.startswith('review'):
+            need(first is None and h<=90 and raw(previous)==raw(accounts) and
+                 cmd['admission']['plan']==self.plan and cmd['admission']['generation']==self.generation and
+                 cmd['admission']['capacity']=='separate-review-plan','reviewer scope')
+            roles=set()
+            if a=='reviewplan':
+                need(h==1 and not self.assent and d['plan']==self.plan,'enrollment')
+                roles={'founder','examiner','operator','seat-witness','seat-custody',*self.reserves}
+                self.assent=signed_body
+            else:
+                need(self.assent,'missing prior enrollment')
+            if a=='reviewrevoke':
+                roles={'founder'}
+                self.revoked=True
+            if a=='reviewqueue':
+                need(not self.pending and not c and d['report']==digest('reviewer-test-report',d['id']),'queue')
+                self.pending=d
+                roles={'operator',next(i for i in self.seats if i in self.available)}
+            if a=='reviewnotice':
+                losses=d['losses']
+                need(not c and d['id']=='repair'+str(self.generation+1) and d['plan']==self.plan and d['exhausted'] is True
+                     and set(losses)<=set(self.seats) and len(losses)==2 and self.vacant.items()<=losses.items()
+                     and all(reason in ('death','permanent-incapacity','irrevocable-resignation') for reason in losses.values())
+                     and d['outgoing']==next(n for n in self.seats if n in losses)
+                     and d['candidate']==self.reserves[self.generation] and d['conflict'] is False,
+                     'wrong vacancies, alternates or order')
+                self.held=d['basis']=='prior'
+                if self.held:
+                    need(not self.revoked and d['outgoing']==('review3','review2')[self.generation] and
+                         self.retired==set(['review3'][:self.generation]) and d['event']=='authentication-loss'
+                         and cmd['admission']['assent']==self.assent,'prior assent')
+                else:
+                    need(d['basis']=='current' and d['event']=='present','current assent')
+                source=[d[k] for k in ('id','plan','losses','basis','candidate','outgoing','event')]
+                need(all(d[k]==digest('reviewer-test-'+k,source) for k in ('evidence','publication','delivery')),
+                     'loss evidence and notice')
+                need(len(sig&self.cert)>=3,'certification panel')
+                roles={'seat-witness','examiner','operator'}|(sig&self.cert)
+                need(not any(g['active'] for g in pd['grants'].values()),'stale reviewer authority')
+                self.vacant=dict(losses)
+                self.case=dict(**d,notice=signed_body,deadline=(time//86400+15)*86400,appeal=None,
+                               challenged=False,assigned=False,ruled=False,disposition=None,referral=None,referredAt=None)
+            if a in ('reviewchallenge','reviewjudgment','reviewappeal','reviewinstall'):
+                need(c and c['id']==d['id'],'different case')
+            if a=='reviewchallenge':
+                need(not c['challenged'],'repeat challenge')
+                c.update(challenged=True,received=time,ground=d['grounds'])
+                roles={'witness'}
+            if a=='reviewjudgment':
+                need(c['challenged'] and not (c['ruled'] or c['referral'] or c['appeal'])
+                     and d['evidence']==digest('reviewer-test-'+d['stage'],c['notice']),'hearing window')
+                if d['stage']=='assign':
+                    need(not c['assigned'],'reassignment')
+                    c.update(assigned=True,assignment=time,status=time)
+                else:
+                    need(c['assigned'],'no assignment')
+                    if d['stage']=='status':
+                        c['status']=time
+                    elif d['stage']=='escalate':
+                        c.update(referral=signed_body,referredAt=time)
+                    else:
+                        need(d['stage']=='ruling','unknown hearing stage')
+                        c.update(ruled=True,decision=signed_body)
+                roles={'hearing'}
+            if a=='reviewappeal':
+                basis=c.get('decision') or c['referral']
+                need(basis and not c['appeal'] and d['ruling'] in ('uphold','deny') and
+                     d['evidence']==digest('reviewer-test-'+d['ruling'],basis),'appeal')
+                c.update(appeal=d['ruling'],disposition=signed_body)
+                roles={'appeal'}
+            if a=='reviewinstall':
+                need(time>=c['deadline'] and all(d[k]==c[k] for k in ('notice','basis','candidate','outgoing'))
+                     and (not c['challenged'] or c['appeal']=='uphold') and
+                     cmd['admission']['disposition']==c['disposition'] and
+                     all(d[k]==digest('reviewer-test-'+k,c['notice']) for k in ('rights','custody')),
+                     'scope or notice')
+                need(len(sig&self.cert)>=3 and len(sig&self.confirm)>=3,'panel threshold')
+                roles={'seat-witness','seat-custody','operator','examiner',c['candidate']}|(sig&(self.cert|self.confirm))
+                if c['basis']=='current':
+                    roles.add('founder')
+                else:
+                    need(self.held and not self.revoked and cmd['admission']['assent']==self.assent,'spent assent')
+                self.retired.add(c['outgoing'])
+                self.seats[self.seats.index(c['outgoing'])]=c['candidate']
+                del self.vacant[c['outgoing']]
+                self.generation+=1
+                need(len(self.available)==3,'wrong minimum')
+                self.case=None
+            if a=='reviewrestart':
+                need(not c and self.pending==d and len(sig&self.available)>=3,'fresh approvals')
+                self.reports[d['id']]=dict(report=d['report'],approval=signed_body,height=h,scope='review-only')
+                self.pending=None
+                roles={'operator'}|(sig&self.available)
+            need(sig==roles and roles,'wrong capacities')
+        if self.case:
+            actual=record['case']
+            need(actual['referral']==self.case['referral'] and actual['referredAt']==self.case['referredAt']
+                 and actual['status']==self.case.get('status') and actual['assignment']==self.case.get('assignment'),
+                 'reviewer clock discrepancy')
+        need(record['roster']==self.seats and record['vacant']==self.vacant
+             and record['generation']==self.generation and set(record['retired'])==self.retired
+             and record['reports']==self.reports and record['plan']==self.plan
+             and record['holderLost']==self.held and record['revoked']==self.revoked
+             and bool(record['pending'])==bool(self.pending) and bool(record['case'])==bool(self.case),
+             'reviewer register discrepancy')
+        self.events.append(dict(height=h,action=a,roles=sorted(sig),first=pd['first'],retired=pd['retired'],
+            phase=cmd['phase'],generation=self.generation,roster=self.seats[:],vacant=sorted(self.vacant),
+            eligible=len(self.available),required=3,case=(self.case or c or {}).get('id'),
+            basis=(self.case or c or {}).get('basis'),owed=sum(
+                item['principalDue']+item['feeRoom'] for item in pd['claims'].values() if item['status']=='due'),
+            repairApprovals=dict(certification=len(sig&self.cert),confirmation=len(sig&self.confirm)),
+            reviewVotes=0 if a=='reviewinstall' else len(sig&self.available)))
+
+
 def audit(path,edition,origin,height,tip,profile):
     root=read(path/'origin')
     x=root['instrument']
@@ -140,6 +321,7 @@ def audit(path,edition,origin,height,tip,profile):
     def approve(body,signatures,pool):
         for actor,signature in signatures.items():
             jobs.append((pool[actor],signature,b'OS/isolated-test/1\0'+raw([actor,body])))
+    roster=ReviewerAudit(x,policies)
     proof=opening_proof(path,root,policies,approve)
     appointments=set(x['opening']['record']['seats'])
     parent=origin
@@ -164,6 +346,9 @@ def audit(path,edition,origin,height,tip,profile):
         need(cmd['origin']==origin and cmd['parent']==b['parent_hash'] and cmd['edition']==edition
              and cmd['height']==h==cmd['through'] and cmd['network']==profile,'proposal')
         act,d=cmd['action'],cmd['data']
+        roster.step(cmd,sigs,state['operating'],first,state['accounts'],previous_accounts)
+        if roster.plan:
+            roster.events[-1]['receipt']=parent
         extra={}
         if act in ('restore','appoint'):
             extra['incoming']=d['policy']
@@ -187,7 +372,7 @@ def audit(path,edition,origin,height,tip,profile):
         available=appointments-absent
         permits=set(sigs)
         if act in ('mandate','authorize','reuse','reissue','discharge','revoke','ratify','activate'):
-            need(len({'review1','review2','review3','review4'} & permits)>=3,'review votes')
+            need(len(roster.available & permits)>=3,'review votes')
             if act!='reuse':
                 need('founder' in permits,'missing strategic assent')
             if first is not None:
@@ -294,13 +479,16 @@ def audit(path,edition,origin,height,tip,profile):
     need(parent==tip,'tip')
     with ThreadPoolExecutor(max_workers=3) as workers:
         list(workers.map(verify,jobs))
-    return dict(profile=profile,edition=edition,origin=origin,tip=tip,height=height,
+    report=dict(profile=profile,edition=edition,origin=origin,tip=tip,height=height,
                 openingMode=proof['mode'],openingPrior=proof['prior'],
                 predecessorChecks=len(x['opening']['signatures']),caseNoDebit=case_checks,
                 first=first,retirement=retired,dualSignatureChecks=len(jobs),founderHeights=founder,
                 founderRecordsIncludingOpening=len(founder)+1,earned=len(claims),paid=len(paid),fees=funds['fees'],
                 activations=changes, installmentChecks=checks, preservedExecution=independent,
                 reusedAssents=len(founderReuse),effects=len(effects),supply=str(sum(funds.values())),status='TEST-RECEIPTS-VERIFIED')
+    if roster.plan:
+        report.update(reviewerPlan=roster.plan,reviewerEvents=roster.events)
+    return report
 
 
 if __name__=='__main__':

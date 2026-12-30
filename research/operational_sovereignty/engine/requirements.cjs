@@ -3,7 +3,7 @@
 // This module neither verifies signatures nor emits a permit, vote or transaction.
 require('./rules.js');
 const R = globalThis.OmegaRules;
-const edition = 'f49ddec3c31f5888aa684e6d428b4b68b2ba4113b505551c4667f09a46905b96';
+const edition = 'be5a55af2f8a2677105aa0481d613de5bf7810db94b3536a44f989660aa55804';
 const routes = {
   strategy: ['W01','7.2 7.7 7.9 7.10'],
   createOffice: ['W02','7.12 7.13 8.7 17.8'],
@@ -11,7 +11,7 @@ const routes = {
   veto: ['W07','7.3 7.8'],
   suspend: ['W07','7.4 12.3'],
   sameHolder: ['W14','9.13 9.14 9.18 D5.5 D5.7 D5.9'],
-  restoreBody: ['W11','9.5 9.6 9.7 9.8 9.9 9.10 9.11 9.12'],
+  restoreBody: ['W11','9.4 9.5 9.6 9.7 9.8 9.9 9.10 9.11 9.12 9.13 9.14 9.17 Q26 R317-01'],
   firstBook: ['W04','D2.1 D2.2 D2.3 13.2 21.3'],
   renewal: ['W10','D2.3 D2.4 D9.3'],
   repair: ['W10','D5.9 D9.2 D9.3'],
@@ -124,7 +124,13 @@ function examine(x,s) {
       const result=require('./capacity.cjs').capacity(s.roster);
       // A review body has a distinct constitution record. A prior Governor body
       // cannot be inferred from that record, or vice versa.
-      if(pre && x.body==='reviewers')check('separatelyConstitutedReviewBody exactPreGovernorRestorationBasis');
+      if(pre && x.body==='reviewers'){
+        check('separatelyConstitutedReviewBody exactPreGovernorRestorationBasis');
+        need(s.planRule==='9.7'&&s.planIndependent===true&&s.prequalified===true,'REVIEWER_PLAN_REQUIRED');
+        need(s.foundingUsed===false&&s.selfApproval===false,'NO_SUBSTITUTION');
+      }
+      check('oneBodyOnly independentObjectionRoute impartialAppeal settledChallenges '+
+            'noPendingAuthority protectionsAndClocksPreserved samePhaseOrRefreshed');
       need(s.roster.body===x.body && result.trigger===true && s.roster.constituted===true &&
            (x.body!=='governors'||phase==='lost'),'NO_EXCEPTIONAL_TRIGGER');
       const count=result.threshold-result.available;
@@ -142,9 +148,9 @@ function examine(x,s) {
         check('holderGenerationMatched exactAdvanceAssent eventIndependentlyProven designatedWitness eligibilityResolved');
         need(s.revoked===false&&s.contradiction===false,'PRIOR_ASSENT_BLOCKED');
       }
-      const dates=[s.published,s.notified,s.confirmationTime];
-      need(dates.every(safe)&&BigInt(s.confirmationTime)>=
-           (BigInt(Math.max(s.published,s.notified))/86400n+15n)*86400n,'NOTICE_UNPROVEN');
+      const firstDay=R.confirmationDay(s.published,s.notified);
+      need(firstDay!==null&&safe(s.confirmationTime)&&BigInt(s.confirmationTime)>=
+           BigInt(firstDay)*86400n,'NOTICE_UNPROVEN');
       break;
     }
     case 'firstBook':

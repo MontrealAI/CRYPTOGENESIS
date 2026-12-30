@@ -6,8 +6,8 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from install_test import check_pins
-from review_binding import audit_review, digest
-from wheels import kit, KITS, WHEEL, FOUNDER, install, guard, wheel
+from review_binding import audit_review, digest, EDITION
+from wheels import kit, KITS, WHEEL, FOUNDER, install, guard, wheel, check_edition
 
 
 class Boundaries(unittest.TestCase):
@@ -17,6 +17,13 @@ class Boundaries(unittest.TestCase):
             p.write_bytes(b'legacy or unsupported archive')
             with self.assertRaisesRegex(ValueError,'wrong bytes'):
                 audit_review(p)
+
+    def test_matching_model_and_edition(self):
+        declaration = f'EDITION = "{EDITION}"\n'
+        check_edition(declaration.encode())
+        for other in ['', 'EDITION = "other"', declaration + declaration]:
+            with self.assertRaisesRegex(ValueError, 'wrong model edition'):
+                check_edition(other.encode())
 
     def test_different_checkpoint(self):
         with TemporaryDirectory() as d:

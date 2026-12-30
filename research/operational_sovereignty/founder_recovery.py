@@ -1,6 +1,6 @@
 """Disposable same-holder exercises for one isolated installed TEST pair.
 
-Invoke with the installed omega316 and cryptogenesis modules on the same import
+Invoke with the installed omega317 and cryptogenesis modules on the same import
 path. No credential material is read or persisted. Finality and every positive
 or refused decision are evaluated by the installed engine.
 """
@@ -10,7 +10,7 @@ import json
 from pathlib import Path
 from time import monotonic
 
-from omega316.exercise import Trial, add, check, manifest, mandate, m, order, pay, read, replay, terms
+from omega317.exercise import Trial, add, check, manifest, mandate, m, order, pay, read, replay, terms
 
 MISSING = 'MISSING_OR_UNEXPECTED'
 TARGETS = ('founder', *m.PAYERS)

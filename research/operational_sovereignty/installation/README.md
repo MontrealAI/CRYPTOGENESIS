@@ -1,8 +1,14 @@
 # NODE ∞ · WALLET ∞ — Offline TEST / Essai hors ligne
 
-**Experimental, unsigned.** Use a trusted checkout of this patch and the separately authenticated private R3.16 review ZIP. Keep the ZIP, generated records and histories outside Git. No external service, daemon, production keys or payment is needed. Preserve the two original RC9 kits as read-only. No existing installation or chain is upgraded.
+**Experimental, unsigned.** Use a trusted checkout of this patch and the separately authenticated private R3.17 review ZIP. Keep the ZIP, generated records and histories outside Git. No external service, daemon, production keys or payment is needed. Preserve the two original RC9 kits as read-only. No existing installation or chain is upgraded.
 
-**Expérimental, non signé.** Partir d’une copie vérifiée de cette modification et du ZIP privé R3.16 authentifié séparément. Conserver ce ZIP, les relevés et les historiques hors de Git. Aucun service externe, démon, paiement ou secret de production requis. Garder les deux trousses RC9 originales en lecture seule. Les installations et chaînes existantes restent intactes.
+**Expérimental, non signé.** Partir d’une copie vérifiée de cette modification et du ZIP privé R3.17 authentifié séparément. Conserver ce ZIP, les relevés et les historiques hors de Git. Aucun service externe, démon, paiement ou secret de production requis. Garder les deux trousses RC9 originales en lecture seule. Les installations et chaînes existantes restent intactes.
+
+## R3.17 scope / Portée de R3.17
+
+Check the outer archive, four committed sources and preserved R3.16 input before rebuilding. The installer compares the 162 inherited cases byte for byte, checks the additional case, and verifies both directions of the clause and schedule references. The 81 cases without a mapped trial retain a proposed starting point for review. The register grants no approval. The experimental `omega317` package includes the two reviewer-restoration modules. The ordinary 75-block receipt check and separate restoration trial have different origins.
+
+Vérifiez l’archive, les quatre sources et le dossier R3.16 conservé avant de reconstruire. L’outil compare les 162 cas hérités octet par octet, contrôle le cas ajouté et vérifie les renvois des clauses et annexes dans les deux sens. Les 81 cas sans essai associé conservent une piste d’examen. Le registre ne donne aucune approbation. Le paquet expérimental `omega317` comprend les deux modules de rétablissement du collège d’examen. La vérification des reçus sur 75 blocs et l’essai de rétablissement ont des origines distinctes.
 
 ## Rebuild / Reconstruction
 
