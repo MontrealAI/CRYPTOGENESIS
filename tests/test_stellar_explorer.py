@@ -177,6 +177,29 @@ class StellarExplorerTests(unittest.TestCase):
             self.assertNotIn(b'../../qualification/', page)
         self.assertEqual(self.files['worldwide-operator-kit.zip'], (ROOT/'explorer/worldwide-operator-kit.zip').read_bytes())
 
+    def test_encyclopedia_review_edition_is_exact_and_discoverable(self):
+        edition = publication.encyclopedia_editions
+        prefix = "encyclopedia/"
+        raw = self.files[prefix + edition.READER]
+        self.assertEqual((len(raw), sha256(raw).hexdigest()), edition.PINS[edition.READER])
+        manifest = loads(self.files[prefix + edition.MANIFEST])
+        self.assertEqual({r["name"]:(r["bytes"],r["sha256"]) for r in manifest["assets"]}, edition.PINS)
+        for lang in ("en", "fr"):
+            page = self.files[prefix + edition.route(lang)].decode()
+            self.assertIn(f'href="{edition.READER}#{lang}/home"', page)
+            self.assertIn(f'lang="{lang}"', page)
+            self.assertIn(f'src="cover-{lang}.jpg"', page)
+            self.assertIn(f'href="{edition.RELEASE}"', page)
+            for name in edition.PINS:
+                self.assertIn(f'href="{edition.DOWNLOAD}{name}"', page)
+            library = publication.public_gateway.ROUTES[lang]["library"]
+            self.assertIn(f'href="../encyclopedia/{edition.route(lang)}"'.encode(), self.files["ecosystem/" + library])
+        def changed(root, path):
+            raw = publication.read_file(root, path)
+            return raw + b" " if path.endswith("reader-part-00") else raw
+        with self.assertRaisesRegex(ValueError, "Encyclopedia bytes differ"):
+            edition.publish(ROOT, changed)
+
     def test_constitution_review_editions_are_exact_and_discoverable(self):
         edition = publication.constitution_editions
         manifest = loads(self.files["constitution/manifest.json"])

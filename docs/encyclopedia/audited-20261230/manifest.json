@@ -1,0 +1,98 @@
+{
+  "schema": "encyclopedia-edition/1",
+  "date": "2026-12-30",
+  "status": "audited-documentary-edition-not-operationally-qualified",
+  "snapshot": "f36645fb058d0e0ef8cee5a93a5dda06b09229d6",
+  "release": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/encyclopedia-omega-v8.8.8-audited-20261230",
+  "assets": [
+    {
+      "name": "Omega-Audited-Changes.csv",
+      "bytes": 575737,
+      "sha256": "2087d46db95d204775665c99e24d336b0548df1d6866d9cae586af7ac9e63c2b"
+    },
+    {
+      "name": "Omega-Audited-Collection.zip",
+      "bytes": 34575223,
+      "sha256": "129821bac78dfc76bb5b27944dd977673c543152423f6ad56ae406630890d5d3"
+    },
+    {
+      "name": "Omega-Audited-EN-FR.html",
+      "bytes": 13308426,
+      "sha256": "69b86f443a7537decb216f9cd5253098b675017430b9919e6b5407dda3ac3ed3"
+    },
+    {
+      "name": "Omega-Audited-EN.pdf",
+      "bytes": 10318814,
+      "sha256": "9c1eba8b11b9f7a965faac9b57a626d70c523f69c2b8764ba0665b388d1451dc"
+    },
+    {
+      "name": "Omega-Audited-FR.pdf",
+      "bytes": 10363664,
+      "sha256": "859c394ae7beea19e024b614fd7532a1698130f5298a74fdf3b20761bcd63a4e"
+    },
+    {
+      "name": "Omega-Audited-Lineage.csv",
+      "bytes": 636554,
+      "sha256": "7d7563f46836b604ff294c3af5b1420a52f4fd3674bcce41a5abf497a0bf12ef"
+    },
+    {
+      "name": "Omega-Audited-SHA256.txt",
+      "bytes": 944,
+      "sha256": "3c96a5fff108587a22da79a3dd8196647e76fef0e819fe5c748ebddf07e91faa"
+    },
+    {
+      "name": "Omega-Audited-Sources.zip",
+      "bytes": 36612612,
+      "sha256": "ce7bfa2a769fc9e7d716e98a13084dece8f745f839313cb3359e4d3dac44c764"
+    },
+    {
+      "name": "Omega-Review-Critical-Audit-EN-FR.pdf",
+      "bytes": 107314,
+      "sha256": "39d7aec356dc600169f631729e8ebe8d2ee19890992e893bbe19cfaa6272ee94"
+    },
+    {
+      "name": "Omega-Review-Equivalence-EN-FR.pdf",
+      "bytes": 95868,
+      "sha256": "f03da00d521ed8496ee1fe6b4f6117785cc34023644808515641822247567212"
+    },
+    {
+      "name": "Omega-Review-Qualification-EN-FR.pdf",
+      "bytes": 131032,
+      "sha256": "d1b9f04cab3360f9e85fa7f4f482462b6178fffa24c2f345c9a0b7f76339465f"
+    }
+  ],
+  "reader_parts": [
+    {
+      "path": "reader-part-00",
+      "bytes": 3600000,
+      "sha256": "37d1a2d81fe40b032e73a4af06b37f17dab15a85b49d9e1c41eab7da408ee12b"
+    },
+    {
+      "path": "reader-part-01",
+      "bytes": 3600000,
+      "sha256": "6095e6b19697ed4b2920e4823907719ddb56ccc57e3c70a3caf17f2e2d6ba88b"
+    },
+    {
+      "path": "reader-part-02",
+      "bytes": 3600000,
+      "sha256": "a6e24c22e9ae5cbb00bcc93237bc3566533d15df513851f200232c8899d303ef"
+    },
+    {
+      "path": "reader-part-03",
+      "bytes": 2508426,
+      "sha256": "20a30dca0a80884a6cb3a0e0e4e9259cab078272a7957b320a7988a7ab5fad31"
+    }
+  ],
+  "covers": [
+    {
+      "name": "cover-en.jpg",
+      "bytes": 302563,
+      "sha256": "b8ef3f004c6e1b9e58fc3f71f9f7ad7be9d126adf5964392e2543bb5699e83fe"
+    },
+    {
+      "name": "cover-fr.jpg",
+      "bytes": 303333,
+      "sha256": "058a314dda8a203dc51d9b5b8862b964b38053f0697e5d7efe2a6cc6fc1c19e6"
+    }
+  ]
+}
