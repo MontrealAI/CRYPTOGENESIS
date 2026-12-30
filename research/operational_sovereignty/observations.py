@@ -432,7 +432,8 @@ def event_summary(data):
         return dict(projection,visible_ms_by_view=dict(visible),person_minutes=None,
                     scope='VISIBILITY_ONLY')
     shape(data,'schema method workload complete_roles events')
-    need(data['schema']=='R318-service-v1' and data['method'] in METHODS,'UNKNOWN_PROJECTOR')
+    per_attempt=data['schema']=='R318-service-v2'
+    need((per_attempt or data['schema']=='R318-service-v1') and data['method'] in METHODS,'UNKNOWN_PROJECTOR')
     reference(data['workload'])
     roles=data['complete_roles']
     need(type(roles) is list and all(r in ROLES for r in roles) and len(set(roles))==len(roles)
@@ -442,6 +443,7 @@ def event_summary(data):
             'cost':'category amount charge unit period'}
     items={}
     attempts={}
+    outcomes={}
     seen={}
     refs=set()
     by_role=Counter()
@@ -467,22 +469,34 @@ def event_summary(data):
             item=reference(e['item'])
             if t=='assign':
                 need(item not in items and e['eligible'] in ('yes','no','unknown'),'BAD_ASSIGNMENT')
-                items[item]=dict(eligible=e['eligible'],first=None,result=None)
+                items[item]=dict(eligible=e['eligible'],first=None,result=None,latest=None)
                 continue
             need(item in items,'MISSING_ASSIGNMENT')
             state=items[item]
         if t=='start':
             key=reference(e['attempt'])
             need(type(e['assisted']) is bool and key not in attempts,'BAD_ATTEMPT')
+            need(not per_attempt or state['result'] not in ('late','timely'),'ALREADY_COMPLETED')
             attempts[key]=(item,e['assisted'])
+            state['latest']=key
+            if per_attempt:
+                state['result']=None
             if state['first'] is None:
                 state['first']=key
         elif t=='outcome':
             key=reference(e['attempt'])
             status=e['status']
-            need(attempts.get(key,(None,))[0]==item and state['result'] is None and
+            need(attempts.get(key,(None,))[0]==item and key not in outcomes and
+                 (per_attempt or state['result'] is None) and
                  status in ('pending','late','timely','abandoned','blocked','wrong','refused'),'BAD_OUTCOME')
             need(status not in ('timely','late') or state['eligible']=='yes','ELIGIBILITY_UNPROVED')
+            # The original format permits one disposition per item. In a retry
+            # export keep every outcome. Only one attempt can complete an item.
+            outcomes[key]=status
+            if status in ('timely','late'):
+                need(state['result'] not in ('timely','late'),'ALREADY_COMPLETED')
+            elif per_attempt and state['latest']!=key:
+                continue
             state.update(result=status,finished=key)
         else:
             key={'contact':'contact','effect':'effect','cost':'charge','work':'activity'}[t]
@@ -512,6 +526,10 @@ def event_summary(data):
     unassisted=sum(r['finished']==r['first'] and not attempts[r['first']][1]
                    for r in active if r['result']=='timely')
     total=sum(by_role.values()) if set(roles)==set(ROLES) else None
+    if per_attempt:
+        projection.update(attempt_outcomes=dict(Counter(outcomes.values())),
+            first_attempt_outcomes=dict(Counter(outcomes.get(r['first'],'unreported') for r in active)),
+            attempts_without_disposition=len(attempts)-len(outcomes))
     return dict(projection,method=data['method'],distinct_assignments=len(rows),attempted_items=len(active),
         replayed_events_ignored=replayed,attempts=len(attempts),unattempted=len(rows)-len(active),
         outcomes=dict(results),abandoned=results['abandoned'],starts_without_disposition=len(active)-sum(results.values()),

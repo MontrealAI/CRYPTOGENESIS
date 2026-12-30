@@ -1293,15 +1293,19 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('input',e=>{
  const {id,value}=e.target;
- if(view==='workload'){
+ // The observed role belongs to the session and is independent of
+ // the current screen, workload worksheet and acting perspective.
+ if(id==='captureRole'){capture.role=value;rotateSpan();return}
+ if(view==='workload'&&(id.startsWith('svc-')||id.startsWith('mins-'))){
   if(id.startsWith('svc-'))worksheets[approach].service[id.slice(4)]=value;
   if(id.startsWith('mins-'))worksheets[approach].minutes[operator][id.slice(5)]=value;
   comparison();return
  }
- if(id==='captureRole'){capture.role=value;rotateSpan();return}
  if(id==='taskFind'){taskQuery=value;findTask();return}
  if(id==='query'){query=value;search();return}
- if(view==='trials'&&id!=='trialSelect'){updateTrial();return}
+ if(view==='trials'&&(id==='scope'||id==='outcome'||Object.hasOwn(metricLabels(),id))){
+  updateTrial();return
+ }
  if(view!=='decisions')return;
  if(work==='W13'&&Object.hasOwn(exampleWindow,id)){exampleWindow[id]=value;draft=null;review=null;assess();return}
  if(work==='W11'&&['affectedBody','loss','condition'].includes(id)){

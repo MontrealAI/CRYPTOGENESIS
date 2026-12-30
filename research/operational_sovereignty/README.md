@@ -76,3 +76,5 @@ For example, two permanent vacancies on four seats with three votes required all
 ### Reuse an observation
 
 Run `python3 observations.py --events /path/to/redacted.json` locally on an optional view or service export from the existing recorder. The reader reports visibility separately from service outcomes. It counts identical event replays once, retains unstarted assignments, preserves a failed first attempt, and keeps time, contacts and costs distinct. Missing coverage leaves total effort unknown. The result is unverified and cannot grant authority. Never publish the underlying records.
+
+The original `R318-service-v1` format has one disposition per assignment. For exports recording each retry separately, use `R318-service-v2` with the same fields. Each attempt has at most one outcome. First attempts remain visible. A timely or late completion closes the assignment once. Otherwise the most recent start determines its current disposition. An unfinished retry has no disposition. Replayed event IDs must match exactly.

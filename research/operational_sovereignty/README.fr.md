@@ -46,3 +46,5 @@ Sur quatre sièges avec un seuil de trois voix et deux vacances permanentes, un 
 ### Réutiliser une observation
 
 Exécuter localement `python3 observations.py --events /chemin/vers/extrait.json` sur un relevé expurgé du registre existant. La durée d’affichage reste distincte des résultats du service. Le lecteur décompte une seule fois les événements identiques, conserve les tâches sans essai et le premier échec, puis distingue temps, contacts et coûts. Si la couverture est incomplète, l’effort total reste inconnu. Le résultat est non vérifié et ne confère aucun pouvoir. Ne jamais publier les données sources.
+
+Le format initial `R318-service-v1` accepte un seul résultat par tâche. Pour consigner les reprises séparément, utiliser `R318-service-v2` avec les mêmes champs. Chaque tentative reçoit au plus un résultat. Le premier essai reste visible. Une réussite à temps ou tardive clôt la tâche une seule fois. À défaut, le dernier essai commencé détermine le résultat actuel. Une reprise inachevée reste sans résultat. Un identifiant répété doit reprendre exactement le même événement.

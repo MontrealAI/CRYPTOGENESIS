@@ -159,7 +159,25 @@ async function run(){
    assert.equal(times.schema,'R318-visible-v1');
    assert.deepEqual(times.observations.map(r=>[r.role,r.language,r.section]),[['1',lang,'W01'],['1',lang,'guide'],['8',lang,'guide']]);
    assert(times.observations.every((r,i)=>r.visible_ms>=0&&r.sequence===i+1));
+   await click('[data-timer=clear]');
+   await nav('workload');await choice('captureRole','3');
+   await click('[data-timer=switch]');await choice('captureRole','7');
+   await choice('worker','4');await choice('method','1');
+   assert.equal(await page.locator('#captureRole').inputValue(),'7');
+   await nav('trials');assert.equal(await page.locator('#captureRole').inputValue(),'7');
+   const observedTrial=privateBuild?'trial-'+await page.locator('#trialSelect').inputValue():'guide';
+   await choice('captureRole','2');await nav('workload');
+   assert.equal(await page.locator('#captureRole').inputValue(),'2');
+   assert.equal(await page.locator('#worker').inputValue(),'4');
+   await choice('captureRole','6');
+   const spans=(await download('[data-timer=export]')).observations;
+   assert.deepEqual(spans.map(r=>r.role),['3','7','7','2','2','6']);
+   assert.ok(spans.every((r,i)=>r.sequence===i+1&&r.language===lang));
+   assert.equal(spans[0].section,'guide');
+   assert.equal(spans[2].section,observedTrial);
    await click('[data-timer=clear]');await click('#captureOptions summary');
+   await choice('worker','0');await choice('method','0');
+   result.observedRoleChecks=(result.observedRoleChecks||0)+1;
    await nav('decisions');result.timerChecks=(result.timerChecks||0)+1;
    const routing=await page.evaluate(()=>{
     const failures=[],control=id=>document.getElementById(id);

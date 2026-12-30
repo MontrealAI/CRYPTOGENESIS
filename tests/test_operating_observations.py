@@ -288,3 +288,31 @@ class Recorder(unittest.TestCase):
         self.events.reverse()
         with self.assertRaisesRegex(ValueError,'MISSING_ASSIGNMENT'):
             self.project(self.data)
+
+    def test_retry_retains_failed_first_disposition(self):
+        self.events.insert(3,dict(id='error',kind='outcome',item='a',attempt='one',status='wrong',proof='a1'))
+        with self.assertRaisesRegex(ValueError,'BAD_OUTCOME'):
+            self.project(self.data)  # v1 has just one disposition per assignment
+        self.data['schema']='R318-service-v2'
+        self.events[2]['assisted']=False
+        result=self.project(self.data)
+        self.assertEqual(result['first_attempt_outcomes'],{'wrong':1})
+        self.assertEqual(result['attempt_outcomes'],{'wrong':1,'timely':1})
+        self.assertEqual((result['service'],result['first_start_unassisted_timely']),('0.5',0))
+        self.assertEqual(result['outcomes'],{'timely':1})
+        self.events.append(dict(self.events[3],id='other'))
+        with self.assertRaisesRegex(ValueError,'BAD_OUTCOME'):
+            self.project(self.data)
+
+    def test_concurrent_attempts_and_unfinished_retry(self):
+        self.data['schema']='R318-service-v2'
+        self.put('outcome',item='a',attempt='one',status='blocked',proof='a1')
+        self.assertEqual(self.project(self.data)['outcomes'],{'timely':1})
+        self.events[-1]['status']='late'
+        with self.assertRaisesRegex(ValueError,'ALREADY_COMPLETED'):
+            self.project(self.data)
+        self.events[-1]['status']='wrong'
+        self.events.pop(4)
+        r=self.project(self.data)
+        self.assertEqual((r['starts_without_disposition'],r['attempts_without_disposition']),(1,1))
+        self.assertEqual(r['first_attempt_outcomes'],{'wrong':1})
