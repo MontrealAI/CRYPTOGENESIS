@@ -111,8 +111,12 @@ def observe(records):
             continue
         item=r.get('item_id','').strip()
         attempt=r.get('attempt_id','').strip()
-        scope=(t,r['session_code'],language,r['variant'],r.get('matched_workload_id'),
-               r.get('method'),r.get('interface_variant'),item)
+        # The matched item survives a device or session change. An incomplete
+        # observation without a matched item stays local to its session.
+        session=r['session_code'].strip()
+        batch=r.get('matched_workload_id','').strip()
+        scope=(t,language,r['variant'].strip(),batch,r.get('method','').strip(),
+               r.get('interface_variant','').strip(),item,'' if item and batch else session)
         k=(*scope,attempt)
         if item:
             bucket['assigned_items']+=int(scope not in last)
@@ -121,17 +125,17 @@ def observe(records):
                 last[scope]=''
                 bucket['unattempted']+=1
                 continue
-            previous=r.get('prior_attempt_id','')
+            previous=r.get('prior_attempt_id','').strip()
             need(previous==last.get(scope,'') and attempt!=previous,'BROKEN_ATTEMPT_CHAIN')
             first=r['first_attempt'].strip().lower()
             need(first in (('no','non','0','false') if previous else ('yes','oui','1','true')),
                  'FIRST_RESULT_CHANGED')
             if last.get(scope) == '':bucket['unattempted']-=1
             last[scope]=attempt
-        need(k not in seen and k[1],'DUPLICATE_OR_MISSING_SESSION')
+        need(k not in seen and session,'DUPLICATE_OR_MISSING_SESSION')
         seen.add(k)
-        critical=any(r.get(name,'').strip().lower() in ('yes','oui','1','true')
-                     for name in ('critical_misunderstanding','harmful_error','false_success'))
+        adverse=('critical_misunderstanding','harmful_error','false_success')
+        critical=any(r.get(name,'').strip().lower() in ('yes','oui','1','true') for name in adverse)
         if critical:
             bucket['critical_outcome']+=1
         fields=('item_id','attempt_id','matched_workload_id','first_action','interface_variant','method',
@@ -145,16 +149,19 @@ def observe(records):
             v=r[name].strip().lower()
             need(v in ('yes','no','true','false','1','0','oui','non'),'INVALID_FLAG')
             return v in ('yes','true','1','oui')
+        for name in adverse:
+            flag(name)
+        unassisted=flag('unassisted_completion')
         if not flag('first_attempt'):
             bucket['follow_up']+=1
             continue
         bucket['first_attempts']+=1
         def help_flag(field):
             return r[field].strip().lower() not in ('no','non','false','0','none','aucune','aucun')
-        if flag('unassisted_completion') and (help_flag('help_given') or help_flag('help_required')):
+        if unassisted and (help_flag('help_given') or help_flag('help_required')):
             bucket['assistance_discrepancy']+=1
             continue
-        if not critical and flag('unassisted_completion'):
+        if not critical and unassisted:
             bucket['reported_unassisted']+=1
     return [dict(trial=t,language=l,counts=dict(c),status='FAIL' if c['critical_outcome'] else 'HOLD',
                  reason='CRITICAL_OUTCOME' if c['critical_outcome'] else

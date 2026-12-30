@@ -14,15 +14,21 @@ const list=items=>'<ul>'+items.map(v=>`<li>${esc(v)}</li>`).join('')+'</ul>';
 const intro=(tag,title,body)=>`<div class="intro"><div class="eyebrow">${esc(tag)}</div><h1>${esc(title)}</h1><p>${esc(body)}</p></div>`;
 const links=ids=>`<div class="tabs">${ids.map(id=>button(id,'ref',id)).join('')}</div>`;
 const roles=[
-  ['Founder','Fondateur',[1,2,3,4,5,7,9,10,14,18]],
-  ['Governor · AURARCHY Ω','Gouverneur · AURARCHY Ω',[8,9,3,2,5,7,18]],
+  ['Founder','Fondateur',[1,2,3,4,5,7,9,10,12,14,18]],
+  ['Governor · AURARCHY Ω','Gouverneur · AURARCHY Ω',[8,9,3,2,5,7,11,18]],
   ['Independent reviewer','Examen indépendant',[4,10,11,12,13,18,19]],
   ['Custodian','Garde des actifs',[6,5,14,4,10]],
-  ['Operator','Exploitation',[17,19,6,9]],
+  ['Operator','Exploitation',[17,19,6,9,16]],
   ['Participant','Participation',[15,12,14,16]],
   ['Agent principal','Responsable d’un agent',[16,15,12,14]],
   ['Claimant','Requérant',[12,13,14,6]]
 ];
+// Preserve a supported perspective. Choose an explicit reader when crossing
+// roles, independent of the order in which the menu happens to list them.
+const readerFor={
+ W01:0,W02:0,W03:0,W04:0,W05:1,W06:3,W07:0,W08:1,W09:0,W10:2,
+ W11:1,W12:7,W13:2,W14:5,W15:5,W16:6,W17:4,W18:2,W19:2
+};
 const ids=i=>roles[i][2].map(n=>'W'+String(n).padStart(2,'0'));
 function W(id){
  const record=R.workflows.find(w=>w.id===id);
@@ -386,7 +392,7 @@ function basisLabel(b){
 function decisionBasis(b){
  const note=b.lossExceptionUsed?t('Execution expressly preserved during quorum loss. No new vote.','Exécution expressément maintenue sans quorum. Aucun nouveau vote.'):
  b.decisionBasis==='funding'?(b.includesAdvance?t('Includes consent for the specified future issuance. No grant issued here.','Contient l’accord pour la délivrance future précisée. Aucune autorisation délivrée ici.'):t('No order or grant issued at this height.','Aucun ordre ni autorisation délivré à cette hauteur.')):
- b.action==='discharge'?t('The original claim survives. The former permission stays retired.','La créance initiale subsiste. L’ancienne permission reste retirée.'):
+ b.action==='discharge'?t('The earned balance was protected until settlement under fresh authority. The former permission stays retired.','Le solde acquis a été protégé jusqu’au règlement sous nouvelle autorisation. L’ancienne permission reste retirée.'):
  b.action==='earn'?t('Earned and reserved. Payment remains due.','Créance acquise et provisionnée. Paiement encore dû.'):
  b.action==='settle'?t('Executed under prior authority with current custody.','Exécuté selon l’autorisation préalable avec la garde actuelle.'):
  ['revoke','intervene'].includes(b.action)?t('Further use stopped. Earned balances survive.','Utilisation interrompue. Les soldes acquis subsistent.'):
@@ -418,7 +424,7 @@ function actionName(b){
   freeze:t('Freeze the affected powers','Geler les pouvoirs touchés'),
   restore:t('Restore access','Rétablir l’accès'),
   renew:t('Renew recovery coverage','Renouveler la protection'),
-  appoint:b.height===b.first?t('Appoint and hand over together','Nommer et transférer en une seule opération'):t('Add a Governor','Ajouter un gouverneur'),
+  appoint:b.height!=null&&b.height===b.first?t('Appoint and hand over together','Nommer et transférer en une seule opération'):t('Add a Governor','Ajouter un gouverneur'),
   loss:t('Quorum unavailable','Quorum indisponible'),return:t('Original seats return','Retour des titulaires initiaux'),
   discharge:t('Settle with fresh authority','Régler avec une nouvelle autorisation'),
   owner:t('Owner payment','Paiement du propriétaire'),revoke:t('Revoke a mandate','Révoquer un mandat'),
@@ -473,7 +479,8 @@ function histories(){
  const milestones=blocks.filter(x=>x.height===1||x.height===x.first||x.height===x.retired||x.height===blocks.length||
   x.effectId?.startsWith('bridge:')||x.action.startsWith('case')||['freeze','reuse','reissue','loss','return','activate'].includes(x.action)||x.before==='lost'&&x.action==='settle').map(x=>x.height);
  const title=expiry?t('The deadline passes. The claim survives.','L’échéance passe. La créance subsiste.'):t('One continuing history','Un seul historique continu');
- const subtitle=['hold','dispute','dispute-inert'].includes(selectedRun)?t('Follow the same disputed installment through handoff, recovery, hearing and appeal. A decision to lift a hold makes no payment.','Suivez le versement contesté pendant la transition, le rétablissement, l’audience et l’appel. La levée d’un blocage ne règle aucune somme.'):expiry?t('With three seats enrolled the mandate expires. A separate plan supports recovery. After handoff a fresh decision settles the balance.','Le mandat expire avec trois sièges occupés. Un plan distinct assure le rétablissement. Après la transition, une nouvelle décision règle le solde.'):
+ const subtitle=selectedRun.startsWith('dispute')?t('Follow each separate ground for withholding an installment through handoff, hearing and appeal. Clearing one ground leaves the others in force.','Suivez chaque motif de blocage du versement pendant la transition, l’audience et l’appel. La levée d’un motif laisse les autres en vigueur.'):
+ selectedRun==='hold'?t('Follow the same disputed installment through handoff, recovery, hearing and appeal. A decision to lift a hold makes no payment.','Suivez le versement contesté pendant la transition, le rétablissement, l’audience et l’appel. La levée d’un blocage ne règle aucune somme.'):expiry?t('With three seats enrolled the mandate expires. A separate plan supports recovery. After handoff a fresh decision settles the balance.','Le mandat expire avec trois sièges occupés. Un plan distinct assure le rétablissement. Après la transition, une nouvelle décision règle le solde.'):
   t('Follow the unpaid balance through retirement and recovery. Later blocks test a separate grant during quorum loss and two effective changes. The last proposal has no activation here.','Suivez le solde impayé malgré le retrait et le rétablissement. Des blocs ultérieurs éprouvent une autre autorisation sans quorum et deux changements entrés en vigueur. Le dernier projet reste sans activation.');
  const perspective=[
   t('Check reserved decisions and exact prior consent. No routine acknowledgement here.','Vérifiez les décisions réservées et le consentement préalable exact. Aucune confirmation de routine ici.'),
@@ -499,8 +506,8 @@ function histories(){
  ${dl([[t('Retirement','Fin du mandat'),h(audit.retirement)],[t('First quorum','Premier quorum'),h(audit.first)],[t('Claims paid','Créances réglées'),audit.paid+' / '+audit.earned],[t('Founder records','Dossiers du fondateur'),audit.founderRecordsIncludingOpening]])}
  <p class="muted">${footer}</p>
  <details><summary>${t('Founder actions','Actes du fondateur')}</summary>
- ${dl(Object.entries(current.founderCounts).map(([action,v])=>[action==='intervene'?t('Veto or suspension','Veto ou suspension'):actionName({action}),v]))}</details>
- <details><summary>${t('All role signatures','Signatures par rôle')}</summary><p>${t('Opening and instructions only. Finality signatures are listed separately in each block.','Ouverture et instructions seulement. Signatures de finalité indiquées séparément dans chaque bloc.')}</p>
+ ${dl(Object.entries(current.founderCounts).map(([action,v])=>[action==='appoint'?t('Governor appointments','Nominations de gouverneurs'):action==='intervene'?t('Veto or suspension','Veto ou suspension'):actionName({action}),v]))}</details>
+ <details><summary>${t('All role signatures','Signatures par rôle')}</summary><p>${t('Opening and instructions only. The two prior witnesses are separate. Finality signatures are listed in each block.','Ouverture et instructions seulement. Les deux témoins de l’acte antérieur sont comptés séparément. Chaque bloc indique ses signatures de finalité.')}</p>
  ${dl(Object.entries(current.roleCounts))}</details>
  <details><summary>${t('Origin and audit','Origine et audit')}</summary>
  ${dl([[t('Prior instrument','Acte antérieur'),codes([current.prior])],[t('Origin','Origine'),codes([audit.origin])],[t('Final block','Dernier bloc'),codes([audit.tip])],[t('Edition','Édition'),codes([audit.edition])],['SHA-256',codes([current.digest])]])}</details></aside>
@@ -514,7 +521,7 @@ function histories(){
  ${disputeSummary(b)}
  ${choices(roles.map((r,i)=>[i,r[L]]),role,'readerRole',t('Read as','Lire en qualité de'))}
  <p class="info" id="perspective">${esc(perspective)}</p>
- <p>${esc(W(b.workflow).label[L])} · ${esc(b.workflow)}</p>
+ <p>${t('Related guide','Guide associé')} · ${esc(b.workflow)} · ${esc(W(b.workflow).label[L])}</p>
  <div class="trio">${[[b.due,t('Owed · gross atoms','Dû · atomes bruts')],[b.seats,t('Enrolled seats','Sièges inscrits')],[b.coverage,t('Recovery generation','Génération de secours')]].map(([n,label])=>`<div class="metric">${label}<strong class="number">${esc(n)}</strong></div>`).join('')}</div>
  <p>${esc(name)} · ${esc(audit.origin.slice(0,14))}… · ${esc(R.version)} · ${t('Offline snapshot through','Copie hors ligne jusqu’à')} ${h(audit.height)}</p>
  ${claim?`<section class="info" id="claim">
@@ -831,7 +838,7 @@ function guide(){
  ${links(['21.4','5.5','10.1','12.6'])}</div>`;
 }
 function go(id){
- if(!ids(role).includes(id))role=roles.findIndex((_,i)=>ids(i).includes(id));
+ if(!ids(role).includes(id))role=readerFor[id];
  changeWork(id);view='decisions';draw();
 }
 document.addEventListener('click',e=>{
@@ -855,7 +862,12 @@ document.addEventListener('click',e=>{
   return;
  }
  if(d.clear==='query'){query=$('query').value='';search();$('query').focus();return}
- if(d.work){go(d.work);return}
+ if(d.work){
+  // A private challenge is a request by the affected party, never an
+  // independent review of that same request.
+  if(d.work==='W12'&&view==='histories'&&![0,5,6,7].includes(role))role=readerFor.W12;
+  go(d.work);return
+ }
  if(d.view){view=d.view;draw();if(view==='decisions')reflectDraft();return}
  if(d.inspect){selectedRun=primary;selectedHeight=Number(d.inspect);view='histories';draw();$('record').focus();return}
  if(d.run){selectedRun=d.run;selectedHeight=1;view='histories';draw();$('runSelect').focus();return}

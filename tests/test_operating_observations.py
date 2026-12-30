@@ -112,3 +112,26 @@ class AssignedWork(unittest.TestCase):
         self.assertNotIn('reported_unassisted',counts)
         self.assertIn('incomplete',observe([dict(r,item_id='',attempt_id='')])[0]['counts'])
         self.assertIn('reported_unassisted',observe([dict(r,help_required='no',help_given='no')])[0]['counts'])
+        for name in ('critical_misunderstanding','harmful_error','false_success'):
+            with self.subTest(name=name),self.assertRaisesRegex(ValueError,'INVALID_FLAG'):
+                observe([dict(r,help_required='no',help_given='no',**{name:'unknown'})])
+
+    def test_matched_return_after_session_and_device_replacement(self):
+        a=dict(trial='T14',session_code='day1',language='en',variant='trial',method=METHODS[2],
+               interface_variant='existing',participant_or_proxy='participant',observation='completed',
+               first_attempt='yes',item_id='one',attempt_id='first',matched_workload_id='batch',
+               first_action='held',first_answer_or_redacted_ref='coded',device='first',help_required='no',
+               help_given='no',consent_scope='record',edition='test',origin='test',installed_build='app',
+               reviewer='external',critical_misunderstanding='no',unassisted_completion='no',harmful_error='no',
+               false_success='yes',verified_state_ref='local',independently_reported_discrepancy='none')
+        b=dict(a,session_code='day2',device='new',first_attempt='no',attempt_id='second',
+               prior_attempt_id='first',unassisted_completion='yes',false_success='no')
+        result=observe([a,b])[26]
+        counts=result['counts']
+        self.assertEqual((counts['assigned_items'],counts['first_attempts'],counts['follow_up']),(1,1,1))
+        self.assertEqual(result['status'],'FAIL')
+        self.assertNotIn('reported_unassisted',counts)
+        with self.assertRaisesRegex(ValueError,'BROKEN_ATTEMPT_CHAIN'):
+            observe([a,dict(b,matched_workload_id='other')])
+        with self.assertRaisesRegex(ValueError,'BROKEN_ATTEMPT_CHAIN'):
+            observe([a,dict(b,first_attempt='yes',prior_attempt_id='')])

@@ -86,6 +86,34 @@ async function run(){
    await nav('decisions');await choice('role','0');
    await page.setViewportSize({width:lang==='en'?1280:375,height:840});
    await scan(lang+'-founder');
+   const routing=await page.evaluate(()=>{
+    const failures=[],control=id=>document.getElementById(id);
+    document.querySelector('[data-clear="taskFind"]').click();
+    const use=role=>{
+     const menu=control('role');menu.value=String(role);
+     menu.dispatchEvent(new Event('change',{bubbles:true}));
+    };
+    const fallback=[0,0,0,0,1,3,0,1,0,2,1,7,2,5,5,6,4,2,2];
+    for(let role=0;role<8;role++){
+     use(role);
+     const available=new Set(Array.from(control('workflow').options,x=>x.value));
+     for(const {id} of OmegaRules.workflows){
+      if(control('role').value!==String(role))use(role);
+      const expected=available.has(id)?role:fallback[Number(id.slice(1))-1];
+      const button=document.querySelector('#taskHits [data-openwork="'+id+'"]');
+      button.click();
+      if(control('role').value!==String(expected)||control('workflow').value!==id)failures.push([role,id,expected]);
+     }
+    }
+    use(0);return failures;
+   });
+   assert.deepEqual(routing,[]);
+   result.perspectiveRoutes=(result.perspectiveRoutes||0)+8*19;
+   await click('#founderScope [data-work="W12"]');
+   assert.equal(await page.locator('#workflow').inputValue(),'W12');
+   assert.equal(await page.locator('#role').inputValue(),'0');
+   assert.equal((await download('[data-petition="protected"]')).authority,false);
+   await choice('role','0');
    const workflows=new Set();
    for(let i=0;i<8;i++){
     await choice('role',String(i));
@@ -215,11 +243,16 @@ async function run(){
    assert.equal(packet.approvals.length,0);assert.equal(packet.certifiedEffect,null);
    await fill('fee',11);assert.equal(await page.locator('[data-save="draft"]').count(),0);
    await click('#recover');await scan(lang+'-recovery');
+   assert.equal(await page.locator('#role').inputValue(),'5');
    assert.match(await page.locator('.remedy').innerText(),/Article 10/);
    const outline=await download('[data-petition="protected"]');assert.equal(outline.status,'UNSENT');
    if(await page.locator('[data-view="histories"]').count()){
     await nav('decisions');await choice('role','0');await click('[data-inspect="4"]');
     assert.ok((await page.locator('#claim').innerText()).includes('60 + 5 = 65'));
+    await choice('readerRole','2');
+    await click('#record [data-work="W12"]');
+    assert.equal(await page.locator('#workflow').inputValue(),'W12');
+    assert.equal(await page.locator('#role').inputValue(),'7');
     await nav('histories');
     result.operatingViews=result.operatingViews||0;
     const origins=new Set();
@@ -229,6 +262,18 @@ async function run(){
      await click('[data-run="'+run+'"]');
      const heights=await page.locator('#runSelect option').evaluateAll(items=>items.map(n=>n.value));
      assert.equal(heights.length,run==='expiry'?35:run==='hold'?36:run.startsWith('dispute')?44:75);
+     const handed=lang==='en'?'Appoint and hand over together':'Nommer et transférer en une seule opération';
+     const captions=await page.locator('#runSelect option').allTextContents();
+     assert.deepEqual(captions.filter(x=>x.includes(handed)).map(x=>x.split(' ')[0]),
+       [run==='expiry'?'H34':run==='hold'?'H11':run.startsWith('dispute')?'H23':'H8']);
+     const count=await page.locator('aside details').first().locator('dt').evaluateAll((nodes,label)=>
+       nodes.find(n=>n.textContent===label)?.nextElementSibling.textContent,
+       lang==='en'?'Governor appointments':'Nominations de gouverneurs');
+     assert.equal(Number(count),captions.filter(x=>/Add a Governor|Ajouter un gouverneur/.test(x)).length+1);
+     assert.ok(!(await page.locator('aside details').first().textContent()).includes(handed));
+     const settlements=await page.evaluate(key=>evidence.runs[key].blocks.filter(b=>b.action==='discharge').map(b=>String(b.height)),run);
+     assert.ok(settlements.length>0);
+     if(run.startsWith('dispute'))assert.match(await page.locator('.hero').innerText(),/separate ground|chaque motif/);
      const first=run.startsWith('dispute')?'6':'4';
      await choice('lookup',first);
      assert.match(await page.locator('#record h2').innerText(),new RegExp('^H'+first+' '));
@@ -248,6 +293,11 @@ async function run(){
      for(const h of heights){
       await choice('runSelect',h);
       assert.match(await page.locator('#record h2').innerText(),new RegExp('^H'+h+' '));
+      if(settlements.includes(h)){
+       assert.match(await page.locator('#basis').innerText(),/until settlement under fresh authority|jusqu’au règlement sous nouvelle autorisation/);
+       assert.match(await page.locator('#claim').innerText(),/Fully settled|Règlement complet/);
+       result.freshSettlements=(result.freshSettlements||0)+1;
+      }
       await inspect(run+h);
       if(!['expiry','hold','dispute','dispute-inert'].includes(run)&&['28','29','30','34','37','38'].includes(h)){
        const label=await page.locator('#basis').innerText();
