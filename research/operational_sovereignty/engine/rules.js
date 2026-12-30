@@ -1,7 +1,7 @@
 /* Isolated TEST decision support. No keys, signature requests or network access. */
 (function(root){
   'use strict';
-  const VERSION = 'operating-test/4';
+  const VERSION = 'operating-test/7';
   // Each row carries the stable workflow number, references and purpose. The
   // numeric position is immaterial. A route is a prerequisite, never a grant.
   const rows = [
@@ -25,7 +25,7 @@
       'Change a spending limit','Modifier un plafond de dépenses',
       'Show funded exposure across mandates including fees. Obtain distinct assent, independent review and all affected operator, custody and rights approvals.',
       'Montrez les engagements financés de tous les mandats, frais compris. Obtenez les accords distincts, l’examen indépendant et les autorisations d’exploitation, de garde et des titulaires touchés.'],
-    ['W06','debit','6.3 9.16 9.17 12.2 12.3 12.6 D7.4','T02 T05 T06',
+    ['W06','debit','6.3 9.16 9.17 12.2 12.3 12.6 D7.4','T02 T05 T06 T14',
       'Settle an earned claim','Régler une créance acquise',
       'Match the original claim, installment, fee, reservation and current custody. When a vote is unavailable, only an explicitly preserved, still-valid ministerial effect may proceed. Check the original receipt first.',
       'Vérifiez la créance, le versement, les frais, la provision et la garde. Si le vote est impossible, seul un acte d’exécution explicitement préservé et toujours valide peut suivre son cours. Vérifiez d’abord le reçu initial.'],
@@ -41,15 +41,15 @@
       'Constitute the first Governor body','Constituer le premier collège des gouverneurs',
       'Verify the opening roster and capacity to act. At one certified boundary retire any temporary authorization, cancel unused permits and carry claims forward.',
       'Vérifiez la composition initiale et la capacité d’agir. Au même point certifié, retirez toute autorisation temporaire, annulez les permis inutilisés et reportez les créances.'],
-    ['W10','gap','9.5 9.16 9.18 D2.3 D5.9 D9.3','T07',
+    ['W10','gap','9.5 9.16 9.17 9.18 D2.3 D5.9 D9.3','T07',
       'Maintain continuity before the first quorum','Maintenir la continuité avant le premier quorum',
       'Check the surviving independent plan and its expiry. Restoration cannot renew spending powers. No Governor body has yet been constituted.',
       'Vérifiez le plan indépendant encore valide et son échéance. Le rétablissement ne renouvelle aucun pouvoir de dépenser. Le collège n’a jamais été constitué.'],
-    ['W11','restore','9.5 9.6 9.8 9.9 9.10 9.11 9.12','T11',
-      'Restore a lost quorum','Rétablir un quorum perdu',
-      'Exhaust alternates. Prove qualifying permanent losses, prior order, Founder consent and separate panel approvals. Allow fourteen full UTC days after publication and notice. Resolve objections.',
-      'Épuisez les suppléances. Prouvez les pertes permanentes admissibles, l’ordre prévu, le consentement du fondateur et les accords distincts des comités. Laissez quatorze jours UTC complets après publication et notification. Réglez les objections.'],
-    ['W12','intake','10.1 10.2 10.3 10.4 D5.6','T09',
+    ['W11','restore','8.1 9.4 9.5 9.6 9.7 9.8 9.9 9.10 9.11 9.12 9.13 9.14 9.17 Q26 R317-01','T11',
+      'Restore seats and recheck capacity','Rétablir des sièges et revérifier la capacité',
+      'After ordinary alternates, replace only the number of permanent losses needed to reach the full threshold. Recheck the plan, Founder assent, both panels and independent findings. Count availability and fresh votes separately.',
+      'Après les suppléances ordinaires, ne comblez que les vacances permanentes nécessaires au seuil complet. Revérifiez le plan, l’accord du fondateur, les deux comités et les conclusions indépendantes. Distinguez disponibilité et nouveaux votes.'],
+    ['W12','intake','10.1 10.2 10.3 10.4 12.3 D5.6','T09',
       'Report a loss or challenge a decision','Signaler une perte ou contester une décision',
       'Use protected intake without missing credentials. Request a case reference and assignment within seven days, weekly updates and reasons or escalation within thirty days. Intake grants no power.',
       'Utilisez la voie protégée sans les justificatifs perdus. Demandez une référence et une attribution sous sept jours, des nouvelles hebdomadaires et des motifs ou un renvoi sous trente jours. Le dépôt ne donne aucun pouvoir.'],
@@ -95,6 +95,83 @@
     const total=BigInt(amount)+BigInt(fee), left=BigInt(limit)-BigInt(used)-BigInt(reserved)-total;
     return {total:String(total),remaining:String(left),code:left<0n?'EXCEEDS_LIMIT':'OK'};
   }
+  // Permanent losses can trigger exceptional restoration. Recusals and
+  // temporary exclusions constrain today's decision, never the fill count.
+  function counts({full,stricter=0,permanent,alternates=0,excluded=0}={}){
+    if(![full,stricter,permanent,alternates,excluded].every(count)||full===0||
+       stricter>full||permanent>full||alternates>permanent)return null;
+    const threshold=Math.max(quorum(full),stricter);
+    const structural=full-(permanent-alternates);
+    if(excluded>structural)return null;
+    return {threshold,structural,shortfall:Math.max(0,threshold-structural),available:structural-excluded};
+  }
+  // Illustrative recheck only. A valid condition stipulates every otherwise
+  // required fact. No return, panel approval or appointment supplies a vote.
+  function illustration(facts){
+    const invalid={code:'INVALID_ROSTER',authority:false,finality:false};
+    if(!facts||typeof facts!=='object')return invalid;
+    const x=counts(facts);
+    const {requested,condition,returned=0,yes=0,excluded=0}=facts;
+    if(!x||![requested,returned,yes].every(count)||requested>facts.full||returned>excluded)return invalid;
+    const recognized=['never','first_G','disproved','combined','pool_missing','common_loss',
+      'revive_B','valid','rechecked','gap','post_G_fresh','single_G','single_reviewers'];
+    if(!recognized.includes(condition))return invalid;
+    let disposition;
+    if(condition==='never')disposition='no_prior_body';
+    else if(condition==='first_G'||condition==='disproved')disposition='reassess';
+    else if(!x.shortfall)disposition='no_trigger';
+    else if(requested!==x.shortfall)disposition='wrong_count';
+    else if(condition==='combined')disposition='one_body_only';
+    else if(['pool_missing','common_loss','revive_B'].includes(condition))disposition='safeguard_hold';
+    else disposition='repaired';
+    const filled=disposition==='repaired'?x.shortfall:0;
+    const availableNow=x.available+filled+returned;
+    if(yes>availableNow)return invalid;
+    const voteTest=availableNow<x.threshold?'capacity_short':yes<x.threshold?'votes_short':'votes_met';
+    return {...x,disposition,filled,availableNow,voteTest,authority:false,finality:false};
+  }
+  const absences = new Set(['unavailable','expired','vacant','unproved','recused','suspended']);
+  const permanent = new Set(['death','permanent-incapacity','irrevocable-resignation']);
+  function capacity({body,constituted,alternatesExhausted,seats,stricter=0}) {
+    const invalid = {code:'INSUFFICIENT_ROSTER_EVIDENCE',authority:false};
+    if(!['governors','reviewers'].includes(body) || !Array.isArray(seats) ||
+       typeof constituted!=='boolean' || typeof alternatesExhausted!=='boolean' ||
+       !count(stricter) || stricter>seats.length) return invalid;
+    if(!constituted) return {code:'NEVER_CONSTITUTED',authority:false,trigger:false};
+    if(!seats.length) return invalid;
+    const ids=new Set();
+    let available=0, qualified=0;
+    for(const r of seats){
+      if(!r || typeof r.id!=='string'||!r.id.trim()||ids.has(r.id)||r.id!==r.id.trim())return invalid;
+      ids.add(r.id);
+      if(r.state==='serving')available++;
+      else if(permanent.has(r.state)){
+        if(typeof r.established!=='boolean')return invalid;
+        if(r.established)qualified++;
+      } else if(!absences.has(r.state)) return invalid;
+    }
+    const {threshold,structural,shortfall}=counts({full:seats.length,stricter,permanent:qualified,
+      excluded:seats.length-qualified-available});
+    const trigger=alternatesExhausted && shortfall>0;
+    return {body,full:seats.length,threshold,structural,shortfall,available,qualified,trigger,authority:false,
+            code:available>=threshold?'THRESHOLD_POSSIBLE':!alternatesExhausted?'CHECK_ALTERNATES':
+                 trigger?'EXAMINE_EXCEPTIONAL_ROUTE':'DEPENDENT_DECISIONS_HELD'};
+  }
+  function confirmationDay(published,notified){
+    if(!count(published)||!count(notified))return null;
+    return Math.floor(Math.max(published,notified)/86400)+15;
+  }
+  // Compare each cap and the aggregate. A covered amount confers no authority.
+  function installment({amount,fee,principal,feeRoom}={}){
+    const reasons=[];
+    if(![amount,fee,principal,feeRoom].every(atoms)||amount==='0')reasons.push('INVALID_AMOUNT');
+    else{
+      if(BigInt(amount)>BigInt(principal))reasons.push('PRINCIPAL_EXCEEDED');
+      if(BigInt(fee)>BigInt(feeRoom))reasons.push('FEE_EXCEEDED');
+      if(BigInt(amount)+BigInt(fee)>BigInt(principal)+BigInt(feeRoom))reasons.push('GROSS_EXCEEDED');
+    }
+    return {reasons,authority:false};
+  }
   const phases={
     founding:['Founding authorization within its admitted scope','Autorisation fondatrice dans son champ admis'],
     gap:['Founding authority ended before the first quorum','Autorisation fondatrice échue avant le premier quorum'],
@@ -105,7 +182,7 @@
   function authorityRoute(phase){
     return phase==='founding'?'founding':phase==='first'||phase==='ordinary'?'governors':'unavailable';
   }
-  function explain(id,{phase,seats=0,conflicted=0,yes=0,lang='en',prior=false,preserved=false}={}){
+  function explain(id,{phase,seats=0,conflicted=0,yes=0,lang='en',prior=false,preserved=false,body='governors'}={}){
     const f=lang==='fr'?1:0,w=workflows.find(x=>x.id===id),holds=[],codes=[];
     const stop=(code,en,fr)=>{codes.push(code);holds.push(f?fr:en)};
     if(!w)throw new RangeError('UNKNOWN_WORKFLOW');
@@ -130,14 +207,24 @@
     }
     if(route==='activate' && (!first||!quorum(seats)||seats-conflicted<quorum(seats)))
       stop('FIRST_BODY_UNAVAILABLE','Verify first constitution and genuine operational capacity.','Vérifiez la première constitution et la capacité réelle d’agir.');
-    if((route==='initial'&&phase!=='founding')||(route==='gap'&&phase!=='gap')||(route==='restore'&&phase!=='lost'))
+    if((route==='initial'&&phase!=='founding')||(route==='gap'&&phase!=='gap')||(route==='restore'&&!(body==='reviewers'||(body==='governors'&&phase==='lost'))))
       stop('WRONG_PHASE','This route belongs to a different phase.','Cette voie relève d’une autre phase.');
+    if(route==='restore'&&body==='reviewers'){
+      requirements.push(f?'Seul le plan propre aux examinateurs déjà constitués peut rétablir leurs sièges. Aucun vote des gouverneurs ou des examinateurs visés ne compte.':'Use only the previously constituted reviewers’ own seat restoration plan. Count no Governor or affected reviewer vote.');
+      if(yes!==0)stop('UNREQUESTED_VOTE','Record the two independent panels separately.','Consignez les deux comités indépendants séparément.');
+    }
     const authority=Object.hasOwn(phases,phase)?phases[phase][f]:'—';
     return {title:w.label[f],requirements,holds,codes,clauses:w.clauses,trials:w.trials,threshold,status:codes.length?'HOLD':'REVIEW',authority};
   }
   // Bounded fixture profiles only. The ledger derives these inputs from its
   // certified predecessor. The web interface has no signing capability.
   const actions={
+    // The signed restoration extension derives the actual roster and
+    // signers from the predecessor. None are inferred from ordinary roles.
+    ...Object.fromEntries(['reviewplan','reviewrevoke','reviewqueue','reviewnotice','reviewchallenge',
+      'reviewjudgment','reviewappeal','reviewinstall','reviewrestart',
+      'reviewavailability','reviewreturn','reviewrecuse','reviewalternate','reviewdissent'].map(action=>
+      [action,['reviewer-restoration','W11','separate-review-plan','','']])),
     open:['origin','W04','Founder+founding','review','founder operator witness identity hearing appeal'],
     appoint:['addition','W03','Founder','review','founder incoming'],
     terminate:['retire','W09','Founder','','founder'],
@@ -151,6 +238,11 @@
     settle:['routine','W06','standing','','operator payer'],
     discharge:['consequential','W06','institution','review','operator payer'],
     // One named provider is the subject. The protected record remains off ledger.
+    casecontest:['verification','W12','scoped-referral','','operator'],
+    casewithhold:['consent','W12','custody-objection','','payer'],
+    caseconsent:['consent','W12','withdraw-objection','','payer'],
+    casereconcile:['verification','W12','original-receipt','','examiner'],
+    casenotice:['notice','W12','delivery','','witness'],
     casefile:['intake','W12','receipt','','witness'],
     caseassign:['assignment','W12','assignment','','witness'],
     casestatus:['status','W12','status','','witness'],
@@ -160,6 +252,7 @@
     freeze:['protection','W12','continuity','review','witness identity'],
     restore:['continuity','W14','continuity','review','identity witness incoming'],
     renew:['continuity','W10','continuity','review','founder witness identity'],
+    governorvacancies:['availability','W11','evidence','','witness identity examiner'],
     loss:['availability','W11','evidence','review','witness identity'],
     return:['availability','W11','evidence','review','witness identity'],
     owner:['routine','W15','owner','','personal'],
@@ -172,12 +265,25 @@
     strategy:['reserved','W01','Founder','','founder'],
     observe:['technical','W19','evidence','','operator']
   };
-  function requirements({action,phase,counts,payer,target,agent,amounts,opens,mirrored,preserved,reused}){
+  function requirements({action,phase,counts,payer,target,agent,amounts,opens,mirrored,preserved,reused,cases=[]}){
+    if(action==='settle'||action==='discharge'){
+      const reasons=paymentReasons(cases);
+      if(reasons.length)return {code:reasons.join('+'),reasons};
+    }
     if(!Object.hasOwn(actions,action)||!Object.hasOwn(phases,phase))return {code:'UNKNOWN_RULE'};
     const [kind,workflow,mode,bodies,people]=actions[action], route=authorityRoute(phase);
     const roles=people.split(' ').filter(Boolean).map(x=>x==='payer'?payer:x==='agent'?agent:x);
     const groups=bodies.split(' ').filter(Boolean);
     let capacity=mode;
+    if(action==='open'){
+      const seats=counts.governors??0;
+      if(phase==='ordinary'&&seats===4){
+        groups.push('governors');
+        capacity='Founder+governors';
+      }else if(phase!=='founding'||![0,2].includes(seats))return {code:'INVALID_OPENING'};
+    }
+    if(['caseconsent','casewithhold'].includes(action)&&!['treasury','frontier','security','ecosystem'].includes(payer))
+      return {code:'NO_CUSTODY_ROUTE'};
     if(action==='appoint' && opens){
       roles.push('operator','witness');
       capacity='appointment+automatic-handoff';
@@ -246,5 +352,21 @@
     }
     return {code:observations.length?'OPEN':'AWAIT_NEXT_HEIGHT',close};
   }
-  root.OmegaRules=Object.freeze({version:VERSION,workflows:Object.freeze(workflows),quorum,atoms,exposure,authorityRoute,explain,requirements,decisionWindow});
+  // The caller provides the certified cases for the selected effect. Missing
+  // evidence cannot be read as clearance. No output supplies a debit permit.
+  function paymentReasons(rows){
+    if(!Array.isArray(rows))return ['UNKNOWN_CASE_STATE'];
+    const reasons=new Set();
+    for(const row of rows){
+      if(!row||!Array.isArray(row.material)||typeof row.withheld!=='boolean'||
+         typeof row.held!=='boolean'||!(row.prior===null||typeof row.prior==='string'&&row.prior.length))
+        return ['UNKNOWN_CASE_STATE'];
+      if(row.withheld)reasons.add('CUSTODY_CONSENT_WITHHELD');
+      if(row.material.length)reasons.add('MATERIAL_DISPUTE');
+      if(row.prior)reasons.add('PRIOR_EFFECT_UNCERTAIN');
+      if(row.held)reasons.add('EFFECT_UNDER_REVIEW');
+    }
+    return Array.from(reasons).sort();
+  }
+  root.OmegaRules=Object.freeze({version:VERSION,counts,illustration,capacity,confirmationDay,installment,paymentReasons,workflows:Object.freeze(workflows),quorum,atoms,exposure,authorityRoute,explain,requirements,decisionWindow});
 })(globalThis);

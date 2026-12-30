@@ -3,8 +3,15 @@
 // This module neither verifies signatures nor emits a permit, vote or transaction.
 require('./rules.js');
 const R = globalThis.OmegaRules;
-const edition = '70842a8718622477632c3e568c1e4b475fe795910242d1fc3d928b29089a206b';
+const edition = 'ec014c285cc6d027032bebac26a2057db791bb56eba25cd7014383c3a7e3b843';
 const routes = {
+  strategy: ['W01','7.2 7.7 7.9 7.10'],
+  createOffice: ['W02','7.12 7.13 8.7 17.8'],
+  addSeat: ['W03','7.11 8.6 9.4'],
+  veto: ['W07','7.3 7.8'],
+  suspend: ['W07','7.4 12.3'],
+  sameHolder: ['W14','9.13 9.14 9.18 D5.5 D5.7 D5.9'],
+  restoreBody: ['W11','8.1 9.4 9.5 9.6 9.7 9.8 9.9 9.10 9.11 9.12 9.13 9.14 9.17 Q26 R317-01'],
   firstBook: ['W04','D2.1 D2.2 D2.3 13.2 21.3'],
   renewal: ['W10','D2.3 D2.4 D9.3'],
   repair: ['W10','D5.9 D9.2 D9.3'],
@@ -76,13 +83,84 @@ function examine(x,s) {
   if(!pre)need(s.retired<=s.first && (phase!=='first'||s.height===s.first),'INCONSISTENT_HISTORY');
   check('verifiedOrigin exactPredecessor currentGeneration scopeAndTerms evidenceVerified '+
         'conflictFinding rightsAndStricterConsents noContradictoryCertificates');
-  const fields=x.kind==='stewardshipDebit'?['account','recipient','reference','amount','fee']:
+  const fields=x.kind==='restoreBody'?['body','fill','basis']:
+    ['strategy','createOffice','addSeat','veto','suspend','sameHolder'].includes(x.kind)?['reference']:
+    x.kind==='stewardshipDebit'?['account','recipient','reference','amount','fee']:
     ['accession','continuityHold'].includes(x.kind)?['event']:
     ['ratification','activation'].includes(x.kind)?['classId']:[];
   need(Object.keys(x).every(k=>['kind','binding',...fields].includes(k)) &&
        fields.every(k=>Object.hasOwn(x,k)&&id(x[k])),'UNSUPPORTED_TERMS');
-  let exposure=null;
+  let exposure=null,restoration=null;
   switch(x.kind){
+    case 'strategy':
+      check('activeUndisputedFounder authenticDirection accessToInformation noImplicitPower noFinancialEffect');
+      break;
+    case 'createOffice':
+      check('activeUndisputedFounder distinctEstablishment properClass permittedCompetence lawfulAuthority '+
+            'rightsConsents noAppointmentOrActivation noDisplacement existingFinality');
+      group('review');
+      if(pre)scoped('createOffice');else gov();
+      break;
+    case 'addSeat':
+      check('activeUndisputedFounder eligibleAddition incomingAcceptance incomingPossession distinctControl '+
+            'competenceAndTerms fundingIfAny independentExamination previousAndFutureRosters updatedThreshold '+
+            'prospectiveBoundary renewAffectedVotes ownerOperatorApprovals noCircumvention existingFinality');
+      need(s.pureAddition===true && s.outcomeTargeted===false,'STRICTER_PROCEDURE_REQUIRED');
+      group('review');
+      break;
+    case 'veto':
+    case 'suspend':
+      check('activeUndisputedFounder exactReach coveredDiscretion existingFinality unaffectedRights');
+      need(s.vestedOrIndependent===false,'RIGHTS_PRESERVED');
+      if(x.kind==='suspend')check('unusedPermitsInvalidated freshResumptionOnly');
+      else check('survivesSuccessionUntilLawfullyCleared');
+      break;
+    case 'sameHolder':
+      check('sameHolder identityEvidence independentEventWitness separatePreenrollment incomingPossession '+
+            'exclusiveReplacement retiredCredentials noticesAndAppeals noSuccession existingFinality');
+      continuity('sameHolder');
+      break;
+    case 'restoreBody': {
+      const result=require('./capacity.cjs').capacity(s.roster);
+      // A review body has a distinct constitution record. A prior Governor body
+      // cannot be inferred from that record, or vice versa.
+      if(pre && x.body==='reviewers'){
+        check('separatelyConstitutedReviewBody exactPreGovernorRestorationBasis');
+        need(s.planRule==='9.7'&&s.planIndependent===true&&s.prequalified===true,'REVIEWER_PLAN_REQUIRED');
+        need(s.foundingUsed===false&&s.selfApproval===false,'NO_SUBSTITUTION');
+      }
+      check('oneBodyOnly independentObjectionRoute impartialAppeal settledChallenges '+
+            'noPendingAuthority protectionsAndClocksPreserved samePhaseOrRefreshed');
+      need(s.roster.body===x.body && result.trigger===true && s.roster.constituted===true &&
+           (x.body!=='governors'||phase==='lost'),'NO_EXCEPTIONAL_TRIGGER');
+      // Permanent vacancies govern the candidate count. A repair is separate
+      // from the eligibility and fresh votes required for the underlying act.
+      const count=result.shortfall;
+      need(safe(count)&&count>0&&count<=result.qualified&&String(count)===x.fill,
+           'INSUFFICIENT_OR_EXCESS_FILL');
+      if(result.trigger){
+        const after=result.available+count;
+        restoration={full:result.full,threshold:result.threshold,structural:result.structural,
+          shortfall:count,availableBefore:result.available,availableIfRepaired:after,votesSupplied:0,
+          dependent:after<result.threshold?'CAPACITY_SHORT':'FRESH_VOTES_REQUIRED'};
+      }
+      pair();
+      check('separatePriorPlan unexpiredPlan eligibleLossProof exactFormerRoster orderedSeats orderedPool '+
+            'noIncompatibleMember conditionalAssents incomingAcceptance incomingPossession rightsConsents '+
+            'operatorAndCustody unaffectedRestrictions timelyObjectionsResolved noMaterialChange '+
+            'samePlanAndTransition currentPredecessor existingFinality retireOutgoing restartPendingVotes');
+      if(x.basis==='current')check('activeUndisputedFounder freshAssent');
+      else {
+        need(x.basis==='advance'&&['vacant','establishedIncapacity','authenticationLoss','authenticationCompromise'].includes(s.holderEvent),
+             'CURRENT_ASSENT_REQUIRED');
+        check('holderGenerationMatched exactAdvanceAssent eventIndependentlyProven designatedWitness eligibilityResolved');
+        need(s.revoked===false&&s.contradiction===false,'PRIOR_ASSENT_BLOCKED');
+      }
+      const firstDay=R.confirmationDay(s.published,s.notified);
+      need(firstDay!==null&&safe(s.confirmationTime)&&BigInt(s.confirmationTime)>=
+           BigInt(firstDay)*86400n,'NOTICE_UNPROVEN');
+      break;
+    }
     case 'firstBook':
       book();
       check('originalFounder preGenesisAuthority firstEffectiveBoundary independentExaminer examinerMandate '+
@@ -228,7 +306,7 @@ function examine(x,s) {
   if(missing.length)reasons.add('MISSING_CHECKS');
   return {...result, workflow, label:w.label, guidance:w.guidance,
     clauses:[...new Set([...refs.split(' '),'8.3','9.1','9.2','9.3'])],
-    required:[...checks], missing, bodies:[...bodies], tallies, exposure, reasons:[...reasons],
+    required:[...checks], missing, bodies:[...bodies], tallies, exposure, restoration, reasons:[...reasons],
     status:reasons.size?'HOLD':'REVIEW_ONLY'};
 }
 module.exports=Object.freeze({inspect,bindingFor,edition,window:R.decisionWindow});

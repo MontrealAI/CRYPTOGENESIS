@@ -6,8 +6,8 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from install_test import check_pins
-from review_binding import audit_review, digest
-from wheels import kit, KITS, WHEEL, FOUNDER, install, guard, wheel
+from review_binding import audit_review, check_vectors, digest, EDITION
+from wheels import kit, KITS, WHEEL, FOUNDER, install, guard, wheel, check_edition
 
 
 class Boundaries(unittest.TestCase):
@@ -17,6 +17,29 @@ class Boundaries(unittest.TestCase):
             p.write_bytes(b'legacy or unsupported archive')
             with self.assertRaisesRegex(ValueError,'wrong bytes'):
                 audit_review(p)
+
+    def test_matching_model_and_edition(self):
+        declaration = f'EDITION = "{EDITION}"\n'
+        check_edition(declaration.encode())
+        for other in ['', 'EDITION = "other"', declaration + declaration]:
+            with self.assertRaisesRegex(ValueError, 'wrong model edition'):
+                check_edition(other.encode())
+
+    def test_restoration_capacity_and_affirmative_votes(self):
+        # Synthetic arithmetic. No proposal material or observation is required.
+        base = dict(variant='synthetic', full='5', stricter='0', permanent='2',
+                    alternates='0', excluded='1', requested='1', return_after='0',
+                    fresh_yes='3', threshold='4', structural_before='3', shortfall='1',
+                    filled='1', available_now='3', disposition='repaired', vote_test='capacity_short')
+        returned = dict(base, variant='returned', return_after='1', available_now='4',
+                        vote_test='votes_short')
+        supported = dict(returned, variant='approved', fresh_yes='4', vote_test='votes_met')
+        check_vectors([base, returned, supported])
+        for changed in [dict(base, requested='2'), dict(base, available_now='4'),
+                        dict(returned, vote_test='votes_met'), dict(base, fresh_yes='4'),
+                        dict(returned, return_after='2'), dict(supported, structural_before='2')]:
+            with self.assertRaises(ValueError):
+                check_vectors([changed])
 
     def test_different_checkpoint(self):
         with TemporaryDirectory() as d:
