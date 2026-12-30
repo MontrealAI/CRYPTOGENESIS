@@ -1,0 +1,122 @@
+"""MILLENNIUM Ω modeled constitutional time: new, varied signed TEST campaign.
+No native certified wall-clock time, independent administration or live scale claim.
+Compact per-height proof retains full signed blocks, receipts and state commitments.
+"""
+from pathlib import Path
+from random import Random
+import argparse,json
+from cryptogenesis import codec,ledger as L,wallet
+from research.operational_sovereignty.engine import exercise as e,model as m
+from century_lab import CenturyTrial,utc,date_of,handoff_data,need
+from membership_lab import BoundLedger
+from sovereign_compute import native
+
+SEED=3027
+def schedule():
+    rng=Random(SEED);events={}
+    for name,step in [('obligation',(9,16)),('replacement',(22,43)),('restoration',(28,48))]:
+        n=rng.randint(*step)
+        while n<=1000:
+            events.setdefault(n,[]).append(name)
+            n+=rng.randint(*step)
+    # Deliberate correlated end-of-era overlap, with predeclared varied order.
+    for n,order in [(100,['restoration','obligation','replacement']),
+                   (250,['replacement','restoration','obligation']),
+                   (500,['obligation','replacement','restoration']),
+                   (750,['restoration','replacement','obligation']),
+                   (1000,['replacement','obligation','restoration'])]:
+        events[n]=order
+    for n,items in events.items():
+        if n not in (100,250,500,750,1000):rng.shuffle(items)
+    return events
+
+class MillenniumTrial(CenturyTrial):
+    def submit(self,item,interrupt=False,**kw):
+        h=self.ledger.height+1;body=self.ledger.prepare_block([item]);roster=sorted(self.ledger.state['validators'])
+        cert={n:wallet.sign_message(self.crypto,self.keys[n],self.ledger.finality_message(body)) for n in roster[:self.ledger.quorum]}
+        block=dict(body=body,certificate=cert)
+        if interrupt:self.refuse('native subquorum rejected',lambda:self.ledger.commit(dict(body=body,certificate=dict(list(cert.items())[:-1]))))
+        receipt=self.ledger.commit(block);s=self.ledger.state
+        balances={k:a['balance'] for k,a in s['accounts'].items()}
+        need(sum(balances.values())+native.locked_supply(s)==10**18,'CONSERVATION')
+        need(s['operating']['first'] is None or s['operating']['retired'] is not None,'FOUNDING_NOT_RETIRED')
+        (self.root/str(h)).write_bytes(codec.canonical(dict(block=block,receipt=receipt,state_root=self.ledger.state_commitment(),balances=balances)))
+        self.events.append(dict(height=h,utc=s['operating']['clock'],action=item['body'].get('action',item['body']['kind']),
+                     certifiers=list(cert),tip=self.ledger.tip,revision=s['operating']['revision'],roster=sorted(s['validators']),recovery=s['operating']['coverage']))
+        print('MILLENNIUM_CERTIFIED',h,date_of(s['operating']['clock']),self.events[-1]['action'],flush=True)
+        return receipt
+    def replay(self):
+        l=BoundLedger(self.bound)
+        for h in range(1,self.ledger.height+1):
+            r=e.read(self.root/str(h));receipt=l.commit(r['block'])
+            need(l.state_commitment()==r['state_root'] and receipt==r['receipt'] and {k:a['balance'] for k,a in l.state['accounts'].items()}==r['balances'],'REPLAY_DIVERGENCE')
+        need(l.state==self.ledger.state and l.tip==self.ledger.tip,'REPLAY_TIP')
+        return l
+
+def campaign(root,source):
+    t=MillenniumTrial(root,e.manifest(source));need(not t.links,'DIRECT_SCOPE')
+    (root/'bound.json').write_bytes(codec.canonical(t.bound))
+    work=schedule();(root/'schedule.json').write_bytes(codec.canonical({str(y):v for y,v in sorted(work.items())}))
+    t.utc=utc(2027)
+    t.do('owner',dict(ref='origin-fund',recipient='provider',amount=10000000,fee=9))
+    for name in ('centuryvisitor','centuryagent'):
+        pol=t.new(name);t.submit(t.add_native(t.ledger.transaction('sponsor_account','provider',dict(account=name,amount=2000000,fee=14,policy=pol)),name))
+    for i in range(1,5):e.add(t,i,ready=(i==4))
+    need(t.pd['first']==t.pd['retired']==7,'FIRST_G')
+    old_signed=t.add_native(t.ledger.transaction('transfer','centuryvisitor',dict(to='centuryagent',amount=888,fee=9)));t.submit(old_signed)
+    original=t.ledger.tip;annual=[];claims=[];retirements=[];restorations=[]
+    def summary(n):
+        return dict(scope='Millennium varied common-admin signed modeled-UTC direct native TEST experiment, untimed native profile; no operational adoption, independent custody or physical network scale proof',
+                    start=2027,end=2027+n,years=n,origin=t.origin,tip=t.ledger.tip,height=t.ledger.height,
+                    initial_payment_tip=original,annual=annual,events=t.events,refusals=t.failures,
+                    first=t.pd['first'],retired=t.pd['retired'],recovery_generations=t.pd['coverage']-1,
+                    validator_replacements=len(t.pd['membershipHistory']),retired_validators=t.ledger.state['retired_validators'],
+                    settled_claims=sum(c['status']=='paid' for c in t.pd['claims'].values()),claims=claims,retirements=retirements,restorations=restorations,
+                    final_supply_atoms=sum(a['balance'] for a in t.ledger.state['accounts'].values()))
+    for n in range(1,1001):
+        t.utc=utc(2027+n);t.do('observe')
+        annual.append(dict(year=2027+n,height=t.ledger.height,tip=t.ledger.tip,utc=t.utc))
+        for choice in work.get(n,[]):
+            if choice=='obligation':
+                t.refuse('old participant payment duplicate',lambda:t.ledger.prepare_block([old_signed]))
+                i=len(claims);a,b=('centuryvisitor','centuryagent') if i%2==0 else ('centuryagent','centuryvisitor')
+                t.submit(t.add_native(t.ledger.transaction('transfer',a,dict(to=b,amount=17+n,fee=9))))
+                independent=i%2==0
+                payer=m.PAYERS[i%4];g=e.terms('claim'+str(n),payer,until=t.ledger.height+16,independent=independent)
+                t.do('mandate',e.mandate(g,until=t.ledger.height+25,ceiling=436))
+                t.do('authorize',g);ref='work'+str(n);t.do('earn',e.order(g,ref))
+                due=m.next_effect(t.pd['claims'][ref]);t.do('loss',dict(seats=['gov1','gov2']))
+                t.no('no revival during absence','terminate',reason='ALREADY_RETIRED')
+                if independent:
+                    t.do('settle',due);t.do('return',dict(seats=['gov1','gov2']))
+                else:
+                    t.no('dependent settlement must hold during loss','settle',due,reason='NO_AUTHORITY')
+                    t.do('return',dict(seats=['gov1','gov2']));t.do('settle',due)
+                t.no('duplicate settled obligation','settle',due)
+                need(t.pd['claims'][ref]['status']=='paid','OBLIGATION')
+                claims.append(dict(year=2027+n,independent=independent,claim=ref,payer=payer,paid=t.pd['claims'][ref]['paid']))
+            elif choice=='replacement':
+                old=sorted(t.ledger.state['validators'],key=lambda s:int(s[1:]))[0];inc='v'+str(5+len(retirements))
+                d=handoff_data(old,inc,t.new(inc))
+                t.refuse('missing incoming possession',lambda:t.ledger.prepare_block([t.handoff(d,('incoming',))]))
+                prev=t.ledger.state['accounts'];t.submit(t.handoff(d),interrupt=True)
+                need(prev==t.ledger.state['accounts'] and old in t.ledger.state['retired_validators'],'MEMBERSHIP_PROPERTY')
+                body=t.ledger.prepare_block([t.item('observe')])
+                vote=dict(validator=old,block_id=L.block_id(body),signatures=wallet.sign_message(t.crypto,t.keys[old],t.ledger.finality_message(body)))
+                t.refuse('retired signer on successor parent',lambda:t.ledger.validate_vote(body,vote))
+                retirements.append(dict(year=2027+n,height=t.ledger.height,outgoing=old,incoming=inc))
+                t.utc-=1;t.no('calendar rollback','observe');t.utc+=1
+            elif choice=='restoration':
+                prev={k:t.ledger.state['accounts'][k]['balance'] for k in m.PAYERS}
+                t.recover('year'+str(n),disappear=True)
+                need(prev=={k:t.ledger.state['accounts'][k]['balance'] for k in m.PAYERS},'RECOVERY_PROPERTY')
+                restorations.append(dict(year=2027+n,height=t.ledger.height,coverage=t.pd['coverage']))
+            else:raise ValueError(choice)
+        if n%100==0:
+            ck=root/f'checkpoint-{n}.json';ck.write_bytes(codec.canonical(summary(n)))
+            print('MILLENNIUM_CHECKPOINT',n,'years',t.ledger.height,flush=True)
+    need(t.pd['clock']==utc(3027),'FINAL_CLOCK')
+    (root/'summary.json').write_bytes(codec.canonical(summary(1000)))
+    t.replay();print('MILLENNIUM_PRODUCER_REPLAY_PASS',t.ledger.height,flush=True)
+if __name__=='__main__':
+    p=argparse.ArgumentParser();p.add_argument('root',type=Path);p.add_argument('source',type=Path);a=p.parse_args();campaign(a.root,a.source)
