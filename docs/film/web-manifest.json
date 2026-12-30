@@ -1,0 +1,228 @@
+{
+  "files": {
+    "Last-Window-EN-web.mp4": {
+      "audio_packet_sha256": "SHA256=6afc9441d10ead0d92e3654fbaacc78b4d8eca4b3419a624233e02c12a0c5d83",
+      "bytes": 33310674,
+      "duration": 252.0,
+      "frames": 6048,
+      "height": 720,
+      "original": "Last-Window-EN.mp4",
+      "original_sha256": "7f21465b274aba9978a925773fe753d7bd4061cac62b7c585a2db7b1ffe0d1e6",
+      "parts": [
+        {
+          "bytes": 3600000,
+          "name": "Last-Window-EN-web.mp4.part-00",
+          "sha256": "348ef0c8f8a80daa02146f7ce22f83bd5f0b92016b781464c24fe692a50251b1"
+        },
+        {
+          "bytes": 3600000,
+          "name": "Last-Window-EN-web.mp4.part-01",
+          "sha256": "366deb232e4e5f24a85f33320e9b3b618184f8473df3456ec3448a2d980e01f0"
+        },
+        {
+          "bytes": 3600000,
+          "name": "Last-Window-EN-web.mp4.part-02",
+          "sha256": "7269ef4b7b2530da2b953d2bb40cd33bc09b1b006477f877d51acd65aaa61f67"
+        },
+        {
+          "bytes": 3600000,
+          "name": "Last-Window-EN-web.mp4.part-03",
+          "sha256": "fffdf9b7b979a367559e76f09c5d281149d13a6bece46662f021135f9205eb90"
+        },
+        {
+          "bytes": 3600000,
+          "name": "Last-Window-EN-web.mp4.part-04",
+          "sha256": "bf66a0513845da8d96afc9d998699ce050187d558a68d743aada3847224fb9cf"
+        },
+        {
+          "bytes": 3600000,
+          "name": "Last-Window-EN-web.mp4.part-05",
+          "sha256": "051ee05ecf7de339b654f0ff0ac2d07b404ef0085a0d8b31f44876a53e09062d"
+        },
+        {
+          "bytes": 3600000,
+          "name": "Last-Window-EN-web.mp4.part-06",
+          "sha256": "8bd31e261032c231670bd258d637d95dbad3762418e2d24bd7601537f5a557b4"
+        },
+        {
+          "bytes": 3600000,
+          "name": "Last-Window-EN-web.mp4.part-07",
+          "sha256": "4cfbdc74a3bd837dacf437d580d3da5d8097e60a657bdd1e89c9a3dea82166fe"
+        },
+        {
+          "bytes": 3600000,
+          "name": "Last-Window-EN-web.mp4.part-08",
+          "sha256": "f0cbbcd103266d3531f6a5af49f2973d5c5cffc3310c62a5ed40d8a8bc7d394b"
+        },
+        {
+          "bytes": 910674,
+          "name": "Last-Window-EN-web.mp4.part-09",
+          "sha256": "ab2e9cfda196fcecca32c5fe9431e3e2904bbee1e54ed6b4dbe96f4a7a188a71"
+        }
+      ],
+      "sha256": "48fdbc85db43c938aaf78fc368e506f2428a7d31fc955d4d50d5c2a6fb42056e",
+      "width": 1280
+    },
+    "Last-Window-FR-web.mp4": {
+      "audio_packet_sha256": "SHA256=ec886f057b21df7622c93de6d8b54c5aa89433865cbd1cc2289b5fa205731360",
+      "bytes": 33430875,
+      "duration": 252.0,
+      "frames": 6048,
+      "height": 720,
+      "original": "Last-Window-FR.mp4",
+      "original_sha256": "4c19ff33b196250497b971686c3589086d1f8392631d2ed7f6590aee3fc2e693",
+      "parts": [
+        {
+          "bytes": 3600000,
+          "name": "Last-Window-FR-web.mp4.part-00",
+          "sha256": "4a4c6544f07d4fc6e166016c4d63e2a08446717543672aac9d141ac432fc0cc8"
+        },
+        {
+          "bytes": 3600000,
+          "name": "Last-Window-FR-web.mp4.part-01",
+          "sha256": "ebaa389bcf20d050153b06037ba5a93fadda93d330c79c2b0cc8ac2ceba98719"
+        },
+        {
+          "bytes": 3600000,
+          "name": "Last-Window-FR-web.mp4.part-02",
+          "sha256": "a0bac228b68a783215f787e845d8c07ff7f178654a27bfc2167314b23e350271"
+        },
+        {
+          "bytes": 3600000,
+          "name": "Last-Window-FR-web.mp4.part-03",
+          "sha256": "9908e1d3a76d4821d265081a3411c2ecbb8cfd046cd1e14196ea91113952440c"
+        },
+        {
+          "bytes": 3600000,
+          "name": "Last-Window-FR-web.mp4.part-04",
+          "sha256": "51598063d95e75080d49a2dfb96324ab416c50e0edf7cfa872dae51d7b329c95"
+        },
+        {
+          "bytes": 3600000,
+          "name": "Last-Window-FR-web.mp4.part-05",
+          "sha256": "5cb3d74b621e3b4a254c24d7c5dfd76b26740e8524e19419f5431308d7b7ebc7"
+        },
+        {
+          "bytes": 3600000,
+          "name": "Last-Window-FR-web.mp4.part-06",
+          "sha256": "327d3bb1b16042ab6157c5ee0c09f29aeb3c3f37c23e5f29be98c71bbf707b5e"
+        },
+        {
+          "bytes": 3600000,
+          "name": "Last-Window-FR-web.mp4.part-07",
+          "sha256": "d1d757e6807f94edd43acf2b02084c85dbf12df017727cce9cddaa3d47be0090"
+        },
+        {
+          "bytes": 3600000,
+          "name": "Last-Window-FR-web.mp4.part-08",
+          "sha256": "5b78a19702dbc5a25a4345c2b7624351c5d8756e2d10a95c837705a8083ec5da"
+        },
+        {
+          "bytes": 1030875,
+          "name": "Last-Window-FR-web.mp4.part-09",
+          "sha256": "ed962b447ba08e8130974f4776a6236b3786088d2508f629d5ecf73f0c41b141"
+        }
+      ],
+      "sha256": "b78c31d8541d1fb8ec76811d7e6c88a27f09f71f7e224355ce0e9114120220ea",
+      "width": 1280
+    },
+    "Window-Trailer-EN-web.mp4": {
+      "audio_packet_sha256": "SHA256=f012544c16f6724f8ab544a28c60671f793e5c227e622c919af414e6cd1aced5",
+      "bytes": 3688939,
+      "duration": 30.0,
+      "frames": 720,
+      "height": 720,
+      "original": "Window-Trailer-EN.mp4",
+      "original_sha256": "85ab77cb4bddf20970782b9c9ea8c8f260a034ae0f2b5ab4c7eb9bafcdac3c29",
+      "parts": [
+        {
+          "bytes": 3600000,
+          "name": "Window-Trailer-EN-web.mp4.part-00",
+          "sha256": "2bea7e26e6e1d76f528e2dcdd3e7c1ee568fb53bad4bcf73e06d45001b6140af"
+        },
+        {
+          "bytes": 88939,
+          "name": "Window-Trailer-EN-web.mp4.part-01",
+          "sha256": "d7956e58e75ff16fbbcfa42b3bf30bf6a147bf2800da858e737787b15ddda282"
+        }
+      ],
+      "sha256": "711cdbc6785455c2cdbacdb7a524e211f33301af001b7747e1ec8577e28595f7",
+      "width": 1280
+    },
+    "Window-Trailer-FR-web.mp4": {
+      "audio_packet_sha256": "SHA256=7740c70aaf0b8093d161d39463575acc8e37511eef74aaea9061a6cb89d49100",
+      "bytes": 3741938,
+      "duration": 30.0,
+      "frames": 720,
+      "height": 720,
+      "original": "Window-Trailer-FR.mp4",
+      "original_sha256": "2cc31cd7799334495841cbedd8d5c4efe93e9c5b0b98aad431a68691f6c80bd8",
+      "parts": [
+        {
+          "bytes": 3600000,
+          "name": "Window-Trailer-FR-web.mp4.part-00",
+          "sha256": "6a7ee5fb9c00156a9b65c6e9f5fe49b54f48ce8e7edc96a6d569139301b0eb76"
+        },
+        {
+          "bytes": 141938,
+          "name": "Window-Trailer-FR-web.mp4.part-01",
+          "sha256": "75a203289af0bd1f34c7dd2e657b30f307ef2d433e95d26b0023440167f56b9d"
+        }
+      ],
+      "sha256": "1c7f14a2296a2fd2dabb842524b22bc474a7cbc37599ed4a25d43f706dbfce06",
+      "width": 1280
+    },
+    "Window-Vertical-EN.mp4": {
+      "audio_packet_sha256": "SHA256=f012544c16f6724f8ab544a28c60671f793e5c227e622c919af414e6cd1aced5",
+      "bytes": 5327091,
+      "duration": 30.0,
+      "frames": 720,
+      "height": 1920,
+      "original": "Window-Vertical-EN.mp4",
+      "original_sha256": "1ddeffae14803df0251fbff7e49b6387d1d4d88ea735cb0cee9b92ecb00a7e68",
+      "parts": [
+        {
+          "bytes": 3600000,
+          "name": "Window-Vertical-EN.mp4.part-00",
+          "sha256": "346bae8c7d9879849bc6923ba6b03e40cb4ce15a1c8466b75282a666ea661d99"
+        },
+        {
+          "bytes": 1727091,
+          "name": "Window-Vertical-EN.mp4.part-01",
+          "sha256": "41eb733a46bb1a4d94dc0f2f74b7071eb47e7e51f55c8896c09cdcf31456c213"
+        }
+      ],
+      "sha256": "1ddeffae14803df0251fbff7e49b6387d1d4d88ea735cb0cee9b92ecb00a7e68",
+      "width": 1080
+    },
+    "Window-Vertical-FR.mp4": {
+      "audio_packet_sha256": "SHA256=7740c70aaf0b8093d161d39463575acc8e37511eef74aaea9061a6cb89d49100",
+      "bytes": 5354344,
+      "duration": 30.0,
+      "frames": 720,
+      "height": 1920,
+      "original": "Window-Vertical-FR.mp4",
+      "original_sha256": "d0bae1d12fc4f200bbb6e362fd3989a5422c4e44cb3cf0ff45779219c4da002b",
+      "parts": [
+        {
+          "bytes": 3600000,
+          "name": "Window-Vertical-FR.mp4.part-00",
+          "sha256": "396cc73beee96e3f20db0ef8d0e9d8de492e3d4c2317482590ebff4174137bf7"
+        },
+        {
+          "bytes": 1754344,
+          "name": "Window-Vertical-FR.mp4.part-01",
+          "sha256": "cb9cb66530317f78eedfd152c286252ebceab6a1a6b400208864d4c7573ad5ee"
+        }
+      ],
+      "sha256": "d0bae1d12fc4f200bbb6e362fd3989a5422c4e44cb3cf0ff45779219c4da002b",
+      "width": 1080
+    }
+  },
+  "schema": "film-web-playback-v1",
+  "support": {
+    "film-still-EN.jpg": "3704aa732784e578a1077a92969a09d8a81917eea390bc98af78a381c07fc80a",
+    "film-still-FR.jpg": "cc1d9f51c5b02e432384c794afe85be4d99f19f5ffa942c0d4ce78faa7208e2a",
+    "film.css": "34b26d17f88912c812670ab2429d6a6ee559be76ceee6b031728d946db449355"
+  }
+}
