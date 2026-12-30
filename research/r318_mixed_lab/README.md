@@ -61,3 +61,17 @@ python -B "$BOX/runtime/verify_recovery.py" "$BOX/recovery-history" "$BOX/runtim
 ```
 
 This is a separate origin and separately pinned adapter, not a transition or reconstruction of the first mixed origin. It does not prove physical credential loss, independent recovery custody, independent reviewer or witness admission, remote signer fencing, in-field authority or live operation. The previous transport experiment is intentionally preserved separately; integration of its network transport with this stronger credential policy is a next engineering checkpoint, not an accepted result. No real SOV or protected history changes.
+
+## Composed single-origin transport, checkpoint freshness and recovery
+
+A third, separately source-bound disposable origin composes the previous two labs. Four validator processes and three checkpoint processes verify the same native history with consensus-state checkpoint identities and proof of possession, shared cross-role key reservation, durable votes, historical checkpoint signatures, nonce-bound current-head responses, and participant credential recovery on the **same** chain. The distinct adapter binds the prior recovery and transport source pins.
+
+```sh
+python -B "$BOX/runtime/composed_lab.py" run "$BOX/composed-history" "$BOX/runtime/private-source/R3.18-source-commitments.json"
+python -B "$BOX/runtime/verify_composed.py" "$BOX/composed-history" "$BOX/runtime/private-source/R3.18-source-commitments.json" \
+    --origin "$COMPOSED_ORIGIN" --height "$COMPOSED_HEIGHT" --tip "$COMPOSED_TIP" --roster-pin "$COMPOSED_ROSTER_PIN"
+```
+
+The detached verifier validates the exact chain and challenge history and refuses five altered fixtures. A fresh challenge establishes two enrolled checkpoint witnesses signed the supplied nonce for the certified head that they saw, not reliable global newest-head knowledge, a guarantee of future availability, trusted wall-clock liveness or independent administration. Challenge and vote persistence remain local common-controller evidence, not remote clone exclusion.
+
+The stock legacy validator membership transition is not admissible as an R3.18 institutional authorization. A lawful, separately source-bound membership transition requires distinct applicable constitutional approval, incoming qualification/consent/possession and independently fenced old-signer exclusion. These remain HOLD, together with production parity and actual field acceptance. This work does not alter any previous origin, protected release, private evidence, monetary allocation or AWS resource.
