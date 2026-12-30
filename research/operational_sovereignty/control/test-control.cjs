@@ -120,6 +120,7 @@ async function run(){
    assert.equal(packet.approvals.length,0);assert.equal(packet.certifiedEffect,null);
    await fill('fee',11);assert.equal(await page.locator('[data-save="draft"]').count(),0);
    await click('#recover');await scan(lang+'-recovery');
+   assert.match(await page.locator('.remedy').innerText(),/Article 10/);
    const outline=await download('[data-petition="protected"]');assert.equal(outline.status,'UNSENT');
    if(await page.locator('[data-view="histories"]').count()){
     await nav('decisions');await choice('role','0');await click('[data-inspect="4"]');
@@ -132,7 +133,7 @@ async function run(){
     for(const run of profiles){
      await click('[data-run="'+run+'"]');
      const heights=await page.locator('#runSelect option').evaluateAll(items=>items.map(n=>n.value));
-     assert.equal(heights.length,run==='expiry'?35:75);
+     assert.equal(heights.length,run==='expiry'?35:run==='hold'?36:75);
      await choice('lookup','4');
      assert.match(await page.locator('#record h2').innerText(),/^H4 /);
      const advice=new Set();
@@ -152,17 +153,35 @@ async function run(){
       await choice('runSelect',h);
       assert.match(await page.locator('#record h2').innerText(),new RegExp('^H'+h+' '));
       await inspect(run+h);
+      if(run!=='expiry'&&run!=='hold'&&['28','29','30','34','37','38'].includes(h)){
+       const label=await page.locator('#basis').innerText();
+       assert.match(label,h==='28'?/Funding only|Financement seulement/:
+        ['29','30','37'].includes(h)?/Exact advance order|Ordre préalable exact/:/Standing grant|Autorisation permanente/);
+       assert.equal(/quorum loss|sans quorum/.test(label),h==='34');
+       assert.match(await page.locator('.remedy').innerText(),/Article 10/);
+       result.basisChecks=(result.basisChecks||0)+1;
+       if(h==='34'&&run==='installed-constitutional-test')await scan(lang+'-retained');
+      }
+      if(run==='hold'&&['5','6','11','22','23','24','25'].includes(h)){
+       const panel=page.locator('.dispute').first();
+       const line=await panel.locator('strong').innerText();
+       if(h==='25')assert.match(line,/Paid|Réglé/);
+       else if(h==='5'||h==='24')assert.match(line,/No active|Aucun blocage/);
+       else assert.match(line,/Held|Bloqué/);
+       if(h==='11')await scan(lang+'-held');
+       result.holdChecks=(result.holdChecks||0)+1;
+      }
       result.operatingViews++;
      }
      const marker=await download('[data-save="run"]');
      origins.add(marker.origin);
      assert.equal(marker.profile,run);
      assert.equal(marker.block.due,0);
-     assert.equal(marker.block.first,run==='expiry'?34:8);
+     assert.equal(marker.block.first,run==='expiry'?34:run==='hold'?11:8);
      assert.equal(marker.block.bridge.effects.length,2);
      assert.equal(marker.block.bridge.paid+marker.block.bridge.consumed,109);
      assert.equal(marker.block.bridge.principal+marker.block.bridge.fees,0);
-     assert.equal(marker.block.retired,run==='expiry'?25:8);
+     assert.equal(marker.block.retired,run==='expiry'?25:run==='hold'?11:8);
      await page.locator('#record summary').last().click();
      const upload=page.locator('#runProof');
      await upload.setInputFiles({name:'unrelated',mimeType:'application/json',buffer:Buffer.from('{}')});
@@ -174,7 +193,7 @@ async function run(){
      }
      await scan(lang+'-'+run);
      await click('#claim [data-runheight="4"]');assert.match(await page.locator('#record h2').innerText(),/^H4 /);
-     if(run!=='expiry'){
+     if(run!=='expiry'&&run!=='hold'){
       const rows=await page.evaluate(run=>evidence.runs[run].blocks,run);
       assert.equal(rows[21].reused,rows[20].funding);
       assert.equal(rows[26].renewedFrom,'prior');
@@ -234,7 +253,7 @@ async function run(){
     await fill('svc-correct',4);await click('[data-save="costs"]');assert.equal(await page.locator('dialog[open]').count(),1);await click('#close');await fill('svc-correct',2);
     result.workloadMethods=3;
    }
-   await nav('guide');await inspect('guide');await scan(lang+'-guide');
+   await nav('guide');assert.match(await page.locator('.remedy').innerText(),/Article 10/);await inspect('guide');await scan(lang+'-guide');
    await nav('decisions');await choice('role','0');
    for(const width of [320,390,768,1280]){await page.setViewportSize({width,height:800});await inspect(lang+'-'+width)}
   }

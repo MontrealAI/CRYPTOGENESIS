@@ -18,7 +18,7 @@ REGISTER = '04c76fef22c219ecb0d3fd9a98d56a182c8ba6e6e5648bfa0203bacc8d1a9874'
 ENGINE = ('model.py', 'exercise.py', 'rules.js', 'decision.cjs')
 OLD = 'cryptogenesis_omega_constitutional_test-8.8.8rc9.dist-info/'
 NAME = 'sovereign_omega_isolated_test'
-VERSION = '8.8.8rc9+r315.test1'
+VERSION = '8.8.8rc9+r315.test3'
 DIST = NAME + '-' + VERSION + '.dist-info/'
 FILENAME = NAME + '-' + VERSION + '-py3-none-any.whl'
 

@@ -29,18 +29,28 @@ UNION = [['nand',0,0],['nand',1,1],['nand',2,3]]
 GRANT = 'id payer method purpose recipient amount fee cap until mandate installments independence previous service'
 DRAW = 'claim effect recipient amount fee'
 INSTITUTIONAL = ('mandate','authorize','reissue','reuse','revoke','discharge')
-TERMS = dict(name='isolated-operating-test/3', openingDirection='automatic-at-final-qualified-addition',
+TERMS = dict(name='isolated-operating-test/4', openingDirection='automatic-at-final-qualified-addition',
              readiness='independent-review+operator+witness+individual-seat-acceptances',
              evidenceMachine=procedure.VM, evidenceProgram=UNION, procedureRule='strict-subset-of-predecessor-v1', units='valueless-TEST', opening=4, foundingThrough=24,
              continuityThrough=100, renewal='same-trust-anchors', standing='named-service-v2', exact='exact-order-v1',
              survivesTemporaryLoss='previously-earned-only-unchanged-roster-and-custody',
              serviceVerification='operator-provider-examiner', priority='certified-order-per-payer',
              split=[[40,4],[60,5]], challenge='individual-effect-hold',
+             distributionReview=dict(subject='provider', jurisdiction='next-unpaid-installment-only',
+                 hold='review-and-governors-or-initial-cert-and-confirm', emergency=False,
+                 petition='protected-record-commitment', intake='witness',
+                 hearing=['hearing'], appeal=['appeal'], threshold='one-of-one-per-distinct-panel',
+                 interim='sustain-until-certified-lift', appealEffect='no-automatic-stay-or-release',
+                 resolution='recheck-current-payment-authority', days=[7,30], time='simulated-UTC-calendar-days',
+                 escalation='local-referral-only', notices='local-only-no-delivery'),
              purposes=PURPOSE, beneficiary='provider', fee=9, foundingBudget=2000, initialAmendments=[],
              foundingActs=['mandate','authorize','reissue','revoke','discharge'], commitment='fully-funded-first-earned',
              assumption='one-test-controller-synthetic-evidence', publication='simulated-utc',
              conflicts={'review4':'provider', 'gov4':'provider'}, baseNoticeDays=14, firstBook='limited-rekey-only-no-succession-or-steward')
 SHAPES = {
+    'casefile': 'case claim effect reservation received evidence',
+    'caseassign': 'case evidence', 'casestatus': 'case evidence', 'casehold': 'case evidence',
+    'casehearing': 'case result evidence', 'caseappeal': 'case result evidence',
     'appoint': 'seat policy linked eligible ready', 'terminate': '',
     'mandate': 'id payer purpose recipient ceiling until advance',
     'authorize': GRANT, 'reissue': GRANT, 'reuse': GRANT, 'revoke': 'id',
@@ -146,6 +156,90 @@ def live_grant(pd, g, h):
     return retained(pd, g, h) and (state_phase(pd,h) != 'lost' or g['terms']['independence'])
 
 
+def effect_held(pd, effect):
+    return any(x['held'] and x['terms']['effect']==effect for x in pd['distributionCases'].values())
+
+
+def distribution_alerts(pd):
+    """Local, read-only delivery queue projection. An unpaid balance alone proves no arrears."""
+    out=[]
+    for key,x in pd['distributionCases'].items():
+        c=pd['claims'][x['terms']['claim']]
+        out.append(dict(case=key, effect=x['terms']['effect'], held=x['held'],
+                        blocked=effect_held(pd,x['terms']['effect']),
+                        principalDue=c['principalDue'], feeRoom=c['feeRoom'],
+                        reserved=c['principalDue']+c['feeRoom'], reservation=c['reservation'],
+                        action='REVIEW_HOLD' if x['held'] else 'CHECK_CASE_AND_CURRENT_AUTHORITY',
+                        escalated=sorted(x['escalated']), beneficiary=x['terms']['recipient'],
+                        delivery='NOT_SENT', arrears='NO_INVOICE_DUE_DATE', permission=False))
+    return sorted(out,key=lambda r:r['case'])
+
+
+def check_case_clocks(pd, now):
+    # Retain missed deadlines even when the next update eventually arrives.
+    # No timer decides a case, clears a hold or authorizes a transfer.
+    for x in pd['distributionCases'].values():
+        if x['appeal'] or x['finding']:
+            continue
+        for missed,limit in [('assignment', x['assignmentDue'] if not x['assigned'] else None),
+                             ('status', x['updateDue']), ('reasons', x['reasonsDue'])]:
+            if limit is not None and now//86400>limit:
+                x['escalated'].setdefault(missed,now)
+
+
+def distribution_case(pd, b, height):
+    # This test jurisdiction is limited to the named provider's next installment.
+    # Case handles and evidence commitments are opaque. No document or claimant identity.
+    a,d,now=b['action'],b['data'],b['utc']
+    for field in ('case','evidence'):
+        require(type(d[field]) is str and re.fullmatch('[0-9a-f]{64}',d[field]),'PROTECTED_REFERENCE_REQUIRED')
+    key=d['case']
+    table=pd['distributionCases']
+    week,month=TERMS['distributionReview']['days']
+    if a=='casefile':
+        c=fetch(pd['claims'],d['claim'])
+        expected=next_effect(c)
+        require(key not in table and d['effect']==expected['effect'] and d['reservation']==c['reservation']
+                and expected['recipient']==TERMS['distributionReview']['subject'],'WRONG_CASE_SCOPE')
+        received=_integer(d['received'],0,now)
+        day=received//86400
+        table[key]=dict(terms=expected,reservation=c['reservation'],received=received,
+            petition=d['evidence'],filed=height,assignmentDue=day+week,updateDue=day+week,
+            reasonsDue=day+month,assigned=None,held=False,hold=None,finding=None,appeal=None,
+            updates=[],escalated={},delivery='UNVERIFIED')
+        check_case_clocks(pd,now)
+        return
+    require(key in table,'UNKNOWN_CASE')
+    x=table[key]
+    require(not x['appeal'],'FINAL_APPEAL_RECORDED')
+    record=dict(at=height,utc=now,evidence=d['evidence'])
+    if a=='casehold':
+        require(pd['first'] or height<=TERMS['continuityThrough'], 'COVERAGE_EXPIRED')
+        c=pd['claims'][x['terms']['claim']]
+        require(not x['hold'] and not x['finding'] and c['status']=='due'
+                and next_effect(c)==x['terms'] and c['reservation']==x['reservation'],'NO_OPEN_EFFECT')
+        x.update(held=True,hold=record)
+    elif a=='caseassign':
+        require(not x['assigned'] and not x['finding'],'ALREADY_ASSIGNED')
+        x.update(assigned=record,updateDue=now//86400+week)
+    elif a=='casestatus':
+        require(x['assigned'] and not x['finding'],'NO_PENDING_HEARING')
+        x['updates'].append(record)
+        x['updateDue']=now//86400+week
+    else:
+        require(x['assigned'],'ASSIGNMENT_REQUIRED')
+        require(d['result'] in (('sustain','lift') if x['held'] else ('dismiss',)),'OUTSIDE_REMEDY')
+        if a=='casehearing':
+            require(not x['finding'] and 'reasons' not in x['escalated'],'REFER_TO_APPEAL')
+            field='finding'
+        else:
+            require(a=='caseappeal' and (x['finding'] or 'reasons' in x['escalated']),'NO_APPEAL_BASIS')
+            field='appeal'
+        x[field]=dict(**record,result=d['result'])
+        if d['result']=='lift':
+            x['held']=False
+
+
 def next_effect(c):
     t = c['order']
     n = len(c['settled'])
@@ -201,7 +295,7 @@ class OperatingLedger(L.Ledger):
         self.edition, self.profile = edition, x['profile']
         pd = self._state['operating'] = dict(
             roles=_object(x['roles'], set(ROLES)), seats={}, absent=[], used=[], first=None, retired=None, terminal=None,
-            roster=0, epoch=0, mandates={}, grants={}, claims={}, effects={}, services={}, queue={p: [] for p in PURPOSE},
+            roster=0, epoch=0, distributionCases={}, mandates={}, grants={}, claims={}, effects={}, services={}, queue={p: [] for p in PURPOSE},
             recovery=None, frozen=[], coverage=1, history=[], revision=0, noticeDays=TERMS['baseNoticeDays'],
             clock=0, program=deepcopy(UNION), proposals={}, veto=[], delegations={}, payments={}, direction='initial', foundingCharged=0)
         for pol in [*pd['roles'].values(), *genesis['validators'].values(),
@@ -228,7 +322,7 @@ class OperatingLedger(L.Ledger):
         require(required <= signers <= permitted, 'MISSING_OR_UNEXPECTED_CAPACITY')
         inactive = [] if body.get('action') == 'return' else pd['absent']
         require(signers.isdisjoint(pd['frozen'] + inactive), 'INELIGIBLE_SIGNER')
-        if body.get('action') in INSTITUTIONAL + ('settle',):
+        if body.get('action') in INSTITUTIONAL + ('settle','casehold'):
             require(signers.isdisjoint(TERMS['conflicts']), 'CONFLICT_OF_INTEREST')
         policies = {name: record['policy'] for name, record in state['accounts'].items()}
         policies.update(pd['roles'])
@@ -254,6 +348,7 @@ class OperatingLedger(L.Ledger):
         reused = None
         if action in ('settle', 'discharge'):
             claim = fetch(pd['claims'], data['claim'])
+            require(not effect_held(pd,data['effect']),'EFFECT_UNDER_REVIEW')
             payer = claim['payer']
             g = pd['grants'][claim['order']['id']]
             preserved = (phase == 'lost' and action == 'settle' and live_grant(pd,g,h)
@@ -283,7 +378,7 @@ class OperatingLedger(L.Ledger):
         if action in ('settle','discharge'):
             facts['originalApproval'] = g['approval']
             facts['reservation'] = claim['reservation']
-        if action in INSTITUTIONAL + ('settle',):
+        if action in INSTITUTIONAL + ('settle','casehold'):
             facts['excluded'] = sorted(TERMS['conflicts'])
         if action == 'renew':
             facts['roles'] += ['backup-' + n for n in PAYERS] + ['next-' + n for n in PAYERS] + list(PAYERS)
@@ -310,6 +405,7 @@ class OperatingLedger(L.Ledger):
         require(codec.canonical(b) == codec.canonical(self.proposal(a, d, b.get('utc'))), 'STALE_DECISION')
         pd, accounts, phase = state['operating'], state['accounts'], b['phase']
         pd['clock'] = b['utc']
+        check_case_clocks(pd,pd['clock'])
         if phase == 'gap' and not pd['retired']:
             retire(pd, height, 'expired')
         for g in pd['grants'].values():
@@ -332,7 +428,9 @@ class OperatingLedger(L.Ledger):
             for n, policy in _object(d['backups'], set(PAYERS)).items():
                 self._fresh(pd, policy, pd['roles']['backup-'+n]['version']+1)
         self._check(state, b, item['signatures'], b['admission'], d.get('policy'))
-        if a == 'strategy':
+        if a.startswith('case'):
+            distribution_case(pd,b,height)
+        elif a == 'strategy':
             pd['direction'] = _identifier(d['direction'])
         elif a == 'appoint':
             pd['seats'][d['seat']] = deepcopy(d['policy'])
@@ -483,6 +581,7 @@ class OperatingLedger(L.Ledger):
             c = fetch(pd['claims'], ref)
             order, payer = c['order'], c['payer']
             require(c['status'] == 'due' and pd['queue'][payer][0] == ref, 'NOT_DUE_OR_OUT_OF_ORDER')
+            require(not effect_held(pd,d['effect']),'EFFECT_UNDER_REVIEW')
             require(d['effect'] not in pd['effects'],'DUPLICATE_EFFECT')
             require(codec.canonical(next_effect(c))==codec.canonical(d),'EFFECT_MISMATCH')
             if a == 'settle':

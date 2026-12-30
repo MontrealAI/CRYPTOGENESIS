@@ -16,3 +16,9 @@ Ce mode privé prolonge celui de la [demande nº 434](https://github.com/Montrea
 5. Pour le second bloc de commandes, MANIFEST désigne le manifeste vérifié des quatre sources, FIELD le dossier des essais et INVENTORY une copie de travail conforme à selection.py. Seule la commande avec --generate crée des acteurs jetables. Conserver les références de contrôle séparément.
 
 Conserver les travaux nº 431 à 434 avec leurs sources, origines et limites respectives. Une réussite technique ne fournit ni garde indépendante, ni essais physiques, ni avis effectif, ni pouvoir d’agir. Décider séparément de l’acceptation technique, de la publication protégée, de la Charte, de la Constitution, de la Genèse financière, de la mise en service et de l’ouverture publique.
+
+### Essais isolés supplémentaires
+
+Le [blocage ciblé](engine/HOLDS.md) vise un effet précis et sa provision. Distinguer le dépôt, la protection indépendante, la récupération, l’audience et l’appel. La consultation ne dépose aucun dossier réel. Un délai dépassé entraîne un renvoi sans libérer de fonds.
+
+Le dernier bloc du [guide](README.md) vérifie les quatre réserves et le compte personnel distinct, puis la fin volontaire du mandat avec un ordre exact et avec une autorisation récurrente. Pour la dernière commande, vérifier le fichier CHECKPOINTS par une voie indépendante avant de le prendre comme référence.

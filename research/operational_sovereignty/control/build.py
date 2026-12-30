@@ -173,6 +173,8 @@ def operating_runs(folder, pin_path, source, rules, install=None):
     projections = {}
     seen = set()
     paths = {k: folder/k for k in ("constitutional-test", "inert-comparison-test", "expiry")}
+    if any(k.startswith("hold/") for k in pins):
+        paths["hold"]=folder/"hold"
     if install:
         paths.update({"installed-"+k:install/k for k in ("constitutional-test","inert-comparison-test")})
     for profile, directory in paths.items():
@@ -191,7 +193,7 @@ def operating_runs(folder, pin_path, source, rules, install=None):
         require(all(summary[k] == audit[k] for k in ("origin", "profile", "tip", "height", "edition"))
                 and audit["status"] == "TEST-RECEIPTS-VERIFIED"
                 and summary["edition"] == source == instrument["edition"]
-                and summary["profile"] == instrument["profile"] == profile.replace("installed-","").replace("expiry","constitutional-test")
+                and summary["profile"] == instrument["profile"] == profile.replace("installed-","").replace("expiry","constitutional-test").replace("hold","constitutional-test")
                 and summary["build"]["rules.js"] == digest(rules.read_bytes())
                 and len(summary["events"]) == audit["height"], "Incompatible TEST summary")
         origin = previous = summary["origin"]
@@ -223,6 +225,23 @@ def operating_runs(folder, pin_path, source, rules, install=None):
             grant = pd["grants"].get(terms.get("id"), {})
             base = pd["mandates"].get(grant.get("terms",{}).get("mandate", d.get("id")), {})
             grantTerms = grant.get("terms", {})
+            # The original summary's standing flag designates only the lost-quorum execution.
+            # Do not infer the instrument from a generic signer capacity or that flag.
+            methods={instrument["terms"]["exact"]:"exact",instrument["terms"]["standing"]:"standing"}
+            method=grantTerms.get("method")
+            kind=methods.get(method)
+            independent=admit["capacity"]=="prior-independent-execution"
+            require(event["standing"] is independent and event["capacity"]==admit["capacity"],
+                    "Inconsistent capacity projection")
+            if act["action"] in ("authorize","reuse","reissue"):
+                require(grantTerms==d and kind,"Unresolved issue terms")
+            if act["action"] in ("earn","settle","discharge"):
+                require(kind and claim and claim["order"]["id"]==grantTerms["id"],"Unresolved claim terms")
+            if independent:
+                require(act["action"]=="settle" and act["phase"]=="lost"
+                        and grantTerms["independence"] is True,"Unresolved capacity exception")
+            basis=("funding" if act["action"]=="mandate" else
+                   "fresh" if act["action"]=="discharge" else kind)
             payer = grantTerms.get("payer",d.get("payer"))
             bridge = pd["claims"].get("bridge")
             bridgeView = None
@@ -252,7 +271,19 @@ def operating_runs(folder, pin_path, source, rules, install=None):
             if act["action"] in ("settle","discharge"):
                 require(effect.get("terms")==d and effect["height"]==height and payer in tx["signatures"],
                         "Missing receipt, current custody or matching order")
-            metadata=dict(bridge=bridgeView, dueClaims=due, target=d.get("target") or d.get("seat"),
+            cases=[]
+            for x in pd["distributionCases"].values():
+                item=x["terms"]
+                c=pd["claims"][item["claim"]]
+                paid=item["effect"] in pd["effects"]
+                require(c["reservation"]==x["reservation"] and not (x["held"] and paid),
+                        "Held or unbacked distribution")
+                cases.append(dict(effect=item["effect"],held=x["held"],paid=paid,
+                    assigned=bool(x["assigned"]),review=(x["finding"] or {}).get("result"),
+                    appeal=(x["appeal"] or {}).get("result"),missed=sorted(x["escalated"]),
+                    principal=c["principalDue"],fees=c["feeRoom"]))
+            metadata=dict(reviewedCases=cases,instrumentKind=kind,decisionBasis=basis,lossExceptionUsed=independent,
+                includesAdvance=bool(d.get("advance")),bridge=bridgeView, dueClaims=due, target=d.get("target") or d.get("seat"),
                 terminal=pd["terminal"], before=act["phase"], through=act["through"],
                 ref=d.get("claim") or d.get("id") or d.get("ref"), effect=d.get("effect"),
                 effectId=d.get("effect") if effect else None, previous=act["parent"], epoch=act["epoch"],

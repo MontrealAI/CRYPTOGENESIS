@@ -40,3 +40,15 @@ python3 -IB "$LAB/selection.py" "$FIELD/Founding-selection-review.json" "$INVENT
 ```
 
 A successful check cannot supply independent people, custody, physical trials, notice or operating authority. Keep engineering acceptance, protected publication, Charter adoption, constitutional adoption, Financial Genesis authorization, commissioning and public opening separate.
+
+### Additional isolated exercises
+
+The [protective hold](engine/HOLDS.md) attaches to one effect and reservation. Test filing, independent protection, recovery, hearing and appeal separately. The control is read-only and cannot file a real challenge. Delayed status or disposition escalates the trial and cannot release money.
+
+From the same private shell, use the next checks for all four reserves plus the separate owner, and for voluntary termination under exact and recurring authority. The last command verifies an authenticated checkpoint. Obtain the original reference through a separate channel before using it as an anchor.
+
+```sh
+python3 -BP -m "$M.allocation_checks" "$BOX/policies" "$MANIFEST" --generate
+python3 -BP -m "$M.termination" "$BOX/termination" "$MANIFEST" --generate
+python3 -BP -m "$M.termination" "$BOX/termination" "$MANIFEST" --checkpoints "$CHECKPOINTS"
+```

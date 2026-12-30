@@ -1,7 +1,7 @@
 /* Isolated TEST decision support. No keys, signature requests or network access. */
 (function(root){
   'use strict';
-  const VERSION = 'operating-test/3';
+  const VERSION = 'operating-test/4';
   // Each row carries the stable workflow number, references and purpose. The
   // numeric position is immaterial. A route is a prerequisite, never a grant.
   const rows = [
@@ -150,6 +150,13 @@
     earn:['routine','W06','standing','','operator provider examiner'],
     settle:['routine','W06','standing','','operator payer'],
     discharge:['consequential','W06','institution','review','operator payer'],
+    // One named provider is the subject. The protected record remains off ledger.
+    casefile:['intake','W12','receipt','','witness'],
+    caseassign:['assignment','W12','assignment','','witness'],
+    casestatus:['status','W12','status','','witness'],
+    casehold:['protection','W12','effect-hold','review',''],
+    casehearing:['finding','W12','hearing','','hearing'],
+    caseappeal:['resolution','W12','appeal','','appeal'],
     freeze:['protection','W12','continuity','review','witness identity'],
     restore:['continuity','W14','continuity','review','identity witness incoming'],
     renew:['continuity','W10','continuity','review','founder witness identity'],
@@ -184,6 +191,12 @@
         if(!reused||route!=='governors')return {code:'NO_MATCHING_ASSENT'};
       }else if(!roles.includes('founder'))roles.push('founder');
       capacity='Founder+'+route;
+    }
+    if(mode==='effect-hold'){
+      if(route==='governors')groups.push('governors');
+      else if(['gap','founding'].includes(phase))groups.push('cert','confirm');
+      else return {code:'NO_AUTHORITY'};
+      capacity=route==='governors'?'ordinary-effect-hold':'initial-effect-hold';
     }
     if(mode==='continuity'){
       if(action==='restore' && target!=='founder'){

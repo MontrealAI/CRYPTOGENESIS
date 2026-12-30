@@ -157,6 +157,10 @@ function exampleRoles(){
  </details>`;
 }
 
+function remedyGap(){
+ return `<div class="risk remedy"><strong>${t('Article 10 · Service unavailable','Article 10 · Service indisponible')}</strong>
+ <p>${t('This review cannot file a case, impose an individual protective hold, track arrears or alert beneficiaries. Protected intake, independent hearing, appeal and certified remedy remain unconnected. Preserve the original evidence privately.','Cet examen ne permet ni dépôt, ni blocage individuel, ni suivi des arriérés, ni alerte des bénéficiaires. La réception protégée, l’audience indépendante, l’appel et la réparation certifiée restent hors ligne. Conservez les preuves initiales en privé.')}</p></div>`;
+}
 function decisions(){
  const options=ids(role).map(id=>[id,W(id).label[L]]);
  const scenario=['W02','W03','W08'].includes(work);
@@ -165,7 +169,7 @@ function decisions(){
  `<div class="grid"><aside>${choices(roles.map((r,i)=>[i,r[L]]),role,'role',t('Perspective','Point de vue'))}
  <div class="compact">${choices(options,work,'workflow',t('Decision','Décision'))}</div>
  <div class="choices">${options.map(([id,name])=>button(name,'work',id,`aria-pressed="${id===work}"`)).join('')}</div></aside>
- <article>${briefing()}${clockPanel()}<section class="card"><div class="eyebrow">${work} · ${t('Local exercise','Exercice local')}</div>
+ <article>${briefing()}${clockPanel()}${['W05','W06','W07','W12','W13','W14'].includes(work)?remedyGap():''}<section class="card"><div class="eyebrow">${work} · ${t('Local exercise','Exercice local')}</div>
  <h2>${esc(W(work).label[L])}</h2><p>${esc(W(work).guidance[L])}</p>
  ${scenario?choices(['AXIOM','CONCORD','NOESIS','VERITAS','PRAXIS','AEON','PLENUM','HORIZON'].map(v=>[v,v+' Ω']),inputs.mission,'mission',t('Mission under review · no seat or budget implied','Mission à examiner · aucun siège ou budget implicite'))+`<p class="muted">${t('Eight missions can share seats. One eligible vote per seat.','Les huit missions peuvent partager les sièges. Une voix admissible par siège.')}</p>`+links(['8.8','8.9']):''}
  ${choices(phases.map(p=>[p,phaseName(p)]),phase,'phase',t('Institutional authority in this example','Pouvoir institutionnel dans cet exemple'))}
@@ -262,16 +266,36 @@ function reflectDraft(){
 const primary=evidence.runs?.['installed-constitutional-test']?'installed-constitutional-test':'constitutional-test';
 let selectedRun=primary, selectedHeight=1;
 const runNames=()=>({
- 'installed-constitutional-test':t('Installed · TEST','Installation · TEST'),
+ hold:t('Hold and appeal','Blocage et appel'),'installed-constitutional-test':t('Installed · TEST','Installation · TEST'),
  'installed-inert-comparison-test':t('Installed · comparison','Installation · comparaison'),'constitutional-test':t('Constitutional TEST','TEST constitutionnel'),
  'inert-comparison-test':t('Inert comparison','Comparaison inerte'),expiry:t('Expiry exercise','Essai d’expiration')});
+function basisLabel(b){
+ return ({funding:t('Funding only','Financement seulement'),fresh:t('Fresh approval of the balance','Nouvel accord sur le solde'),
+ exact:t('Exact advance order','Ordre préalable exact'),standing:t('Standing grant','Autorisation permanente')})[b.decisionBasis]||'';
+}
+function decisionBasis(b){
+ const note=b.lossExceptionUsed?t('Execution expressly preserved during quorum loss. No new vote.','Exécution expressément maintenue sans quorum. Aucun nouveau vote.'):
+ b.decisionBasis==='funding'?(b.includesAdvance?t('Includes consent for the specified future issuance. No grant issued here.','Contient l’accord pour la délivrance future précisée. Aucune autorisation délivrée ici.'):t('No order or grant issued at this height.','Aucun ordre ni autorisation délivré à cette hauteur.')):
+ b.action==='discharge'?t('The original claim survives. The former permission stays retired.','La créance initiale subsiste. L’ancienne permission reste retirée.'):
+ b.action==='earn'?t('Earned and reserved. Payment remains due.','Créance acquise et provisionnée. Paiement encore dû.'):
+ b.action==='settle'?t('Executed under prior authority with current custody.','Exécuté selon l’autorisation préalable avec la garde actuelle.'):
+ ['revoke','intervene'].includes(b.action)?t('Further use stopped. Earned balances survive.','Utilisation interrompue. Les soldes acquis subsistent.'):
+ t('Approved terms. No payment at this height.','Modalités approuvées. Aucun paiement à cette hauteur.');
+ return `<p id="basis" class="info"><strong>${t('Certified TEST result','Résultat TEST certifié')}${b.decisionBasis?' · '+basisLabel(b):''}</strong>${b.decisionBasis?'<br>'+note:''}</p>`;
+}
 function actionName(b){
  const actions={
+  casefile:t('Record a protected reference','Consigner une référence protégée'),
+  caseassign:t('Assign an independent hearing','Attribuer une audience indépendante'),
+  casestatus:t('Report progress','Signaler les progrès'),
+  casehold:t('Hold one installment','Bloquer un versement'),
+  casehearing:t('Record the hearing outcome','Consigner la décision initiale'),
+  caseappeal:t('Record the appeal outcome','Consigner la décision en appel'),
   open:t('Opening','Ouverture'),
   mandate:t('Set the funding envelope','Fixer l’enveloppe financière'),
   reissue:t('Renew with new terms','Renouveler selon de nouvelles modalités'),
   reuse:t('Apply exact prior consent','Appliquer le consentement préalable exact'),
-  authorize:t('Authorize standing terms','Autoriser les modalités permanentes'),
+  authorize:b.instrumentKind==='exact'?t('Approve an exact order','Approuver un ordre exact'):b.instrumentKind==='standing'?t('Issue a standing grant','Délivrer une autorisation permanente'):t('Approve terms','Approuver les modalités'),
   earn:t('Record an earned claim','Constater une créance acquise'),
   settle:t('Settle under prior terms','Régler selon les conditions préalables'),
   intervene:b.effect==='suspend'?t('Suspend spending','Suspendre la dépense'):t('Record a veto','Inscrire un veto'),
@@ -291,14 +315,24 @@ function actionName(b){
  };
  return actions[b.action]||b.action;
 }
+function disputeSummary(b){
+ const meaning=v=>({dismiss:t('Dismissed','Rejet'),sustain:t('Maintained','Maintien'),lift:t('Lifted','Levée')})[v]||'—';
+ return b.reviewedCases.map(x=>`<section class="dispute ${x.held?'risk':'info'}"><h3>${t('Challenged installment','Versement contesté')} · ${esc(x.effect)}</h3>
+ <p><strong>${x.held?t('Held. Preserve the reservation.','Bloqué. Maintenez la provision.'):x.paid?t('Paid. Keep the receipt.','Réglé. Conservez le reçu.'):t('No active hold. Verify authority before paying.','Aucun blocage actif. Vérifiez les pouvoirs avant de payer.')}</strong></p>
+ ${dl([[t('Outstanding principal + fee room','Principal dû + marge de frais'),x.principal+' + '+x.fees],
+ [t('Assigned','Attribué'),x.assigned?t('Yes','Oui'):t('No','Non')],
+ [t('Hearing','Audience'),meaning(x.review)],[t('Appeal','Appel'),meaning(x.appeal)]])}
+ ${x.missed.length?'<p>'+t('Deadline missed. Escalation recorded. Time alone grants no approval.','Délai dépassé. Renvoi consigné. Le temps écoulé ne vaut pas autorisation.')+'</p>':''}
+ <p>${t('Synthetic TEST record. No notice sent.','Dossier TEST fictif. Aucun avis envoyé.')}</p></section>`).join('');
+}
 function histories(){
  const runs=evidence.runs;if(!runs)return;
  const current=runs[selectedRun],{blocks,audit}=current,b=blocks[selectedHeight-1],expiry=selectedRun==='expiry';
  const name=runNames()[selectedRun],dash='—',h=n=>n?'H'+n:dash;
  const milestones=blocks.filter(x=>x.height===1||x.height===x.first||x.height===x.retired||x.height===blocks.length||
-  x.effectId?.startsWith('bridge:')||['freeze','reuse','reissue','loss','return','activate'].includes(x.action)||x.before==='lost'&&x.action==='settle').map(x=>x.height);
+  x.effectId?.startsWith('bridge:')||x.action.startsWith('case')||['freeze','reuse','reissue','loss','return','activate'].includes(x.action)||x.before==='lost'&&x.action==='settle').map(x=>x.height);
  const title=expiry?t('The deadline passes. The claim survives.','L’échéance passe. La créance subsiste.'):t('One continuing history','Un seul historique continu');
- const subtitle=expiry?t('With three seats enrolled the mandate expires. A separate plan supports recovery. After handoff a fresh decision settles the balance.','Le mandat expire avec trois sièges occupés. Un plan distinct assure le rétablissement. Après la transition, une nouvelle décision règle le solde.'):
+ const subtitle=selectedRun==='hold'?t('Follow the same disputed installment through handoff, recovery, hearing and appeal. A decision to lift a hold makes no payment.','Suivez le versement contesté pendant la transition, le rétablissement, l’audience et l’appel. La levée d’un blocage ne règle aucune somme.'):expiry?t('With three seats enrolled the mandate expires. A separate plan supports recovery. After handoff a fresh decision settles the balance.','Le mandat expire avec trois sièges occupés. Un plan distinct assure le rétablissement. Après la transition, une nouvelle décision règle le solde.'):
   t('Follow the unpaid balance through retirement and recovery. Later blocks test a separate grant during quorum loss and two effective changes. The last proposal has no activation here.','Suivez le solde impayé malgré le retrait et le rétablissement. Des blocs ultérieurs éprouvent une autre autorisation sans quorum et deux changements entrés en vigueur. Le dernier projet reste sans activation.');
  const perspective=[
   t('Check reserved decisions and exact prior consent. No routine acknowledgement here.','Vérifiez les décisions réservées et le consentement préalable exact. Aucune confirmation de routine ici.'),
@@ -335,6 +369,8 @@ function histories(){
  ${choices([['',t('Choose a recorded effect','Choisir un effet enregistré')],...blocks.filter(x=>x.effectId).map(x=>[x.height,x.effectId+' · '+h(x.height)])],'','lookup',t('Find an original settlement on this history','Retrouver un règlement initial sur cet historique'))}
  <div class="row">${selectedHeight>1?buttonFor(selectedHeight-1,'← H'+(selectedHeight-1)):''}${selectedHeight<audit.height?buttonFor(selectedHeight+1,'H'+(selectedHeight+1)+' →'):''}</div>
  <div id="record" tabindex="-1"><h2>H${b.height} · ${esc(actionName(b))}</h2>
+ ${decisionBasis(b)}
+ ${disputeSummary(b)}
  ${choices(roles.map((r,i)=>[i,r[L]]),role,'readerRole',t('Read as','Lire en qualité de'))}
  <p class="info" id="perspective">${esc(perspective)}</p>
  <p>${esc(W(b.workflow).label[L])} · ${esc(b.workflow)}</p>
@@ -351,7 +387,7 @@ function histories(){
  ${dl([[t('Recipient','Destinataire'),esc(b.recipient??dash)],[t('Purpose','Objet'),esc(b.purpose??dash)],
  [t('Funding · ceiling · through','Enveloppe · plafond · échéance'),esc(b.mandate?b.mandate+' · '+b.ceiling+' · '+h(b.mandateUntil):dash)],
  [t('Grant · consumed / cap','Autorisation · utilisé / plafond'),esc(b.grant?b.grant+' · '+b.grantUsed+' / '+b.grantCap:dash)],
- [t('Standing method','Méthode permanente'),esc(b.grantMethod??dash)],
+ [t('Original instrument','Acte initial'),esc(b.grantMethod??dash)],
  [t('Prior grant','Autorisation précédente'),esc(b.renewedFrom??dash)],
  [t('Express quorum exception','Exception expresse de quorum'),b.permitted==null?dash:b.permitted?t('Yes','Oui'):t('No','Non')],
  [t('Committed / free atoms','Atomes engagés / libres'),b.reserved==null?dash:esc(b.reserved+' / '+b.available)],
@@ -373,9 +409,10 @@ function histories(){
  [t('Finality signers','Signataires de la finalité'),codes(b.validators)]])}
  <details><summary>${t('Expiry and authority','Expiration et pouvoirs')}</summary>
  <p>${t('These limits belong to the exercise. Earlier termination or a lost approval can stop an act sooner. The recovery plan does not restore spending.','Ces limites relèvent de l’essai. Une fin anticipée ou un accord perdu peut bloquer un acte plus tôt. Le rétablissement ne réactive pas les dépenses.')}</p>
- ${dl([[t('This instruction through','Instruction valable jusqu’à'),h(b.through)],[t('Standing or delegated limit','Limite du mandat ou de la délégation'),h(b.until)],
+ ${dl([[t('This instruction through','Instruction valable jusqu’à'),h(b.through)],[t('Instrument through','Acte valable jusqu’à'),h(b.until)],
  [t('Original founding limit','Limite fondatrice initiale'),h(current.foundingThrough)],[t('Actual retirement','Retrait effectif'),h(b.retired)],
- [t('Continuity plan limit','Limite du plan de continuité'),h(current.continuityThrough)],[t('Decision capacity','Qualité d’intervention'),codes([b.capacity])]])}</details>
+ [t('Continuity plan limit','Limite du plan de continuité'),h(current.continuityThrough)],[t('Recorded capacity code','Code de capacité enregistré'),codes([b.capacity])]])}</details>
+ ${b.decisionBasis||b.due||['freeze','restore','renew'].includes(b.action)?remedyGap():''}
  <details><summary>${t('Balances in atoms','Soldes en atomes')}</summary>${dl(Object.entries(b.balances).map(([key,v])=>[names[key]||key,codes([v])]))}</details>
  <details><summary>${t('Check the selected receipt','Vérifier le reçu sélectionné')}</summary>
  ${dl([[t('Block receipt','Reçu du bloc'),codes([b.receipt])],[t('State root','Racine d’état'),codes([b.root])],['SHA-256',codes([b.sha256])]])}
@@ -605,9 +642,11 @@ function guide(){
  <li>${t('Read the linked English clauses. A material language conflict requires review. Check the exact preference before exporting. Reopen the decision if terms change.','Lisez les clauses anglaises liées. Tout écart linguistique important exige un examen. Vérifiez l’avis exact avant de l’exporter. Réexaminez toute modification.')}</li>
  <li>${t('In Handoff, compare H12 with H19, follow H40 through H46, then inspect H49. Compare the proof file locally and replay the authentic original on a separate verifier.','Dans Transition, comparez H12 et H19, suivez H40 à H46 puis examinez H49. Comparez le fichier localement et rejouez l’original authentifié sur un vérificateur distinct.')}</li>
  <li>${t('If access is lost, choose Lost access. Export only the outline. Confirm the protected route independently before sharing personal evidence.','En cas de perte, choisissez Accès perdu. Exportez uniquement le plan de demande. Vérifiez la voie protégée de façon indépendante avant toute communication de preuve personnelle.')}</li>
+ <li>${t('Drafts have no effect. TEST histories show certified fixture outcomes. Read the instrument, then the execution condition. The raw standing flag in exports tracks only the quorum-loss exception.','Les brouillons sont sans effet. Les historiques TEST montrent les résultats certifiés de l’essai. Lisez l’acte puis la condition d’exécution. Dans l’exportation, le champ brut standing indique uniquement l’exception en cas de perte de quorum.')}</li>
  <li>${t('For a missing reply, choose the correct TEST origin and find the original effect. Match the receipt against a pinned file. Resolve conflicting readers before proceeding.','En cas de réponse perdue, choisissez la bonne origine TEST et retrouvez l’effet initial. Comparez le reçu au fichier de référence. Résolvez tout désaccord entre lecteurs avant de poursuivre.')}</li>
  <li>${t('Compare workload across all roles from setup to exit. Use verified zeroes only. Compare equal protections and demand.','Comparez la charge de tous les rôles, de la mise en place à la sortie. Inscrivez uniquement les zéros vérifiés. Comparez à protection et demande égales.')}</li>
  <li>${t('For research, select a trial, enter observed counts and export all rows. Unobserved outcomes stay unknown. Keyboard users can Tab between actions, press Enter to choose and Escape to dismiss a dialog.','Pour la recherche, choisissez un essai, consignez les observations et exportez toutes les lignes. Les résultats non observés restent inconnus. Au clavier, utilisez Tab pour naviguer, Entrée pour choisir et Échap pour fermer une boîte de dialogue.')}</li></ol>
+ ${remedyGap()}
  <p class="risk">${t('No authenticated language, wallet, intake service, signer, live quorum, contract interpreter or field acceptance is connected. Keep confidential materials with their lawful custodian.','Aucune langue authentifiée, aucun portefeuille, guichet, signataire, quorum actif, interpréteur de contrats ou résultat de terrain connecté. Gardez les éléments confidentiels sous garde légitime.')}</p>
  ${links(['21.4','5.5','10.1','12.6'])}</div>`;
 }
