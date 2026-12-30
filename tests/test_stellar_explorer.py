@@ -196,8 +196,20 @@ class StellarExplorerTests(unittest.TestCase):
             self.assertEqual(len(data), size)
             self.assertEqual(sha256(data).hexdigest(), digest)
             self.assertIn(f"{digest}  {name}".encode(), self.files["constitution/SHA256SUMS"])
+        collection = loads(self.files["constitution/" + edition.COLLECTION_MANIFEST])
+        self.assertEqual(len(collection["files"]), 10)
+        self.assertEqual({r["name"] for r in collection["files"]}, set(edition.COLLECTION_ROSTER))
+        for r in collection["files"]:
+            self.assertEqual((r["bytes"], r["sha256"]), edition.COLLECTION_PINS[r["name"]])
+            self.assertIn(f'{r["sha256"]}  {r["name"]}'.encode(), self.files["constitution/" + edition.COLLECTION_SUMS])
+            if r["name"] in edition.COLLECTION_LOCAL:
+                raw = self.files["constitution/" + r["name"]]
+                self.assertEqual((len(raw), sha256(raw).hexdigest()), edition.COLLECTION_PINS[r["name"]])
         for lang in ("en", "fr"):
             page = self.files["constitution/" + edition.route(lang)].decode()
+            self.assertIn(f'href="{edition.COLLECTION_READER}#{lang}/home"', page)
+            for r in collection["files"]:
+                self.assertIn(f'href="{r["url"]}"', page)
             for name in (*edition.PINS, *edition.CURRENT_PINS):
                 self.assertIn(f'href="{name}"', page)
             self.assertIn("R3.11", page)

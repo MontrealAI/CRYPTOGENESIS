@@ -798,7 +798,13 @@ def verify_links(files):
             target = posixpath.normpath(posixpath.join(posixpath.dirname(name), unquote(url.path))) if url.path else name
             check(target in files, f'missing public target in {name}: {value}')
             if target in pages and url.fragment:
-                check(unquote(url.fragment) in pages[target].ids, f'missing public fragment in {name}: {value}')
+                # The byte-exact standalone R3.18 reader navigates between the two
+                # language home routes through its own hash router, not DOM IDs.
+                if target == 'constitution/' + constitution_editions.COLLECTION_READER and url.fragment in {'en/home', 'fr/home'}:
+                    check(sha256(files[target]).hexdigest() == constitution_editions.COLLECTION_PIN,
+                          'unexpected interactive Constitution reader bytes')
+                else:
+                    check(unquote(url.fragment) in pages[target].ids, f'missing public fragment in {name}: {value}')
     for name, lang in PORTALS.items():
         check(f'stellar/model-{lang}.html' in pages[name].links, f'missing matching model in {name}')
         check(f'tokenogenesis/{ECONOMIC_COPY[lang]["home"]}' in pages[name].links, f'missing economic tools in {name}')
@@ -857,3 +863,4 @@ if __name__ == '__main__':
     else:
         verify_tree(args.check, files)
     print(f'Checked {len(files)} public files, matched bilingual navigation, exact model inputs and frozen operator evidence.')
+
