@@ -1,0 +1,68 @@
+{
+  "schema": "constitution-collection/1",
+  "revision": "R3.18",
+  "status": "unsigned-review-no-operative-effect",
+  "release": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/constitution-omega-v8.8.8-r3.18-bilingual-collection",
+  "files": [
+    {
+      "name": "Constitution-Omega-R3.18-EN.pdf",
+      "bytes": 28683676,
+      "sha256": "5838bc202a7cd76499cc67dd050a46c6665fee6e1a7da613b023eacf938ae097",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/constitution-omega-v8.8.8-r3.18-bilingual-collection/Constitution-Omega-R3.18-EN.pdf"
+    },
+    {
+      "name": "Constitution-Omega-R3.18-FR-Final.pdf",
+      "bytes": 28801406,
+      "sha256": "95f812b3860192299a6c379c8a4ffc865d2a303d18211a9e3bcd7fbb1b3c51d3",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/constitution-omega-v8.8.8-r3.18-bilingual-collection/Constitution-Omega-R3.18-FR-Final.pdf"
+    },
+    {
+      "name": "Constitution-Omega-R3.18.html",
+      "bytes": 47296411,
+      "sha256": "d645772c8945d555593def494fcb54649c4badaa2d5288fad2801da3cdc6e681",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/constitution-omega-v8.8.8-r3.18-bilingual-collection/Constitution-Omega-R3.18.html"
+    },
+    {
+      "name": "Parallel.html",
+      "bytes": 1331679,
+      "sha256": "5846a8592e0cbac1293ef39ad8a3f2e425ecb80a96d69d8cc10e366c7ceb2a76",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/constitution-omega-v8.8.8-r3.18-bilingual-collection/Parallel.html"
+    },
+    {
+      "name": "Concordance-R3.18-Final.pdf",
+      "bytes": 318493,
+      "sha256": "ce33f911a79ea58267f955e26775c929c048e44d22856520eb35535c8d6d631f",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/constitution-omega-v8.8.8-r3.18-bilingual-collection/Concordance-R3.18-Final.pdf"
+    },
+    {
+      "name": "Preservation-R3.18-Final.pdf",
+      "bytes": 139786,
+      "sha256": "a58b9bec9ddd5df80d94f9325ed22b83743cd1fb69db978a0afac2f5b53f096f",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/constitution-omega-v8.8.8-r3.18-bilingual-collection/Preservation-R3.18-Final.pdf"
+    },
+    {
+      "name": "Constitution-Omega-R3.18-Bilingual.zip",
+      "bytes": 221714153,
+      "sha256": "3815d0f2100d5c02202d14ebc3f4b1f866894eadc9f75b945898f4f086bb45a2",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/constitution-omega-v8.8.8-r3.18-bilingual-collection/Constitution-Omega-R3.18-Bilingual.zip"
+    },
+    {
+      "name": "Constitution-Desktop-EN.jpg",
+      "bytes": 175838,
+      "sha256": "27624fb524a0a6a3fea8b781ea0e8dcf139d0d2970f6441af62945f96f469ccd",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/constitution-omega-v8.8.8-r3.18-bilingual-collection/Constitution-Desktop-EN.jpg"
+    },
+    {
+      "name": "Constitution-Mobile-FR.jpg",
+      "bytes": 65408,
+      "sha256": "b63743b937226a6168a31cf654792ece186010fa7bc87a25e2511940a3bc36cb",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/constitution-omega-v8.8.8-r3.18-bilingual-collection/Constitution-Mobile-FR.jpg"
+    },
+    {
+      "name": "SHA256-R3.18.txt",
+      "bytes": 859,
+      "sha256": "dedae7b41c2ea255c5d41c23e0a8335e17ebe0e35230cfa83e0f7426f894c4e9",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/constitution-omega-v8.8.8-r3.18-bilingual-collection/SHA256-R3.18.txt"
+    }
+  ]
+}

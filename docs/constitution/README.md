@@ -8,6 +8,29 @@
 
 R3.18 — SOVEREIGN SIMPLICITY Ω is the definitive **proposed** qualification target. These owner-authorized public presentations are unsigned, with no operative effect. The illustrated documents are companions, not a separate adopted instrument. Operational qualification, adoption and production activation remain distinct.
 
+## Final bilingual illustrated collection · Collection illustrée bilingue définitive
+
+**[Read online in English](https://montrealai.github.io/CRYPTOGENESIS/constitution/Constitution-Omega-R3.18.html#en/home) · [Lire en ligne en français](https://montrealai.github.io/CRYPTOGENESIS/constitution/Constitution-Omega-R3.18.html#fr/home)**
+
+Read online or download each exact original. The full interactive edition offers full-text search, bilingual switching, bookmarks, adjustable typography and offline reading. All ten supplied files are separately available in the [immutable review release](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/constitution-omega-v8.8.8-r3.18-bilingual-collection). The canonical 239-page English source is preserved as part of the complete archive. The illustrated English PDF is byte-identical to the first bilingual collection. The French translation remains proposed, subject to formal recognition under §21.4; all 163 qualification cases remain HOLD.
+
+| File / Fichier | Download / Télécharger |
+| --- | --- |
+| English illustrated PDF · 288 pages | [Original · 28.68 MB](https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/constitution-omega-v8.8.8-r3.18-bilingual-collection/Constitution-Omega-R3.18-EN.pdf) |
+| Édition française illustrée · 288 pages | [Original · 28.80 MB](https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/constitution-omega-v8.8.8-r3.18-bilingual-collection/Constitution-Omega-R3.18-FR-Final.pdf) |
+| Interactive bilingual HTML · 49 illustrated plates | [Original · 47.30 MB](https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/constitution-omega-v8.8.8-r3.18-bilingual-collection/Constitution-Omega-R3.18.html) |
+| Parallel bilingual concordance | [Original · 1.33 MB](https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/constitution-omega-v8.8.8-r3.18-bilingual-collection/Parallel.html) |
+| Bilingual equivalence report | [Original · 0.32 MB](https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/constitution-omega-v8.8.8-r3.18-bilingual-collection/Concordance-R3.18-Final.pdf) |
+| Text preservation report | [Original · 0.14 MB](https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/constitution-omega-v8.8.8-r3.18-bilingual-collection/Preservation-R3.18-Final.pdf) |
+| Complete source collection ZIP | [Original · 221.71 MB](https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/constitution-omega-v8.8.8-r3.18-bilingual-collection/Constitution-Omega-R3.18-Bilingual.zip) |
+| Desktop preview · EN | [Original · 0.18 MB](https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/constitution-omega-v8.8.8-r3.18-bilingual-collection/Constitution-Desktop-EN.jpg) |
+| Aperçu mobile · FR | [Original · 0.07 MB](https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/constitution-omega-v8.8.8-r3.18-bilingual-collection/Constitution-Mobile-FR.jpg) |
+| Original SHA-256 manifest | [Original · 0.00 MB](https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/constitution-omega-v8.8.8-r3.18-bilingual-collection/SHA256-R3.18.txt) |
+
+The [ten-file manifest](r3.18/collection-manifest.json) pins every byte and the release download URL. The exact reader is reconstructed locally from fourteen ordinary Git fragments. No external storage, Git LFS or paid hosting is needed. The complete archive preserves 163 members and its internal checksums. The earlier presentations below are maintained.
+
+## Previous R3.18 presentations
+
 | R3.18 presentation | Original standalone file |
 | --- | --- |
 | Interactive reader · bilingual | [Read online / Lire en ligne](https://montrealai.github.io/CRYPTOGENESIS/constitution/Constitution-Omega-R3.18-Reader.html) · 26.9 MB |

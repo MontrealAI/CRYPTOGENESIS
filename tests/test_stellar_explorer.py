@@ -196,8 +196,20 @@ class StellarExplorerTests(unittest.TestCase):
             self.assertEqual(len(data), size)
             self.assertEqual(sha256(data).hexdigest(), digest)
             self.assertIn(f"{digest}  {name}".encode(), self.files["constitution/SHA256SUMS"])
+        collection = loads(self.files["constitution/" + edition.COLLECTION_MANIFEST])
+        self.assertEqual(len(collection["files"]), 10)
+        self.assertEqual({r["name"] for r in collection["files"]}, set(edition.COLLECTION_ROSTER))
+        for r in collection["files"]:
+            self.assertEqual((r["bytes"], r["sha256"]), edition.COLLECTION_PINS[r["name"]])
+            self.assertIn(f'{r["sha256"]}  {r["name"]}'.encode(), self.files["constitution/" + edition.COLLECTION_SUMS])
+            if r["name"] in edition.COLLECTION_LOCAL:
+                raw = self.files["constitution/" + r["name"]]
+                self.assertEqual((len(raw), sha256(raw).hexdigest()), edition.COLLECTION_PINS[r["name"]])
         for lang in ("en", "fr"):
             page = self.files["constitution/" + edition.route(lang)].decode()
+            self.assertIn(f'href="{edition.COLLECTION_READER}#{lang}/home"', page)
+            for r in collection["files"]:
+                self.assertIn(f'href="{r["url"]}"', page)
             for name in (*edition.PINS, *edition.CURRENT_PINS):
                 self.assertIn(f'href="{name}"', page)
             self.assertIn("R3.11", page)
@@ -487,7 +499,16 @@ class StellarExplorerTests(unittest.TestCase):
                     page = unquote(urlsplit(href[len(site):]).path) or 'index.html'
                     self.assertIn(page, self.files.keys(), message)
                     if url.fragment and page.endswith('.html'):
-                        self.assertIn(f'id="{unquote(url.fragment)}"', self.files[page].decode(), message)
+                        fragment = unquote(url.fragment)
+                        edition = publication.constitution_editions
+                        # The immutable illustrated reader uses its own language
+                        # hash router; only its two known home routes are permitted.
+                        if (page == 'constitution/' + edition.COLLECTION_READER
+                                and fragment in {'en/home', 'fr/home'}):
+                            self.assertEqual(sha256(self.files[page]).hexdigest(),
+                                             edition.COLLECTION_PIN, message)
+                        else:
+                            self.assertIn(f'id="{fragment}"', self.files[page].decode(), message)
                 elif not url.scheme and not url.netloc:
                     target = (path.parent / unquote(url.path)).resolve() if url.path else path
                     self.assertTrue(target.is_relative_to(ROOT) and target.exists(), message)
