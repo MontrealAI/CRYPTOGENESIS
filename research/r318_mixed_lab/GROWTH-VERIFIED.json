@@ -1,0 +1,36 @@
+{
+  "scope": "direct native signed local R3.18 additive Class-C experimental authority; synthetic common administration; no field parity",
+  "height": 14,
+  "validators": 7,
+  "quorum": 5,
+  "joins": [
+    {
+      "height": 9,
+      "prior": 4,
+      "successor": 5,
+      "prior_quorum": 3,
+      "successor_quorum": 4
+    },
+    {
+      "height": 11,
+      "prior": 5,
+      "successor": 6,
+      "prior_quorum": 4,
+      "successor_quorum": 5
+    },
+    {
+      "height": 13,
+      "prior": 6,
+      "successor": 7,
+      "prior_quorum": 5,
+      "successor_quorum": 5
+    }
+  ],
+  "original_signatures_verified": 216,
+  "one_bit_signature_mutations_refused": 216,
+  "detached_membership_mutations_refused": 15,
+  "producer_refusals": 19,
+  "independent_balance_delta_checks": 14,
+  "supply_atoms": 1000000000000000000,
+  "original_payment_height": 8
+}
