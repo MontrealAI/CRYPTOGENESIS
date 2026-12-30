@@ -1,0 +1,84 @@
+{
+  "schema": "constitution-film-documents-v1",
+  "release": "constitution-omega-the-last-window-20261230",
+  "edition": "R3.18",
+  "status": "unsigned illustrated documentary introduction",
+  "files": {
+    "Constitution-Omega-R3.18.html": {
+      "size": 47296411,
+      "sha256": "d645772c8945d555593def494fcb54649c4badaa2d5288fad2801da3cdc6e681"
+    },
+    "Last-Window-EN.mp4": {
+      "size": 78770338,
+      "sha256": "7f21465b274aba9978a925773fe753d7bd4061cac62b7c585a2db7b1ffe0d1e6"
+    },
+    "Last-Window-EN.srt": {
+      "size": 4753,
+      "sha256": "a9b0ad62095e67771e13d547f572af5609792d5a03d7d3fbd91b8841c131ec43"
+    },
+    "Last-Window-FR.mp4": {
+      "size": 79233677,
+      "sha256": "4c19ff33b196250497b971686c3589086d1f8392631d2ed7f6590aee3fc2e693"
+    },
+    "Last-Window-FR.srt": {
+      "size": 5253,
+      "sha256": "0e080e34e48b0137f4ffb7bfbec6f1a21b15d11531db56881f2285a5a2799373"
+    },
+    "The-Last-Window-Collection.zip": {
+      "size": 444856077,
+      "sha256": "40d24a774f330aa21f32f90c8d856011a97a06e68359781746edb31a322b65a0"
+    },
+    "The-Last-Window-Poster.png": {
+      "size": 3286250,
+      "sha256": "b2e7cee3032208731a017b891ee2367088a17de991a1c6568be52b35d224851f"
+    },
+    "Window-Guide.html": {
+      "size": 3186837,
+      "sha256": "35ba85e7b2524dd76967442bd040a069f7de3ff6f461011fda9d0a1dcaff27e1"
+    },
+    "Window-Index.csv": {
+      "size": 140992,
+      "sha256": "ceff0dcd53219944c32daf86b26ba2051679b876a87fbc15dc1491e13910f5d4"
+    },
+    "Window-Trailer-EN.mp4": {
+      "size": 10708458,
+      "sha256": "85ab77cb4bddf20970782b9c9ea8c8f260a034ae0f2b5ab4c7eb9bafcdac3c29"
+    },
+    "Window-Trailer-EN.srt": {
+      "size": 430,
+      "sha256": "05f407d40ea3e935490c1a7e7ca5f353f8362fe6e6b0cab7c14d84ea5f01e89b"
+    },
+    "Window-Trailer-FR.mp4": {
+      "size": 10794363,
+      "sha256": "2cc31cd7799334495841cbedd8d5c4efe93e9c5b0b98aad431a68691f6c80bd8"
+    },
+    "Window-Trailer-FR.srt": {
+      "size": 490,
+      "sha256": "e16aac0babb07f06c93c54414b32a9750f4a7ac2b61d7c1a6f129ae891273f3d"
+    },
+    "Window-Verification.json": {
+      "size": 5810,
+      "sha256": "58db8c5f26f46d678dbe9e864e3289e3214c1c6754ac4e2454529b1181d65682"
+    },
+    "Window-Vertical-EN.mp4": {
+      "size": 5327091,
+      "sha256": "1ddeffae14803df0251fbff7e49b6387d1d4d88ea735cb0cee9b92ecb00a7e68"
+    },
+    "Window-Vertical-EN.srt": {
+      "size": 430,
+      "sha256": "05f407d40ea3e935490c1a7e7ca5f353f8362fe6e6b0cab7c14d84ea5f01e89b"
+    },
+    "Window-Vertical-FR.mp4": {
+      "size": 5354344,
+      "sha256": "d0bae1d12fc4f200bbb6e362fd3989a5422c4e44cb3cf0ff45779219c4da002b"
+    },
+    "Window-Vertical-FR.srt": {
+      "size": 490,
+      "sha256": "e16aac0babb07f06c93c54414b32a9750f4a7ac2b61d7c1a6f129ae891273f3d"
+    },
+    "Window-SHA256.txt": {
+      "size": 1592,
+      "sha256": "593275ce614bf8d07a0ff324b91e6edf10ca9e8049b5645a07d6fbcc03215c44"
+    }
+  }
+}

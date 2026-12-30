@@ -177,6 +177,26 @@ class StellarExplorerTests(unittest.TestCase):
             self.assertNotIn(b'../../qualification/', page)
         self.assertEqual(self.files['worldwide-operator-kit.zip'], (ROOT/'explorer/worldwide-operator-kit.zip').read_bytes())
 
+    def test_film_collection_is_exact_and_discoverable(self):
+        f = publication.film_editions
+        pins = loads(self.files['film/manifest.json'])['files']
+        self.assertEqual(len(pins), 19)
+        web = loads(self.files['film/web-manifest.json'])
+        self.assertEqual(set(web['files']), set(f.MEDIA))
+        for name, record in web['files'].items():
+            data = self.files['film/' + name]
+            self.assertEqual((len(data), sha256(data).hexdigest()), (record['bytes'], record['sha256']))
+        for lang in ('en', 'fr'):
+            page = self.files['film/' + f.route(lang)].decode()
+            for name in pins:
+                self.assertIn(f'href="{f.ASSET}{name}"', page)
+            self.assertIn(f'../film/{f.route(lang)}'.encode(), self.files['constitution/' + f.route(lang)])
+        def changed(root,path):
+            raw = publication.read_file(root,path)
+            return raw + b" " if path.endswith('.part-00') else raw
+        with self.assertRaisesRegex(ValueError, 'Playback part differs'):
+            f.publish(ROOT, changed)
+
     def test_encyclopedia_review_edition_is_exact_and_discoverable(self):
         edition = publication.encyclopedia_editions
         prefix = "encyclopedia/"
