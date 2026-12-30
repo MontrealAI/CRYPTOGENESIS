@@ -45,7 +45,7 @@ def experiment(folder, edition):
     t.no('owner replay','owner',own,reason='DUPLICATE_OR_FROZEN')
     t.finish(dict(joint=elapsed))
     p=dict(origin=t.origin,tip=t.ledger.tip,height=t.ledger.height)
-    (folder/'checkpoint.json').write_text(json.dumps(p,indent=2)+'\n')
+    (folder/'checkpoint.json').write_bytes(m.codec.canonical(p))
     return p
 
 

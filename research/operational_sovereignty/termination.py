@@ -61,7 +61,7 @@ if __name__=='__main__':
     if args.generate:
         root.mkdir(mode=0o700)
         pins={k:run(root/k,ed,k) for k in methods}
-        (root/'checkpoints.json').write_text(json.dumps(pins,indent=2)+'\n')
+        (root/'checkpoints.json').write_bytes(m.codec.canonical(pins))
     else:
         pins=read(args.checkpoints)
     check(set(pins)==set(methods) and len({p['origin'] for p in pins.values()})==2,'origins')
