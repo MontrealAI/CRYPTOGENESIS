@@ -278,7 +278,7 @@ async function run(){
         for(const b of frames){
          await choice('reviewHeight',String(b.height));
          assert.equal(await page.locator('#reviewHeight').inputValue(),String(b.height));
-         assert.ok((await page.locator('#reviewStudy details').textContent()).includes(b.receipt));
+         assert.ok((await page.locator('#reviewStudy details').first().textContent()).includes(b.receipt));
          const projected=await page.evaluate(row=>OmegaRules.counts(row),b);
          assert.deepEqual(projected,{threshold:b.threshold,structural:b.structural,shortfall:b.shortfall,available:b.available});
          if(b.action==='reviewinstall'){

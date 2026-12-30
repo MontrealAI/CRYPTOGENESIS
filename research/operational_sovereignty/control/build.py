@@ -463,6 +463,31 @@ def opening_report(path, fingerprint, source):
     return dict(profiles=out,refusals=len(data["refusals"]),pin=fingerprint)
 
 
+def evidence_record(path, domain, expected):
+    """Check exact v1 canonical bytes and their protocol commitment. No signature or decision checks."""
+    data=path.read_bytes()
+    value=json.loads(data)
+    require(data==json.dumps(value,sort_keys=True,separators=(",",":"),ensure_ascii=True,
+                             allow_nan=False).encode("ascii"),"Noncanonical record")
+    message=b"CRYPTOGENESIS/digest/v1\0"+domain.encode("ascii")+b"\0"+data
+    require(expected==hashlib.sha384(message).hexdigest()+":"+hashlib.sha3_384(message).hexdigest(),
+            "Different refusal inventory")
+    return value
+
+
+def refusal_report(folder,anchor,item):
+    # The verifier consumes the observation commitment in the checkpoint.
+    # The returned report carries only the replayed refusals and issuer count.
+    records=evidence_record(folder/"refusals.json","shortfall-observations",anchor["observations"])
+    rows=[]
+    for i,expected in enumerate(records["probes"]):
+        probe=evidence_record(folder/f"probe-{i}","shortfall-denial",expected)
+        require(type(probe["height"]) is int and 0<=probe["height"]<=item["height"],"Invalid refusal height")
+        rows.append({k:probe[k] for k in ("height","action","label","reason")})
+    require(rows and sorted(rows,key=lambda row: row["height"])==item["denials"]
+            and len(records["issuer"])==item["issuerRecords"],"Wrong refusal register")
+
+
 def reviewer_histories(root, pin_path, payload):
     """Project selected signed facts only. Native signatures require the separate reader."""
     pins=json.loads(pin_path.read_bytes())
@@ -496,10 +521,7 @@ def reviewer_histories(root, pin_path, payload):
                     "Wrong reviewer instrument")
             methods={instrument["terms"]["exact"]:"exact",instrument["terms"]["standing"]:"standing"}
             if folder.startswith("shortfall"):
-                require(item["observations"]==anchor["observations"] and item["denials"] and
-                        all(type(d["height"]) is int and 0<=d["height"]<=item["height"] and
-                            set(d)=={"action","height","reason","label"} for d in item["denials"]),
-                        "Wrong refusal register")
+                refusal_report(where/name,anchor,item)
             frames=[]
             last=None
             for h,event in enumerate(item["events"],1):
