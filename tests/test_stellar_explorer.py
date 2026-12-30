@@ -220,6 +220,37 @@ class StellarExplorerTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Encyclopedia bytes differ"):
             edition.publish(ROOT, changed)
 
+    def test_governance_companion_is_pinned_bilingual_and_nonoperative(self):
+        g = publication.governance_companion
+        published = {key.split('/',1)[1]: value for key,value in self.files.items() if key.startswith('governance/')}
+        self.assertEqual(set(published), set(g.STATIC))
+        self.assertEqual(sha256(published['manifest.json']).hexdigest(), g.PIN)
+        roles = loads(published['roles.json'])
+        self.assertEqual(len(roles['roles']), 8)
+        for lang, home, other, caption, hold in [('en','index.html','fr.html','THE ART OF GOVERNANCE','163 HOLD'),
+                                                 ('fr','fr.html','index.html','L’ART DE GOUVERNER','163 EN ATTENTE')]:
+            text = published[home].decode()
+            self.assertIn(caption, text)
+            self.assertIn(hold, text)
+            self.assertIn(f'href="{other}"',text)
+            self.assertIn('3 318',text)
+            self.assertIn('CENTURY Ω',text)
+            self.assertIn('2127',text)
+            self.assertNotIn('<form',text)
+            self.assertNotIn('<script',text)
+            for role in roles['roles']:
+                self.assertIn(f'id="{role["id"]}"',text)
+                self.assertIn(f'href="#{role["id"]}"',text)
+            self.assertIn(f'governance/{home}'.encode(),self.files[home])
+            library = publication.public_gateway.ROUTES[lang]['library']
+            self.assertIn(f'../governance/{home}'.encode(),self.files['ecosystem/'+library])
+        original_read = publication.read_file
+        def altered(root,path):
+            data=original_read(root,path)
+            return data+b' ' if path.endswith('roles.json') else data
+        with self.assertRaises(ValueError):
+            g.publish(ROOT, altered)
+
     def test_encyclopedia_reconstruction_is_exact_and_discoverable(self):
         edition = publication.encyclopedia_reconstruction
         prefix = "encyclopedia/"

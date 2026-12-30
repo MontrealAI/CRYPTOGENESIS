@@ -1,0 +1,30 @@
+{
+  "edition": "2026-12-30",
+  "files": {
+    "century-plate.jpg": {
+      "bytes": 245100,
+      "sha256": "9d2866f52d58c78eba1490e55f03359f531b6547c601aec14e5d26add01b95fe"
+    },
+    "century.json": {
+      "bytes": 798,
+      "sha256": "ffae5c8b7459326f8933dbfca895a4c59c3ef61700b2379214f45be1f936212e"
+    },
+    "continuity-plate.jpg": {
+      "bytes": 441202,
+      "sha256": "f7e91af8a934f95e74dd4447c44e5665745b623ffb7e3015b6654df089bf393d"
+    },
+    "governance-hero.jpg": {
+      "bytes": 420325,
+      "sha256": "608dd7c4891f8da02bd91f2348afb87547326f910e1a6b5b0e68814edd2311a5"
+    },
+    "governance.css": {
+      "bytes": 7726,
+      "sha256": "6fa04c19f1536424b43945f5a3625d5abaa172bc839b630b8a91823433298a29"
+    },
+    "roles.json": {
+      "bytes": 21320,
+      "sha256": "c08b7290ec6520f3fe5d71e2493a77b40f61790e2470c06529a0369bee260f6a"
+    }
+  },
+  "schema": "sovereign-governance-companion-publication/1"
+}

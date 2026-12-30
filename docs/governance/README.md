@@ -1,0 +1,4 @@
+# SOVEREIGN Ω | THE ART OF GOVERNANCE ∞
+A bilingual living practical companion to frozen proposed CONSTITUTION Ω R3.18. Each dated public edition has separately SHA-256 pinned roles, evidence, artwork and styles. The generator produces two accessible standalone reading pages; exact evidence, authority boundaries, prior edition source and negative results remain preserved when a new edition is authorized. Never retroactively upgrade historical results or confuse educational decisions with operative authority.
+
+The 30 December 2026 first edition has eight role paths and an executive decision guide. Its independent CENTURY Ω evidence is scoped to signed modeled action UTC on one common-admin TEST ledger, not real elapsed time, independently controlled nodes or production equivalence. All 163 full operational cases HOLD. No adoption, Financial Genesis, production or activation is implied.
