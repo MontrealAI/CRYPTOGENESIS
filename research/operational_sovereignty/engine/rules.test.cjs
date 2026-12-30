@@ -94,3 +94,29 @@ test('Prior strategic assent is distinct from institutional, reviewer and custod
   assert.deepEqual(x.thresholds,{review:3,governors:4});
   assert.ok(requirements({...f,reused:true,action:'reissue'}).roles.includes('founder'));
 });
+test('Reviewer capacity is assessed independently before Governor constitution',()=>{
+  for(const phase of ['founding','gap']){
+    for(const lang of ['en','fr']){
+      assert.equal(explain('W11',{phase,lang,body:'reviewers'}).status,'REVIEW');
+      assert.deepEqual(explain('W11',{phase,lang,body:'reviewers',seats:4,yes:3}).codes,['UNREQUESTED_VOTE']);
+      assert.deepEqual(explain('W11',{phase,lang,body:'governors'}).codes,['WRONG_PHASE']);
+    }
+    for(const suffix of ['plan','queue','notice','challenge','judgment','appeal','install','restart','revoke']){
+      const r=requirements({action:'review'+suffix,phase});
+      assert.equal(r.workflow,'W11');assert.equal(r.capacity,'separate-review-plan');
+      assert.deepEqual(r.roles,[]);assert.deepEqual(r.thresholds,{});
+    }
+  }
+  const {confirmationDay}=globalThis.OmegaRules;
+  assert.equal(confirmationDay(1,3*86400+8),18);
+  assert.equal(confirmationDay(3*86400+8,1),18);
+  assert.equal(confirmationDay(1,null),null);
+});
+test('Partial settlement distinguishes fee-only and total excess',()=>{
+  const part=(amount,fee)=>globalThis.OmegaRules.installment({amount,fee,principal:'60',feeRoom:'5'});
+  assert.deepEqual(part('59','6').reasons,['FEE_EXCEEDED']);
+  assert.deepEqual(part('60','6').reasons,['FEE_EXCEEDED','GROSS_EXCEEDED']);
+  assert.deepEqual(part('61','4').reasons,['PRINCIPAL_EXCEEDED']);
+  assert.deepEqual(part('60','5'),{reasons:[],authority:false});
+  assert.deepEqual(part('00','5').reasons,['INVALID_AMOUNT']);
+});

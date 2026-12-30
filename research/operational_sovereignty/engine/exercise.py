@@ -35,7 +35,9 @@ def manifest(path):
 
 
 def replay(root, edition, profile, origin, height, tip):
-    ledger = m.OperatingLedger(read(root/'origin'), origin, edition)
+    envelope = read(root/'origin')
+    m.opening.compare_prior(envelope, read(root/'opening-prior'))
+    ledger = m.OperatingLedger(envelope, origin, edition)
     check(ledger.profile == profile, 'profile mismatch')
     for h in range(1, height+1):
         row = read(root/str(h))
@@ -57,7 +59,7 @@ def reconcile(ledger, root, ref, order):
 
 def select(facts, pd):
     roles = list(facts['roles'])
-    blocked = set(pd['absent'] + facts.get('excluded', []))
+    blocked = set(pd['absent'] + facts.get('excluded', []) + m.reviewers.unavailable(pd))
     for group, threshold in facts['thresholds'].items():
         eligible = [x for x in sorted(m.bodies(pd)[group]) if x not in blocked]
         roles += eligible[:threshold]
@@ -66,19 +68,25 @@ def select(facts, pd):
 
 
 class Trial:
-    def __init__(self, root, edition, profile):
+    def __init__(self, root, edition, profile, opening_mode='zero', reviewer_plan=False):
         root.mkdir(mode=0o700)
         self.root, self.edition, self.profile, self.zero = root, edition, profile, monotonic()
         self.crypto, self.keys, self.events, self.failures = crypto.OpenSSLCrypto(), {}, [], []
         accounts = {n: dict(balance=v, policy=self.new(n)) for n, v in m.OPENING.items()}
         validators = {n: self.new(n) for n in m.VALIDATORS}
         x = dict(genesis=L.make_genesis(accounts, validators, profile, pq_only=True), roles={n:self.new(n) for n in m.ROLES},
-                 edition=edition, profile=profile, build=m.build(), terms=m.TERMS, admission=m.opening_rule())
+                 edition=edition, profile=profile, build=m.build(), terms=m.TERMS, admission=m.opening_rule(opening_mode))
+        if reviewer_plan:
+            m.reviewers.enroll(self,x,reviewer_plan)
+            x['admission']=m.opening_rule(opening_mode,x['reviewPlan']['threshold'])
+        m.opening.prepare(self,x,opening_mode)
         self.origin = codec.digest('os-instrument', x)
-        signers = select(x['admission'], dict(seats={}, absent=[]))
+        signers = select(x['admission'], dict(seats=x['opening']['record']['seats'], absent=[]))
         envelope = dict(instrument=x, signatures=self.approve(x, signers))
-        (root/'origin').write_bytes(codec.canonical(envelope))
+        m.opening.compare_prior(envelope, read(root/'opening-prior'))
         self.ledger = m.OperatingLedger(envelope, self.origin, edition, self.crypto)
+        with (root/'origin').open('xb') as out:
+            out.write(codec.canonical(envelope))
         self.refuse('wrong origin', lambda: m.OperatingLedger(envelope, 'bad', edition))
         self.refuse('wrong edition', lambda: m.OperatingLedger(envelope, self.origin, 'f'*64))
         self.utc = 1780000010
@@ -148,7 +156,7 @@ class Trial:
     def recover(self, name, disappear=False):
         t = monotonic()
         self.no('missing witness '+name,'freeze',dict(case=name),omit=['witness'],reason='MISSING_OR_UNEXPECTED')
-        if not self.pd['first']:
+        if self.pd['first'] is None:
             self.no('missing second panel '+name,'freeze',dict(case=name),omit=['confirm1'],reason='QUORUM_MISSING')
         self.do('freeze',dict(case=name))
         old = {n:self.keys.pop(n) for n in ('founder', *m.PAYERS)}
@@ -187,7 +195,9 @@ class Trial:
         roleActions.update(read(self.root/'origin')['signatures'].keys())
         for event in self.events:
             roleActions.update(event['roles'])
-        result = dict(roleActions=dict(roleActions),origin=self.origin, tip=self.ledger.tip, height=self.ledger.height, edition=self.edition,
+        prior = read(self.root/'opening-prior')
+        result = dict(roleActions=dict(roleActions),priorRoleActions=dict.fromkeys(prior['signatures'],1),
+            prior=prior['prior'],origin=self.origin, tip=self.ledger.tip, height=self.ledger.height, edition=self.edition,
             profile=self.profile, build=m.build(), events=self.events, refusals=self.failures, workload=dict(workload),
             founderActionRecords=sum(workload.values()), routineFounderRecords=routine, recoveryElapsedMs=timings,
             elapsedMs=round(1000*(monotonic()-self.zero)), signatures='ML-DSA-65 + SLH-DSA-SHA2-128f',
@@ -264,16 +274,16 @@ def split_claim(t):
     t.do('settle',instruction)
     t.restart()
     # No success response was used. Re-execute from certified receipts.
-    check(check_effect(t.ledger,t.root,instruction)['height']==4,'first effect missing')
+    check(check_effect(t.ledger,t.root,instruction)['height']==t.ledger.height,'first effect missing')
     t.no('attempt first effect twice','settle',instruction,reason='DUPLICATE_EFFECT')
     c=t.pd['claims']['bridge']
     check((c['principalDue'],c['feeRoom'])==(60,5),'lost remainder')
     return instruction,m.next_effect(c)
 
 
-def close_bridge(t,first,second):
+def close_bridge(t,first,second,first_height=4):
     t.restart()
-    check(check_effect(t.ledger,t.root,first)['height']==4,'earlier effect lost')
+    check(check_effect(t.ledger,t.root,first)['height']==first_height,'earlier effect lost')
     t.no('unused founding capacity','settle',second,reason='FRESH_DISPOSITION')
     t.no('governor interest','discharge',second,omit=['gov2'],extra=['gov4'],reason='CONFLICT')
     t.no('changed recipient','discharge',dict(second,recipient='personal'),reason='EFFECT_MISMATCH')
@@ -378,6 +388,11 @@ def lifecycle(t):
     t.no('second copied delegate','delegated',other,reason='EXCEEDS_LIMIT')
     t.do('withdraw',dict(id='AI'))
     t.no('revoked delegate','delegated',dict(other,amount=1),reason='REVOKED')
+    procedures(t)
+    t.finish(timings)
+
+
+def procedures(t):
     for key,days,mask,reports in [('vetoed',15,1,[15,240]),('next',15,1,[15,240]),
                                    ('again',16,15,[15,241]),('third',17,255,[15,255])]:
         # Candidate programs are ordinary proposal data. The installed predecessor
@@ -417,7 +432,6 @@ def lifecycle(t):
     changed = t.item('strategy',dict(direction='proposed'))
     changed['body']['data']['direction'] = 'changed'
     t.refuse('material change',lambda:t.ledger.prepare_block([changed]),'STALE_DECISION')
-    t.finish(timings)
 
 
 def main():

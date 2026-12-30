@@ -10,7 +10,7 @@ from pathlib import Path
 if __package__:
     from .engine.exercise import Trial, add, check, manifest, mandate, order, pay, terms, m, read, replay
 else:
-    from omega315.exercise import Trial, add, check, manifest, mandate, order, pay, terms, m, read, replay
+    from omega318.exercise import Trial, add, check, manifest, mandate, order, pay, terms, m, read, replay
 
 METHODS=('individual','advance','standing')
 
@@ -55,7 +55,9 @@ def examine(folder,edition,pin):
           acc['treasury']['balance']==m.OPENING['treasury']-436,'cost')
     roles=Counter(read(folder/'origin')['signatures'].keys())
     burden=Counter({'opening':1})
-    groups={}
+    prior=Counter(read(folder/'opening-prior')['signatures'].keys())
+    roles.update(prior)
+    groups={'prior':prior,'opening':Counter(read(folder/'origin')['signatures'].keys())}
     for height in range(1,pin['height']+1):
         block=read(folder/str(height))['block']
         t=block['body']['transactions'][0]

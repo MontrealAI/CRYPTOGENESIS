@@ -25,7 +25,7 @@ def commitment(name, value):
 
 
 def project(folder, checkpoint):
-    """Re-derive selected Q24 observations from a history after signature checks."""
+    """Re-derive selected Q24 and Q25 observations from a history after signature checks."""
     summary = load(folder/'summary.json')
     root = load(folder/'origin')
     x = root['instrument']
@@ -34,6 +34,14 @@ def project(folder, checkpoint):
     need(n == len(summary['events']) and summary['tip']==checkpoint['tip']
          and summary['origin']==checkpoint['origin'], 'summary mismatch')
     roles = Counter(root['signatures'].keys())
+    earlier = load(folder/'opening-prior')
+    preseal = Counter(earlier['signatures'].keys())
+    need(dict(preseal) == summary['priorRoleActions'] == {'identity':1,'witness':1}
+         and all(earlier[k] == x['opening'][k] for k in ('record','signatures')),
+         'prior action records')
+    need(len(earlier['record']['entries']) == 5 and
+         all('owner-'+r['account'] in roles and r['account'] in roles for r in earlier['record']['entries'])
+         and all(v in roles for v in x['genesis']['validators']), 'incomplete opening')
     per_action = defaultdict(Counter)
     per_action['opening'].update(root['signatures'].keys())
     submit = Counter()
@@ -171,7 +179,8 @@ def project(folder, checkpoint):
     need(summary['roleActions']==roles and summary['founderActionRecords']==len(office), 'workload mismatch')
     routine=sum(per_action[k]['founder'] for k in ('earn','settle','owner','delegated'))
     need(routine==summary['routineFounderRecords']==0, 'routine assent')
-    return dict(roles=dict(roles),actions=dict(submit),per_action={a:dict(r) for a,r in per_action.items()},
+    return dict(prior_roles=dict(preseal),all_authority_records=sum(preseal.values())+sum(roles.values()),
+                roles=dict(roles),actions=dict(submit),per_action={a:dict(r) for a,r in per_action.items()},
                 validator_signatures=dict(validators), appointment_boundary=first, founder_records=len(office),
                 owner_records=len(personal), combined_boundaries=len(office|personal),
                 founder_routine=routine, effects=effects, restored=restored, renewals=renewed, reused=assents,
