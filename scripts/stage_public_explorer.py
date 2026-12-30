@@ -15,6 +15,7 @@ from urllib.parse import unquote, urlsplit
 import test_y_portal
 import portable_test
 import constitution_editions
+import encyclopedia_editions
 import public_edition
 import public_gateway
 from verify_explorer_snapshot import FILES as ROOT_FILES, Page, verify as verify_snapshot
@@ -53,7 +54,7 @@ GENESIS = ('index.html', 'fr.html', 'theme.css', 'home.css', 'manifesto-en.txt',
            'SOVEREIGN_OMEGA_Public_Vision_Kit.zip')
 GENESIS_SOURCE = 'docs/genesis-premier/'
 DEVELOPERS = ('index.html', 'fr.html', 'developer.css')
-SECTIONS = {'test-y': test_y_portal.FILES, 'developers': DEVELOPERS, 'stellar': MODELS, 'tokenogenesis': ECONOMIC, 'validation': VALIDATION, 'discovery': DISCOVERY, 'genesis': GENESIS, 'ecosystem': public_gateway.FILES, 'constitution': constitution_editions.STATIC}
+SECTIONS = {'test-y': test_y_portal.FILES, 'developers': DEVELOPERS, 'stellar': MODELS, 'tokenogenesis': ECONOMIC, 'validation': VALIDATION, 'discovery': DISCOVERY, 'genesis': GENESIS, 'ecosystem': public_gateway.FILES, 'constitution': constitution_editions.STATIC, 'encyclopedia': encyclopedia_editions.STATIC}
 STATIC_PUBLIC_FILES = ROOT_FILES | {f'{section}/{name}' for section, names in SECTIONS.items() for name in names}
 SECTIONS['continuity'] = (*CONTINUITY, *CONTINUITY_HOME, NODE_R2, NODE_R7, portable_test.PROOF, mirror.CAR)
 STATIC_PUBLIC_FILES.update('continuity/' + name for name in SECTIONS['continuity'])
@@ -320,6 +321,7 @@ def founding_edition_hero(page, home, lang, old_release, stable_release=None):
     verify = 'Verify SOVEREIGN yourself' if lang == 'en' else 'Vérifiez SOVEREIGN vous-même'
     new_actions += f'<a class="button secondary" href="continuity/{home}">{verify}</a>'
     new_actions += f'<a class="button secondary" href="constitution/{constitution_editions.route(lang)}">{constitution_editions.label(lang)}</a>'
+    new_actions += f'<a class="button secondary" href="encyclopedia/{encyclopedia_editions.route(lang)}">{encyclopedia_editions.label(lang)}</a>'
     new_actions += '<a class="button secondary" href="#light-testnet">LIGHT TESTNET</a>'
     constitutional_label = 'Constitutional TESTnet' if lang == 'en' else 'TESTnet constitutionnel'
     new_actions += f'<a class="button secondary" href="#constitutional-testnet">{constitutional_label}</a>'
@@ -544,6 +546,7 @@ def expected(root=ROOT):
     stable_published = state['founding_software']['status'] == 'published'
     short_release = release['release'].split('-')[-1].upper()
     files.update({'constitution/'+name: raw for name, raw in constitution_editions.publish(root, read_file).items()})
+    files.update({'encyclopedia/'+name: raw for name, raw in encyclopedia_editions.publish(root, read_file).items()})
     files.update({'test-y/'+name: raw for name, raw in test_y_portal.publish(root, read_file).items()})
     files.update({'developers/'+name: read_file(root, 'docs/developer/'+name) for name in DEVELOPERS})
     for name, lang in PORTALS.items():
@@ -563,7 +566,8 @@ def expected(root=ROOT):
                  f'<a href="validation/{lab["home"]}">{verify_label}</a> '
                  f'<a href="discovery/{lab["home"]}">{discover_label}</a> '
                  f'<a href="genesis/{lab["home"]}">GENESIS · Premier</a> {gateway_links} '
-                 f'<a href="constitution/{constitution_editions.route(lang)}">{constitution_editions.label(lang)}</a>')
+                 f'<a href="constitution/{constitution_editions.route(lang)}">{constitution_editions.label(lang)}</a> '
+                 f'<a href="encyclopedia/{encyclopedia_editions.route(lang)}">{encyclopedia_editions.label(lang)}</a>')
         page = insert_nav(files[name].decode(), links)
         edition_link = public_gateway.link(f'ecosystem/{routes["library"]}#edition', edition['title'][lang])
         if name in (lab['home'], 'docs.html', 'docs-fr.html'):
@@ -670,7 +674,7 @@ def expected(root=ROOT):
             check(page.count(directory) == 1, 'expected one documentation directory')
             stable = public_gateway.founding_download_section(state, lang, prefix='ecosystem/')
             stable += f'<p class="edition-entry">{edition_link}</p>'
-            stable += constitution_editions.notice(lang)
+            stable += constitution_editions.notice(lang) + encyclopedia_editions.notice(lang)
             title = 'Find a guide' if lang == 'en' else 'Trouver un guide'
             archive_title = 'Reference guides and TEST examples' if lang == 'en' else 'Guides de référence et exemples TEST'
             page = page.replace(title, archive_title)
@@ -767,7 +771,7 @@ def expected(root=ROOT):
         page = files[key].decode()
         marker = '</div>\n'
         start = page.index(marker, page.index('<div class="gateway-intro">')) + len(marker)
-        page = page[:start] + constitution_editions.notice(lang, '../') + page[start:]
+        page = page[:start] + constitution_editions.notice(lang, '../') + encyclopedia_editions.notice(lang, '../') + page[start:]
         files[key] = page.encode()
     files['ecosystem/rc14-download-readback.json'] = read_file(root, public_gateway.READBACK)
     files.update({'ecosystem/' + name: raw for name, raw in
@@ -803,6 +807,9 @@ def verify_links(files):
                 if target == 'constitution/' + constitution_editions.COLLECTION_READER and url.fragment in {'en/home', 'fr/home'}:
                     check(sha256(files[target]).hexdigest() == constitution_editions.COLLECTION_PIN,
                           'unexpected interactive Constitution reader bytes')
+                elif target == 'encyclopedia/' + encyclopedia_editions.READER and url.fragment in {'en/home', 'fr/home'}:
+                    check(sha256(files[target]).hexdigest() == encyclopedia_editions.READER_PIN,
+                          'unexpected interactive Encyclopedia reader bytes')
                 else:
                     check(unquote(url.fragment) in pages[target].ids, f'missing public fragment in {name}: {value}')
     for name, lang in PORTALS.items():
@@ -812,6 +819,7 @@ def verify_links(files):
         check(f'discovery/{ECONOMIC_COPY[lang]["home"]}' in pages[name].links, f'missing discovery tools in {name}')
         check(f'genesis/{ECONOMIC_COPY[lang]["home"]}' in pages[name].links, f'missing Genesis library in {name}')
         check(f'constitution/{constitution_editions.route(lang)}' in pages[name].links, f'missing Constitution library in {name}')
+        check(f'encyclopedia/{encyclopedia_editions.route(lang)}' in pages[name].links, f'missing Encyclopedia library in {name}')
 
 
 def verify_tree(output, files):
@@ -841,7 +849,7 @@ def stage(output, files):
 
 def current_inputs(root, previous, candidate):
     paths = [test_y_portal.SOURCE, 'scripts/test_y_portal.py', 'scripts/test_y_pages.py', 'scripts/test_y_wallet.py',
-             'explorer', 'docs/developer', constitution_editions.SOURCE, constitution_editions.CURRENT_SOURCE, 'scripts/constitution_editions.py', CONTINUITY_SOURCE, 'scripts/portable_test.py', 'scripts/stage_public_explorer.py', 'scripts/verify_explorer_snapshot.py',
+             'explorer', 'docs/developer', constitution_editions.SOURCE, constitution_editions.CURRENT_SOURCE, 'scripts/constitution_editions.py', encyclopedia_editions.SOURCE, 'scripts/encyclopedia_editions.py', CONTINUITY_SOURCE, 'scripts/portable_test.py', 'scripts/stage_public_explorer.py', 'scripts/verify_explorer_snapshot.py',
              'qualification/tokenogenesis', 'docs/evidence/tokenogenesis', VALIDATION_SOURCE, DISCOVERY_SOURCE, GENESIS_SOURCE,
              *public_gateway.INPUTS, public_gateway.READBACK, *sorted(set(MODELS.values()))]
     return subprocess.run(['git','-C',str(root),'diff','--quiet',previous,candidate,'--',*paths], check=False).returncode
