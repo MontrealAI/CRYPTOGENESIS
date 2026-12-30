@@ -1,7 +1,7 @@
 /* Isolated TEST decision support. No keys, signature requests or network access. */
 (function(root){
   'use strict';
-  const VERSION = 'operating-test/1';
+  const VERSION = 'operating-test/4';
   // Each row carries the stable workflow number, references and purpose. The
   // numeric position is immaterial. A route is a prerequisite, never a grant.
   const rows = [
@@ -25,10 +25,10 @@
       'Change a spending limit','Modifier un plafond de dépenses',
       'Show funded exposure across mandates including fees. Obtain distinct assent, independent review and all affected operator, custody and rights approvals.',
       'Montrez les engagements financés de tous les mandats, frais compris. Obtenez les accords distincts, l’examen indépendant et les autorisations d’exploitation, de garde et des titulaires touchés.'],
-    ['W06','debit','6.3 9.16 12.2 12.3 12.6 D7.4','T02 T05 T06',
+    ['W06','debit','6.3 9.16 9.17 12.2 12.3 12.6 D7.4','T02 T05 T06',
       'Settle an earned claim','Régler une créance acquise',
-      'Check the original reference, payee, priority, reservation, current debit authority and custody. Reconcile before retrying. Preserve the debt if blocked.',
-      'Vérifiez la référence initiale, le bénéficiaire, la priorité, la provision, le pouvoir de débit et la garde en vigueur. Rapprochez avant toute reprise. Conservez la dette en cas de blocage.'],
+      'Match the original claim, installment, fee, reservation and current custody. When a vote is unavailable, only an explicitly preserved, still-valid ministerial effect may proceed. Check the original receipt first.',
+      'Vérifiez la créance, le versement, les frais, la provision et la garde. Si le vote est impossible, seul un acte d’exécution explicitement préservé et toujours valide peut suivre son cours. Vérifiez d’abord le reçu initial.'],
     ['W07','strategy','7.3 7.4 10.4','T19',
       'Veto or suspend','Opposer un veto ou suspendre',
       'Identify the precise act. Preserve unrelated rights and debts. Resumption after suspension needs fresh authority and permits.',
@@ -105,7 +105,7 @@
   function authorityRoute(phase){
     return phase==='founding'?'founding':phase==='first'||phase==='ordinary'?'governors':'unavailable';
   }
-  function explain(id,{phase,seats=0,conflicted=0,yes=0,lang='en'}={}){
+  function explain(id,{phase,seats=0,conflicted=0,yes=0,lang='en',prior=false,preserved=false}={}){
     const f=lang==='fr'?1:0,w=workflows.find(x=>x.id===id),holds=[],codes=[];
     const stop=(code,en,fr)=>{codes.push(code);holds.push(f?fr:en)};
     if(!w)throw new RangeError('UNKNOWN_WORKFLOW');
@@ -116,7 +116,9 @@
     if(![seats,conflicted,yes].every(count)||conflicted>seats||yes>seats-conflicted)
       stop('INVALID_ROSTER','Recheck seats, conflicts and eligible votes.','Revérifiez les sièges, les conflits et les votes admissibles.');
     if(['consequential','debit','vote','amend'].includes(route)){
-      if(inst==='unavailable'||(route==='vote'&&first))
+      if(route==='debit'&&prior===true&&(['ordinary','first','founding'].includes(phase)||(phase==='lost'&&preserved===true))){
+        requirements.push(f?'Vérifiez la portée exacte, la validité et le justificatif de la permission antérieure.':'Check scope, current validity and evidence for the original authority.');
+      }else if(inst==='unavailable'||(route==='vote'&&first))
         stop('NO_AUTHORITY','No valid ongoing authority for this institutional act.','Aucune autorisation en vigueur pour cet acte institutionnel.');
       else if(inst==='governors'){
         threshold=quorum(seats);
@@ -139,12 +141,22 @@
     open:['origin','W04','Founder+founding','review','founder operator witness identity hearing appeal'],
     appoint:['addition','W03','Founder','review','founder incoming'],
     terminate:['retire','W09','Founder','','founder'],
+    mandate:['consequential','W05','institution','review','operator payer provider'],
+    reuse:['consequential','W05','institution','review','operator payer provider'],
+    reissue:['consequential','W05','institution','review','operator payer provider'],
     authorize:['consequential','W05','institution','review','operator payer provider'],
     revoke:['consequential','W05','institution','review','operator payer'],
     intervene:['reserved','W07','Founder','','founder'],
     earn:['routine','W06','standing','','operator provider examiner'],
     settle:['routine','W06','standing','','operator payer'],
     discharge:['consequential','W06','institution','review','operator payer'],
+    // One named provider is the subject. The protected record remains off ledger.
+    casefile:['intake','W12','receipt','','witness'],
+    caseassign:['assignment','W12','assignment','','witness'],
+    casestatus:['status','W12','status','','witness'],
+    casehold:['protection','W12','effect-hold','review',''],
+    casehearing:['finding','W12','hearing','','hearing'],
+    caseappeal:['resolution','W12','appeal','','appeal'],
     freeze:['protection','W12','continuity','review','witness identity'],
     restore:['continuity','W14','continuity','review','identity witness incoming'],
     renew:['continuity','W10','continuity','review','founder witness identity'],
@@ -160,7 +172,7 @@
     strategy:['reserved','W01','Founder','','founder'],
     observe:['technical','W19','evidence','','operator']
   };
-  function requirements({action,phase,counts,payer,target,agent,amounts,opens,mirrored}){
+  function requirements({action,phase,counts,payer,target,agent,amounts,opens,mirrored,preserved,reused}){
     if(!Object.hasOwn(actions,action)||!Object.hasOwn(phases,phase))return {code:'UNKNOWN_RULE'};
     const [kind,workflow,mode,bodies,people]=actions[action], route=authorityRoute(phase);
     const roles=people.split(' ').filter(Boolean).map(x=>x==='payer'?payer:x==='agent'?agent:x);
@@ -175,8 +187,16 @@
       if(route==='unavailable')return {code:'NO_AUTHORITY'};
       if(mode==='amendment'&&route!=='governors')return {code:'PRIOR_RULE_REQUIRED'};
       if(route==='governors')groups.push('governors');
-      if(!roles.includes('founder'))roles.push('founder');
+      if(action==='reuse'){
+        if(!reused||route!=='governors')return {code:'NO_MATCHING_ASSENT'};
+      }else if(!roles.includes('founder'))roles.push('founder');
       capacity='Founder+'+route;
+    }
+    if(mode==='effect-hold'){
+      if(route==='governors')groups.push('governors');
+      else if(['gap','founding'].includes(phase))groups.push('cert','confirm');
+      else return {code:'NO_AUTHORITY'};
+      capacity=route==='governors'?'ordinary-effect-hold':'initial-effect-hold';
     }
     if(mode==='continuity'){
       if(action==='restore' && target!=='founder'){
@@ -191,7 +211,10 @@
         capacity='ordinary-continuity';
       }else return {code:'NO_AUTHORITY'};
     }
-    if(mode==='standing'&&route==='unavailable')return {code:'NO_AUTHORITY'};
+    if(mode==='standing'&&route==='unavailable'){
+      if(phase!=='lost'||action!=='settle'||preserved!==true)return {code:'NO_AUTHORITY'};
+      capacity='prior-independent-execution';
+    }
     const thresholds={};
     for(const group of groups){
       thresholds[group]=quorum(counts[group]);

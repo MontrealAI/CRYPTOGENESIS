@@ -70,6 +70,13 @@ def audit(path,edition,origin,height,tip,profile):
     policies={**x['roles'],**validators,**{n:a['policy'] for n,a in accounts.items()}}
     queue={n:[] for n in funds}
     paid,claims,grants,services,refs=set(),{},{},set(),set()
+    issued,orders,effects,remaining={},{},{},{}
+    appointments,absent=set(),set()
+    founderReuse=[]
+    checks=[]
+    changes=[]
+    independent=[]
+    activation=None
     jobs=[]
     founder=[]
     def approve(body,signatures,pool):
@@ -111,8 +118,38 @@ def audit(path,edition,origin,height,tip,profile):
         if act=='renew':
             policies.update({'backup-'+n:k for n,k in d['backups'].items()})
         if act=='appoint':
+            need(d['seat'] not in appointments and 'founder' in sigs and 'incoming' in sigs,'appointment')
+            appointments.add(d['seat'])
             policies[d['seat']]=d['policy']
-        if act=='authorize':
+        if act in ('loss','return'):
+            absent=set(d['seats']) if act=='loss' else set()
+        available=appointments-absent
+        permits=set(sigs)
+        if act in ('mandate','authorize','reuse','reissue','discharge','revoke','ratify','activate'):
+            need(len({'review1','review2','review3','review4'} & permits)>=3,'review votes')
+            if act!='reuse':
+                need('founder' in permits,'missing strategic assent')
+            if first:
+                need(len(permits & available)*3>len(appointments)*2,'Governor votes')
+            else:
+                need(not retired and h<=x['terms']['foundingThrough']
+                     and not (appointments & permits),'imputed votes')
+            if act in ('ratify','activate'):
+                need(len(permits & set(validators))>=3,'ratifier votes')
+        if act=='mandate':
+            need(d['id'] not in issued and d['payer'] in permits,'mandate')
+            issued[d['id']]=[d,0,digest('os-approval',cmd)]
+        if act in ('authorize','reuse','reissue'):
+            mandate=issued[d['mandate']]
+            mandate[1]+=d['cap']
+            need(mandate[1]<=mandate[0]['ceiling'] and d['payer'] in permits
+                 and all(d[k]==mandate[0][k] for k in ('payer','purpose','recipient')),'aggregate scope')
+            if act=='reuse':
+                need(d==mandate[0]['advance'] and 'founder' not in permits and
+                     cmd['admission']['founderAssent']==mandate[2] and mandate[2] not in founderReuse,'prior assent')
+                founderReuse.append(mandate[2])
+            if act=='reissue':
+                need(d['previous'] in grants and d['until']>grants[d['previous']][0]['until'],'renewal')
             need(d['id'] not in grants and d['payer'] in ('frontier','security','ecosystem','treasury'),
                  'invalid reserve')
             grants[d['id']]=[d,0]
@@ -124,14 +161,37 @@ def audit(path,edition,origin,height,tip,profile):
             g[1]+=d['amount']+d['fee']
             need(g[1]<=g[0]['cap'],'gross cap')
             services.add(d['service'])
+            need({'examiner','operator','provider'}<=permits and h<=g[0]['until'],'service admission')
             claims[claim]=(g[0]['payer'],d)
+            orders[claim]=[[40,4],[60,5]] if g[0]['installments'] else [[100,9]]
+            remaining[claim]=[100,9]
             queue[g[0]['payer']].append(claim)
         if act in ('discharge','settle','owner','delegated'):
             if act in ('discharge','settle'):
                 claim=d['claim']
-                payer,data=claims[claim]
-                need(payer in sigs and claim not in paid and queue[payer].pop(0)==claim,'custody or priority')
-                paid.add(claim)
+                payer,initial=claims[claim]
+                need(payer in sigs and claim not in paid and queue[payer][0]==claim,'custody or priority')
+                grant=grants[initial['id']][0]
+                if act=='settle':
+                    need(h<=grant['until'],'expired')
+                    if len(available)*3<=len(appointments)*2 and first:
+                        need(grant['independence'] and cmd['admission']['capacity']=='prior-independent-execution',
+                             'no independent execution')
+                        independent.append(h)
+                amount,fee=orders[claim].pop(0)
+                number=1+sum(v['claim']==claim for v in effects.values())
+                ref=claim+':'+str(number)
+                need(d==dict(claim=claim,effect=ref,amount=amount,fee=fee,recipient=initial['recipient'])
+                     and ref not in effects,'duplicated or altered effect')
+                effects[ref]=dict(d)
+                remaining[claim][0]-=amount
+                remaining[claim][1]-=fee
+                if not orders[claim]:
+                    need(remaining[claim]==[0,0],'unpaid installment')
+                    queue[payer].pop(0)
+                    paid.add(claim)
+                checks.append(dict(height=h,**d,remaining=remaining[claim][:]))
+                data=d
             else:
                 payer,data='personal',d
                 need(d['ref'] not in refs,'duplicate payment')
@@ -141,6 +201,15 @@ def audit(path,edition,origin,height,tip,profile):
             funds['fees']+=data['fee']
             funds[data['recipient']]+=data['amount']
         pd=state['operating']
+        if act=='activate':
+            need(pd['revision']==len(changes)+1 and cmd['revision']==len(changes),'revision')
+            changes.append(h)
+        need(set(pd['effects'])==set(effects),'effect index')
+        for k,v in effects.items():
+            need(pd['effects'][k]['terms']==v,'changed installment')
+        for k,v in remaining.items():
+            c=pd['claims'][k]
+            need([c['principalDue'],c['feeRoom']]==v and claims[k][1]==c['order'],'unpaid drift')
         if act=='appoint' and d['ready']:
             need(first is None,'second handoff')
             first=h
@@ -158,7 +227,8 @@ def audit(path,edition,origin,height,tip,profile):
     return dict(profile=profile,edition=edition,origin=origin,tip=tip,height=height,
                 first=first,retirement=retired,dualSignatureChecks=len(jobs),founderHeights=founder,
                 founderRecordsIncludingOpening=len(founder)+1,earned=len(claims),paid=len(paid),fees=funds['fees'],
-                supply=str(sum(funds.values())),status='TEST-RECEIPTS-VERIFIED')
+                activations=changes, installmentChecks=checks, preservedExecution=independent,
+                reusedAssents=len(founderReuse),effects=len(effects),supply=str(sum(funds.values())),status='TEST-RECEIPTS-VERIFIED')
 
 
 if __name__=='__main__':

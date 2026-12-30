@@ -3,7 +3,7 @@
 // This module neither verifies signatures nor emits a permit, vote or transaction.
 require('./rules.js');
 const R = globalThis.OmegaRules;
-const edition = '2d8ac31983969e4b511ea172022b00c0e36a0fe6aff90fb53f8efe6a174941c5';
+const edition = '70842a8718622477632c3e568c1e4b475fe795910242d1fc3d928b29089a206b';
 const routes = {
   firstBook: ['W04','D2.1 D2.2 D2.3 13.2 21.3'],
   renewal: ['W10','D2.3 D2.4 D9.3'],

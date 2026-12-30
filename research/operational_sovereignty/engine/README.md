@@ -1,27 +1,27 @@
-# GENESIS CONTROL Ω · Isolated TEST engine
+# GENESIS CONTROL Ω • Isolated TEST rules
 
-**Experimental, unsigned, valueless.** This extension runs against repository libraries. The native ledger verifies both signature families and the existing validator threshold. It runs an isolated state machine, with separate trust anchors for each exercise. It cannot connect to an operating network, upgrade a wallet, authorize real funds or establish an adopted rule. Keep review material outside Git and outside the public web root.
+**Unsigned review. Local experiments only.** This engine extends the existing native TEST ledger for a separate set of disposable origins. No public operating service, signer connection, live transfer, production authority or installed predecessor upgrade is available. Keep the review texts, local browser and trial records private.
 
-## Reproduce locally
+## Run on a clean checkout
 
-Use the checked repository root, Node 24, Python 3.12, OpenSSL 3.5 and libsodium. Set MANIFEST to the privately held review manifest next to the four original source files. Authenticate that manifest independently first. The runner checks those four digests and signs the manifest identity into the TEST instrument. This proves binding to the supplied bytes. It gives no opinion on whether the instruments are valid or complete.
+Use Python 3.12, Node 24, OpenSSL 3.5 and libsodium. Set MANIFEST to the independently authenticated source commitment file of the proposed review together with its four documents. A successful run checks the bytes of the manifest and texts. It does not approve their contents. Never use existing wallets or private operating material.
 
 ```sh
 export PYTHONPATH="$PWD"
 MODULE=research.operational_sovereignty.engine
 ENGINE=research/operational_sovereignty/engine
-node --test "$ENGINE/rules.test.cjs"
+node --test "$ENGINE"/*.test.cjs
 OUTPUT="$(mktemp -d)"
 python3 -BP -m "$MODULE.exercise" run "$OUTPUT/primary" "$MANIFEST" --profile constitutional-test
 python3 -BP -m "$MODULE.exercise" run "$OUTPUT/comparison" "$MANIFEST" --profile inert-comparison-test
 python3 -BP -m "$MODULE.continuity" "$OUTPUT/expiry" "$MANIFEST"
 ```
 
-Each command creates a fresh directory. Every run has new disposable signing material in process memory. Only public proof and synthetic records are written. Retain the origin, edition SHA-256, height, tip and profile from each summary through a separate authenticated channel. A local summary and the archive it accompanies share a producer. Do not treat that pairing as an independent checkpoint.
+Each exercise produces a distinct origin. It uses only throwaway credentials and public verification records. Every committed action includes a separately checked quorum of validators. One local administrator controls the fixture actors. Seats, independent findings, actual notice delivery, identity and service evidence are test assumptions. Elapsed notice is simulated. Heights, seat counts, amounts and deadlines in these examples are fixture parameters.
 
-## Replay without a signing key
+## Read without signing
 
-Set HISTORY, ORIGIN, TIP, EDITION, HEIGHT and PROFILE from the intended archive and trusted checkpoint. Use the exact implementation named in the origin's build record. The first command re-executes the transition function with the native ledger. The second reads the origin, canonical records and both signature families directly with Python and OpenSSL. It independently checks finality, state commitments, payment order, balances, nonces, earned claims and the handoff timeline. It does not reproduce the complete eligibility analysis.
+Authenticate ORIGIN, HEIGHT, TIP, EDITION and PROFILE outside the supplied archive. Select the matching HISTORY directory. A summary on the same device as the evidence is not a separate trust anchor. Use the exact module bytes and native libraries recorded by the origin.
 
 ```sh
 python3 -BP -m "$MODULE.exercise" verify "$HISTORY" "$MANIFEST" \
@@ -30,36 +30,43 @@ python3 -BP "$ENGINE/audit.py" "$HISTORY" --edition "$EDITION" \
   --origin "$ORIGIN" --height "$HEIGHT" --tip "$TIP" --profile "$PROFILE"
 ```
 
-If a response is lost, obtain the pinned history first. The exercise reconciles an earned claim with its original terms and receipt after replay. Preserve a conflict for independent review. Never create a replacement payment to resolve uncertainty.
+The first command re-executes the full validation logic against each certified predecessor. The second independently checks signatures, balances, fee and claim positions, custody, selected approval requirements, handoff, revision numbers and state roots with OpenSSL. It does not adjudicate the eligibility of real people or reimplement every rule. Retain the explicit finality and origin pins. A longer history alone cannot resolve a conflict. For older exercises retain their original checkout, release and source identity.
 
-## Decision and evidence interfaces
+### Lost response
 
-The browser and ledger share rules.js. The browser gives a local explanation only. The Python transition recomputes the actor requirements through decision.cjs against the certified predecessor and applies state-specific checks. The exercise uses named recipients, one order per service, deterministic TEST evidence, a fee-inclusive ceiling, full reservation and current custody. The final eligible appointment carries a readiness assessment and triggers handoff in the same certificate. No additional founder instruction or vote by an unconstituted body is accepted. A subsequent temporary loss exercises return of the original seat holders. The procedural exercise uses the existing chartered evidence machine, simulated UTC days and two predeclared successors. The predecessor checks coverage, notice and ratification again at activation.
+Pass a separately authenticated JSON checkpoint containing origin, edition, profile, height and tip. The expected JSON must have exactly claim, effect, recipient, amount and fee. Both numeric fields are integers in atoms. For the first split payment enter the original terms, as shown below.
 
-| Entry point | Input and result |
-| --- | --- |
-| OmegaRules.explain | Workflow ID and current facts. Returns bilingual guidance in the selected language, clauses, reasons and HOLD or REVIEW. |
-| OmegaRules.exposure | Nonnegative integer strings in atoms. Returns total, remaining and a reason. A positive payment amount is required. |
-| OmegaRules.requirements | Bounded action and facts derived from prior state. Returns capacities, requisite roles and full thresholds or a refusal code. |
-| OmegaRules.decisionWindow | Ordered certified elapsed times, the original window and the ruling. Returns the first closing height or a reason. This is an isolated calculation. |
-| OperatingLedger.proposal | An enumerated action, typed terms and synthetic UTC. Returns an unsigned, one-boundary proposal. |
-| OperatingLedger.prepare_block and commit | Revalidate actions at both boundaries. A partial certificate leaves the ledger unchanged. |
-| exercise.replay and audit.audit | Verify separately pinned public records without private material. |
+```json
+{"claim":"bridge","effect":"bridge:1","recipient":"provider","amount":40,"fee":4}
+```
 
-An approval is specific to its action, current origin, edition, profile, revision, role, exact predecessor, evidence, epoch and validity. Never sign opaque browser output. Missing or conflicting evidence requires a hold. Examples include NO_AUTHORITY, QUORUM_MISSING, CONFLICT_OF_INTEREST, STALE_DECISION, EXCEEDS_LIMIT and FRESH_DISPOSITION_REQUIRED. The program does not submit decisions to external services.
+```sh
+python3 -BP -m "$MODULE.receipt" "$HISTORY" "$MANIFEST" checkpoint.json expected.json
+```
 
-## Limits
+Supply additional checkpoints with repeated `--compare path.json`. An unavailable result returns UNRESOLVED. Changed terms or inconsistent checkpoints return HOLD. Either condition exits 3. Only matched effects return VERIFIED_AT_PIN with the original receipt and the current remaining obligation at that checkpoint. No result authorizes resubmission. Verify the latest available checkpoint before interpreting a balance.
 
-One process controls the fixtures. Identity, eligibility, external events, operational readiness and delivery of notice are test assumptions. The opening accepts a limited same-holder rekey plan. Succession, stewardship, hearings, actual mission assignment, witness replacement, general software changes, program execution outside the bounded procedure and installed network activation remain outside this experiment. A clock calculation alone cannot authorize a contested recovery. Different keys do not establish independent administration. Recorded Founder actions count accepted signature-bearing records including opening, appointments, recovery possession and renewal. Refused attempts are listed separately. These counts exclude actual human preparation and support time. No field usability or production claim follows.
+## Decision model
 
-# Guide français · Essai isolé sans valeur
+The browser and native verifier both use rules.js. The verifier derives the context from ledger state and reconstructs the proposal at execution. The [prerequisite helper](PREREQUISITES.md) is advisory and cannot authorize a transaction.
 
-**Expérimental et non signé.** Le moteur exerce une extension du registre dans un environnement local. Il ne se connecte à aucun réseau actif. Chaque exécution crée une origine distincte avec des clés d’essai éphémères. Ne publiez ni le dossier de révision ni les preuves confidentielles.
+- A funded mandate sets bounds. A separate issuance or renewal needs its own approvals. A prior strategic assent can replace only the matching strategic component on unchanged terms. It cannot replace custody, institutional votes or independent examination.
+- A certified service creates a queue entry and one reservation. Every installment has a distinct stable reference. The debt survives loss, handoff and expiry. A new approval can authorize a remaining installment without duplicating the first.
+- When previously constituted seats are temporarily unavailable, an expressly preserved ministerial settlement can use its valid prior approval. New institutional decisions and dependent payments wait. Independent owner activity continues. Return of the original seats needs proof and cannot reuse an obsolete transaction.
+- The procedure interpreter accepts proposal-supplied bounded verification programs. It checks strict narrowing of the admission set across all 65,025 nonempty report pairs with full reports still admissible. The predecessor alone evaluates each pending proposal. Two activations precede a third ratification. The third is not activated. The demonstrated route cannot replace the underlying interpreter or adopt arbitrary constitutions.
+- Signed actor records count opening, decisions, votes, owner actions, custody, recovery possession and renewal. Distinct actors at a boundary may have very different real costs. A zero routine Founder count does not measure preparation, consent, attendance, assistance or follow-up by humans.
 
-1. Depuis la racine du dépôt vérifié, utilisez Node 24, Python 3.12, OpenSSL 3.5 et libsodium. Faites authentifier le manifeste séparément. Définissez MANIFEST avec son chemin privé. Placez les quatre sources exactes à côté. Exécutez les commandes de la première section.
-2. Conservez séparément l’origine, l’empreinte de l’édition, le profil, la hauteur et le dernier certificat. Gardez l’historique intact. Avec ces valeurs et la version exacte du code, exécutez les deux commandes de relecture. La première recalcule chaque transition. La seconde vérifie directement les signatures, la finalité, les soldes, les créances et le transfert de pouvoirs.
-3. Vérifiez les conditions, le bénéficiaire, le montant, les frais, le solde réservé et la garde. Le navigateur explique la décision. Seul le moteur d’essai vérifie l’effet certifié dans cette expérience. HOLD signifie que des conditions manquent. REVIEW autorise seulement l’examen. Ne signez jamais un contenu opaque.
-4. En cas de réponse perdue, recherchez la référence d’origine et vérifiez les modalités exactes et le reçu après relecture. Conservez tout désaccord pour examen indépendant. Ne payez pas une seconde fois.
-5. La dernière nomination admissible déclenche la transition dans son propre certificat lorsque les preuves de préparation sont réunies. Les créances acquises subsistent. Les paiements suspendus exigent l’autorité applicable au règlement. L’exercice de restauration renouvelle les moyens de secours des cinq comptes, chacun selon sa politique.
+### Remaining limits
 
-Un seul opérateur contrôle les données fictives. L’identité, l’indépendance, les preuves externes et le temps UTC sont simulés. L’exercice couvre uniquement un rétablissement du même titulaire et deux modifications de procédure délimitées. Il ne qualifie ni la succession, ni les litiges, ni la mise en service. Les interventions comptabilisées sont des dossiers signés d’essai. Le travail humain complet et les résultats sur appareils réels restent à mesurer.
+Only narrow named-recipient instructions, a two-step installment example and independent same-holder rekey are exercised. A synthetic service identifier cannot establish real delivery. The test does not prove permanent vacancy replacement, full succession, disputed adjudication, real notice, a protected human petition, a live machine handoff, separate custody or the equivalence of a production release. Ongoing field and legal decisions remain outside the experiment.
+
+## Guide français
+
+**Proposition non signée. Essais locaux sans valeur.** Utilisez les versions et les commandes ci-dessus depuis la racine du dépôt. Conservez MANIFEST et ses quatre sources dans un répertoire privé. Chaque exercice crée une origine distincte avec des clés éphémères. L’ancien logiciel reste inchangé.
+
+1. Vérifiez séparément l’origine, l’édition, la hauteur, la dernière empreinte et le profil. Rejouez les décisions avec le moteur natif. La seconde commande vérifie les signatures, les soldes et les versements par une voie distincte. Un seul administrateur contrôle ces acteurs fictifs.
+2. Un budget ne permet aucun débit. La délivrance et le renouvellement exigent les consentements applicables. Seul un accord antérieur encore valable et strictement identique couvre sa propre composante. La garde et les approbations indépendantes demeurent nécessaires.
+3. En cas de réponse perdue, utilisez la commande receipt avec le point de contrôle authentifié et les modalités initiales. L’exemple verse 40 atomes plus 4 de frais. Il reste 60 de principal et 5 de marge pour les frais. Le second versement requiert l’autorité alors compétente. Ne renvoyez jamais une demande pour résoudre une incertitude.
+4. UNRESOLVED signifie que le résultat reste inconnu à cette hauteur. HOLD exige de préserver les preuves et de faire examiner le désaccord. VERIFIED_AT_PIN indique un reçu vérifié au point choisi. Aucun résultat n’accorde de permission.
+5. Une perte temporaire de quorum bloque les actes dépendants. Seule une application antérieure expressément préservée et toujours valable peut se poursuivre dans le cadre prévu. Les pouvoirs retirés ne renaissent pas.
+6. Deux changements de procédure sont certifiés avant une troisième ratification sans activation. Les programmes de contrôle sont proposés au fil de l’exercice. Le prédécesseur gouverne chaque décision. Les votes réels, l’indépendance, les coûts humains, les appareils physiques et la mise en service restent à vérifier.
