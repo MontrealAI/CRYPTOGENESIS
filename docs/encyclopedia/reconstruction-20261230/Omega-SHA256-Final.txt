@@ -1,0 +1,9 @@
+987de4e7e9302216f1cbecf86a74cea98323cb6e3e95adbde1ff5a684e37e990  Omega-Changes-Final.csv
+0bdbc4248b57c170b5eb8b44a107c937c659c2b6ed1b18270b39146cf27be833  Omega-Concordance-EN-FR-Final.pdf
+5a55b4469b704a5aa3407003ffe525e9675cfaf874d973fcb0042bbe97469756  Omega-Editorial-Sources-Final.zip
+c8d099d0fb46bb1bce76d778507b475f86a537c425d0bcb41d73d5fe2ab7b34a  Omega-Encyclopedia-v8.8.8-EN-FR-Final.html
+b1e249e43349b390d8c75cd0e879bd882983ac62ec65c17bd1a2fbc6e37d568b  Omega-Encyclopedia-v8.8.8-EN-Final.pdf
+8738de4b9a4dc9c424b0fa03dc600a7cded0b00e5f5d11cdd7602dedb6de089e  Omega-Encyclopedia-v8.8.8-FR-Final.pdf
+7a1efaa8a182ff296382db492009bcf2fb5b261ba026db365d2a42d42f9daa18  Omega-Lineage-Final.csv
+afce2c445c0f3e8f4718405e28172def413ff58ff83920bb31ac76b68502214b  Omega-Reconstruction-Kit-Final.zip
+69a8fc2aec93cf718288246fddf66f24e72f7811988a126b050082ea398446ab  Omega-Verification-EN-FR-Final.pdf

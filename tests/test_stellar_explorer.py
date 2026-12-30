@@ -205,7 +205,7 @@ class StellarExplorerTests(unittest.TestCase):
         manifest = loads(self.files[prefix + edition.MANIFEST])
         self.assertEqual({r["name"]:(r["bytes"],r["sha256"]) for r in manifest["assets"]}, edition.PINS)
         for lang in ("en", "fr"):
-            page = self.files[prefix + edition.route(lang)].decode()
+            page = self.files[prefix + "audited-" + lang + ".html"].decode()
             self.assertIn(f'href="{edition.READER}#{lang}/home"', page)
             self.assertIn(f'lang="{lang}"', page)
             self.assertIn(f'src="cover-{lang}.jpg"', page)
@@ -218,6 +218,27 @@ class StellarExplorerTests(unittest.TestCase):
             raw = publication.read_file(root, path)
             return raw + b" " if path.endswith("reader-part-00") else raw
         with self.assertRaisesRegex(ValueError, "Encyclopedia bytes differ"):
+            edition.publish(ROOT, changed)
+
+    def test_encyclopedia_reconstruction_is_exact_and_discoverable(self):
+        edition = publication.encyclopedia_reconstruction
+        prefix = "encyclopedia/"
+        raw = self.files[prefix + edition.READER]
+        self.assertEqual((len(raw), sha256(raw).hexdigest()), edition.PINS[edition.READER])
+        manifest = loads(self.files[prefix + edition.MANIFEST])
+        self.assertEqual(manifest["w28"], {"pass": 5, "hold": 6})
+        self.assertEqual(manifest["operational_cases_hold"], 163)
+        self.assertEqual({r["name"]:(r["bytes"],r["sha256"]) for r in manifest["assets"]}, edition.PINS)
+        for lang in ("en", "fr"):
+            page = self.files[prefix + edition.route(lang)].decode()
+            self.assertIn(f'href="{edition.READER}#{lang}/home"', page)
+            self.assertIn(f'href="audited-{lang}.html"', page)
+            for name in edition.PINS:
+                self.assertIn(f'href="{edition.DOWNLOAD}{name}"', page)
+        def changed(root, path):
+            raw = publication.read_file(root, path)
+            return raw + b" " if path.endswith("reader-part-00") else raw
+        with self.assertRaisesRegex(ValueError, "Reconstruction bytes differ"):
             edition.publish(ROOT, changed)
 
     def test_constitution_review_editions_are_exact_and_discoverable(self):

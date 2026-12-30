@@ -1,0 +1,107 @@
+{
+  "schema": "encyclopedia-reconstruction/1",
+  "date": "2026-12-30",
+  "status": "documentary-qualified-operational-hold",
+  "w28": {
+    "pass": 5,
+    "hold": 6
+  },
+  "operational_cases_hold": 163,
+  "release": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/encyclopedia-omega-v8.8.8-reconstruction-20261230",
+  "assets": [
+    {
+      "name": "Omega-Changes-Final.csv",
+      "bytes": 6428,
+      "sha256": "987de4e7e9302216f1cbecf86a74cea98323cb6e3e95adbde1ff5a684e37e990"
+    },
+    {
+      "name": "Omega-Concordance-EN-FR-Final.pdf",
+      "bytes": 39422,
+      "sha256": "0bdbc4248b57c170b5eb8b44a107c937c659c2b6ed1b18270b39146cf27be833"
+    },
+    {
+      "name": "Omega-Editorial-Sources-Final.zip",
+      "bytes": 120498450,
+      "sha256": "5a55b4469b704a5aa3407003ffe525e9675cfaf874d973fcb0042bbe97469756"
+    },
+    {
+      "name": "Omega-Encyclopedia-v8.8.8-EN-FR-Final.html",
+      "bytes": 14928132,
+      "sha256": "c8d099d0fb46bb1bce76d778507b475f86a537c425d0bcb41d73d5fe2ab7b34a"
+    },
+    {
+      "name": "Omega-Encyclopedia-v8.8.8-EN-Final.pdf",
+      "bytes": 30801351,
+      "sha256": "b1e249e43349b390d8c75cd0e879bd882983ac62ec65c17bd1a2fbc6e37d568b"
+    },
+    {
+      "name": "Omega-Encyclopedia-v8.8.8-FR-Final.pdf",
+      "bytes": 30982047,
+      "sha256": "8738de4b9a4dc9c424b0fa03dc600a7cded0b00e5f5d11cdd7602dedb6de089e"
+    },
+    {
+      "name": "Omega-Encyclopedia-v8.8.8-Final-Collection.zip",
+      "bytes": 225479890,
+      "sha256": "6b9a4f3c368dc9e2f9f0c7438ed752e2577dbe86bfd48b00b1ac166431f4deb3"
+    },
+    {
+      "name": "Omega-Lineage-Final.csv",
+      "bytes": 57402,
+      "sha256": "7a1efaa8a182ff296382db492009bcf2fb5b261ba026db365d2a42d42f9daa18"
+    },
+    {
+      "name": "Omega-Reconstruction-Kit-Final.zip",
+      "bytes": 41853207,
+      "sha256": "afce2c445c0f3e8f4718405e28172def413ff58ff83920bb31ac76b68502214b"
+    },
+    {
+      "name": "Omega-SHA256-Final.txt",
+      "bytes": 901,
+      "sha256": "4fff02fceefad0bb3ff2a60f870e338261fa558d986373cec2b4a4abb2d228f9"
+    },
+    {
+      "name": "Omega-Verification-EN-FR-Final.pdf",
+      "bytes": 43603,
+      "sha256": "69a8fc2aec93cf718288246fddf66f24e72f7811988a126b050082ea398446ab"
+    }
+  ],
+  "reader_parts": [
+    {
+      "path": "reader-part-00",
+      "bytes": 3600000,
+      "sha256": "8b78e3197fe6031958aca000f5080861e7c98dd62a4d0eaa40a3cc37aaf5d9f3"
+    },
+    {
+      "path": "reader-part-01",
+      "bytes": 3600000,
+      "sha256": "0899825eb37b0fa9fb766629f14d7f2c542da8ddeb96db3c0d252336779effb8"
+    },
+    {
+      "path": "reader-part-02",
+      "bytes": 3600000,
+      "sha256": "9af1ffb41994669c1a9d61039942122b0b2e05f148da8dbcedd7a5df6342cc38"
+    },
+    {
+      "path": "reader-part-03",
+      "bytes": 3600000,
+      "sha256": "f9fcec61ebbaa8a043e129a5483c6d1918b55959af12b39740bb12885c24a31c"
+    },
+    {
+      "path": "reader-part-04",
+      "bytes": 528132,
+      "sha256": "67fc1c3483a65a82073c795a0b52e43da907532bd056af15d089ed3a9d7073ab"
+    }
+  ],
+  "covers": [
+    {
+      "name": "reconstruction-cover-en.jpg",
+      "bytes": 322992,
+      "sha256": "ebe31c30e238f44f09358ae07e65d5e02fcf10076fcf46f81d61021380fd7594"
+    },
+    {
+      "name": "reconstruction-cover-fr.jpg",
+      "bytes": 324510,
+      "sha256": "196fd94977178a99e2667e406f05861d2177871fb6d30add83bc9a69a34cb3c0"
+    }
+  ]
+}
