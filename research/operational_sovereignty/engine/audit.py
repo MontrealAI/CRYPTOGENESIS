@@ -58,6 +58,64 @@ def verify(job):
                            cwd=root,check=True,capture_output=True,timeout=20)
 
 
+def opening_proof(path,root,policies,approve):
+    """Reconstruct the expected prior, capacities, fixed table and separate seal."""
+    x=root['instrument']
+    e=x['opening']
+    r=e['record']
+    mode=r['mode']
+    count={'zero':0,'partial':2,'ordinary':4}[mode]
+    ordinary=count==4
+    seats,owners=r['seats'],r['owners']
+    payers={a for a,v in OPENING.items() if v}
+    review={'review1','review2','review3','review4'}
+    need(set(seats)=={'gov'+str(i+1) for i in range(count)}
+         and set(owners)=={'owner-'+a for a in payers},'opening capacities')
+    validators=x['genesis']['validators']
+    accounts=x['genesis']['accounts']
+    entries=[dict(
+        account=a, atoms=units*10**9, beneficiary='original-founder' if a=='personal' else 'restricted-'+a,
+        owner=digest('os-owner',owners['owner-'+a]), custody=digest('os-custody',accounts[a]['policy']),
+        recovery=digest('os-recovery',x['roles']['backup-'+a])) for a,units in OPENING.items() if units]
+    anchor={k:x[k] for k in ('edition','profile','build','terms','roles','genesis')}
+    expected=dict(kind='TEST-prior-instrument-v1',mode=mode,sequence=0,opened=False,
+        edition=x['edition'],profile=x['profile'],scope=digest('os-test-scope',anchor),
+        units='valueless-TEST',foundingRecognized=not ordinary,liveThrough=0 if ordinary else 1,
+        terminated=ordinary,constituted=ordinary,seats=seats,owners=owners,entries=entries,
+        purposes=dict(frontier='discovery',security='operations',ecosystem='builders',treasury='continuity'),
+        review='examiner-and-full-roster-review-quorum',unanimousSeal=['v1','v2','v3','v4'],
+        appointment='prior-acceptance-only',feeCollector='fees',releaseAllowed=False,
+        instruction='record-fixed-table-once',controls='synthetic-common-administration')
+    prior=digest('os-test-prior',expected)
+    component='governors' if ordinary else 'founding'
+    request=dict(boundary=1,prior=prior,component=component,office='founder',active=True,
+                 disputed=False,conflict=False,examiner='examiner',personalOwner='owner-personal',
+                 termsCertain=True,linkedBenefits=[],release=False,financial=False)
+    detached=dict(record=expected,signatures=e['signatures'],prior=prior)
+    need(raw(read(path/'opening-prior'))==raw(detached) and raw(e)==raw(dict(**detached,request=request)),
+         'opening predecessor')
+    need(set(e['signatures'])=={'identity','witness'}|set(seats),'missing prior attestation')
+    need(set(validators)==set(expected['unanimousSeal']) and
+         {'founder','operator','witness','identity','examiner',*review}<=set(x['roles']),'missing capacity policy')
+    policies.update(seats)
+    policies.update(owners)
+    keys=[k for policy in policies.values() for k in policy['keys'].values()]
+    need(len(keys)==len(set(keys))==2*len(policies),'opening key isolation')
+    signed=set(root['signatures'])
+    required=(set(x['roles'])-review)|set(validators)|payers|set(owners)|{'fees'}
+    voters=set(seats) if ordinary else set()
+    need(required<=signed<=required|review|voters and len(signed & review)>=3 and
+         (not ordinary or len(signed & voters)*3>2*len(voters)),'opening assent')
+    thresholds={'review':3}
+    if ordinary:
+        thresholds['governors']=3
+    need(raw(x['admission'])==raw(dict(capacity='Founder+'+component,code='OK',kind='origin',
+              roles=sorted(required),thresholds=thresholds,workflow='W04')),'opening admission')
+    approve(r,e['signatures'],policies)
+    approve(x,root['signatures'],policies)
+    return dict(mode=mode,prior=prior,financialEffect=False)
+
+
 def audit(path,edition,origin,height,tip,profile):
     root=read(path/'origin')
     x=root['instrument']
@@ -82,10 +140,13 @@ def audit(path,edition,origin,height,tip,profile):
     def approve(body,signatures,pool):
         for actor,signature in signatures.items():
             jobs.append((pool[actor],signature,b'OS/isolated-test/1\0'+raw([actor,body])))
-    approve(x,root['signatures'],policies)
-    need('founder' in root['signatures'],'opening assent')
+    proof=opening_proof(path,root,policies,approve)
+    appointments=set(x['opening']['record']['seats'])
     parent=origin
-    first,retired=None,None
+    first=retired=0 if proof['mode']=='ordinary' else None
+    previous_cases={}
+    previous_accounts={n:dict(**a,nonce=0) for n,a in accounts.items()}
+    case_checks=[]
     for h in range(1,height+1):
         row=read(path/str(h))
         block,state=row['block'],row['state']
@@ -129,10 +190,10 @@ def audit(path,edition,origin,height,tip,profile):
             need(len({'review1','review2','review3','review4'} & permits)>=3,'review votes')
             if act!='reuse':
                 need('founder' in permits,'missing strategic assent')
-            if first:
+            if first is not None:
                 need(len(permits & available)*3>len(appointments)*2,'Governor votes')
             else:
-                need(not retired and h<=x['terms']['foundingThrough']
+                need(retired is None and h<=x['terms']['foundingThrough']
                      and not (appointments & permits),'imputed votes')
             if act in ('ratify','activate'):
                 need(len(permits & set(validators))>=3,'ratifier votes')
@@ -168,13 +229,16 @@ def audit(path,edition,origin,height,tip,profile):
             queue[g[0]['payer']].append(claim)
         if act in ('discharge','settle','owner','delegated'):
             if act in ('discharge','settle'):
+                need(not any(c['terms']['effect']==d['effect'] and
+                             (c['held'] or c['material'] or c['prior'] or c['withheld'])
+                             for c in previous_cases.values()),'blocked effect')
                 claim=d['claim']
                 payer,initial=claims[claim]
                 need(payer in sigs and claim not in paid and queue[payer][0]==claim,'custody or priority')
                 grant=grants[initial['id']][0]
                 if act=='settle':
                     need(h<=grant['until'],'expired')
-                    if len(available)*3<=len(appointments)*2 and first:
+                    if len(available)*3<=len(appointments)*2 and first is not None:
                         need(grant['independence'] and cmd['admission']['capacity']=='prior-independent-execution',
                              'no independent execution')
                         independent.append(h)
@@ -201,6 +265,12 @@ def audit(path,edition,origin,height,tip,profile):
             funds['fees']+=data['fee']
             funds[data['recipient']]+=data['amount']
         pd=state['operating']
+        need(raw(pd['openingProof'])==raw(proof),'opening changed')
+        if act.startswith('case'):
+            need(raw(previous_accounts)==raw(state['accounts']),'case changed account')
+            case_checks.append(h)
+        previous_accounts=state['accounts']
+        previous_cases=pd['distributionCases']
         if act=='activate':
             need(pd['revision']==len(changes)+1 and cmd['revision']==len(changes),'revision')
             changes.append(h)
@@ -213,8 +283,8 @@ def audit(path,edition,origin,height,tip,profile):
         if act=='appoint' and d['ready']:
             need(first is None,'second handoff')
             first=h
-        if first or act=='terminate' or h>x['terms']['foundingThrough']:
-            retired=retired or h
+        if retired is None and (first is not None or act=='terminate' or h>x['terms']['foundingThrough']):
+            retired=h
         need(pd['first']==first and pd['retired']==retired,'authority history')
         need(set(claims)==set(pd['claims']) and all(pd['claims'][k]['status']==('paid' if k in paid else 'due')
                                                     for k in claims),'debt drift')
@@ -225,6 +295,8 @@ def audit(path,edition,origin,height,tip,profile):
     with ThreadPoolExecutor(max_workers=3) as workers:
         list(workers.map(verify,jobs))
     return dict(profile=profile,edition=edition,origin=origin,tip=tip,height=height,
+                openingMode=proof['mode'],openingPrior=proof['prior'],
+                predecessorChecks=len(x['opening']['signatures']),caseNoDebit=case_checks,
                 first=first,retirement=retired,dualSignatureChecks=len(jobs),founderHeights=founder,
                 founderRecordsIncludingOpening=len(founder)+1,earned=len(claims),paid=len(paid),fees=funds['fees'],
                 activations=changes, installmentChecks=checks, preservedExecution=independent,

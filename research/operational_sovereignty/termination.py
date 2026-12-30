@@ -6,7 +6,7 @@ if __package__:
     from .engine.exercise import (Trial, add, check, close_bridge, manifest,
                                   mandate, order, terms, m, read, replay)
 else:
-    from omega315.exercise import (Trial, add, check, close_bridge, manifest,
+    from omega316.exercise import (Trial, add, check, close_bridge, manifest,
                                    mandate, order, terms, m, read, replay)
 
 

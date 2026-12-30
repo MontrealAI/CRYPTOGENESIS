@@ -10,8 +10,9 @@ class ReviewEffects(unittest.TestCase):
         self.case='a'*64
         self.ref='invoice:1'
         self.detail=dict(case=self.case,evidence='b'*64)
-        self.state=dict(first=None,retired=25,clock=0,distributionCases={},claims={
-            'invoice':dict(order=dict(claim='invoice',recipient='provider'),
+        self.state=dict(first=None,retired=25,clock=0,distributionCases={},
+            seats={},revision=0,grants={'fixture':{}},claims={
+            'invoice':dict(payer='treasury',order=dict(id='fixture',claim='invoice',recipient='provider'),
                 reservation='c'*64,plan=[[100,9]],settled=[],status='due',principalDue=100,feeRoom=9)})
         self.record('casefile',claim='invoice',effect=self.ref,reservation='c'*64,received=0)
 

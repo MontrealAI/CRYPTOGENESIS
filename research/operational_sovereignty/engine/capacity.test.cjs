@@ -1,0 +1,51 @@
+'use strict';
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const {capacity,windowReader}=require('./capacity.cjs');
+const seats=(...states)=>states.map((state,i)=>({id:'seat-'+i,state,established:true}));
+const roster={body:'governors',constituted:true,alternatesExhausted:true};
+const mixed=seats('serving','serving','irrevocable-resignation','expired');
+test('Unanimity of remaining members does not remove a mixed loss',()=>{
+  for(const body of ['reviewers','governors']){
+    const assess=(a,b,overrides={})=>capacity({...roster,body,seats:seats('serving','serving',a,b),...overrides});
+    assert.equal(assess('serving','serving').code,'THRESHOLD_POSSIBLE');
+    assert.equal(assess('unavailable','unavailable').trigger,false);
+    assert.deepEqual(assess('irrevocable-resignation','expired'),{body,full:4,threshold:3,
+      available:2,qualified:1,trigger:false,authority:false,code:'DEPENDENT_DECISIONS_HELD'});
+    assert.equal(assess('irrevocable-resignation','death').trigger,true);
+    assert.equal(assess('permanent-incapacity','death',{alternatesExhausted:false}).code,'CHECK_ALTERNATES');
+    assert.equal(assess('permanent-incapacity','death',{constituted:false}).trigger,false);
+    assert.equal(assess('serving','death',{stricter:4}).threshold,4);
+  }
+});
+test('Reject duplicate roster, unknown state and unproved permanent vacancy',()=>{
+  for(const entries of [[...mixed,mixed[0]],seats('voted-no'),[]]){
+    assert.equal(capacity({...roster,seats:entries}).code,'INSUFFICIENT_ROSTER_EVIDENCE');
+  }
+  const list=seats('serving','serving','death','death');
+  list[2].established=false;
+  assert.equal(capacity({...roster,seats:list}).trigger,false);
+});
+const plan={before:100,last:103,ruling:120,minimum:2,interval:5,deadline:12,upheld:true};
+test('Certified closure is inclusive and recorded without a request',()=>{
+  const tick=windowReader(plan);
+  for(let h=121;h<=124;h++)assert.equal(tick(h,h-120).code,'OPEN');
+  assert.deepEqual(tick(125,5),{height:125,code:'LAST_ELIGIBLE',close:125,authority:false});
+  assert.throws(()=>tick(125,5),/NONCONTIGUOUS_HEIGHT/);
+  assert.equal(tick(126,0).code,'CLOSED');
+  const faster=windowReader({...plan,interval:1});
+  assert.equal(faster(121,1).code,'OPEN');
+  assert.equal(faster(122,2).code,'OPEN');
+  assert.equal(faster(123,3).close,123);
+});
+test('Distinguish mandatory expiry, absent proof and denial',()=>{
+  const expired=windowReader({...plan,deadline:2});
+  expired(121,1);expired(122,2);
+  assert.equal(expired(123,3).code,'LEGAL_EXPIRY');
+  assert.equal(expired(124,2).close,122);
+  const unknown=windowReader(plan);
+  assert.throws(()=>unknown(122,1),/NONCONTIGUOUS_HEIGHT/);
+  assert.equal(unknown(121,null).code,'TIME_UNPROVEN');
+  assert.equal(unknown(122,8).code,'TIME_UNPROVEN');
+  assert.equal(windowReader({...plan,upheld:false})(121,null).code,'DENIED');
+});

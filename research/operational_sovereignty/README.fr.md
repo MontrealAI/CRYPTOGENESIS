@@ -1,6 +1,6 @@
 # GENESIS CONTROL Ω · Qualification opérationnelle
 
-**R3.15 · Proposition non signée · Essais TEST sans valeur**  
+**R3.16 · Proposition non signée · Essais TEST sans valeur**  
 [English et commandes](README.md) · [Démarrage](control/README.md) · [Registre et reçus](engine/README.md) · [Conditions de décision](engine/PREREQUISITES.md) · [Nœud et portefeuille](installation/README.md)
 
 Commencez par la décision, les personnes concernées et les justificatifs d’origine. Utilisez la même interface hors ligne pour examiner un acte proposé, comparer les rôles et retrouver un résultat. Un brouillon exprime un avis. Seul un historique authentifié peut établir un effet certifié. En cas de réponse manquante ou contestée, suspendez l’acte touché et retrouvez la référence initiale avant de poursuivre.
@@ -22,3 +22,11 @@ Conserver les travaux nº 431 à 434 avec leurs sources, origines et limites res
 Le [blocage ciblé](engine/HOLDS.md) vise un effet précis et sa provision. Distinguer le dépôt, la protection indépendante, la récupération, l’audience et l’appel. La consultation ne dépose aucun dossier réel. Un délai dépassé entraîne un renvoi sans libérer de fonds.
 
 Le dernier bloc du [guide](README.md) vérifie les quatre réserves et le compte personnel distinct, puis la fin volontaire du mandat avec un ordre exact et avec une autorisation récurrente. Pour la dernière commande, vérifier le fichier CHECKPOINTS par une voie indépendante avant de le prendre comme référence.
+
+## Achever l’examen R3.16
+
+[Ouverture et continuité](engine/CONTINUITY.md) · [Versements contestés](engine/HOLDS.md) · [Conditions préalables](engine/PREREQUISITES.md)
+
+Conserver le [dossier nº 435](https://github.com/MontrealAI/CRYPTOGENESIS/pull/435) et chaque preuve antérieure avec sa propre version et son historique. Un essai R3.16 doit établir ses propres correspondances et résultats. Le programme vérifie localement les documents protégés, dont les 160 cas hérités, les deux nouveaux cas et le répertoire bilingue des tâches. Une concordance ne vaut pas acceptation.
+
+Le relevé du travail distingue l’interface du mode d’autorisation, conserve le premier essai, compte les tâches admissibles sans tentative et sépare les coûts par unité et période. Utiliser des références opaques. Garder les dossiers sources confidentiels. Une valeur non observée reste inconnue. Un dénominateur nul ne donne aucun ratio.

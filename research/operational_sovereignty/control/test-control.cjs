@@ -59,12 +59,25 @@ async function run(){
    result.source=await page.evaluate(()=>evidence.source);
    result.q22Links=await page.evaluate(()=>evidence.trials.reduce((n,r)=>n+r.related_case_ids.split(',').filter(id=>id.trim().startsWith('R313-')).length,0));
    assert.equal(result.q22Links,43);
-   assert.equal(index.length,429);
-   const [q23,q24]=await page.evaluate(()=>['R314-','R315-'].map(p=>evidence.trials.reduce((n,r)=>n+r.related_case_ids.split(',').filter(id=>id.trim().startsWith(p)).length,0)));
-   result.q23Links=q23;result.q24Links=q24;
+   assert.equal(index.length,432);
+   const [q23,q24,q25]=await page.evaluate(()=>['R314-','R315-','R316-'].map(p=>evidence.trials.reduce((n,r)=>n+r.related_case_ids.split(',').filter(id=>id.trim().startsWith(p)).length,0)));
+   result.q25Links=q25;assert.equal(q25,13);result.q23Links=q23;result.q24Links=q24;
    assert.equal(q23,32);assert.equal(q24,56);
    const uniqueCases=await page.evaluate(()=>new Set(evidence.trials.flatMap(r=>r.related_case_ids.split(',').map(x=>x.trim())).filter(id=>id.startsWith('R313-'))).size);
    assert.equal(uniqueCases,12);
+   assert.equal(await page.evaluate(()=>Object.keys(evidence.routes).length),162);
+   assert.equal(await page.evaluate(()=>Object.keys(evidence.tasks).length),19);
+   const ids=await page.evaluate(()=>[...Object.keys(evidence.tasks),...Object.keys(evidence.index)]);
+   await click('[data-view="sources"]');
+   const badLookup=await page.evaluate(ids=>ids.filter(id=>{
+    const control=document.getElementById('query');
+    control.value=id;control.dispatchEvent(new Event('input',{bubbles:true}));
+    const row=document.querySelector('#hits button')?.dataset;
+    return (row?.ref||row?.openwork)!==id;
+   }),ids);
+   assert.deepEqual(badLookup,[]);result.exactSearches=ids.length;
+   await page.reload();
+
   }
   await page.keyboard.press('Tab');assert.equal(await page.evaluate(()=>document.activeElement.id),'skip');
   await page.keyboard.press('Enter');assert.equal(await page.evaluate(()=>document.activeElement.id),'main');
@@ -84,6 +97,41 @@ async function run(){
      else await choice('workflow',id);
      assert.match(await page.locator('main article').innerText(),new RegExp(id));
      await inspect(lang+id);
+     if(privateBuild){
+      const detail=await page.evaluate(([id,i])=>{
+       const item=evidence.tasks[id],node=document.getElementById('taskCard');
+       const refs=Array.from(node.querySelectorAll('[data-ref]'),b=>b.dataset.ref);
+       return ['task','action','evidence','role'].every(k=>node.textContent.includes(item[k][i]))&&
+         JSON.stringify(refs)===JSON.stringify(item.refs);
+      },[id,lang==='fr'?1:0]);
+      assert.ok(detail,'wrong task or references '+id);
+      result.taskCards=(result.taskCards||0)+1;
+      await click('[data-parallel]');assert.ok(await page.locator('#otherGuide').isVisible());
+      assert.equal(await page.locator('#otherGuide').getAttribute('lang'),lang==='fr'?'en':'fr');
+      await click('[data-parallel]');assert.ok(await page.locator('#otherGuide').isHidden());
+     }
+     if(id==='W01'){
+      await click('#founderScope summary');await inspect(lang+'-founder-scope');
+      assert.equal(await page.locator('#founderScope [data-work="W12"]').count(),1);
+     }
+     if(id==='W04'){
+      await choice('phase','ordinary');await fill('seats',4);await fill('yes',3);
+      assert.match(await page.locator('#assessment').innerText(),/3 \/ 4/);
+      assert.doesNotMatch(await page.locator('#assessment').innerText(),/WRONG_PHASE|INVALID_OPENING/);
+      await fill('seats',2);assert.match(await page.locator('#assessment').innerText(),/INVALID_OPENING/);
+      await choice('phase','founding');assert.doesNotMatch(await page.locator('#assessment').innerText(),/INVALID_OPENING/);
+     }
+     if(id==='W04'&&await page.locator('#openingMode').count()){
+      for(const [mode,votes] of [['zero','0 / 0'],['partial','0 / 2'],['ordinary','3 / 4']]){
+       await choice('openingMode',mode);
+       assert.ok((await page.locator('#opening').innerText()).includes(votes));
+       assert.match(await page.locator('#opening').innerText(),/5 \/ 5 \/ 5/);
+       await page.locator('#opening summary').first().click();await inspect(lang+mode);
+       assert.equal(await page.locator('#opening details').first().locator('dd').count(),6);
+       result.openingViews=(result.openingViews||0)+1;
+      }
+      await scan(lang+'-opening');
+     }
      if(id==='W13'){
       assert.match(await page.locator('#windowResult').innerText(),/LAST_ELIGIBLE/);
       await fill('observations','20,15,60');
@@ -94,6 +142,53 @@ async function run(){
     }
    }
    assert.equal(workflows.size,19);
+   await click('#taskSearch summary');await fill('taskFind','W06');
+   if(privateBuild){
+    const print=await page.evaluate(()=>{
+     const old=window.print;
+     let paper;
+     window.print=()=>{
+      const sheet=document.getElementById('guidePrint');
+      paper=[sheet.querySelectorAll('article').length,sheet.querySelector('h2').textContent,
+       sheet.querySelectorAll('article [lang]').length,!!sheet.querySelector('input,select,button')];
+     };
+     try{
+      document.querySelector('[data-parallel]').click();
+      document.getElementById('printGuide').click();
+      document.querySelector('[data-parallel]').click();
+      return [paper,!!document.getElementById('guidePrint'),document.getElementById('taskFind').value];
+     }finally{window.print=old}
+    });
+    assert.deepEqual(print,[[1,'W06',2,false],false,'W06']);result.filteredPrintChecks=(result.filteredPrintChecks||0)+1;
+   }
+   await click('#taskHits [data-openwork="W06"]');
+   await fill('fee',7);
+   await nav('sources');
+   if(privateBuild){
+    for(const [term,expected] of [['paiement conteste',['W06','W12']],['lost my device',['W14']],
+      ['confirmation manquante',['W15']],['genèse',['W04']]]){
+     await fill('query',term);
+     for(const id of expected)assert.equal(await page.locator('#hits [data-openwork="'+id+'"]').count(),1);
+    }
+    for(const [type,n] of [['clauses',210],['schedules',34],['supplement',26],['cases',162],['tasks',19],['all',451]]){
+     await choice('scopeFilter',type);await click('[data-clear="query"]');
+     assert.equal(await page.locator('#hits button').count(),n);
+    }
+    await fill('query','§ 9.17');
+    assert.equal(await page.locator('#hits button').first().getAttribute('data-ref'),'9.17');
+    await fill('query','R316-02');await click('#hits [data-ref="R316-02"]');
+    await click('dialog [data-localize]');
+    assert.equal(await page.locator('#modalTitle').innerText(),'R316-02');
+    await click('dialog [data-localize]');
+    assert.equal(await page.locator('dialog [data-trial]').count(),8);
+    await click('dialog [data-trial]');await click('[data-resume]');
+    await page.evaluate(()=>{location.hash='W06';window.dispatchEvent(new HashChangeEvent('hashchange'))});
+    assert.equal(await page.locator('#workflow').inputValue(),'W06');
+   }else{
+    await fill('query','W04');await click('[data-resume]');
+   }
+   assert.equal(await page.locator('#fee').inputValue(),'7');
+   await fill('fee',9);
    await choice('role','1');await fill('seats',4);await fill('yes',3);
    assert.match(await page.locator('#assessment').innerText(),/3 \/ 4/);
    await fill('seats',5);assert.equal(await page.locator('#yes').inputValue(),'0');
@@ -133,9 +228,10 @@ async function run(){
     for(const run of profiles){
      await click('[data-run="'+run+'"]');
      const heights=await page.locator('#runSelect option').evaluateAll(items=>items.map(n=>n.value));
-     assert.equal(heights.length,run==='expiry'?35:run==='hold'?36:75);
-     await choice('lookup','4');
-     assert.match(await page.locator('#record h2').innerText(),/^H4 /);
+     assert.equal(heights.length,run==='expiry'?35:run==='hold'?36:run.startsWith('dispute')?44:75);
+     const first=run.startsWith('dispute')?'6':'4';
+     await choice('lookup',first);
+     assert.match(await page.locator('#record h2').innerText(),new RegExp('^H'+first+' '));
      const advice=new Set();
      for(let i=0;i<8;i++){
       await choice('readerRole',String(i));
@@ -153,7 +249,7 @@ async function run(){
       await choice('runSelect',h);
       assert.match(await page.locator('#record h2').innerText(),new RegExp('^H'+h+' '));
       await inspect(run+h);
-      if(run!=='expiry'&&run!=='hold'&&['28','29','30','34','37','38'].includes(h)){
+      if(!['expiry','hold','dispute','dispute-inert'].includes(run)&&['28','29','30','34','37','38'].includes(h)){
        const label=await page.locator('#basis').innerText();
        assert.match(label,h==='28'?/Funding only|Financement seulement/:
         ['29','30','37'].includes(h)?/Exact advance order|Ordre préalable exact/:/Standing grant|Autorisation permanente/);
@@ -171,17 +267,31 @@ async function run(){
        if(h==='11')await scan(lang+'-held');
        result.holdChecks=(result.holdChecks||0)+1;
       }
+      if(run.startsWith('dispute')){
+       const n=Number(h),expected=({4:0,5:1,6:1,10:2,11:3,13:4,23:4,26:4,28:3,30:2,31:1,32:0,35:0,39:1,42:0,44:0})[n];
+       if(expected!==undefined){
+        const panels=page.locator('.dispute');
+        assert.equal(await panels.locator('.grounds li').count(),expected,'aggregate H'+n);
+        if(n===26){
+         assert.equal(await panels.locator('.reviewCase').count(),4);
+         await panels.last().locator('summary').last().click();await inspect(lang+'-four-grounds');
+         await scan(lang+'-disputed');
+        }
+        if(n===35||n===44)assert.match(await panels.last().locator('strong').innerText(),/Paid|Réglé/);
+        result.disputeChecks=(result.disputeChecks||0)+1;
+       }
+      }
       result.operatingViews++;
      }
      const marker=await download('[data-save="run"]');
      origins.add(marker.origin);
      assert.equal(marker.profile,run);
      assert.equal(marker.block.due,0);
-     assert.equal(marker.block.first,run==='expiry'?34:run==='hold'?11:8);
+     assert.equal(marker.block.first,run==='expiry'?34:run==='hold'?11:run.startsWith('dispute')?23:8);
      assert.equal(marker.block.bridge.effects.length,2);
      assert.equal(marker.block.bridge.paid+marker.block.bridge.consumed,109);
      assert.equal(marker.block.bridge.principal+marker.block.bridge.fees,0);
-     assert.equal(marker.block.retired,run==='expiry'?25:run==='hold'?11:8);
+     assert.equal(marker.block.retired,run==='expiry'?25:run==='hold'?11:run.startsWith('dispute')?23:8);
      await page.locator('#record summary').last().click();
      const upload=page.locator('#runProof');
      await upload.setInputFiles({name:'unrelated',mimeType:'application/json',buffer:Buffer.from('{}')});
@@ -192,8 +302,8 @@ async function run(){
       await page.locator('#match').getByText(/Exact file|Fichier identique/).waitFor();
      }
      await scan(lang+'-'+run);
-     await click('#claim [data-runheight="4"]');assert.match(await page.locator('#record h2').innerText(),/^H4 /);
-     if(run!=='expiry'&&run!=='hold'){
+     await click('#claim [data-runheight="'+first+'"]');assert.match(await page.locator('#record h2').innerText(),new RegExp('^H'+first+' '));
+     if(!['expiry','hold','dispute','dispute-inert'].includes(run)){
       const rows=await page.evaluate(run=>evidence.runs[run].blocks,run);
       assert.equal(rows[21].reused,rows[20].funding);
       assert.equal(rows[26].renewedFrom,'prior');

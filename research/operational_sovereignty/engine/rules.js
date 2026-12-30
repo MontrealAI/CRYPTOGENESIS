@@ -1,7 +1,7 @@
 /* Isolated TEST decision support. No keys, signature requests or network access. */
 (function(root){
   'use strict';
-  const VERSION = 'operating-test/4';
+  const VERSION = 'operating-test/5';
   // Each row carries the stable workflow number, references and purpose. The
   // numeric position is immaterial. A route is a prerequisite, never a grant.
   const rows = [
@@ -49,7 +49,7 @@
       'Restore a lost quorum','Rétablir un quorum perdu',
       'Exhaust alternates. Prove qualifying permanent losses, prior order, Founder consent and separate panel approvals. Allow fourteen full UTC days after publication and notice. Resolve objections.',
       'Épuisez les suppléances. Prouvez les pertes permanentes admissibles, l’ordre prévu, le consentement du fondateur et les accords distincts des comités. Laissez quatorze jours UTC complets après publication et notification. Réglez les objections.'],
-    ['W12','intake','10.1 10.2 10.3 10.4 D5.6','T09',
+    ['W12','intake','10.1 10.2 10.3 10.4 12.3 D5.6','T09',
       'Report a loss or challenge a decision','Signaler une perte ou contester une décision',
       'Use protected intake without missing credentials. Request a case reference and assignment within seven days, weekly updates and reasons or escalation within thirty days. Intake grants no power.',
       'Utilisez la voie protégée sans les justificatifs perdus. Demandez une référence et une attribution sous sept jours, des nouvelles hebdomadaires et des motifs ou un renvoi sous trente jours. Le dépôt ne donne aucun pouvoir.'],
@@ -151,6 +151,11 @@
     settle:['routine','W06','standing','','operator payer'],
     discharge:['consequential','W06','institution','review','operator payer'],
     // One named provider is the subject. The protected record remains off ledger.
+    casecontest:['verification','W12','scoped-referral','','operator'],
+    casewithhold:['consent','W12','custody-objection','','payer'],
+    caseconsent:['consent','W12','withdraw-objection','','payer'],
+    casereconcile:['verification','W12','original-receipt','','examiner'],
+    casenotice:['notice','W12','delivery','','witness'],
     casefile:['intake','W12','receipt','','witness'],
     caseassign:['assignment','W12','assignment','','witness'],
     casestatus:['status','W12','status','','witness'],
@@ -172,12 +177,25 @@
     strategy:['reserved','W01','Founder','','founder'],
     observe:['technical','W19','evidence','','operator']
   };
-  function requirements({action,phase,counts,payer,target,agent,amounts,opens,mirrored,preserved,reused}){
+  function requirements({action,phase,counts,payer,target,agent,amounts,opens,mirrored,preserved,reused,cases=[]}){
+    if(action==='settle'||action==='discharge'){
+      const reasons=paymentReasons(cases);
+      if(reasons.length)return {code:reasons.join('+'),reasons};
+    }
     if(!Object.hasOwn(actions,action)||!Object.hasOwn(phases,phase))return {code:'UNKNOWN_RULE'};
     const [kind,workflow,mode,bodies,people]=actions[action], route=authorityRoute(phase);
     const roles=people.split(' ').filter(Boolean).map(x=>x==='payer'?payer:x==='agent'?agent:x);
     const groups=bodies.split(' ').filter(Boolean);
     let capacity=mode;
+    if(action==='open'){
+      const seats=counts.governors??0;
+      if(phase==='ordinary'&&seats===4){
+        groups.push('governors');
+        capacity='Founder+governors';
+      }else if(phase!=='founding'||![0,2].includes(seats))return {code:'INVALID_OPENING'};
+    }
+    if(['caseconsent','casewithhold'].includes(action)&&!['treasury','frontier','security','ecosystem'].includes(payer))
+      return {code:'NO_CUSTODY_ROUTE'};
     if(action==='appoint' && opens){
       roles.push('operator','witness');
       capacity='appointment+automatic-handoff';
@@ -246,5 +264,21 @@
     }
     return {code:observations.length?'OPEN':'AWAIT_NEXT_HEIGHT',close};
   }
-  root.OmegaRules=Object.freeze({version:VERSION,workflows:Object.freeze(workflows),quorum,atoms,exposure,authorityRoute,explain,requirements,decisionWindow});
+  // The caller provides the certified cases for the selected effect. Missing
+  // evidence cannot be read as clearance. No output supplies a debit permit.
+  function paymentReasons(rows){
+    if(!Array.isArray(rows))return ['UNKNOWN_CASE_STATE'];
+    const reasons=new Set();
+    for(const row of rows){
+      if(!row||!Array.isArray(row.material)||typeof row.withheld!=='boolean'||
+         typeof row.held!=='boolean'||!(row.prior===null||typeof row.prior==='string'&&row.prior.length))
+        return ['UNKNOWN_CASE_STATE'];
+      if(row.withheld)reasons.add('CUSTODY_CONSENT_WITHHELD');
+      if(row.material.length)reasons.add('MATERIAL_DISPUTE');
+      if(row.prior)reasons.add('PRIOR_EFFECT_UNCERTAIN');
+      if(row.held)reasons.add('EFFECT_UNDER_REVIEW');
+    }
+    return Array.from(reasons).sort();
+  }
+  root.OmegaRules=Object.freeze({version:VERSION,paymentReasons,workflows:Object.freeze(workflows),quorum,atoms,exposure,authorityRoute,explain,requirements,decisionWindow});
 })(globalThis);

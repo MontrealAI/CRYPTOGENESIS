@@ -1,6 +1,6 @@
 # GENESIS CONTROL Ω · Operating qualification
 
-**R3.15 · Unsigned proposal · Experimental TEST only**  
+**R3.16 · Unsigned proposal · Experimental TEST only**  
 [Français](README.fr.md) · [Browser and quickstart](control/README.md) · [Ledger and receipts](engine/README.md) · [Decision prerequisites](engine/PREREQUISITES.md) · [NODE and WALLET](installation/README.md)
 
 Start with the decision, the people it affects and the original evidence. Use the same offline view to examine a proposed action, compare roles or look up an outcome. A draft records a preference. Only an authenticated history can show a certified effect. Hold a missing or disputed response and look up its original reference before taking any further action.
@@ -52,3 +52,11 @@ python3 -BP -m "$M.allocation_checks" "$BOX/policies" "$MANIFEST" --generate
 python3 -BP -m "$M.termination" "$BOX/termination" "$MANIFEST" --generate
 python3 -BP -m "$M.termination" "$BOX/termination" "$MANIFEST" --checkpoints "$CHECKPOINTS"
 ```
+
+## Complete the R3.16 review
+
+[Opening and continuity exercises](engine/CONTINUITY.md) · [Payment dispute review](engine/HOLDS.md) · [Decision prerequisites](engine/PREREQUISITES.md)
+
+Preserve [#435](https://github.com/MontrealAI/CRYPTOGENESIS/pull/435) and every older record under its tested version and original history. An R3.16 run needs its own binding and results. The installer checks the protected inputs locally, including the 160 inherited records, two additional cases and bilingual workflow inventory. A successful comparison does not establish an accepted release.
+
+The workload reader separates the interface from the approval method, retains the first attempt, counts eligible assignments that nobody attempts and reports costs by unit and period. Use opaque references. Keep the source records private. An unobserved value is unknown. A zero denominator has no ratio.

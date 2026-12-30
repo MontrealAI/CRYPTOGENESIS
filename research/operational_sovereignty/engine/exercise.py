@@ -35,7 +35,9 @@ def manifest(path):
 
 
 def replay(root, edition, profile, origin, height, tip):
-    ledger = m.OperatingLedger(read(root/'origin'), origin, edition)
+    envelope = read(root/'origin')
+    m.opening.compare_prior(envelope, read(root/'opening-prior'))
+    ledger = m.OperatingLedger(envelope, origin, edition)
     check(ledger.profile == profile, 'profile mismatch')
     for h in range(1, height+1):
         row = read(root/str(h))
@@ -66,19 +68,22 @@ def select(facts, pd):
 
 
 class Trial:
-    def __init__(self, root, edition, profile):
+    def __init__(self, root, edition, profile, opening_mode='zero'):
         root.mkdir(mode=0o700)
         self.root, self.edition, self.profile, self.zero = root, edition, profile, monotonic()
         self.crypto, self.keys, self.events, self.failures = crypto.OpenSSLCrypto(), {}, [], []
         accounts = {n: dict(balance=v, policy=self.new(n)) for n, v in m.OPENING.items()}
         validators = {n: self.new(n) for n in m.VALIDATORS}
         x = dict(genesis=L.make_genesis(accounts, validators, profile, pq_only=True), roles={n:self.new(n) for n in m.ROLES},
-                 edition=edition, profile=profile, build=m.build(), terms=m.TERMS, admission=m.opening_rule())
+                 edition=edition, profile=profile, build=m.build(), terms=m.TERMS, admission=m.opening_rule(opening_mode))
+        m.opening.prepare(self,x,opening_mode)
         self.origin = codec.digest('os-instrument', x)
-        signers = select(x['admission'], dict(seats={}, absent=[]))
+        signers = select(x['admission'], dict(seats=x['opening']['record']['seats'], absent=[]))
         envelope = dict(instrument=x, signatures=self.approve(x, signers))
-        (root/'origin').write_bytes(codec.canonical(envelope))
+        m.opening.compare_prior(envelope, read(root/'opening-prior'))
         self.ledger = m.OperatingLedger(envelope, self.origin, edition, self.crypto)
+        with (root/'origin').open('xb') as out:
+            out.write(codec.canonical(envelope))
         self.refuse('wrong origin', lambda: m.OperatingLedger(envelope, 'bad', edition))
         self.refuse('wrong edition', lambda: m.OperatingLedger(envelope, self.origin, 'f'*64))
         self.utc = 1780000010
@@ -148,7 +153,7 @@ class Trial:
     def recover(self, name, disappear=False):
         t = monotonic()
         self.no('missing witness '+name,'freeze',dict(case=name),omit=['witness'],reason='MISSING_OR_UNEXPECTED')
-        if not self.pd['first']:
+        if self.pd['first'] is None:
             self.no('missing second panel '+name,'freeze',dict(case=name),omit=['confirm1'],reason='QUORUM_MISSING')
         self.do('freeze',dict(case=name))
         old = {n:self.keys.pop(n) for n in ('founder', *m.PAYERS)}
@@ -187,7 +192,9 @@ class Trial:
         roleActions.update(read(self.root/'origin')['signatures'].keys())
         for event in self.events:
             roleActions.update(event['roles'])
-        result = dict(roleActions=dict(roleActions),origin=self.origin, tip=self.ledger.tip, height=self.ledger.height, edition=self.edition,
+        prior = read(self.root/'opening-prior')
+        result = dict(roleActions=dict(roleActions),priorRoleActions=dict.fromkeys(prior['signatures'],1),
+            prior=prior['prior'],origin=self.origin, tip=self.ledger.tip, height=self.ledger.height, edition=self.edition,
             profile=self.profile, build=m.build(), events=self.events, refusals=self.failures, workload=dict(workload),
             founderActionRecords=sum(workload.values()), routineFounderRecords=routine, recoveryElapsedMs=timings,
             elapsedMs=round(1000*(monotonic()-self.zero)), signatures='ML-DSA-65 + SLH-DSA-SHA2-128f',

@@ -21,14 +21,14 @@ def resolve(args, reg, index):
     folder = args.history/profile
     with TemporaryDirectory() as d:
         site, count = install(Path(d),FILENAME,artifact)
-        # The adapter is a keyless reader, installed separately from the wheel.
+        # Only use the keyless receipt reader shipped in the authenticated wheel.
         reader = (args.engine/'receipt.py').read_bytes()
-        write(site/'omega315/receipt.py',reader)
+        need((site/'omega316/receipt.py').read_bytes() == reader, 'unexpected receipt reader')
         write(site/'lookup_fixture.py',b"""
 import json
 from pathlib import Path
 import sys
-from omega315.receipt import lookup
+from omega316.receipt import lookup
 
 folder=Path(sys.argv[1])
 final=json.loads(sys.argv[2])

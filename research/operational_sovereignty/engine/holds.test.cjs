@@ -38,3 +38,34 @@ test('Filing, reasons and appeal remain distinct from protective control and spe
   }
  }
 });
+const {paymentReasons}=globalThis.OmegaRules;
+const clear={held:false,withheld:false,material:[],prior:null};
+test('Every combination retains exactly the applicable reasons across all case records',()=>{
+ const fields=['withheld','held','material','prior'];
+ const codes=['CUSTODY_CONSENT_WITHHELD','EFFECT_UNDER_REVIEW','MATERIAL_DISPUTE','PRIOR_EFFECT_UNCERTAIN'];
+ for(let mask=0;mask<16;mask++){
+  const rows=fields.map((name,i)=>mask&(1<<i)?{...clear,[name]:[true,true,['amount'],'bridge:1'][i]}:{...clear});
+  const expected=codes.filter((_,i)=>mask&(1<<i));
+  assert.deepEqual(paymentReasons([...rows,...rows].reverse()),expected);
+  for(const action of ['settle','discharge']){
+   const output=requirements({action,counts,phase:'ordinary',payer:'treasury',cases:rows});
+   assert.equal(output.code,expected.join('+')||'OK');
+  }
+ }
+ assert.deepEqual(paymentReasons([{}]),['UNKNOWN_CASE_STATE']);
+ assert.deepEqual(paymentReasons(undefined),['UNKNOWN_CASE_STATE']);
+});
+test('Payment verification, adjudication and actual custody remain distinct',()=>{
+ for(const phase of ['founding','gap','ordinary','lost']){
+  assert.deepEqual(rule('casecontest',phase).roles,['operator']);
+  assert.deepEqual(rule('casereconcile',phase).roles,['examiner']);
+  assert.deepEqual(rule('casenotice',phase).roles,['witness']);
+  for(const action of ['casewithhold','caseconsent']){
+   assert.equal(rule(action,phase).code,'NO_CUSTODY_ROUTE');
+   assert.deepEqual(requirements({action,phase,counts,payer:'security'}).roles,['security']);
+  }
+ }
+ assert.equal(requirements({action:'settle',counts,phase:'lost',preserved:true,
+   cases:[{...clear,material:['authority']}]}).code,'MATERIAL_DISPUTE');
+ assert.equal(requirements({action:'settle',counts,phase:'lost',preserved:false,cases:[clear]}).code,'NO_AUTHORITY');
+});

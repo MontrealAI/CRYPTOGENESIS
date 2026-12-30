@@ -87,3 +87,12 @@ hr{border:0;border-top:1px solid var(--line);margin:1em 0}
 @media(forced-colors:active){button[aria-pressed=true],button[aria-current=page]{border:3px solid ButtonText}}
 @media print{header,nav,footer,aside,button,dialog{display:none}.grid{display:block}.hero,.hero .eyebrow,.notice{background:white;color:black}.hero::after{display:none}.card,details{break-inside:avoid}}
 dd>code{display:block;background:#fff;color:var(--ink)}
+
+#taskHits button{margin:.3rem 0;width:100%;text-align:start}
+#otherGuide{margin:1rem 0;padding:1rem;background:var(--pale);border-radius:10px}
+#guidePrint{display:none}
+@media print{
+ body.printingTasks>:not(#guidePrint){display:none}
+ body.printingTasks #guidePrint{display:block}
+ #guidePrint article{break-inside:avoid}
+}

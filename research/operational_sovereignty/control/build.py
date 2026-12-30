@@ -11,13 +11,14 @@ from collections import Counter
 HERE = Path(__file__).resolve().parent
 MANIFEST = "a891ba17d7ba22cedba70e0bee2f45843d6ab6f450140c1342d51eedd538b59e"
 TRIALS = "8ca3b9d2a48dd4a99a460e122275fa8d5f2f45816aa394bf6cc533a62dc933db"
+ALLOCATIONS = "9c579b14b9f1a37a1af88a50b3b92ab18b20f5fd0a4b690b895c8a1a94f30869"
 PINS = {
-    "source-commitments.json": "70842a8718622477632c3e568c1e4b475fe795910242d1fc3d928b29089a206b",
-    "case-index.csv": "4b187979e4364ddd283ac4fe1824a512e9f62614015f05d647fd43e10624c916",
-    "clause-case-links.csv": "080847c8e43d5e25ce99f5b5f76341cab08650d91dc57608d427a597ea6f47e5",
-    "consolidated-clause-register.csv": "1de6ed84c78ccb968517a9f943e209bd74f78951db657fefde076d015e3d46be",
-    "schedule-case-links.csv": "527837ffa6fd9dffa2c881ba5172c22a8fe78be9fc04851d37214925c8e704f5",
-    "unified-acceptance-register.csv": "2ae89cdd567ccadb3d2662a0b6ad534f7b3c628e7de7dead7818203c1ee18292",
+    "source-commitments.json": "f49ddec3c31f5888aa684e6d428b4b68b2ba4113b505551c4667f09a46905b96",
+    "case-index.csv": "33409a315bdaac931d2b627f9aa1f991fd5ca4ab8634591603234aab0fdcf185",
+    "clause-case-links.csv": "513dda898686cd5cd0ec0e0479fd0d00ae15b0a97c917ac803d4250511350748",
+    "consolidated-clause-register.csv": "218f1269603b9e84447ae2d3a3411f218987f4b972bab00ede3aa9d3340e7199",
+    "schedule-case-links.csv": "cf5864c7a0477f8b7906741628fbb6fb49c7edfefc151fa8d1857ed78f06deb0",
+    "unified-acceptance-register.csv": "dca002aa708f6b96be0f4da98a3ca841a23b2da34fa06e430fb83267ca7001dc",
 }
 
 
@@ -96,10 +97,10 @@ def history(folder):
 
 def sources(folder):
     for name, pin in PINS.items():
-        require(digest((folder/("R3.15-"+name)).read_bytes()) == pin, "Different review file "+name)
+        require(digest((folder/("R3.16-"+name)).read_bytes()) == pin, "Different review file "+name)
     index = {}
     by_case = {}
-    for f in [folder/"01-Constitution-R3.15.md",folder/"02-Dynasty-Charter-R3.15.md"]:
+    for f in [folder/"01-Constitution-R3.16.md",folder/"02-Dynasty-Charter-R3.16.md"]:
         for m in re.finditer(r"^### (D?\d+\.\d+) +([^\n]+)\n(.+?)(?=^##|\Z)",
                              f.read_text(encoding="utf-8"), re.S | re.M):
             key, title, body = m.groups()
@@ -125,12 +126,12 @@ def sources(folder):
         require(key not in index, "Repeated identifier " + key)
         index[key] = [r["subject"], r["minimum_demonstration"], by_case.get(key, []), cases.name]
     require(set(by_case) <= set(index), "Unknown case")
-    for f in [folder/"03-Adoption-and-Assurance-R3.15.md"]:
+    for f in [folder/"03-Adoption-and-Assurance-R3.16.md"]:
         for m in re.finditer(r"^## (A\d+) +[^\w\n]*([^\n]+)\n(.+?)(?=^## |\Z)",
                              f.read_text(encoding="utf-8"), re.S | re.M):
             key, title, body = m.groups()
             index[key] = [title.strip(), body.strip(), [], f.name]
-    for f in [folder/"04-TESTNET-Supplement-R3.15.md"]:
+    for f in [folder/"04-TESTNET-Supplement-R3.16.md"]:
         for m in re.finditer(r"^## Q(\d+A?)(?:–Q(\d+))? +[^\w\n]*([^\n]+)\n(.+?)(?=^## |\Z)",
                              f.read_text(encoding="utf-8"), re.S | re.M):
             first, last, title, body = m.groups()
@@ -151,8 +152,8 @@ def sources(folder):
             index[ref][2].append(cid)
             index[cid][2].append(ref)
     edges = {}
-    for category, count in [("clause", 2921), ("schedule", 433)]:
-        records = rows(folder / f"R3.15-{category}-case-links.csv")
+    for category, count in [("clause", 2962), ("schedule", 452)]:
+        records = rows(folder / f"R3.16-{category}-case-links.csv")
         require(len(records) == count, "Incomplete link register")
         for row in records:
             a, b = row[category], row["case_id"]
@@ -160,6 +161,9 @@ def sources(folder):
             require(a not in edges.get(b, {}), "Duplicate edge")
             for x,y in [(a,b),(b,a)]:
                 edges.setdefault(x,{})[y] = row["relationship"].split(";")
+    require(len(clauses)==210 and len(rows(case_index))==162
+            and sum(bool(re.fullmatch('A[0-9]+', k)) for k in index)==34
+            and 'Q25' in index, 'Incorrect edition counts')
     for k, entry in index.items():
         require(set(entry[2]) == set(edges.get(k,{})), "Unindexed edge "+k)
     return dict(index=index, edges=edges, pages={r["clause"]:r["page"] for r in clauses},
@@ -173,8 +177,9 @@ def operating_runs(folder, pin_path, source, rules, install=None):
     projections = {}
     seen = set()
     paths = {k: folder/k for k in ("constitutional-test", "inert-comparison-test", "expiry")}
-    if any(k.startswith("hold/") for k in pins):
-        paths["hold"]=folder/"hold"
+    for extra in ("hold", "dispute", "dispute-inert"):
+        if any(k.startswith(extra+"/") for k in pins):
+            paths[extra]=folder/extra
     if install:
         paths.update({"installed-"+k:install/k for k in ("constitutional-test","inert-comparison-test")})
     for profile, directory in paths.items():
@@ -187,13 +192,27 @@ def operating_runs(folder, pin_path, source, rules, install=None):
 
         summary, audit, opening = read("summary.json"), read("audit.json"), read("origin")
         instrument=opening["instrument"]
+        prior=read("opening-prior")
+        require(prior=={key:instrument["opening"][key] for key in ("prior","record","signatures")}
+                and prior["record"]["edition"]==source and prior["record"]["mode"]=="zero"
+                and prior["record"]["profile"]==summary["profile"]
+                and set(prior["signatures"])=={"identity","witness"},
+                "Mismatch in the independently sealed prior record")
+        accounts=instrument["genesis"]["accounts"]
+        allocations={k:str(accounts[k]["balance"]) for k in
+                     ("frontier","security","ecosystem","treasury","personal")}
+        require(digest(json.dumps(allocations,sort_keys=True,separators=(",",":")).encode())==ALLOCATIONS
+                and sum(x["balance"] for x in accounts.values())==10**18,
+                "Unexpected opening account amounts")
         roleCounts=Counter(opening["signatures"].keys())
         founderCounts=Counter({"open":1})
         require("founder" in roleCounts, "Missing founder at opening")
         require(all(summary[k] == audit[k] for k in ("origin", "profile", "tip", "height", "edition"))
                 and audit["status"] == "TEST-RECEIPTS-VERIFIED"
                 and summary["edition"] == source == instrument["edition"]
-                and summary["profile"] == instrument["profile"] == profile.replace("installed-","").replace("expiry","constitutional-test").replace("hold","constitutional-test")
+                and summary["profile"] == instrument["profile"] == (
+                    "inert-comparison-test" if profile in ("dispute-inert","inert-comparison-test",
+                                                         "installed-inert-comparison-test") else "constitutional-test")
                 and summary["build"]["rules.js"] == digest(rules.read_bytes())
                 and len(summary["events"]) == audit["height"], "Incompatible TEST summary")
         origin = previous = summary["origin"]
@@ -272,13 +291,22 @@ def operating_runs(folder, pin_path, source, rules, install=None):
                 require(effect.get("terms")==d and effect["height"]==height and payer in tx["signatures"],
                         "Missing receipt, current custody or matching order")
             cases=[]
-            for x in pd["distributionCases"].values():
+            for x in sorted(pd["distributionCases"].values(),key=lambda record:record["filed"]):
                 item=x["terms"]
                 c=pd["claims"][item["claim"]]
                 paid=item["effect"] in pd["effects"]
-                require(c["reservation"]==x["reservation"] and not (x["held"] and paid),
+                require(c["reservation"]==x["reservation"] and not (paid and any(
+                    (x["held"],x["material"],x["withheld"],x["prior"]))),
                         "Held or unbacked distribution")
-                cases.append(dict(effect=item["effect"],held=x["held"],paid=paid,
+                require(isinstance(x["material"],list) and set(x["material"]) <=
+                    {"amount","entitlement","priority","authority"} and
+                    x["delivery"] in {"TEST_INBOX_ATTESTED","NOT_SENT"} and
+                    bool(x["notice"])==(x["delivery"]=="TEST_INBOX_ATTESTED"),"Wrong dispute fields")
+                cases.append(dict(filed=x["filed"],effect=item["effect"],held=x["held"],paid=paid,
+                    material=x["material"],withheld=x["withheld"],prior=x["prior"],
+                    reconciled=bool(x["reconciled"]),notice=bool(x["notice"]),
+                    receivedDay=x["received"]//86400,assignmentDue=x["assignmentDue"],
+                    reasonsDue=x["reasonsDue"],updateDue=x["updateDue"],
                     assigned=bool(x["assigned"]),review=(x["finding"] or {}).get("result"),
                     appeal=(x["appeal"] or {}).get("result"),missed=sorted(x["escalated"]),
                     principal=c["principalDue"],fees=c["feeRoom"]))
@@ -310,7 +338,7 @@ def operating_runs(folder, pin_path, source, rules, install=None):
                 and founderCounts.total()==audit["founderRecordsIncludingOpening"],"Founder totals disagree")
         require(previous == audit["tip"] and audit["first"] == blocks[-1]["first"]
                 and audit["retirement"] == blocks[-1]["retired"], "Wrong terminal TEST record")
-        projections[profile] = dict(audit=audit, blocks=blocks, roleCounts=dict(roleCounts), founderCounts=dict(founderCounts), build=summary["build"], digest=pins[f"{profile}/audit.json"],
+        projections[profile] = dict(prior=prior["prior"],audit=audit, blocks=blocks, roleCounts=dict(roleCounts), founderCounts=dict(founderCounts), build=summary["build"], digest=pins[f"{profile}/audit.json"],
                                     foundingThrough=instrument["terms"]["foundingThrough"],
                                     continuityThrough=instrument["terms"]["continuityThrough"])
     require(set(paths)==set(projections),"Incomplete TEST history selection")
@@ -319,7 +347,76 @@ def operating_runs(folder, pin_path, source, rules, install=None):
 
 
 
-def compose(rules, folder=None, binder=None, trials=None, trial_map=None, histories=None, pins=None, review_root=None, install=None):
+
+def guides(review, payload):
+    """Keep the protected bilingual support material out of source and public HTML."""
+    def records(filename, pin):
+        path=review/"operations"/filename
+        require(digest(path.read_bytes())==pin, "Wrong private guide "+filename)
+        return rows(path)
+
+    tasks={}
+    for r in records("R3.16-GENESIS-CONTROL-workflows.csv", "3d370ceebe8457e72494e47b96d5d4468c14c6feb6b7fc6cfd919ea480910caa"):
+        wid=r["workflow"]
+        require(wid not in tasks, "Repeated task")
+        pair=lambda name: [r[name+"_en"],r[name+"_fr"]]
+        links=list(dict.fromkeys([r["focus"],r["illustrative_case"],r["review_or_special_rule"],
+                                  *r["links"].split()]))
+        require(all(k in payload["index"] for k in links), "Unresolved task reference "+wid)
+        require(all(x.strip() for name in ("role","task","action","evidence") for x in pair(name)),
+                "Missing translation "+wid)
+        tasks[wid]=dict(task=pair("task"),action=pair("action"),role=pair("role"),evidence=pair("evidence"),
+                        kind=r["kind"],refs=links,terms=r["aliases"],trials=r["original_trials"].split())
+    require(sorted(tasks)==[f"W{x:02}" for x in range(1,20)],"Incomplete guide")
+    routes={}
+    for r in records("R3.16-case-routes.csv", "84225481f156ffe2fee7d52134004e59834fafcff1904f03354b5ba315ed9df6"):
+        key=r["case_id"]
+        require(key in payload["index"] and key not in routes and r["source_status"]=="HOLD",
+                "Wrong source disposition")
+        tags=lambda field: re.findall(r"T[0-9]{2}", r[field])
+        routes[key]=dict(stated=tags("stated_tasks"),suggested=tags("suggested_only"))
+    require(len(routes)==162,"Incomplete routes")
+    tids={x["trial_id"] for x in payload["trials"]}
+    require(all(tag in tids for row in routes.values() for values in row.values() for tag in values)
+            and all(tag in tids for row in tasks.values() for tag in row["trials"]), "Unknown trial")
+    payload.update(tasks=tasks,routes=routes)
+
+
+def opening_report(path, fingerprint, source):
+    require(path and fingerprint and digest(path.read_bytes())==fingerprint,
+            "Opening report requires an independently checked digest")
+    data=json.loads(path.read_bytes())
+    require(data["edition"]==source and data["status"]=="ISOLATED_TEST_ONLY"
+            and data["authority"] is False,"Wrong opening report scope")
+    modes={"zero":(0,0),"partial":(2,0),"ordinary":(4,3)}
+    require(set(data["profiles"])==set(modes),"Missing opening path")
+    out={}
+    for k,(seats,votes) in modes.items():
+        x=data["profiles"][k]
+        require(x["mode"]==k and x["profile"]=="constitutional-test"
+            and x["financialEffect"] is False and x["restart"]=="RECOGNIZED_NO_NEW_EFFECT"
+            and x["height"]==1 and x["seats"]==seats and x["governorVotes"]==votes
+            and x["reviewVotes"]==3 and x["validatorSeals"]==4 and x["priorWitnesses"]==2
+            and all(x[key]==5 for key in ("ownerConsents","custodyConsents","recoveryConsents"))
+            and str(x["supply"])==str(10**18) and set(x["allocations"])=={
+                 "frontier","security","ecosystem","treasury","personal"}
+            and sum(int(amount) for amount in x["allocations"].values())==10**18,
+            "Incorrect opening projection "+k)
+        require(all(type(amount) is str and amount.isascii() and amount.isdigit() and int(amount)>0
+                for amount in x["allocations"].values()) and type(x["supply"]) is str,
+                "Preserve all atoms as exact strings")
+        out[k]={key:x[key] for key in ("origin","tip","prior","seats","governorVotes","reviewVotes",
+                                       "priorWitnesses","ownerConsents","custodyConsents","recoveryConsents",
+                                       "validatorSeals","allocations","supply")}
+    require(len({x["origin"] for x in out.values()})==3 and
+            all(x["allocations"]==out["zero"]["allocations"] for x in out.values()),
+            "Repeated opening or different ownership")
+    allocations=json.dumps(out["zero"]["allocations"],sort_keys=True,separators=(",",":")).encode()
+    require(digest(allocations)==ALLOCATIONS,"Unexpected opening balances")
+    return dict(profiles=out,refusals=len(data["refusals"]),pin=fingerprint)
+
+
+def compose(rules, folder=None, binder=None, trials=None, trial_map=None, histories=None, pins=None, review_root=None, install=None, opening=None, opening_pin=None):
     if review_root:
         require(not any((folder, trials, trial_map)), "Choose one review directory")
         folder = review_root / "source"
@@ -334,6 +431,7 @@ def compose(rules, folder=None, binder=None, trials=None, trial_map=None, histor
         require(digest(trials.read_bytes()) == TRIALS, "Changed trial protocol")
         payload["trials"] = rows(trials)
     if review_root:
+        guides(review_root,payload)
         by_id = {r["trial_id"]: r for r in payload["trials"]}
         prompts = review_root/"fieldwork"/"Participant-prompts-EN-FR.csv"
         require(digest(prompts.read_bytes())=="6d54498ad714abb4a7a2b628f9e8d252d0813845b9bb398bf4dbf6927c68719a", "Wrong prompts")
@@ -341,7 +439,8 @@ def compose(rules, folder=None, binder=None, trials=None, trial_map=None, histor
             by_id[row["trial"]]["prompt"] = [row["english"],row["francais"]]
         for filename,pin in [
             ("historical-R3.14-Q23-trial-map.csv","fdc4914c6586223bad2218f0dbb452f63e50315e294af579dae036d53f10e856"),
-            ("R3.15-Q24-trial-map.csv","d635b265bab6b041ee2a33b65676c8d32d8898f280b353d96f47f36911778f89")]:
+            ("R3.16-Q25-trial-map.csv","5c633a207b0bf0016ae24ff044b88b191ef33adddde20c5903d9883189b663ca"),
+            ("historical-R3.15-Q24-trial-map.csv","d635b265bab6b041ee2a33b65676c8d32d8898f280b353d96f47f36911778f89")]:
             path=review_root/"operations"/filename
             require(digest(path.read_bytes())==pin, "Wrong trial map")
             for row in rows(path):
@@ -352,6 +451,12 @@ def compose(rules, folder=None, binder=None, trials=None, trial_map=None, histor
                     for k in r["related_case_ids"].split(",")), "Unresolved trial case")
     elif trial_map or trials:
         raise ValueError("Use --review-root for the complete trial protocol")
+    if opening or opening_pin:
+        require(review_root, "Protected source required for opening")
+        payload["opening"]=opening_report(opening,opening_pin,payload["source"])
+        require(not {x["origin"] for x in payload["opening"]["profiles"].values()} &
+                    {x["audit"]["origin"] for x in payload.get("runs",{}).values()},
+                "Opening cannot reuse an operating origin")
     raw = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     scripts = [rules.read_text(), "const evidence = " + raw + ";", (HERE / "app.js").read_text()]
     css = (HERE / "style.css").read_text()
@@ -378,9 +483,11 @@ if __name__ == "__main__":
     parser.add_argument("--installed", type=Path)
     parser.add_argument("--histories", type=Path)
     parser.add_argument("--pins", type=Path)
+    parser.add_argument("--opening",type=Path)
+    parser.add_argument("--opening-pin")
     args = parser.parse_args()
     if any([args.review_root, args.sources, args.binder, args.trials, args.histories]):
         require(not args.output.resolve().is_relative_to(HERE), "Keep private output outside control/")
-    html = compose(args.rules, args.sources, args.binder, args.trials, args.trial_map, args.histories, args.pins, args.review_root, args.installed)
+    html = compose(args.rules, args.sources, args.binder, args.trials, args.trial_map, args.histories, args.pins, args.review_root, args.installed,args.opening,args.opening_pin)
     args.output.write_bytes(html.encode())
     print(digest(html.encode()), args.output.name)

@@ -1,8 +1,8 @@
 # NODE ∞ · WALLET ∞ — Offline TEST / Essai hors ligne
 
-**Experimental, unsigned.** Use a trusted checkout of this patch and the separately authenticated private R3.15 review ZIP. Keep the ZIP, generated records and histories outside Git. No external service, daemon, production keys or payment is needed. Preserve the two original RC9 kits as read-only. No existing installation or chain is upgraded.
+**Experimental, unsigned.** Use a trusted checkout of this patch and the separately authenticated private R3.16 review ZIP. Keep the ZIP, generated records and histories outside Git. No external service, daemon, production keys or payment is needed. Preserve the two original RC9 kits as read-only. No existing installation or chain is upgraded.
 
-**Expérimental, non signé.** Partir d’une copie vérifiée de cette modification et du ZIP privé R3.15 authentifié séparément. Conserver ce ZIP, les relevés et les historiques hors de Git. Aucun service externe, démon, paiement ou secret de production requis. Garder les deux trousses RC9 originales en lecture seule. Les installations et chaînes existantes restent intactes.
+**Expérimental, non signé.** Partir d’une copie vérifiée de cette modification et du ZIP privé R3.16 authentifié séparément. Conserver ce ZIP, les relevés et les historiques hors de Git. Aucun service externe, démon, paiement ou secret de production requis. Garder les deux trousses RC9 originales en lecture seule. Les installations et chaînes existantes restent intactes.
 
 ## Rebuild / Reconstruction
 
