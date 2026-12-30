@@ -6,10 +6,19 @@ import hashlib
 import json
 import re
 from pathlib import Path
+from collections import Counter
 
 HERE = Path(__file__).resolve().parent
 MANIFEST = "a891ba17d7ba22cedba70e0bee2f45843d6ab6f450140c1342d51eedd538b59e"
-TRIALS = "7eed52929077b5e46d10a85633ff6b47979315787313f5a708d4d9c4fafef0bf"
+TRIALS = "8ca3b9d2a48dd4a99a460e122275fa8d5f2f45816aa394bf6cc533a62dc933db"
+PINS = {
+    "source-commitments.json": "70842a8718622477632c3e568c1e4b475fe795910242d1fc3d928b29089a206b",
+    "case-index.csv": "4b187979e4364ddd283ac4fe1824a512e9f62614015f05d647fd43e10624c916",
+    "clause-case-links.csv": "080847c8e43d5e25ce99f5b5f76341cab08650d91dc57608d427a597ea6f47e5",
+    "consolidated-clause-register.csv": "1de6ed84c78ccb968517a9f943e209bd74f78951db657fefde076d015e3d46be",
+    "schedule-case-links.csv": "527837ffa6fd9dffa2c881ba5172c22a8fe78be9fc04851d37214925c8e704f5",
+    "unified-acceptance-register.csv": "2ae89cdd567ccadb3d2662a0b6ad534f7b3c628e7de7dead7818203c1ee18292",
+}
 
 
 def digest(raw):
@@ -86,9 +95,11 @@ def history(folder):
 
 
 def sources(folder):
+    for name, pin in PINS.items():
+        require(digest((folder/("R3.15-"+name)).read_bytes()) == pin, "Different review file "+name)
     index = {}
     by_case = {}
-    for f in sorted(folder.glob("0[1-2]-*.md")):
+    for f in [folder/"01-Constitution-R3.15.md",folder/"02-Dynasty-Charter-R3.15.md"]:
         for m in re.finditer(r"^### (D?\d+\.\d+) +([^\n]+)\n(.+?)(?=^##|\Z)",
                              f.read_text(encoding="utf-8"), re.S | re.M):
             key, title, body = m.groups()
@@ -114,12 +125,12 @@ def sources(folder):
         require(key not in index, "Repeated identifier " + key)
         index[key] = [r["subject"], r["minimum_demonstration"], by_case.get(key, []), cases.name]
     require(set(by_case) <= set(index), "Unknown case")
-    for f in sorted(folder.glob("03-*.md")):
+    for f in [folder/"03-Adoption-and-Assurance-R3.15.md"]:
         for m in re.finditer(r"^## (A\d+) +[^\w\n]*([^\n]+)\n(.+?)(?=^## |\Z)",
                              f.read_text(encoding="utf-8"), re.S | re.M):
             key, title, body = m.groups()
             index[key] = [title.strip(), body.strip(), [], f.name]
-    for f in sorted(folder.glob("04-*.md")):
+    for f in [folder/"04-TESTNET-Supplement-R3.15.md"]:
         for m in re.finditer(r"^## Q(\d+A?)(?:–Q(\d+))? +[^\w\n]*([^\n]+)\n(.+?)(?=^## |\Z)",
                              f.read_text(encoding="utf-8"), re.S | re.M):
             first, last, title, body = m.groups()
@@ -139,27 +150,48 @@ def sources(folder):
             require(ref in index, "Unknown schedule " + ref)
             index[ref][2].append(cid)
             index[cid][2].append(ref)
-    return dict(index=index, source=digest(path.read_bytes()), edition=commits["edition"],
-                registers=[digest(f.read_bytes()) for f in (register, cases, case_index)])
+    edges = {}
+    for category, count in [("clause", 2921), ("schedule", 433)]:
+        records = rows(folder / f"R3.15-{category}-case-links.csv")
+        require(len(records) == count, "Incomplete link register")
+        for row in records:
+            a, b = row[category], row["case_id"]
+            require(b in index[a][2] and a in index[b][2], "One-sided link")
+            require(a not in edges.get(b, {}), "Duplicate edge")
+            for x,y in [(a,b),(b,a)]:
+                edges.setdefault(x,{})[y] = row["relationship"].split(";")
+    for k, entry in index.items():
+        require(set(entry[2]) == set(edges.get(k,{})), "Unindexed edge "+k)
+    return dict(index=index, edges=edges, pages={r["clause"]:r["page"] for r in clauses},
+                source=digest(path.read_bytes()), edition=commits["edition"],
+                registers=[pin for name,pin in PINS.items() if name.endswith(".csv")])
 
 
-def operating_runs(folder, pin_path, source, rules):
+def operating_runs(folder, pin_path, source, rules, install=None):
     """Extract only non-secret projections after checking retained digest pins."""
     pins = json.loads(pin_path.read_bytes())
     projections = {}
     seen = set()
-    for profile in ("constitutional-test", "inert-comparison-test", "expiry"):
+    paths = {k: folder/k for k in ("constitutional-test", "inert-comparison-test", "expiry")}
+    if install:
+        paths.update({"installed-"+k:install/k for k in ("constitutional-test","inert-comparison-test")})
+    for profile, directory in paths.items():
+        require(any(k.startswith(profile+"/") for k in pins), "Missing profile "+profile)
         def read(name):
             key = profile + "/" + str(name)
-            raw = (folder / key).read_bytes()
+            raw = (directory / str(name)).read_bytes()
             require(digest(raw) == pins[key], "Changed TEST evidence " + key)
             return json.loads(raw)
 
-        summary, audit, instrument = read("summary.json"), read("audit.json"), read("origin")["instrument"]
+        summary, audit, opening = read("summary.json"), read("audit.json"), read("origin")
+        instrument=opening["instrument"]
+        roleCounts=Counter(opening["signatures"].keys())
+        founderCounts=Counter({"open":1})
+        require("founder" in roleCounts, "Missing founder at opening")
         require(all(summary[k] == audit[k] for k in ("origin", "profile", "tip", "height", "edition"))
                 and audit["status"] == "TEST-RECEIPTS-VERIFIED"
                 and summary["edition"] == source == instrument["edition"]
-                and summary["profile"] == instrument["profile"]
+                and summary["profile"] == instrument["profile"] == profile.replace("installed-","").replace("expiry","constitutional-test")
                 and summary["build"]["rules.js"] == digest(rules.read_bytes())
                 and len(summary["events"]) == audit["height"], "Incompatible TEST summary")
         origin = previous = summary["origin"]
@@ -174,7 +206,7 @@ def operating_runs(folder, pin_path, source, rules):
             d, admit = act["data"], act["admission"]
             pd = row["state"]["operating"]
             balances = {k: str(a["balance"]) for k, a in row["state"]["accounts"].items()}
-            due = {key: c["order"]["amount"] + c["order"]["fee"]
+            due = {key: c["principalDue"] + c["feeRoom"]
                    for key, c in pd["claims"].items() if c["status"] == "due"}
             require(origin == act["origin"] == b["chain_id"] and act["edition"] == source
                     and act["network"] == summary["profile"]
@@ -189,43 +221,106 @@ def operating_runs(folder, pin_path, source, rules):
             claim = pd["claims"].get(d.get("claim"), {})
             terms = claim.get("order", d)
             grant = pd["grants"].get(terms.get("id"), {})
-            blocks.append(dict(**event, dueClaims=due, target=d.get("target") or d.get("seat"),
-                               terminal=pd["terminal"], before=act["phase"], through=act["through"],
-                               effect=d.get("effect"), ref=d.get("claim") or d.get("id") or d.get("ref"),
-                               amount=terms.get("amount"), fee=terms.get("fee"), absent=pd["absent"],
-                               until=grant.get("terms", {}).get("until", d.get("until")),
-                               seats=len(pd["seats"]), thresholds=admit["thresholds"],
-                               excluded=admit.get("excluded", []), validators=sorted(row["block"]["certificate"]),
-                               receipt=previous, root=receipt["state_root"], sha256=pins[f"{profile}/{height}"]))
+            base = pd["mandates"].get(grant.get("terms",{}).get("mandate", d.get("id")), {})
+            grantTerms = grant.get("terms", {})
+            payer = grantTerms.get("payer",d.get("payer"))
+            bridge = pd["claims"].get("bridge")
+            bridgeView = None
+            if bridge:
+                order = bridge["order"]
+                charged = [pd["effects"][key] for key in bridge["settled"]]
+                paid = sum(x["terms"]["amount"] for x in charged)
+                fees = sum(x["terms"]["fee"] for x in charged)
+                require(bridge["principalDue"] == order["amount"] - paid
+                        and bridge["feeRoom"] == order["fee"] - fees
+                        and all(x["reservation"] == bridge["reservation"] for x in charged),
+                        "Claim mismatch")
+                bridgeView = dict(earned=bridge["earned"],reservation=bridge["reservation"],
+                    principal=bridge["principalDue"],fees=bridge["feeRoom"],paid=paid,consumed=fees,
+                    payer=bridge["payer"],recipient=order["recipient"],effects=[
+                    dict(key=x["terms"]["effect"],height=x["height"],amount=x["terms"]["amount"],
+                         fee=x["terms"]["fee"]) for x in charged])
+            coverage=0
+            if payer in balances:
+                coverage=sum(v for k,v in due.items() if pd["claims"][k]["payer"]==payer)
+                coverage+=sum(g["terms"]["cap"]-g["used"] for g in pd["grants"].values()
+                              if g["terms"]["payer"]==payer and g["active"])
+                require(coverage <= int(balances[payer]),"Coverage exceeds funded balance")
+            for key,x in pd["effects"].items():
+                require(x["terms"]["effect"] == key and x["height"] <= height,"Changed effect")
+            effect=pd["effects"].get(d.get("effect"),{})
+            if act["action"] in ("settle","discharge"):
+                require(effect.get("terms")==d and effect["height"]==height and payer in tx["signatures"],
+                        "Missing receipt, current custody or matching order")
+            metadata=dict(bridge=bridgeView, dueClaims=due, target=d.get("target") or d.get("seat"),
+                terminal=pd["terminal"], before=act["phase"], through=act["through"],
+                ref=d.get("claim") or d.get("id") or d.get("ref"), effect=d.get("effect"),
+                effectId=d.get("effect") if effect else None, previous=act["parent"], epoch=act["epoch"],
+                roster=act["roster"], authority=effect.get("permission"), reused=admit.get("founderAssent"),
+                grant=grantTerms.get("id"), mandate=base.get("terms",{}).get("id"),
+                grantMethod=grantTerms.get("method"), purpose=grantTerms.get("purpose",d.get("purpose")),
+                grantActive=grant.get("active"),grantCap=grantTerms.get("cap"),grantUsed=grant.get("used"),
+                permitted=grantTerms.get("independence"),renewedFrom=grantTerms.get("previous"),
+                ceiling=base.get("terms",{}).get("ceiling"), instruction=admit.get("code"),
+                mandateUntil=base.get("terms",{}).get("until"), grantApproval=grant.get("approval"), funding=base.get("approval"),
+                payer=payer, reserved=str(coverage) if payer in balances else None,
+                available=str(int(balances[payer])-coverage) if payer in balances else None,
+                custody=row["state"]["accounts"][payer]["policy"]["version"] if payer in balances else None,
+                recipient=d.get("recipient"), amount=d.get("amount"), fee=d.get("fee"), absent=pd["absent"],
+                until=grant.get("terms", {}).get("until", d.get("until")),
+                seats=len(pd["seats"]), thresholds=admit["thresholds"], entered=sorted(pd["seats"]),
+                excluded=admit.get("excluded", []), validators=sorted(row["block"]["certificate"]),
+                receipt=previous, root=receipt["state_root"], sha256=pins[f"{profile}/{height}"])
+            roleCounts.update(tx["signatures"].keys())
+            if "founder" in tx["signatures"] or (act["action"]=="restore" and d["target"]=="founder"):
+                founderCounts.update([act["action"]])
+            blocks.append({**event,**metadata})
+        require(roleCounts==summary["roleActions"]
+                and founderCounts.total()==audit["founderRecordsIncludingOpening"],"Founder totals disagree")
         require(previous == audit["tip"] and audit["first"] == blocks[-1]["first"]
                 and audit["retirement"] == blocks[-1]["retired"], "Wrong terminal TEST record")
-        projections[profile] = dict(audit=audit, blocks=blocks, digest=pins[f"{profile}/audit.json"],
+        projections[profile] = dict(audit=audit, blocks=blocks, roleCounts=dict(roleCounts), founderCounts=dict(founderCounts), build=summary["build"], digest=pins[f"{profile}/audit.json"],
                                     foundingThrough=instrument["terms"]["foundingThrough"],
                                     continuityThrough=instrument["terms"]["continuityThrough"])
+    require(set(paths)==set(projections),"Incomplete TEST history selection")
     return projections
 
 
 
 
-def compose(rules, folder=None, binder=None, trials=None, trial_map=None, histories=None, pins=None):
+def compose(rules, folder=None, binder=None, trials=None, trial_map=None, histories=None, pins=None, review_root=None, install=None):
+    if review_root:
+        require(not any((folder, trials, trial_map)), "Choose one review directory")
+        folder = review_root / "source"
+        trials = review_root / "fieldwork" / "Operating-trials-preserved.csv"
     payload = sources(folder) if folder else {}
-    if histories or pins:
+    if histories or pins or install:
         require(folder and histories and pins, "Source, histories and separate pins required")
-        payload["runs"] = operating_runs(histories, pins, payload["source"], rules)
+        payload["runs"] = operating_runs(histories, pins, payload["source"], rules, install)
     if binder:
         payload["history"] = history(binder)
     if trials:
         require(digest(trials.read_bytes()) == TRIALS, "Changed trial protocol")
         payload["trials"] = rows(trials)
-    if trial_map:
-        require(digest(trial_map.read_bytes()) ==
-                "6c84d8afba6e74493ad2563c0684036196e74e044f9cdeeb4429985e7aef8361", "Wrong Q22 trial map")
-        require(trials and folder, "Supply the trial protocol and source register")
+    if review_root:
         by_id = {r["trial_id"]: r for r in payload["trials"]}
-        for row in rows(trial_map):
-            require(row["case_id"] in payload["index"], "Unknown case")
-            for tid in map(str.strip, row["trials"].split(",")):
-                by_id[tid]["related_case_ids"] += ", " + row["case_id"]
+        prompts = review_root/"fieldwork"/"Participant-prompts-EN-FR.csv"
+        require(digest(prompts.read_bytes())=="6d54498ad714abb4a7a2b628f9e8d252d0813845b9bb398bf4dbf6927c68719a", "Wrong prompts")
+        for row in rows(prompts):
+            by_id[row["trial"]]["prompt"] = [row["english"],row["francais"]]
+        for filename,pin in [
+            ("historical-R3.14-Q23-trial-map.csv","fdc4914c6586223bad2218f0dbb452f63e50315e294af579dae036d53f10e856"),
+            ("R3.15-Q24-trial-map.csv","d635b265bab6b041ee2a33b65676c8d32d8898f280b353d96f47f36911778f89")]:
+            path=review_root/"operations"/filename
+            require(digest(path.read_bytes())==pin, "Wrong trial map")
+            for row in rows(path):
+                require(row["case_id"] in payload["index"], "Unknown case")
+                for tid in row["existing_trials"].split(";"):
+                    by_id[tid]["related_case_ids"] += ", " + row["case_id"]
+        require(all(k.strip() in payload["index"] for r in payload["trials"]
+                    for k in r["related_case_ids"].split(",")), "Unresolved trial case")
+    elif trial_map or trials:
+        raise ValueError("Use --review-root for the complete trial protocol")
     raw = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     scripts = [rules.read_text(), "const evidence = " + raw + ";", (HERE / "app.js").read_text()]
     css = (HERE / "style.css").read_text()
@@ -244,15 +339,17 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
     parser.add_argument("--rules", type=Path, default=HERE.parent / "engine" / "rules.js")
+    parser.add_argument("--review-root",type=Path)
     parser.add_argument("--sources", type=Path)
     parser.add_argument("--binder", type=Path)
     parser.add_argument("--trials", type=Path)
     parser.add_argument("--trial-map", type=Path)
+    parser.add_argument("--installed", type=Path)
     parser.add_argument("--histories", type=Path)
     parser.add_argument("--pins", type=Path)
     args = parser.parse_args()
-    if any([args.sources, args.binder, args.trials, args.histories]):
+    if any([args.review_root, args.sources, args.binder, args.trials, args.histories]):
         require(not args.output.resolve().is_relative_to(HERE), "Keep private output outside control/")
-    html = compose(args.rules, args.sources, args.binder, args.trials, args.trial_map, args.histories, args.pins)
+    html = compose(args.rules, args.sources, args.binder, args.trials, args.trial_map, args.histories, args.pins, args.review_root, args.installed)
     args.output.write_bytes(html.encode())
     print(digest(html.encode()), args.output.name)

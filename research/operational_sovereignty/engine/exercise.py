@@ -25,6 +25,7 @@ def read(path):
 
 def manifest(path):
     raw = path.read_bytes()
+    check(sha256(raw).hexdigest()==m.EDITION,'wrong edition')
     pins = codec.loads(raw)['exact_source_sha256']
     check(len(pins) == 4, 'four sources required')
     for name, pin in pins.items():
@@ -131,10 +132,15 @@ class Trial:
         receipt = self.ledger.commit(cert)
         state, height, pd = self.ledger.state, self.ledger.height, self.pd
         (self.root/str(height)).write_bytes(codec.canonical(dict(block=cert, receipt=receipt, state=state)))
+        bridge=pd['claims'].get('bridge',{})
+        principal,fees=bridge.get('principalDue',0),bridge.get('feeRoom',0)
         self.events.append(dict(height=height, action=action, roles=sorted(item['signatures']),
+            principalDue=principal, feeRoom=fees, paidPrincipal=100-principal if bridge else 0,
+            paidFees=9-fees if bridge else 0, claim=(d or {}).get('claim'), effect=(d or {}).get('effect'),
+            standing=item['body']['admission']['capacity']=='prior-independent-execution',
             workflow=item['body']['admission']['workflow'], capacity=item['body']['admission']['capacity'],
             phase=m.state_phase(pd,height), first=pd['first'], retired=pd['retired'], revision=pd['revision'],
-            coverage=pd['coverage'], frozen=pd['frozen'], due=sum(m.gross(c['order']) for c in pd['claims'].values()
+            coverage=pd['coverage'], frozen=pd['frozen'], due=sum(c['principalDue']+c['feeRoom'] for c in pd['claims'].values()
                 if c['status']=='due'), balances={n:str(a['balance']) for n,a in state['accounts'].items()}))
         print(height, action, flush=True)
         return receipt
@@ -173,20 +179,31 @@ class Trial:
         workload = Counter(e['action'] for e in self.events if 'founder' in e['roles'] or
                            e['action']=='restore' and 'founder' not in e['frozen'] and len(e['frozen'])==5)
         workload['origin'] = 1
-        check(not workload['earn'] and not workload['settle'], 'routine Founder prompts')
-        check(self.pd['first'] and self.pd['retired'] < self.pd['first'] and self.pd['revision']==2, 'lifecycle')
+        routine=sum(workload[k] for k in ('earn','settle','owner','delegated'))
+        check(not routine,'routine Founder prompts')
+        check(self.pd['first'] and self.pd['retired'] <= self.pd['first'], 'lifecycle')
         check(not any(self.pd['queue'].values()), 'unpaid claims')
-        result = dict(origin=self.origin, tip=self.ledger.tip, height=self.ledger.height, edition=self.edition,
+        roleActions = Counter()
+        roleActions.update(read(self.root/'origin')['signatures'].keys())
+        for event in self.events:
+            roleActions.update(event['roles'])
+        result = dict(roleActions=dict(roleActions),origin=self.origin, tip=self.ledger.tip, height=self.ledger.height, edition=self.edition,
             profile=self.profile, build=m.build(), events=self.events, refusals=self.failures, workload=dict(workload),
-            founderActionRecords=sum(workload.values()), routineFounderRecords=0, recoveryElapsedMs=timings,
+            founderActionRecords=sum(workload.values()), routineFounderRecords=routine, recoveryElapsedMs=timings,
             elapsedMs=round(1000*(monotonic()-self.zero)), signatures='ML-DSA-65 + SLH-DSA-SHA2-128f',
             limit='Single-controller disposable fixture. Local timings, simulated UTC, synthetic service and identity.')
         (self.root/'summary.json').write_text(json.dumps(result,indent=2)+'\n')
 
 
-def terms(key,payer='treasury',until=24,cap=218):
-    return dict(id=key,payer=payer,method='named-service-v1',purpose=m.PURPOSE[payer],recipient='provider',
-                amount=100,fee=9,cap=cap,until=until)
+def mandate(g,advance=False,until=None,ceiling=None):
+    return dict(id=g['mandate'],payer=g['payer'],purpose=g['purpose'],recipient=g['recipient'],
+                ceiling=ceiling or g['cap'],until=until or g['until'],advance=deepcopy(g) if advance else None)
+
+
+def terms(key,payer='treasury',until=24,cap=218,split=False,independent=False,service=None):
+    return dict(id=key,payer=payer,method=m.TERMS['exact' if service else 'standing'],mandate='base-'+key,
+                installments=split,independence=independent,previous=None,service=service,purpose=m.PURPOSE[payer],recipient='provider',
+                amount=100,fee=9,cap=109 if service else cap,until=until)
 
 
 def order(grant, name):
@@ -196,75 +213,162 @@ def order(grant, name):
                     [service,grant['purpose'],grant['recipient']]))
 
 
-def lifecycle(t):
-    a = terms('first')
-    t.no('budget alone','authorize',dict(a,method='budget'),reason='STANDING_AUTHORITY_REQUIRED')
-    t.no('personal account is not a reserve','authorize',dict(a,payer='personal'),reason='NOT_A_RESERVE')
-    t.no('no custody','authorize',a,omit=['treasury'],reason='MISSING_OR_UNEXPECTED')
-    t.no('interested reviewer','authorize',a,omit=['review3'],extra=['review4'],reason='CONFLICT')
+def check_effect(ledger,root,instruction):
+    ref=instruction['effect']
+    item=ledger.state['operating']['effects'][ref]
+    check(codec.canonical(item['terms'])==codec.canonical(instruction),'EFFECT_DISCREPANCY')
+    row=read(root/str(item['height']))
+    cert=row['block']['body']
+    check(row['receipt']['height']==item['height'] and row['receipt']['block_hash']==codec.digest('block',cert)
+          and cert['transactions'][0]['body']['data']==instruction,'RECEIPT_DISCREPANCY')
+    return row['receipt']
+
+
+def pay(t,ref,action='settle'):
+    return t.do(action,m.next_effect(t.pd['claims'][ref]))
+
+
+def add(t,n,ready=False):
+    seat='gov'+str(n)
+    d=dict(seat=seat, policy=t.new('incoming'),eligible=True,linked=False,ready=ready)
+    if n==1:
+        t.no('linked appointment','appoint',dict(d,linked=True),reason='NOT_PURE')
+    if ready:
+        t.no('cannot delay qualified appointment','appoint',dict(d,ready=False),reason='READINESS_MISMATCH')
+        t.no('missing readiness witness','appoint',d,omit=['witness'],reason='MISSING_OR_UNEXPECTED')
+    t.do('appoint',d,interrupt=ready)
+    t.keys[seat]=t.keys.pop('incoming')
+
+
+def split_claim(t):
+    a=terms('first',split=True)
     t.no('no initial amendment authority','ratify',dict(id='amend'),reason='PRIOR_RULE_REQUIRED')
     t.no('no self-extension','extend',reason='ACTION_OUTSIDE_PROFILE')
     t.no('no stewardship debit','steward-pay',reason='ACTION_OUTSIDE_PROFILE')
-    t.do('authorize', a)
-    t.do('earn', order(a,'first'))
-    t.no('service twice','earn',dict(order(a,'first'),claim='other'),reason='DUPLICATE_SERVICE')
-    t.no('missing per-use custody','settle',dict(claim='first'),omit=['treasury'],reason='MISSING_OR_UNEXPECTED')
-    t.do('settle',dict(claim='first'))
-    t.no('one atom over','earn',dict(order(a,'bad'),amount=101),reason='EXCEEDS_LIMIT')
-    t.do('earn',order(a,'owed'))
-    old = t.item('settle',dict(claim='owed'))
-    t.do('intervene',dict(id='first',effect='veto'))
-    t.no('preserved debt after veto','settle',dict(claim='owed'),reason='FRESH_DISPOSITION_REQUIRED')
-    t.do('terminate')
-    t.no('expired institutional debit','discharge',dict(claim='owed'),reason='NO_AUTHORITY')
-    timings = {'before':t.recover('pre')}
-    t.no('no new spending after repair','authorize',a,reason='NO_AUTHORITY')
-    for i in range(1,5):
-        d = dict(seat='gov'+str(i), policy=t.new('incoming'), eligible=True, linked=False, ready=i==4)
-        if i == 1:
-            t.no('linked appointment','appoint',dict(d,linked=True),reason='NOT_PURE')
-        if i == 4:
-            t.no('cannot delay qualified appointment','appoint',dict(d,ready=False),reason='READINESS_MISMATCH')
-            t.no('missing readiness witness','appoint',d,omit=['witness'],reason='MISSING_OR_UNEXPECTED')
-        t.do('appoint',d,interrupt=(i==4))
-        t.keys[d['seat']] = t.keys.pop('incoming')
-    check(t.pd['first']==t.ledger.height, 'automatic first handoff')
+    t.no('over founding ceiling','mandate',mandate(a,ceiling=2001),reason='FOUNDING_SCOPE')
+    t.do('mandate',mandate(a))
+    t.no('budget alone','authorize',dict(a,method='budget'),reason='STANDING_AUTHORITY_REQUIRED')
+    t.no('mandate does not issue grant','authorize',a,omit=['founder'],reason='MISSING_OR_UNEXPECTED')
+    t.no('undeclared exception','authorize',dict(a,independence=True),reason='LIMITS')
+    t.no('scope expansion','authorize',dict(a,cap=a['cap']+1),reason='MANDATE_SCOPE')
+    t.no('personal account is not a reserve','authorize',dict(a,payer='personal'),reason='NOT_A_RESERVE')
+    t.no('no custody','authorize',a,omit=['treasury'],reason='MISSING_OR_UNEXPECTED')
+    t.no('interested reviewer','authorize',a,omit=['review3'],extra=['review4'],reason='CONFLICT')
+    t.do('authorize',a)
+    t.no('no proof','earn',dict(order(a,'bridge'),evidence='false'),reason='UNPROVEN')
+    t.do('earn',order(a,'bridge'))
+    t.no('service twice','earn',dict(order(a,'bridge'),claim='other'),reason='DUPLICATE_SERVICE')
+    instruction=m.next_effect(t.pd['claims']['bridge'])
+    t.no('missing per-use custody','settle',instruction,omit=['treasury'],reason='MISSING_OR_UNEXPECTED')
+    t.no('unauthorized split','settle',dict(instruction,amount=20),reason='EFFECT_MISMATCH')
+    t.do('settle',instruction)
     t.restart()
-    t.refuse('old founding permit', lambda: t.ledger.prepare_block([old]), 'STALE_DECISION')
+    # No success response was used. Re-execute from certified receipts.
+    check(check_effect(t.ledger,t.root,instruction)['height']==4,'first effect missing')
+    t.no('attempt first effect twice','settle',instruction,reason='DUPLICATE_EFFECT')
+    c=t.pd['claims']['bridge']
+    check((c['principalDue'],c['feeRoom'])==(60,5),'lost remainder')
+    return instruction,m.next_effect(c)
+
+
+def close_bridge(t,first,second):
+    t.restart()
+    check(check_effect(t.ledger,t.root,first)['height']==4,'earlier effect lost')
+    t.no('unused founding capacity','settle',second,reason='FRESH_DISPOSITION')
+    t.no('governor interest','discharge',second,omit=['gov2'],extra=['gov4'],reason='CONFLICT')
+    t.no('changed recipient','discharge',dict(second,recipient='personal'),reason='EFFECT_MISMATCH')
+    t.no('second costs 66','discharge',dict(second,fee=6),reason='EFFECT_MISMATCH')
+    t.no('new reference cannot split again','discharge',dict(second,amount=30,effect='new'),reason='EFFECT_MISMATCH')
+    t.no('fresh custody required','discharge',second,omit=['treasury'],reason='MISSING_OR_UNEXPECTED')
+    t.do('discharge',second)
+    check(check_effect(t.ledger,t.root,second)['height']==t.ledger.height,'missing final payment')
+    t.no('duplicate settlement','discharge',second,reason='NOT_DUE')
+
+
+def lifecycle(t):
+    first,second=split_claim(t)
+    for i in range(1,4):
+        add(t,i)
+    old=t.item('settle',second)
+    add(t,4,True)
+    check(t.pd['first']==t.pd['retired']==t.ledger.height==8,'automatic first handoff')
+    t.refuse('old founding permit',lambda:t.ledger.prepare_block([old]),'STALE_DECISION')
     t.no('second handoff','constitute',reason='ACTION_OUTSIDE_PROFILE')
     t.no('no revival','terminate',reason='ALREADY_RETIRED')
-    t.no('conflicting Governor','discharge',dict(claim='owed'),omit=['gov2'],extra=['gov4'],reason='CONFLICT')
-    pending = t.item('discharge',dict(claim='owed'))
-    t.do('appoint',dict(seat='gov5',policy=t.new('incoming'),eligible=True,linked=False,ready=False))
-    t.keys['gov5'] = t.keys.pop('incoming')
-    t.refuse('obsolete votes after addition',lambda: t.ledger.prepare_block([pending]),'STALE_DECISION')
-    t.no('three of five insufficient','discharge',dict(claim='owed'),omit=['gov5'],reason='QUORUM_MISSING')
-    timings['after'] = t.recover('post',disappear=True)
-    check(t.pd['claims']['owed']['status']=='due' and 'first' in t.pd['veto'], 'lost claim or veto')
-    paid = t.do('discharge',dict(claim='owed'))
-    t.restart()
-    check(reconcile(t.ledger,t.root,'owed',order(a,'owed')) == paid, 'lost response')
-    t.no('duplicate settlement','discharge',dict(claim='owed'),reason='NOT_DUE')
+    pending=t.item('discharge',second)
+    add(t,5)
+    t.refuse('obsolete votes after addition',lambda:t.ledger.prepare_block([pending]),'STALE_DECISION')
+    t.no('three of five insufficient','discharge',second,omit=['gov5'],reason='QUORUM_MISSING')
+    timings={'after':t.recover('post',disappear=True)}
+    close_bridge(t,first,second)
+    a=terms('prior','security',until=80,independent=True)
+    t.do('mandate',mandate(a,advance=True,until=120,ceiling=436))
+    t.no('changed previous assent','reuse',dict(a,until=81),reason='NO_MATCHING_ASSENT')
+    t.no('unchanged terms no vote','reuse',a,omit=['gov1'],reason='QUORUM_MISSING')
+    t.no('unchanged terms no custody','reuse',a,omit=['security'],reason='MISSING_OR_UNEXPECTED')
+    t.no('unchanged terms no review','reuse',a,omit=['review1'],reason='QUORUM_MISSING')
+    t.do('reuse',a)
+    t.no('consent consumed','reuse',a,reason='NO_MATCHING_ASSENT')
+    for name in ('routine-1','routine-2'):
+        t.do('earn',order(a,name))
+        pay(t,name)
+    b=dict(a,id='renewed',until=120,previous=a['id'])
+    t.no('renewal needs fresh assent','reissue',b,omit=['founder'],reason='MISSING_OR_UNEXPECTED')
+    t.no('renewal needs current custody','reissue',b,omit=['security'],reason='MISSING_OR_UNEXPECTED')
+    t.no('renewal needs review','reissue',b,omit=['review2'],reason='QUORUM_MISSING')
+    t.no('renewal expansion','reissue',dict(b,cap=219),reason='MANDATE_SCOPE')
+    t.do('reissue',b)
+    t.no('prior grant retired','earn',order(a,'reused'),reason='EXCEEDS_LIMIT')
+    g=terms('specific','frontier',until=120,service='job-known')
+    t.do('mandate',mandate(g))
+    t.no('missing explicit advance','reuse',g,reason='NO_MATCHING_ASSENT')
+    t.do('authorize',g)
+    t.no('wrong exact service','earn',order(g,'unknown'),reason='UNPROVEN')
+    t.do('earn',order(g,'known'))
+    exact=m.next_effect(t.pd['claims']['known'])
+    t.no('installments forbidden','settle',dict(exact,amount=40,fee=4),reason='EFFECT_MISMATCH')
+    for name in ('independent','later'):
+        t.do('earn',order(b,name))
+    earlier=m.next_effect(t.pd['claims']['independent'])
+    later=m.next_effect(t.pd['claims']['later'])
+    t.no('priority bypass','settle',later,reason='NOT_DUE_OR_OUT_OF_ORDER')
+    pending=t.item('settle',exact)
+    seats=dict(seats=['gov1','gov2'])
+    t.do('loss',seats)
+    t.no('new vote unavailable','discharge',exact,reason='NO_AUTHORITY')
+    t.no('prior grant cannot admit new work during loss','earn',order(b,'third-work'),reason='NO_AUTHORITY')
+    t.no('temporary loss cannot certify permanent vacancy','loss',dict(seats=['gov1','gov2'],permanent=True))
+    t.no('dependent prior order suspended','settle',exact,reason='NO_AUTHORITY')
+    t.no('missing independent custody','settle',earlier,omit=['security'],reason='MISSING_OR_UNEXPECTED')
+    t.no('no founding return','terminate',reason='ALREADY_RETIRED')
+    offline=t.keys.pop('founder')
+    t.no('reserved decision while offline','strategy',dict(direction='unavailable'),
+         omit=['founder'],reason='MISSING_OR_UNEXPECTED')
+    t.do('settle',earlier)
+    t.no('duplicate independent settlement','settle',earlier,reason='NOT_DUE')
     t.do('owner',dict(ref='personal',amount=1,fee=9,recipient='provider'))
-    for payer in m.PURPOSE:
-        grant = terms('routine-'+payer,payer,until=100)
-        t.do('authorize',grant)
-        offline = t.keys.pop('founder')
-        t.no('reserved decision while offline '+payer,'strategy',dict(direction='unavailable'),
-             omit=['founder'],reason='MISSING_OR_UNEXPECTED')
-        t.do('earn',order(grant,payer))
-        t.do('settle',dict(claim=payer))
-        t.keys['founder'] = offline
-    for effect in ('suspend','revoke','expire'):
-        g = terms(effect,until=t.ledger.height+(2 if effect=='expire' else 10))
+    t.no('return requires seats','return',seats,omit=['gov1'],reason='MISSING_OR_UNEXPECTED')
+    t.do('return',seats)
+    t.refuse('stale request after return',lambda:t.ledger.prepare_block([pending]),'STALE_DECISION')
+    t.do('settle',exact)
+    t.do('settle',later)
+    t.no('spent order after return','settle',exact,reason='NOT_DUE')
+    t.keys['founder']=offline
+    for i,effect in enumerate(('suspend','revoke','expire','veto')):
+        payer='ecosystem' if not i else 'treasury'
+        g=terms(effect,payer,until=t.ledger.height+(3 if effect=='expire' else 10))
+        t.do('mandate',mandate(g))
         t.do('authorize',g)
+        if not i:
+            t.no('duplicate service under changed grant','earn',
+                 dict(order(g,'bridge'),claim='rebilled'),reason='DUPLICATE_SERVICE')
         t.do('earn',order(g,effect))
         if effect=='revoke':
             t.do('revoke',dict(id=effect))
-        elif effect=='suspend':
+        elif effect!='expire':
             t.do('intervene',dict(id=effect,effect=effect))
-        t.no('held '+effect,'settle',dict(claim=effect),reason='FRESH_DISPOSITION_REQUIRED')
-        t.do('discharge',dict(claim=effect))
+        t.no('held '+effect,'settle',m.next_effect(t.pd['claims'][effect]),reason='FRESH_DISPOSITION_REQUIRED')
+        pay(t,effect,'discharge')
     t.do('grant',dict(id='AI',cap=100,until=100,recipient='provider'))
     transfer = dict(id='AI',agent='agent1',ref='A',amount=43,fee=9,recipient='provider')
     other = dict(transfer,ref='B',agent='agent2')
@@ -274,29 +378,39 @@ def lifecycle(t):
     t.no('second copied delegate','delegated',other,reason='EXCEEDS_LIMIT')
     t.do('withdraw',dict(id='AI'))
     t.no('revoked delegate','delegated',dict(other,amount=1),reason='REVOKED')
-    for key,days in (('vetoed',15),('next',15),('again',16)):
-        vetoed = key=='vetoed'
-        at = t.ledger.height+(4 if vetoed else 3)
-        proposal = dict(id=key,noticeDays=days,activation=at,expires=at+1,
-                        program=m.TERMS['successors'][t.pd['revision']],
-                        reports=[255,255] if t.pd['revision'] else [15,240])
+    for key,days,mask,reports in [('vetoed',15,1,[15,240]),('next',15,1,[15,240]),
+                                   ('again',16,15,[15,241]),('third',17,255,[15,255])]:
+        # Candidate programs are ordinary proposal data. The installed predecessor
+        # does not consult these examples or pre-enumerate any successor.
+        program=m.UNION+[['nand',0,1],['mask',5,mask],['nand',6,6],['nand',4,7],['nand',8,8]]
+        at=t.ledger.height+4
+        proposal=dict(id=key,noticeDays=days,activation=at,expires=at+1,
+                      program=program,reports=reports)
+        proposal['successor']=m.binding(t.pd,proposal)
         if t.pd['revision']:
-            t.no('old coverage no longer enough','publish',dict(proposal,reports=[15,240]),
+            prior=[15,240] if key=='again' else [15,241]
+            t.no('old coverage no longer enough '+key,'publish',dict(proposal,reports=prior),
                  reason='PREDECESSOR_COVERAGE')
-            t.no('missing mirrored notice','publish',proposal,omit=['examiner'],reason='MISSING_OR_UNEXPECTED')
-        t.no('cannot substitute unchecked program '+key,'publish',dict(proposal,program=m.UNION),
-             reason='UNSUPPORTED_EVIDENCE_PROCEDURE')
+            t.no('missing mirrored notice '+key,'publish',proposal,omit=['examiner'],reason='MISSING_OR_UNEXPECTED')
+        t.no('cannot weaken procedure '+key,'publish',dict(proposal,program=m.UNION),reason='RULE_NOT_STRICTER')
+        t.no('altered policy commitment '+key,'publish',dict(proposal,successor={}),reason='WRONG_PROCEDURE_BINDING')
         t.do('publish',proposal)
-        t.utc = (t.utc//86400+1+t.pd['noticeDays'])*86400-1
+        t.no('duplicate submission '+key,'publish',proposal,reason='PROPOSAL_REUSE')
+        t.do('observe')
+        t.utc=(t.utc//86400+1+t.pd['noticeDays'])*86400-1
         t.no('short notice '+key,'ratify',dict(id=key),reason='FULL_UTC_NOTICE')
-        t.utc += 1
+        t.utc+=1
+        t.no('no ratifier quorum '+key,'ratify',dict(id=key),omit=['v1'],reason='QUORUM_MISSING')
         t.do('ratify',dict(id=key))
         check(t.pd['noticeDays']==days-1, 'ratification activated')
-        if vetoed:
+        if key=='vetoed':
             t.do('intervene',dict(id=key,effect='veto'))
             t.no('vetoed activation','activate',dict(id=key),reason='STALE_OR_VETOED')
-        else:
+        elif key!='third':
+            t.no('missing activation approval '+key,'activate',dict(id=key),omit=['founder'],reason='MISSING_OR_UNEXPECTED')
             t.do('activate',dict(id=key))
+            t.no('retired proposal '+key,'activate',dict(id=key),reason='STALE_OR_VETOED')
+    check(t.pd['revision']==2 and t.pd['proposals']['third']['ratified'],'successive change proof')
     edited = t.item('strategy', dict(direction='proposal'))
     edited['signatures']['founder']['ml-dsa-65'] = 'AAAA'
     t.refuse('false signature', lambda:t.ledger.prepare_block([edited]),'signature')

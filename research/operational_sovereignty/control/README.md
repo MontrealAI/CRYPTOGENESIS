@@ -1,84 +1,48 @@
-# GENESIS CONTROL Ω
+# GENESIS CONTROL Ω · R3.15 review
 
-**Experimental, isolated TEST.** A browser-first decision aid. No authority, network service, signer or wallet is attached. Do not enter credentials, names or confidential evidence. Keep any build containing private texts, trial files or history outside a public checkout. Never deploy it to Pages.
+This is the offline review mode of the existing #434 interface. All instructions, signatures and receipts in this exercise belong to isolated, valueless TEST origins. A role selection changes the explanation. It cannot confer authority. No network calls, key entry, biometric data, credential handling, transaction transport or persistent storage. Private builds contain protected source text and evidence. Never commit them.
 
-**Exercice TEST isolé.** Outil d’aide à la décision dans le navigateur. Aucun pouvoir, service réseau, signataire ou portefeuille connecté. Ne saisissez aucun justificatif, nom ou élément de preuve confidentiel. Conservez toute version contenant des textes, essais ou historiques privés hors du dépôt public. Ne la publiez jamais sur Pages.
+Ce mode d’examen hors ligne enrichit l’interface existante nº 434. Tous les actes, signatures et reçus de l’essai appartiennent à des origines TEST isolées et sans valeur. Le choix du rôle change l’explication et ne confère aucun pouvoir. Aucune connexion, saisie de clé, biométrie, gestion d’identifiants, transmission d’actes ou conservation persistante. Les versions privées contiennent des textes et justificatifs protégés. Gardez-les hors du dépôt.
 
 ## Quickstart
 
-From this directory run the following command with Python 3.12. Open the resulting HTML locally in a current browser. The default build has the role workflows and calculators. Evidence views report absent inputs. No package download is needed for the build.
-
-```sh
-python3 build.py /tmp/genesis-control.html
-```
-
-1. Start at **Decisions**. Pick your perspective. The suggested continuity option is an unsigned policy question. No authenticated inbox is connected.
-2. Set the authority phase and roster. Try a fifth seat on a four-seat vote. The new threshold changes and the affected yes count clears. Adjust the fee and shared reservation to see whether exposure fits.
-3. Check **Who is still needed** where the TEST rules supply an actor list. Four seats per example independent body is a scenario assumption. A matching total or a local preference never grants authority. Review exact export before saving. Change any material fact to discard the earlier draft.
-4. Choose **Lost access?** without authenticating. Save an unsent outline. Independently authenticate the appropriate protected service before sharing evidence. This aid cannot file, decide or certify a petition.
-5. With a local evidence build, follow the claim at H12, H19, H40–46 and H49. Select an original proof to compare its file digest. Replay the original binder independently before relying on signatures, custody or certificates.
-6. **Operating trials** collects anonymous observations in memory. Leave unknowns blank. Export JSON before closing. The English trial protocol and review text retain their language. Neither language has been authenticated by this interface.
+1. Open the local HTML. Choose a role under **Decisions**. Select a task. Check the proposed terms, alternatives, phase, signers, cost, exclusions and language. Review any exported preference before leaving. A preference remains unsigned. Editing the scope invalidates the current preference.
+2. In a protected build, open **TEST histories**. Choose the intended origin first. Read the same record from different perspectives. Compare payments against one claim. For a missing response, choose the original effect, compare its file locally and confirm the pinned history using the separate native audit. Retain conflicting evidence and hold the affected act. Never retry a certified installment.
+3. **Handoff · #433** is an earlier history. Preserve its original identifiers. **Sources** connects clauses, assurance schedules and cases both ways, with separate filters for precise references and context. Local fragments such as #ref=12.6 open a record. The unsigned English source and the bilingual interface establish no controlling language.
+4. **Lost access?** opens an unsent request outline without login. Verify the independent intake route separately. Keep personal evidence outside this tool. A request starts no clock here and grants no authority.
+5. **Operating trials** preserves the 20 supplied prompts and records observations separately from qualification. **Workload** compares methods across eight role groups. Use matched demand, risk and protections. Include setup, advance orders, approval, support, recovery, renewal and exit. Count a person’s time once. Leave unknown fields blank. Export before closing.
+6. Use Tab, Enter and Escape for navigation, selection and dialogs. **Français** switches languages without changing the selected record.
 
 ## Démarrage
 
-Depuis ce dossier, exécutez la commande ci-dessus avec Python 3.12. Ouvrez le fichier HTML localement dans un navigateur récent et choisissez **Français**. La version par défaut fournit les parcours et calculs sans dépendance externe. Les vues de preuves signalent les pièces manquantes.
+1. Ouvrez le fichier HTML local et choisissez **Français**. Dans **Décisions**, choisissez votre rôle et une tâche. Vérifiez les conditions proposées, les options, la phase, les signataires, les coûts, les exclusions et la langue. Relisez tout avis exporté. L’avis demeure non signé. Modifier la portée invalide l’avis courant.
+2. Dans une version protégée, ouvrez **Historiques TEST**. Choisissez d’abord la bonne origine. Consultez le même dossier sous plusieurs angles. Rapprochez les paiements d’une seule créance. Si une réponse manque, retrouvez l’effet initial, comparez son fichier localement et confirmez l’historique de référence avec l’audit natif distinct. Conservez les preuves divergentes et suspendez l’acte touché. Ne répétez jamais une tranche certifiée.
+3. **Transition · nº 433** conserve ses propres identifiants historiques. **Sources** relie clauses, annexes et cas dans les deux sens. Distinguez les références précises du contexte grâce aux filtres. Un fragment local comme #ref=12.6 ouvre une fiche. Ni la source anglaise non signée ni l’interface bilingue n’établissent la langue faisant foi.
+4. **Accès perdu ?** prépare une demande sans authentification ni envoi. Vérifiez séparément la voie de réception indépendante. Gardez les preuves personnelles hors de l’outil. La demande ne déclenche ici aucun délai et ne confère aucun pouvoir.
+5. **Essais opérationnels** conserve les 20 consignes fournies. Les observations demeurent distinctes de la qualification. **Charge de travail** compare les méthodes pour huit groupes de rôles, à demande, risque et protections équivalents. Incluez préparation, ordres préalables, approbation, soutien, rétablissement, renouvellement et sortie. Comptez le temps de chacun une seule fois. Laissez les inconnues en blanc. Exportez avant de fermer.
+6. Tab permet de naviguer, Entrée de choisir et Échap de fermer les boîtes de dialogue. Le changement de langue conserve le dossier sélectionné.
 
-1. Dans **Décisions**, sélectionnez votre point de vue. La question de continuité est une proposition non signée. Aucune boîte de réception authentifiée n’est connectée.
-2. Choisissez la phase et l’effectif. Ajoutez un cinquième siège à un collège de quatre personnes. Le seuil change et le décompte des voix favorables est remis à zéro. Modifiez les frais et la réservation commune pour vérifier l’exposition.
-3. Consultez les intervenants encore requis lorsque le modèle TEST en fournit la liste. Quatre sièges par instance indépendante est une hypothèse de l’exercice. Aucun calcul ou avis local ne confère de pouvoir. Relisez l’exportation exacte avant de conserver le projet. Une modification importante invalide le projet précédent.
-4. Choisissez **Accès perdu ?** sans vous authentifier. Conservez un plan de demande non transmis. Vérifiez séparément le guichet protégé compétent avant de partager des preuves. Cet outil ne dépose, ne tranche et ne certifie aucune demande.
-5. Dans la version privée, suivez la créance à H12, H19, H40–46 et H49. Sélectionnez une preuve originale pour comparer son empreinte. Rejouez indépendamment le dossier d’origine avant de vous fier aux signatures, à la garde ou aux certificats.
-6. **Essais opérationnels** recueille en mémoire des observations anonymisées. Laissez les inconnues en blanc. Exportez les données JSON avant de fermer. Le protocole et les textes de référence restent en anglais. Aucune langue n’est authentifiée par cette interface.
+## Build and verify / Génération et vérification
 
-## Private build / Génération privée
+Use Python 3.10 or later and the matching adjacent engine. Run these commands from this folder. The first build contains no private input. Use existing Playwright, Chromium and axe-core installations. CHROMIUM_PATH and AXE_PATH may identify explicit local binaries and scripts.
 
-Set absolute paths to the extracted, independently authenticated proposal source directory, the historical #433 binder, the operating trial CSV and its Q22 map. Choose a private output outside the repository. The builder checks source digests, reciprocal links, pinned history files, continuity, exact amounts and settlement count. Its checks do not replace the native verifier.
+Utilisez Python 3.10 ou une version ultérieure et le moteur correspondant du dossier voisin. Exécutez ces commandes depuis ce dossier. La première version ne contient aucune donnée privée. Utilisez les installations existantes de Playwright, Chromium et axe-core. CHROMIUM_PATH et AXE_PATH peuvent désigner les fichiers locaux.
 
-Utilisez les chemins absolus du dossier source authentifié séparément, du dossier historique nº 433, du fichier CSV des essais et de sa correspondance Q22. Choisissez une destination privée hors dépôt. La génération vérifie les empreintes, les liens réciproques, les fichiers historiques, leur continuité, les montants exacts et le nombre de règlements. Le vérificateur natif reste indispensable.
+~~~sh
+python3 build.py "$PUBLIC_HTML"
+node test-control.cjs "$PUBLIC_HTML"
+~~~
 
-```sh
-python3 build.py "$OUTPUT" --sources "$SOURCE" --binder "$BINDER" \
-  --trials "$TRIALS" --trial-map "$Q22_MAP"
-```
+For the protected build, use the extracted R3.15 review root, authenticated #433 binder, three audited native origins and two separate installed histories. The SHA-256 map must come from a separately checked inventory. Its keys are profile/file, with installed- prefixed to installed profiles. For each origin include origin, summary.json, audit.json and numbered history files. Omit --binder when no historical evidence is available. The full browser test below expects that binder.
 
-## Test / Essai
+Pour la version protégée, utilisez le dossier extrait du projet R3.15, le dossier authentifié nº 433, les trois origines natives vérifiées et les deux historiques d’installation distincts. Le registre SHA-256 doit provenir d’un inventaire vérifié séparément. Ses clés suivent la forme profil/fichier avec le préfixe installed- pour les profils installés. Pour chaque origine, incluez origin, summary.json, audit.json et les fichiers numérotés. Omettez --binder si le dossier historique manque. L’essai complet ci-dessous suppose sa présence.
 
-Use an existing installation of Node, Playwright, Chromium and axe-core. For a custom local browser or axe bundle set CHROMIUM_PATH and AXE_PATH. No external service is used by the page. The test expects private data if the binder is present. Captured results are automation evidence only, including emulated CSS viewport widths. Real independent users, assistive technologies, hardware and continuity over time need separate evidence.
+~~~sh
+python3 build.py "$PRIVATE_HTML" --review-root "$REVIEW" --binder "$BINDER" \
+  --histories "$HISTORIES" --installed "$INSTALLED" --pins "$PINS"
+TEST_HISTORIES="$HISTORIES" TEST_INSTALLED="$INSTALLED" node test-control.cjs "$PRIVATE_HTML"
+~~~
 
-Utilisez une installation existante de Node, Playwright, Chromium et axe-core. CHROMIUM_PATH et AXE_PATH désignent les composants locaux si nécessaire. La page n’appelle aucun service externe. Si les preuves sont incluses, le test exige aussi les données privées. Les mesures automatisées incluent des largeurs d’écran simulées. Les personnes indépendantes, technologies d’assistance, appareils réels et essais de continuité exigent des preuves distinctes.
+The builder checks digest pins, parent and state continuity, supply, partial amounts, approval references and role counts against the supplied audit. It does not independently verify signatures. Use the native verifier, its separate audit and the receipt lookup before relying on TEST output. Browser checks cover automated component behavior only. Real users, assistive technology, devices, independent operation and release acceptance require separate evidence.
 
-```sh
-node test-control.cjs "$OUTPUT"
-```
-
-## Data contracts / Contrats de données
-
-The exact API is exposed by the sibling engine’s `OmegaRules`. Browser exports use the following identifiers. A consumer must never accept these records as signed commands. Public builds carry no constitutional text, authenticated history or private trial protocol.
-
-Le moteur voisin expose l’API exacte par `OmegaRules`. Les fichiers exportés emploient les identifiants suivants. Aucun lecteur ne doit les accepter comme commandes signées. La version publique n’embarque ni texte constitutionnel, ni historique authentifié, ni protocole privé.
-
-| JSON schema | Interpretation | Interprétation |
-| --- | --- | --- |
-| genesis-control/preference/1 | Unsigned role preference, inputs, atom strings and stop reasons | Avis non signé, paramètres, montants en chaînes d’atomes et motifs d’arrêt |
-| genesis-control/locator/1 | Historical origin, receipt, digest and roles for independent lookup | Origine historique, reçu, empreinte et rôles pour vérification indépendante |
-| genesis-control/request/1 | Unsent request outline without personal details | Plan de demande non transmis sans renseignements personnels |
-| genesis-control/observations/1 | Trial observations with no acceptance or independent review | Observations sans acceptation ni examen indépendant |
-| genesis-control/regression/1 | Automated page checks | Vérifications automatisées de l’interface |
-
-
-## Optional local histories / Historiques locaux facultatifs
-
-Add the following arguments to the private build. HISTORIES is the directory holding the three isolated proof directories. PINS is a separately retained JSON object keyed by the relative name of every origin, summary, audit and numbered receipt. Each value is the lowercase SHA-256 of the exact file. Never derive trust from an archive alone. Use the original independent verifier and retain the provenance of these pins.
-
-Ajoutez les arguments suivants à la génération privée. HISTORIES contient les trois dossiers de preuves isolés. PINS est un objet JSON conservé séparément. Chaque clé est le nom relatif d’une origine, d’un résumé, d’un audit ou d’un reçu numéroté. La valeur est son empreinte SHA-256 en minuscules. Une archive seule ne suffit pas à établir la confiance. Utilisez le vérificateur indépendant d’origine et conservez la provenance de ces empreintes.
-
-```sh
-python3 build.py "$OUTPUT" --sources "$SOURCE" --binder "$BINDER" \
-  --trials "$TRIALS" --trial-map "$Q22_MAP" --histories "$HISTORIES" --pins "$PINS"
-TEST_HISTORIES="$HISTORIES" node test-control.cjs "$OUTPUT"
-```
-
-Choose **TEST histories** and select an origin. Navigate by milestone or certified height. Compare the authority before and after the action, gross amount due, threshold, signers and exclusions. Expand the receipt panel and select the numbered public TEST proof locally. A digest match proves byte identity relative to the retained reference. A test certificate or a view of it cannot activate an unsigned proposal.
-
-Choisissez **Historiques TEST**, puis une origine. Naviguez par jalon ou par hauteur certifiée. Comparez les pouvoirs avant et après l’acte, le montant brut exigible, le seuil, les signataires et les exclusions. Ouvrez le volet du reçu, puis sélectionnez localement la preuve TEST numérotée non confidentielle. Une empreinte concordante établit l’identité des octets par rapport à la référence conservée. Un certificat d’essai ou son affichage ne rend pas un projet non signé exécutoire.
-
+La génération vérifie les empreintes, l’enchaînement des blocs et des états, la masse, les montants partiels, les références d’accord et les comptes par rôle en lien avec l’audit fourni. Elle ne vérifie pas elle-même les signatures. Utilisez le vérificateur natif, l’audit distinct et la recherche de reçus avant de vous fier au résultat TEST. Les essais automatisés portent sur le composant. Les utilisateurs réels, les aides techniques, les appareils, l’exploitation indépendante et l’acceptation de la version exigent des preuves distinctes.

@@ -75,3 +75,22 @@ test('Mirrored notice receipt depends on the governing predecessor',()=>{
   assert.ok(!at(false).roles.includes('examiner'));
   assert.ok(at(true).roles.includes('examiner'));
 });
+test('Loss never supplies a missing vote. Only an expressly preserved prior effect is reviewable',()=>{
+  const f={phase:'lost',counts:{governors:4,review:4},payer:'treasury',preserved:true};
+  assert.equal(requirements({...f,action:'settle'}).capacity,'prior-independent-execution');
+  for(const action of ['earn','discharge','mandate','reissue','authorize','reuse'])
+    assert.equal(requirements({...f,action}).code,'NO_AUTHORITY');
+  for(const phase of ['gap','lost']){
+    assert.equal(requirements({...f,action:'settle',phase,preserved:false}).code,'NO_AUTHORITY');
+    assert.equal(explain('W06',{phase,prior:true}).status,'HOLD');
+  }
+  assert.equal(explain('W06',{phase:'lost',prior:true,preserved:true}).status,'REVIEW');
+});
+test('Prior strategic assent is distinct from institutional, reviewer and custody approval',()=>{
+  const f={phase:'ordinary',action:'reuse',counts:{governors:5,review:4},payer:'treasury'};
+  assert.equal(requirements(f).code,'NO_MATCHING_ASSENT');
+  const x=requirements({...f,reused:true});
+  assert.deepEqual(x.roles,['operator','provider','treasury']);
+  assert.deepEqual(x.thresholds,{review:3,governors:4});
+  assert.ok(requirements({...f,reused:true,action:'reissue'}).roles.includes('founder'));
+});

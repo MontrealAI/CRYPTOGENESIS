@@ -2,6 +2,7 @@
 No installed network, release, admission instrument or financial authority is loaded.
 """
 import re
+from functools import lru_cache
 import subprocess
 from copy import deepcopy
 from hashlib import sha256
@@ -10,6 +11,7 @@ from pathlib import Path
 from cryptogenesis import chartered_procedure as procedure, codec, ledger as L, reserve_mandates, sov_constitution as money
 from cryptogenesis.ledger import _identifier, _integer, _object
 
+EDITION = '70842a8718622477632c3e568c1e4b475fe795910242d1fc3d928b29089a206b'
 ROOT = Path(__file__).resolve().parent
 PROFILES = ('constitutional-test', 'inert-comparison-test')
 PURPOSE = dict(frontier='discovery', security='operations', ecosystem='builders', treasury='continuity')
@@ -22,26 +24,32 @@ ROLES = ('founder', 'operator', 'witness', 'identity', 'hearing', 'appeal', 'exa
          *('backup-' + x for x in PAYERS), *(v for body in BODIES.values() for v in body))
 # Exercise parameters only. An unsupported route cannot be introduced in a transaction.
 # Existing evidence virtual machine. At opening every bit must be
-# covered in the union of the two reports. Each successor requires both.
+# covered in the union of the two reports. Proposals supply new programs, without a list of allowed successors.
 UNION = [['nand',0,0],['nand',1,1],['nand',2,3]]
-BOTH = [['nand',0,1],['nand',2,2]]
-TERMS = dict(name='isolated-operating-test/2', openingDirection='automatic-at-final-qualified-addition',
+GRANT = 'id payer method purpose recipient amount fee cap until mandate installments independence previous service'
+DRAW = 'claim effect recipient amount fee'
+INSTITUTIONAL = ('mandate','authorize','reissue','reuse','revoke','discharge')
+TERMS = dict(name='isolated-operating-test/3', openingDirection='automatic-at-final-qualified-addition',
              readiness='independent-review+operator+witness+individual-seat-acceptances',
-             evidenceMachine=procedure.VM, evidenceProgram=UNION, successors=[BOTH, BOTH+[['rotate',3,1]]], units='valueless-TEST', opening=4, foundingThrough=24,
-             continuityThrough=100, renewal='same-trust-anchors', standing='named-service-v1',
+             evidenceMachine=procedure.VM, evidenceProgram=UNION, procedureRule='strict-subset-of-predecessor-v1', units='valueless-TEST', opening=4, foundingThrough=24,
+             continuityThrough=100, renewal='same-trust-anchors', standing='named-service-v2', exact='exact-order-v1',
+             survivesTemporaryLoss='previously-earned-only-unchanged-roster-and-custody',
+             serviceVerification='operator-provider-examiner', priority='certified-order-per-payer',
+             split=[[40,4],[60,5]], challenge='individual-effect-hold',
              purposes=PURPOSE, beneficiary='provider', fee=9, foundingBudget=2000, initialAmendments=[],
-             foundingActs=['authorize', 'revoke', 'discharge'], commitment='fully-funded-first-earned',
+             foundingActs=['mandate','authorize','reissue','revoke','discharge'], commitment='fully-funded-first-earned',
              assumption='one-test-controller-synthetic-evidence', publication='simulated-utc',
              conflicts={'review4':'provider', 'gov4':'provider'}, baseNoticeDays=14, firstBook='limited-rekey-only-no-succession-or-steward')
 SHAPES = {
     'appoint': 'seat policy linked eligible ready', 'terminate': '',
-    'authorize': 'id payer method purpose recipient amount fee cap until', 'revoke': 'id',
+    'mandate': 'id payer purpose recipient ceiling until advance',
+    'authorize': GRANT, 'reissue': GRANT, 'reuse': GRANT, 'revoke': 'id',
     'intervene': 'id effect', 'earn': 'id claim service amount fee purpose recipient evidence',
-    'settle': 'claim', 'discharge': 'claim', 'freeze': 'case', 'restore': 'target policy case',
+    'settle': DRAW, 'discharge': DRAW, 'freeze': 'case', 'restore': 'target policy case',
     'renew': 'case backups', 'loss': 'seats', 'return': 'seats',
     'owner': 'ref recipient amount fee', 'grant': 'id cap until recipient',
     'delegated': 'id agent ref amount fee recipient', 'withdraw': 'id', 'strategy': 'direction',
-    'observe': '', 'publish': 'id noticeDays activation expires program reports', 'ratify': 'id', 'activate': 'id'
+    'observe': '', 'publish': 'id noticeDays activation expires program reports successor', 'ratify': 'id', 'activate': 'id'
 }
 
 
@@ -107,7 +115,7 @@ def fetch(table, key):
 
 
 def move(accounts, payer, data):
-    require(data['recipient'] == TERMS['beneficiary'] and data['fee'] == TERMS['fee'], 'BAD_PAYMENT_SCOPE')
+    require(data['recipient'] == TERMS['beneficiary'] and data['fee'] <= TERMS['fee'], 'BAD_PAYMENT_SCOPE')
     total = gross(data)
     source = accounts[payer]
     require(source['balance'] >= total, 'UNFUNDED')
@@ -127,15 +135,47 @@ def retire(pd, height, reason):
             g['active'] = False
 
 
-def live_grant(pd, g, h):
+def retained(pd, g, h):
     return (g['active'] and h <= g['terms']['until'] and g['revision'] == pd['revision']
             and (g['route'] == 'founding' and state_phase(pd, h) == 'founding'
-                 or g['route'] == 'ordinary' and state_phase(pd, h) in ('ordinary', 'first')
+                 or g['route'] == 'ordinary' and state_phase(pd, h) in ('ordinary', 'first', 'lost')
                  and g['roster'] == pd['roster']))
 
 
+def live_grant(pd, g, h):
+    return retained(pd, g, h) and (state_phase(pd,h) != 'lost' or g['terms']['independence'])
+
+
+def next_effect(c):
+    t = c['order']
+    n = len(c['settled'])
+    require(n < len(c['plan']), 'ALREADY_SETTLED')
+    amount,fee = c['plan'][n]
+    return dict(claim=t['claim'],effect=t['claim']+':'+str(n+1),
+                recipient=t['recipient'],amount=amount,fee=fee)
+
+
+@lru_cache(maxsize=16)
+def outcomes(encoded):
+    """Finite admission check across every possible pair of nonempty one-byte reports."""
+    program=codec.loads(encoded)
+    # First call checks syntax, operand bounds and instruction limits.
+    require(procedure.accepts(program,[255,255]),'SUCCESSOR_REJECTS_FULL')
+    return bytes(procedure.accepts(program,[a,b]) for a in range(1,256) for b in range(1,256))
+
+
+def binding(pd,d):
+    old,new=outcomes(codec.canonical(pd['program'])),outcomes(codec.canonical(d['program']))
+    require(new!=old and all(not a or b for a,b in zip(new,old)),'RULE_NOT_STRICTER')
+    return dict(predecessor=codec.digest('os-policy',[pd['revision'],pd['program'],pd['noticeDays']]),
+        revision=pd['revision']+1,implementation=build(),interpretation='identity-except-review-and-notice',
+        specification=codec.digest('os-next',[d['program'],d['noticeDays']]),
+        comparison=dict(previous=sum(old),proposed=sum(new),domain=len(new)),
+        scope='unchanged-money-rights-and-roles',evidence='public-VM-exhaustive-replay')
+
+
 def coverage(pd, payer):
-    owed = sum(gross(c['order']) for c in pd['claims'].values() if c['payer'] == payer and c['status'] == 'due')
+    owed = sum(c['principalDue'] + c['feeRoom'] for c in pd['claims'].values() if c['payer'] == payer and c['status'] == 'due')
     usable = sum(g['terms']['cap'] - g['used'] for g in pd['grants'].values()
                  if g['active'] and g['terms']['payer'] == payer)
     return owed + usable
@@ -147,7 +187,7 @@ class OperatingLedger(L.Ledger):
         _object(envelope, {'instrument', 'signatures'})
         x = _object(deepcopy(envelope['instrument']),
                     {'genesis', 'roles', 'edition', 'build', 'profile', 'terms', 'admission'})
-        require(re.fullmatch(r'[a-f0-9]{64}', edition) and edition == x['edition']
+        require(re.fullmatch(r'[a-f0-9]{64}', edition) and edition == x['edition'] == EDITION
                 and origin == codec.digest('os-instrument', x)
                 and x['profile'] in PROFILES and x['build'] == build()
                 and codec.canonical(x['terms']) == codec.canonical(TERMS)
@@ -161,7 +201,7 @@ class OperatingLedger(L.Ledger):
         self.edition, self.profile = edition, x['profile']
         pd = self._state['operating'] = dict(
             roles=_object(x['roles'], set(ROLES)), seats={}, absent=[], used=[], first=None, retired=None, terminal=None,
-            roster=0, epoch=0, grants={}, claims={}, services={}, queue={p: [] for p in PURPOSE},
+            roster=0, epoch=0, mandates={}, grants={}, claims={}, effects={}, services={}, queue={p: [] for p in PURPOSE},
             recovery=None, frozen=[], coverage=1, history=[], revision=0, noticeDays=TERMS['baseNoticeDays'],
             clock=0, program=deepcopy(UNION), proposals={}, veto=[], delegations={}, payments={}, direction='initial', foundingCharged=0)
         for pol in [*pd['roles'].values(), *genesis['validators'].values(),
@@ -188,7 +228,7 @@ class OperatingLedger(L.Ledger):
         require(required <= signers <= permitted, 'MISSING_OR_UNEXPECTED_CAPACITY')
         inactive = [] if body.get('action') == 'return' else pd['absent']
         require(signers.isdisjoint(pd['frozen'] + inactive), 'INELIGIBLE_SIGNER')
-        if body.get('action') in ('authorize','revoke','settle','discharge'):
+        if body.get('action') in INSTITUTIONAL + ('settle',):
             require(signers.isdisjoint(TERMS['conflicts']), 'CONFLICT_OF_INTEREST')
         policies = {name: record['policy'] for name, record in state['accounts'].items()}
         policies.update(pd['roles'])
@@ -210,8 +250,20 @@ class OperatingLedger(L.Ledger):
         payer = data.get('payer')
         if action == 'revoke':
             payer = fetch(pd['grants'], data['id'])['terms']['payer']
+        preserved = False
+        reused = None
         if action in ('settle', 'discharge'):
-            payer = fetch(pd['claims'], data['claim'])['payer']
+            claim = fetch(pd['claims'], data['claim'])
+            payer = claim['payer']
+            g = pd['grants'][claim['order']['id']]
+            preserved = (phase == 'lost' and action == 'settle' and live_grant(pd,g,h)
+                         and not pd['frozen'] and g['custody'] == self._state['accounts'][payer]['policy']['version'])
+        if action == 'reuse':
+            base = fetch(pd['mandates'], data['mandate'])
+            require(base['terms']['advance'] == data and not base['usedAssent']
+                    and base['epoch']==pd['epoch'] and base['roster']==pd['roster']
+                    and base['revision']==pd['revision'] and h<=base['terms']['until'], 'NO_MATCHING_ASSENT')
+            reused = base['approval']
         if payer is not None:
             require(_identifier(payer) in PURPOSE, 'NOT_A_RESERVE')
         amounts = None
@@ -224,9 +276,14 @@ class OperatingLedger(L.Ledger):
         if action == 'delegated':
             require(agent in ('agent1', 'agent2'), 'UNKNOWN_AGENT')
         facts = rule(action=action, phase=phase, counts=roster_count(pd), payer=payer, target=data.get('target'),
-                     agent=agent, amounts=amounts, mirrored=pd['revision']>0,
+                     agent=agent, amounts=amounts, mirrored=pd['revision']>0, preserved=preserved, reused=bool(reused),
                      opens=pd['first'] is None and len(pd['seats'])+1==TERMS['opening'])
-        if action in ('authorize','revoke','settle','discharge'):
+        if reused:
+            facts['founderAssent'] = reused
+        if action in ('settle','discharge'):
+            facts['originalApproval'] = g['approval']
+            facts['reservation'] = claim['reservation']
+        if action in INSTITUTIONAL + ('settle',):
             facts['excluded'] = sorted(TERMS['conflicts'])
         if action == 'renew':
             facts['roles'] += ['backup-' + n for n in PAYERS] + ['next-' + n for n in PAYERS] + list(PAYERS)
@@ -256,7 +313,7 @@ class OperatingLedger(L.Ledger):
         if phase == 'gap' and not pd['retired']:
             retire(pd, height, 'expired')
         for g in pd['grants'].values():
-            if not live_grant(pd, g, height):
+            if not retained(pd, g, height):
                 g['active'] = False
         if phase == 'founding' and b['admission']['capacity'] == 'Founder+founding':
             require(a in TERMS['foundingActs'], 'SCOPE_NOT_ADMITTED')
@@ -327,9 +384,54 @@ class OperatingLedger(L.Ledger):
                 pd['recovery'] = None
                 pd['coverage'] += 1
             pd['epoch'] += 1
-        elif a == 'authorize':
+        elif a == 'mandate':
+            key,payer=_identifier(d['id']),d['payer']
+            require(key not in pd['mandates'] and d['purpose']==PURPOSE[payer]
+                    and d['recipient']==TERMS['beneficiary'], 'INVALID_MANDATE')
+            _integer(d['until'],height+2)
+            _integer(d['ceiling'],1,accounts[payer]['balance'])
+            if d['advance'] is not None:
+                advance=_object(d['advance'],set(GRANT.split()))
+                require(advance['mandate']==key and phase=='ordinary'
+                        and advance['previous'] is None and advance['payer']==payer,'ASSENT_SCOPE')
+            if phase=='founding':
+                require(d['until']<=TERMS['foundingThrough'] and d['ceiling']<=TERMS['foundingBudget'],
+                        'FOUNDING_SCOPE')
+            pd['mandates'][key] = dict(terms=deepcopy(d), usedAssent=False, committed=0,
+                epoch=pd['epoch'], revision=pd['revision'], roster=pd['roster'],
+                route=phase, approval=codec.digest('os-approval',b))
+        elif a in ('authorize','reissue','reuse'):
             key, payer = _identifier(d['id']), d['payer']
-            require(key not in pd['grants'] and key not in pd['proposals'] and d['method'] == TERMS['standing']
+            base=fetch(pd['mandates'],d['mandate'])
+            mandate=base['terms']
+            require(base['roster']==pd['roster'] and base['revision']==pd['revision']
+                    and base['epoch']==pd['epoch'] and base['route']==phase
+                    and all(mandate[k]==d[k] for k in ('purpose','payer','recipient'))
+                    and height < d['until'] <= mandate['until']
+                    and base['committed'] + _integer(d['cap'],1) <= mandate['ceiling'],'MANDATE_SCOPE')
+            if a=='reuse':
+                require(not base['usedAssent'] and b['admission']['founderAssent']==base['approval'],'SPENT_ASSENT')
+                base['usedAssent']=True
+            if a=='reissue':
+                old = fetch(pd['grants'],d['previous'])
+                require(old['terms']['mandate']==d['mandate'] and not old.get('renewed')
+                        and old['terms']['method']==TERMS['standing']
+                        and d['until']>old['terms']['until'] and old['active']
+                        and all(d[k]==old['terms'][k] for k in GRANT.split() if k not in ('id','previous','until')),
+                        'RENEWAL_CHANGED')
+                old.update(active=False,renewed=key)
+            else:
+                require(d['previous'] is None,'NOT_A_RENEWAL')
+            base['committed'] += d['cap']
+            require(type(d['installments']) is bool and type(d['independence']) is bool
+                    and (not d['independence'] or phase=='ordinary')
+                    and d['amount']==100 and type(d['amount']) is int,'LIMITS')
+            if d['method']==TERMS['exact']:
+                require(_identifier(d['service']) and d['cap']==gross(d),'EXACT_ORDER')
+            else:
+                require(d['method']==TERMS['standing'] and d['service'] is None and d['cap']>=2*gross(d),
+                        'STANDING_AUTHORITY_REQUIRED')
+            require(key not in pd['grants'] and key not in pd['proposals']
                     and d['purpose'] == PURPOSE[payer] and d['recipient'] == TERMS['beneficiary']
                     and d['fee'] == TERMS['fee'], 'STANDING_AUTHORITY_REQUIRED')
             _integer(d['until'], height+1)
@@ -358,7 +460,8 @@ class OperatingLedger(L.Ledger):
             t = g['terms']
             require(live_grant(pd, g, height) and t['payer'] not in pd['frozen'], 'STANDING_INACTIVE')
             require(ref not in pd['claims'] and service not in pd['services'], 'DUPLICATE_SERVICE')
-            require(all(t[k] == d[k] for k in ('recipient','purpose','amount','fee'))
+            require((t['service'] is None or t['service']==service)
+                    and all(t[k] == d[k] for k in ('recipient','purpose','amount','fee'))
                     and d['evidence'] == codec.digest('os-service', [service, t['purpose'], t['recipient']]),
                     'UNPROVEN_SERVICE')
             # Independent native spending predicate, gross including fee.
@@ -369,13 +472,19 @@ class OperatingLedger(L.Ledger):
                 'to': d['recipient'], 'amount': d['amount'], 'fee': d['fee'], reserve_mandates.PAYMENT_FIELD: key}), height)
             g['used'] = shadow['spent_atoms']
             pd['services'][service] = ref
-            pd['claims'][ref] = dict(order=deepcopy(d), payer=t['payer'], status='due', earned=height)
+            plan = deepcopy(TERMS['split']) if t['installments'] else [[d['amount'],d['fee']]]
+            require(sum(i[0] for i in plan)==d['amount'] and sum(i[1] for i in plan)==d['fee'],'SPLIT_SCOPE')
+            pd['claims'][ref] = dict(order=deepcopy(d), payer=t['payer'], status='due', earned=height,
+                reservation=codec.digest('os-reservation',[self.chain_id,ref,d]), plan=plan, settled=[],
+                principalDue=d['amount'],feeRoom=d['fee'])
             pd['queue'][t['payer']].append(ref)
         elif a in ('settle', 'discharge'):
             ref = d['claim']
             c = fetch(pd['claims'], ref)
             order, payer = c['order'], c['payer']
             require(c['status'] == 'due' and pd['queue'][payer][0] == ref, 'NOT_DUE_OR_OUT_OF_ORDER')
+            require(d['effect'] not in pd['effects'],'DUPLICATE_EFFECT')
+            require(codec.canonical(next_effect(c))==codec.canonical(d),'EFFECT_MISMATCH')
             if a == 'settle':
                 require(live_grant(pd, pd['grants'][order['id']], height), 'FRESH_DISPOSITION_REQUIRED')
             grant = pd['grants'][order['id']]
@@ -387,9 +496,17 @@ class OperatingLedger(L.Ledger):
                     'ENTITLEMENT_MISMATCH')
             # A fresh discharge carries exact institutional, custody and review
             # signatures. It cannot reopen the cancelled discretionary mandate.
-            move(accounts, payer, order)
-            c.update(status='paid', paid=height)
-            pd['queue'][payer].pop(0)
+            require(d['amount']<=c['principalDue'] and d['fee']<=c['feeRoom'],'EXCEEDS_RESERVATION')
+            move(accounts,payer,d)
+            pd['effects'][d['effect']]=dict(terms=deepcopy(d),height=height,reservation=c['reservation'],
+                permission=grant['approval'] if a=='settle' else codec.digest('os-approval',b))
+            c['settled'].append(d['effect'])
+            c['principalDue']-=d['amount']
+            c['feeRoom']-=d['fee']
+            if c['principalDue']==0:
+                require(not c['feeRoom'],'FEE_EXCESS')
+                c.update(status='paid', paid=height)
+                pd['queue'][payer].pop(0)
         elif a == 'grant':
             key = _identifier(d['id'])
             require(key not in pd['delegations'] and d['recipient'] == TERMS['beneficiary'], 'BAD_GRANT')
@@ -413,7 +530,7 @@ class OperatingLedger(L.Ledger):
         else:
             require(a == 'observe', 'ACTION_OUTSIDE_PROFILE')
         for g in pd['grants'].values():
-            if not live_grant(pd, g, height):
+            if not retained(pd, g, height):
                 g['active'] = False
         for payer in PURPOSE:
             require(coverage(pd, payer) <= accounts[payer]['balance'], 'OVERCOMMITTED')
@@ -422,18 +539,12 @@ class OperatingLedger(L.Ledger):
         require(held <= accounts['personal']['balance'], 'OVERCOMMITTED')
 
     def _evolve(self, pd, b, h):
-        # The precommitted predecessor restricts this experiment to two
-        # monotone revisions of coverage review and notice delivery.
         a, d, now = b['action'], b['data'], b['utc']
         key = _identifier(d['id'])
         if a == 'publish':
             require(key not in pd['proposals'] and key not in pd['grants'], 'PROPOSAL_REUSE')
-            require(pd['revision'] < len(TERMS['successors']) and
-                    codec.canonical(d['program']) == codec.canonical(TERMS['successors'][pd['revision']]),
-                    'UNSUPPORTED_EVIDENCE_PROCEDURE')
             require(procedure.accepts(pd['program'], d['reports']), 'PREDECESSOR_COVERAGE')
-            require(procedure.accepts(d['program'],[255,255]) and not procedure.accepts(d['program'],[255,1]),
-                    'BAD_COVERAGE_VECTOR')
+            require(codec.canonical(d['successor'])==codec.canonical(binding(pd,d)), 'WRONG_PROCEDURE_BINDING')
             _integer(d['noticeDays'], pd['noticeDays']+1)
             _integer(d['activation'], h+2)
             _integer(d['expires'], d['activation'])
@@ -450,6 +561,7 @@ class OperatingLedger(L.Ledger):
         else:
             require(h == p['terms']['activation'] and p['ratified'] == [pd['epoch'], pd['roster']],
                     'ACTIVATION_NOT_READY')
+            require(p['terms']['successor']==binding(pd,p['terms']), 'WRONG_PROCEDURE_BINDING')
             pd['program'] = deepcopy(p['terms']['program'])
             pd['noticeDays'] = p['terms']['noticeDays']
             pd['revision'] += 1

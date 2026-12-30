@@ -1,29 +1,42 @@
-# GENESIS CONTROL Ω • Operational sovereignty
+# GENESIS CONTROL Ω · Operating qualification
 
-**Private review support · Experimental TEST · HOLD**  
-[Français](README.fr.md) · [Browser](control/README.md) · [Ledger](engine/README.md) · [Decision prerequisites](engine/PREREQUISITES.md) · [Installed packages](../operational_continuity/README.md)
+**R3.15 · Unsigned proposal · Experimental TEST only**  
+[Français](README.fr.md) · [Browser and quickstart](control/README.md) · [Ledger and receipts](engine/README.md) · [Decision prerequisites](engine/PREREQUISITES.md) · [NODE and WALLET](installation/README.md)
 
-Open the [browser guide](control/README.md) to prepare an unsigned decision, examine a conflict, calculate exposure or begin a lost-access outline without a login. The public build contains no case material. The authenticated review inputs belong in separate protected storage. This is a local tool. It does not open a service, submit an instruction, select a controller or attach to any network.
+Start with the decision, the people it affects and the original evidence. Use the same offline view to examine a proposed action, compare roles or look up an outcome. A draft records a preference. Only an authenticated history can show a certified effect. Hold a missing or disputed response and look up its original reference before taking any further action.
 
-## What changes
+This extends the private review mode introduced in [#434](https://github.com/MontrealAI/CRYPTOGENESIS/pull/434). Do not commit protected inputs, private builds, observations or receipts. No hosted service, deployment, transaction submission or change to existing chains is involved. A role choice in the interface cannot authenticate a person.
 
-- The offline interface and TEST transition call the same versioned JavaScript rules. The transition derives the live roles from certified state and rechecks at commit. Browser inputs are untrusted. Drafts never become native signatures.
-- A bounded TEST ledger exercises admission, reserved and temporary powers, the first functioning quorum, subsequent loss, same-holder restoration, earned claims, scoped spending and two procedure changes. Each history starts under its own disposable origin. No installed predecessor is upgraded.
-- The installation study compares the published RC9 wheels with a conservative local restriction on unsupported replacement orders. It also installs the research engine alongside them. Do not attribute the extension to either stock release.
+## Public checks
 
-## Reproduce without review material
-
-From a clean repository root with Node 24 and Python 3.12, run the following. The commands need no credentials or network.
+From the repository root with Python 3.12, pip and Node 24, use these offline tests. The public build omits the review and evidence.
 
 ```sh
-node --test research/operational_sovereignty/engine/*.test.cjs
-python3 -B -m unittest discover -s research/operational_continuity -p test_installed.py
-OUT="$(mktemp -d)"
-python3 -B research/operational_sovereignty/control/build.py "$OUT/control.html"
+LAB=research/operational_sovereignty
+BOX="$(mktemp -d)"
+node --test "$LAB"/engine/*.test.cjs
+python3 -B -m unittest discover -s tests -p 'test_operating_*.py'
+python3 -B -m unittest discover -s tests -p test_operational_sovereignty.py
+python3 -IB "$LAB/installation/test_install_test.py"
+python3 -IB "$LAB/control/build.py" "$BOX/control.html"
 ```
 
-Use the linked guides for privately pinned replay and browser checks. Keep the three historical studies (#431, #432, #433) separate. Their cases and effects carry no new disposition. Record the origin, software identity, exact manifest, height and tip independently before relying on a receipt. An unresolved payment requires reconciliation on its original history. Do not retry it on a different origin.
+## Independent review
 
-## Review boundary
+- The two pinned RC9 packages are inputs. Rebuild the experimental derivative locally. Neither public kit includes the new extension. Check the independent origin and finality pins before replay. The derivative refuses unsupported legacy mandate replacements. No financial release equivalence is asserted.
+- The native TEST transition and browser consult the same rule module. The verifier derives the context again at execution. A budget alone permits no debit. An existing assent covers only its matching component. Check the outstanding principal and available fee allowance separately after every installment.
+- For a workload comparison use the same four services and aggregate budget on three isolated origins. Count setup, authorizations, renewal, applications and all signers. The full lifecycle exercise separately covers loss and recovery. Count people, time, assistance and any adverse outcomes independently before choosing a method.
+- Keep [#431](https://github.com/MontrealAI/CRYPTOGENESIS/pull/431), [#432](https://github.com/MontrealAI/CRYPTOGENESIS/pull/432), [#433](https://github.com/MontrealAI/CRYPTOGENESIS/pull/433) and [the earlier study](../operational_continuity/README.md) with their own sources, origins and scopes. None resolves a successor case by inheritance.
 
-Review the admission assumptions, expiry and loss paths, conflict checks, standing exposure, revalidation, independent replay and containment limits. A local pass cannot attest to independent custody, physical usability, full installed parity, a valid adoption or safe deployment. Maintain separate decisions for engineering, protected publication, Charter, Constitution, Financial Genesis, commissioning and public opening. No private text, proof archive, credential or financial instruction belongs in this directory.
+For the following private checks set MANIFEST to the verified four-source manifest, FIELD to the review fieldwork directory and INVENTORY to an independent working copy in the format checked by selection.py. Only the first command creates fresh, throwaway TEST actors. Retain the pins separately for later verification.
+
+```sh
+export PYTHONPATH="$PWD"
+M=research.operational_sovereignty
+python3 -BP -m "$M.compare_methods" "$BOX/matched" "$MANIFEST" --generate
+python3 -BP -m "$M.compare_methods" "$BOX/matched" "$MANIFEST"
+python3 -IB "$LAB/observations.py" "$FIELD"
+python3 -IB "$LAB/selection.py" "$FIELD/Founding-selection-review.json" "$INVENTORY"
+```
+
+A successful check cannot supply independent people, custody, physical trials, notice or operating authority. Keep engineering acceptance, protected publication, Charter adoption, constitutional adoption, Financial Genesis authorization, commissioning and public opening separate.

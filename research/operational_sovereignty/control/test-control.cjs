@@ -11,7 +11,7 @@ const html=path.resolve(process.argv[2]);
 const axe=process.env.AXE_PATH||require.resolve('axe-core/axe.min.js');
 const options={headless:true,args:['--disable-gpu','--disable-dev-shm-usage']};
 if(process.env.CHROMIUM_PATH)options.executablePath=path.resolve(process.env.CHROMIUM_PATH);
-const result={schema:'genesis-control/regression/1',file:createHash('sha256').update(fs.readFileSync(html)).digest('hex'),
+const result={schema:'genesis-control/regression/2',file:createHash('sha256').update(fs.readFileSync(html)).digest('hex'),
   browser:null,axe:null,errors:[],externalRequests:[],layouts:0,workflows:0,history:0,trials:0,scans:[],field:false};
 async function run(){
  const browser=await chromium.launch(options); result.browser=browser.version();
@@ -58,7 +58,11 @@ async function run(){
    result.linkedRecords=index.length;
    result.source=await page.evaluate(()=>evidence.source);
    result.q22Links=await page.evaluate(()=>evidence.trials.reduce((n,r)=>n+r.related_case_ids.split(',').filter(id=>id.trim().startsWith('R313-')).length,0));
-   assert.ok(result.q22Links>0);
+   assert.equal(result.q22Links,43);
+   assert.equal(index.length,429);
+   const [q23,q24]=await page.evaluate(()=>['R314-','R315-'].map(p=>evidence.trials.reduce((n,r)=>n+r.related_case_ids.split(',').filter(id=>id.trim().startsWith(p)).length,0)));
+   result.q23Links=q23;result.q24Links=q24;
+   assert.equal(q23,32);assert.equal(q24,56);
    const uniqueCases=await page.evaluate(()=>new Set(evidence.trials.flatMap(r=>r.related_case_ids.split(',').map(x=>x.trim())).filter(id=>id.startsWith('R313-'))).size);
    assert.equal(uniqueCases,12);
   }
@@ -70,7 +74,7 @@ async function run(){
    await page.setViewportSize({width:lang==='en'?1280:375,height:840});
    await scan(lang+'-founder');
    const workflows=new Set();
-   for(let i=0;i<7;i++){
+   for(let i=0;i<8;i++){
     await choice('role',String(i));
     const ids=await page.locator('#workflow option').evaluateAll(items=>items.map(n=>n.value));
     for(const id of ids){
@@ -98,6 +102,11 @@ async function run(){
    assert.match(await page.locator('#assessment').innerText(),/INVALID_ROSTER/);
    await choice('role','3');await choice('phase','gap');
    assert.match(await page.locator('#assessment').innerText(),/NO_AUTHORITY/);
+   await choice('phase','lost');await choice('admission','prior');
+   assert.match(await page.locator('#assessment').innerText(),/NO_AUTHORITY/);
+   await choice('admission','independent');
+   assert.doesNotMatch(await page.locator('#assessment').innerText(),/NO_AUTHORITY/);
+   assert.match(await page.locator('#assessment').innerText(),/REVIEW_PRIOR_ONLY/);
    await choice('phase','ordinary');await fill('conflicted',0);await fill('yes',4);
    await fill('fee',9);await fill('limit',108);assert.match(await page.locator('#assessment').innerText(),/EXCEEDS_LIMIT/);
    await fill('limit',109);await fill('yes',4);await choice('conflict','clear');
@@ -113,13 +122,32 @@ async function run(){
    await click('#recover');await scan(lang+'-recovery');
    const outline=await download('[data-petition="protected"]');assert.equal(outline.status,'UNSENT');
    if(await page.locator('[data-view="histories"]').count()){
+    await nav('decisions');await choice('role','0');await click('[data-inspect="4"]');
+    assert.ok((await page.locator('#claim').innerText()).includes('60 + 5 = 65'));
     await nav('histories');
     result.operatingViews=result.operatingViews||0;
     const origins=new Set();
-    for(const run of ['constitutional-test','inert-comparison-test','expiry']){
+    await page.setViewportSize({width:lang==='fr'?320:1280,height:820});
+    const profiles=await page.evaluate(()=>Object.keys(evidence.runs));
+    for(const run of profiles){
      await click('[data-run="'+run+'"]');
      const heights=await page.locator('#runSelect option').evaluateAll(items=>items.map(n=>n.value));
-     assert.equal(heights.length,run==='expiry'?35:66);
+     assert.equal(heights.length,run==='expiry'?35:75);
+     await choice('lookup','4');
+     assert.match(await page.locator('#record h2').innerText(),/^H4 /);
+     const advice=new Set();
+     for(let i=0;i<8;i++){
+      await choice('readerRole',String(i));
+      advice.add(await page.locator('#perspective').innerText());
+      const text=await page.locator('#claim').innerText();assert.ok(text.includes('40 + 4 = 44')&&text.includes('60 + 5 = 65'));
+     }
+     assert.equal(advice.size,8);
+     const part=await download('[data-save="run"]');
+     assert.equal(part.block.effectId,'bridge:1');
+     assert.equal(part.block.bridge.effects.length,1);
+     assert.equal(part.block.bridge.principal,60);
+     await page.locator('#record details').first().locator('summary').click();
+     await inspect(lang+'-'+run+'-evidence');
      for(const h of heights){
       await choice('runSelect',h);
       assert.match(await page.locator('#record h2').innerText(),new RegExp('^H'+h+' '));
@@ -130,19 +158,31 @@ async function run(){
      origins.add(marker.origin);
      assert.equal(marker.profile,run);
      assert.equal(marker.block.due,0);
-     assert.equal(marker.block.first,run==='expiry'?34:18);
-     assert.equal(marker.block.retired,run==='expiry'?25:6);
+     assert.equal(marker.block.first,run==='expiry'?34:8);
+     assert.equal(marker.block.bridge.effects.length,2);
+     assert.equal(marker.block.bridge.paid+marker.block.bridge.consumed,109);
+     assert.equal(marker.block.bridge.principal+marker.block.bridge.fees,0);
+     assert.equal(marker.block.retired,run==='expiry'?25:8);
      await page.locator('#record summary').last().click();
      const upload=page.locator('#runProof');
      await upload.setInputFiles({name:'unrelated',mimeType:'application/json',buffer:Buffer.from('{}')});
      await page.locator('#match').getByText(/Different|différents/).waitFor();
-     if(process.env.TEST_HISTORIES){
-      await upload.setInputFiles(path.resolve(process.env.TEST_HISTORIES,run,String(marker.block.height)));
+     const root=run.startsWith('installed-')?process.env.TEST_INSTALLED:process.env.TEST_HISTORIES;
+     if(root){
+      await upload.setInputFiles(path.resolve(root,run.replace(/^installed-/,''),String(marker.block.height)));
       await page.locator('#match').getByText(/Exact file|Fichier identique/).waitFor();
      }
      await scan(lang+'-'+run);
+     await click('#claim [data-runheight="4"]');assert.match(await page.locator('#record h2').innerText(),/^H4 /);
+     if(run!=='expiry'){
+      const rows=await page.evaluate(run=>evidence.runs[run].blocks,run);
+      assert.equal(rows[21].reused,rows[20].funding);
+      assert.equal(rows[26].renewedFrom,'prior');
+      assert.equal(rows[33].before,'lost');assert.ok(rows[33].permitted);
+      assert.deepEqual(rows.filter(x=>x.action==='activate').map(x=>x.height),[68,72]);assert.equal(rows.at(-1).action,'ratify');
+     }
     }
-    assert.equal(origins.size,3);
+    assert.equal(origins.size,profiles.length);result.originCount=origins.size;
    }
 
 
@@ -159,17 +199,40 @@ async function run(){
     assert.equal(locator.block.unpaid,4);assert.equal(locator.block.claim,'paid');
     await scan(lang+'-history');
     await nav('sources');await fill('query','9.16');await scan(lang+'-sources');await click('#hits [data-ref="9.16"]');
+    await choice('relationship','exact');assert.ok(await page.locator('#linked button').count()>0);
     await click('dialog [data-ref]');await click('dialog [data-back]');
     assert.equal(await page.locator('#modalTitle').innerText(),'9.16');await click('#close');
     await nav('trials');
     for(const id of trials){
      await choice('trialSelect',id);
+     const instructions=await page.evaluate(([id,lang])=>evidence.trials.find(x=>x.trial_id===id).prompt[lang==='en'?0:1],[id,lang]);
+     assert.ok((await page.locator('#prompt').textContent()).includes(instructions));
      await inspect(lang+'-'+id);result.trials++;
     }
     await choice('scope','local');await choice('outcome','partial');await fill('errors',1);
     const notes=await download('[data-save="observations"]');
     assert.equal(notes.rows.length,20);assert.equal(notes.rows[19].data.errors,'1');
     assert.equal(notes.rows[0].data.scope,'unrun');await scan(lang+'-trials');
+   }
+   await nav('workload');await inspect(lang+'-workload');await scan(lang+'-workload');
+   if(lang==='en'){
+    const start=await download('[data-save="costs"]');
+    assert.ok(start.methods.every(s=>s.totals.minutes===null&&s.totals.unit===null));
+    for(let i=0;i<3;i++){
+     await choice('method',String(i));
+     for(let j=0;j<8;j++){
+      await choice('worker',String(j));
+      await page.locator('[id^="mins-"]').evaluateAll(items=>items.forEach(e=>{e.value='1';e.dispatchEvent(new Event('input',{bubbles:true}))}));
+     }
+     await page.locator('[id^="svc-"]').evaluateAll(items=>items.forEach(e=>{e.value='0';e.dispatchEvent(new Event('input',{bubbles:true}))}));
+     await fill('svc-assigned',3);await fill('svc-eligible',2);await fill('svc-correct',i);
+     await fill('svc-first',300);await fill('svc-repeat',200);
+    }
+    const costs=await download('[data-save="costs"]');
+    assert.deepEqual(costs.methods.map(m=>m.totals.unit),[null,72,36]);
+    assert.deepEqual(costs.methods.map(m=>m.totals.perSuccessCents),[null,500,250]);
+    await fill('svc-correct',4);await click('[data-save="costs"]');assert.equal(await page.locator('dialog[open]').count(),1);await click('#close');await fill('svc-correct',2);
+    result.workloadMethods=3;
    }
    await nav('guide');await inspect('guide');await scan(lang+'-guide');
    await nav('decisions');await choice('role','0');

@@ -20,20 +20,22 @@ const roles=[
   ['Custodian','Garde des actifs',[6,5,14,4,10]],
   ['Operator','Exploitation',[17,19,6,9]],
   ['Participant','Participation',[15,12,14,16]],
-  ['Agent principal','Responsable d’un agent',[16,15,12,14]]
+  ['Agent principal','Responsable d’un agent',[16,15,12,14]],
+  ['Claimant','Requérant',[12,13,14,6]]
 ];
 const ids=i=>roles[i][2].map(n=>'W'+String(n).padStart(2,'0'));
 const W=id=>R.workflows.find(w=>w.id===id);
 const phases=['founding','gap','first','ordinary','lost'];
 const phaseName=p=>R.explain('W01',{phase:p,lang:lang()}).authority;
-const titles=()=>({decisions:t('Decisions','Décisions'),...(evidence.runs?{histories:t('TEST histories','Historiques TEST')}:{}),handoff:t('Handoff · #433','Transition · nº 433'),sources:t('Sources','Sources'),trials:t('Operating trials','Essais opérationnels'),guide:t('Quickstart','Démarrage')});
-const inputs={seats:'0',conflicted:'0',yes:'0',amount:'100',fee:'9',limit:'220',used:'0',reserved:'0',mission:'AXIOM',account:'treasury',scope:'specific',conflict:'unknown',language:'unknown'};
+const titles=()=>({decisions:t('Decisions','Décisions'),...(evidence.runs?{histories:t('TEST histories','Historiques TEST')}:{}),handoff:t('Handoff · #433','Transition · nº 433'),sources:t('Sources','Sources'),trials:t('Operating trials','Essais opérationnels'),workload:t('Workload','Charge de travail'),guide:t('Quickstart','Démarrage')});
+const inputs={seats:'0',conflicted:'0',yes:'0',amount:'100',fee:'9',limit:'220',used:'0',reserved:'0',mission:'AXIOM',account:'treasury',scope:'specific',admission:'fresh',conflict:'unknown',language:'unknown'};
 const financial=()=>['W05','W06','W15','W16'].includes(work);
 const accountNames=()=>({frontier:'FRONTIER',security:t('Network Security','Sécurité du réseau'),ecosystem:t('Ecosystem','Écosystème'),treasury:t('Treasury','Trésorerie'),personal:t('Founder · personal','Fondateur · personnel')});
 const phasePresets={W10:'gap',W11:'lost',W08:'ordinary',W04:'founding',W09:'founding'};
 function changeWork(id){
   work=id; draft=null;review=null;inputs.conflict='unknown';inputs.language='unknown';inputs.yes='0';
-  if(phasePresets[id])phase=phasePresets[id];
+  inputs.admission='fresh';
+ if(phasePresets[id])phase=phasePresets[id];
   if(id==='W08'||id==='W09')Object.assign(inputs,{seats:'4',conflicted:'0',yes:'0'});
   if(id==='W15'||id==='W16')inputs.account='personal';
   if((id==='W05'||id==='W06')&&inputs.account==='personal')inputs.account='treasury';
@@ -48,10 +50,24 @@ function draw(focus=true){
   $('nav').setAttribute('aria-label',t('Main navigation','Navigation principale'));
   $('foot').innerHTML=`<p>SOVEREIGN Ω · ${esc(evidence.edition||R.version)} · ${t('Local memory only. Export any work before closing. No keys, identity documents or private evidence.','Mémoire locale seulement. Exportez avant de fermer. Aucune clé, pièce d’identité ou preuve privée.')}</p>`;
   $('close').textContent=t('Close','Fermer');
-  ({decisions,handoff,histories,sources,trials,guide})[view]();
+  ({decisions,handoff,histories,sources,trials,workload,guide})[view]();
   if(focus){$('main').focus({preventScroll:true});window.scrollTo(0,0)}
 }
 function briefing(){
+  if(role===0 && work==='W01' && evidence.runs){
+   const blocks=evidence.runs[primary].blocks;
+   const jump=(test,label)=>{const hit=blocks.find(test);return hit?button('H'+hit.height+' · '+label,'inspect',hit.height):''};
+   return `<section class="card hero"><div class="eyebrow">${t('Strategic review · No approval requested','Examen stratégique · Aucune approbation demandée')}</div>
+   <h2>${t('What can continue if quorum is lost?','Que maintenir en cas de perte de quorum ?')}</h2>
+   <p>${t('Keep unaffected operations running. Separate the funded commitment from the right to pay. Reserve fresh decisions for authorized people.','Maintenir les opérations non touchées. Distinguer l’engagement financé du droit de payer. Réserver les nouvelles décisions aux personnes habilitées.')}</p>
+   <div class="tabs">${jump(b=>b.effectId==='bridge:1',t('Partial payment','Paiement partiel'))}
+   ${jump(b=>b.before==='lost'&&b.action==='settle',t('Retained authority','Pouvoir maintenu'))}
+   ${jump(b=>b.height===blocks.length,t('Latest outcome','Dernier résultat'))}</div></section>
+   <details><summary>${t('Alternative, cost and risk','Autre option, coût et risque')}</summary>
+   <p>${t('Approve a single exact order if coverage is narrow. A reusable grant reduces repeated decisions but adds renewal and monitoring. Hold affected debits when authority becomes uncertain. Keep the obligation recorded.','Privilégier un ordre exact pour un besoin ponctuel. Une autorisation réutilisable réduit les décisions répétées mais exige suivi et renouvellement. Suspendre tout débit touché en cas de doute sur les pouvoirs. Conserver la créance.')}</p>
+   <p>${t('TEST only. No real debit. Field costs and workload are unknown. Neither option supplies missing approval.','TEST seulement. Aucun débit réel. Coûts et charge sur le terrain inconnus. Chaque option exige des accords valides.')}</p>
+   ${button(t('Compare workload','Comparer la charge'),'view','workload')}${links(['9.17','12.3','12.6','A34','Q24'])}</details>`;
+  }
   if(role===0 && work==='W01')return `<section class="card hero"><div class="eyebrow">${t('Strategic question · proposed','Question stratégique · proposition')}</div>
   <h2>${t('Who protects the office if the mandate ends first?','Qui protège la fonction si le mandat expire en premier ?')}</h2>
   <p>${t('Keep the independent recovery plan until first constitution or its own earlier expiry. Retire every unused founding approval. Preserve earned claims.','Maintenir le plan indépendant jusqu’à la première constitution du collège ou son expiration antérieure. Annuler les autorisations fondatrices inutilisées. Préserver les créances acquises.')}</p>
@@ -70,6 +86,7 @@ function briefing(){
   <ol><li>${t('Find the independent intake service through a separately authenticated directory. Keep evidence private even when requesting public assistance.','Identifiez le guichet indépendant dans un répertoire authentifié séparément. Gardez vos preuves privées même lors d’une demande d’aide publique.')}</li>
   <li>${t('Present the act, grounds and remedy privately. Obtain a receipt, an independent reviewer, the next update and appeal route.','Présentez l’acte, les motifs et la réparation en privé. Obtenez un reçu, un examen indépendant, la prochaine échéance et la voie d’appel.')}</li>
   <li>${t('A petition grants no authority. Only a competent decision and certified effect can change access.','La demande ne confère aucun pouvoir. Seules une décision compétente et sa certification peuvent modifier l’accès.')}</li></ol>
+  <p>${t('For a challenge, count from actual receipt. Seek acknowledgment and independent assignment within 7 calendar days, updates every 7 days or sooner and reasons or escalation by day 30. Escalate a missed deadline.','En cas de contestation, compter dès réception effective. Demander un accusé et une attribution indépendante sous 7 jours civils, des nouvelles au moins tous les 7 jours et des motifs ou un renvoi sous 30 jours. Signaler tout retard.')}</p>${links(['10.3','10.4'])}
   ${button(t('Prepare a private request outline','Préparer une demande confidentielle'),'petition','protected','class="primary"')} ${button(t('Request public routing only','Demander une orientation publique'),'petition','public')}</section>`;
   if(work==='W17'||work==='W19')return `<section class="card"><h2>${t('Operational readback','État de l’exploitation')}</h2>
   ${dl([[t('Health and resources','Santé et ressources'),t('Offline. Capacity and commitments unmeasured.','Hors ligne. Capacité et engagements non mesurés.')],
@@ -117,7 +134,8 @@ const examples={
 function exampleRoles(){
  if(!examples[work])return '';
  const counts={governors:Number(inputs.seats),readiness:Number(inputs.seats),review:4,cert:4,confirm:4,ratifiers:4};
- const need=R.requirements({action:examples[work],phase,counts,opens:work==='W09',payer:inputs.account,target:inputs.account});
+ const retained=work==='W06'&&inputs.admission!=='fresh';
+ const need=R.requirements({action:retained?'settle':examples[work],phase,counts,preserved:inputs.admission==='independent',opens:work==='W09',payer:inputs.account,target:inputs.account});
  const names={
   founder:t('Founder','Fondateur'),incoming:t('incoming holder','nouveau titulaire'),operator:t('operator','exploitant'),
   provider:t('provider','prestataire'),identity:t('identity examiner','vérificateur d’identité'),witness:t('witness','témoin'),
@@ -128,7 +146,7 @@ function exampleRoles(){
  };
  const name=k=>k.startsWith('backup-')?t('Recovery for ','Rétablissement de ')+names[k.slice(7)]:(names[k]||k);
  const special={
-  W06:t('This example requests fresh institutional approval. A separately admitted standing method may already supply that component. Recheck its exact conditions and current custody.','Cet exemple demande un nouvel accord institutionnel. Un mécanisme permanent admis séparément peut déjà fournir cette composante. Vérifiez ses conditions exactes et la garde actuelle.'),
+  W06:retained?t('A prior instruction requires a verified basis, unchanged terms, covered scope, sufficient funding and current custody. In a loss of quorum, an explicit surviving route and every stricter condition remain necessary.','Une instruction antérieure exige un fondement vérifié, des conditions inchangées, la portée couverte, les fonds suffisants et la garde actuelle. En cas de perte du quorum, une voie expressément maintenue et toute exigence plus stricte restent nécessaires.'):t('This example requests fresh institutional approval. A separately admitted standing method may already supply that component. Recheck its exact conditions and current custody.','Cet exemple demande un nouvel accord institutionnel. Un mécanisme permanent admis séparément peut déjà fournir cette composante. Vérifiez ses conditions exactes et la garde actuelle.'),
   W11:t('This example records evidence of loss only. It cannot restore the body.','Cet exemple consigne uniquement la preuve de perte. Il ne peut rétablir le collège.'),
   W18:t('The exercise covers ratification. Activation is a separate decision.','L’exercice vise la ratification. L’activation fait l’objet d’une décision distincte.')
  };
@@ -153,6 +171,7 @@ function decisions(){
  ${choices(phases.map(p=>[p,phaseName(p)]),phase,'phase',t('Institutional authority in this example','Pouvoir institutionnel dans cet exemple'))}
  <div class="trio">${field('seats',t('Full roster','Effectif complet'),inputs.seats)}${field('conflicted',t('Conflicted seats','Sièges en conflit'),inputs.conflicted)}${field('yes',t('Eligible yes votes','Voix favorables admissibles'),inputs.yes)}</div>
  <p class="muted">${t('Use zero votes before constitution. A recusal does not reduce the full roster. Separate bodies and stricter rules still apply.','Inscrivez zéro voix avant la constitution du collège. Une récusation ne réduit pas l’effectif complet. Les autres instances et règles plus strictes demeurent applicables.')}</p>
+ ${work==='W06'?choices([['fresh',t('Fresh institutional decision','Nouvelle décision institutionnelle')],['prior',t('Prior order · ongoing capacity required','Ordre préalable · capacité continue requise')],['independent',t('Prior order · loss expressly covered','Ordre préalable · perte expressément couverte')]],inputs.admission,'admission',t('Assumed institutional route · TEST only','Voie institutionnelle supposée · TEST seulement')):''}
  ${financial()||work==='W14'?choices(funds,inputs.account,'account',t('Account in scope','Compte visé')):''}
  ${financial()?`<hr><h3>${t('Fee-inclusive exposure · TEST atoms','Exposition frais compris · atomes TEST')}</h3>
  <p>${t('Illustrative amounts only. Reservations exclude this new request. Count all copies and related commitments. A remaining balance gives no debit authority.','Montants illustratifs. Les réservations excluent cette demande. Comptez toutes les copies et tous les engagements liés. Un solde disponible ne donne aucun droit de débit.')}</p>
@@ -168,9 +187,12 @@ function decisions(){
 }
 function evaluate(){
  const numbers=Object.fromEntries(['seats','conflicted','yes'].map(k=>[k,R.atoms(inputs[k])?Number(inputs[k]):-1]));
- const response=R.explain(work,{phase,...numbers,lang:lang()});
+ const response=R.explain(work,{phase,...numbers,lang:lang(),prior:work==='W06'&&inputs.admission!=='fresh',preserved:inputs.admission==='independent'});
  const reasons=response.codes.slice(),notes=response.holds.slice();
  const exposure=financial()?R.exposure(inputs):null;
+ if(work==='W06'&&inputs.admission!=='fresh'){
+  reasons.push('REVIEW_PRIOR_ONLY');notes.push(t('Inspect the exact prior instrument. This local selection neither admits the method nor supplies current custody.','Examinez l’acte antérieur exact. Ce choix local ne valide ni la méthode ni la garde actuelle.'));
+ }
  if(work==='W13'){
   const code=inspectWindow();
   if(!['LAST_ELIGIBLE','OPEN'].includes(code)){
@@ -206,6 +228,7 @@ function assess(){
 function packet(action){
  const {reasons,exposure}=evaluate();
  const fields=['seats','conflicted','yes','language','conflict'];
+ if(work==='W06')fields.push('admission');
  if(financial())fields.push('amount','fee','limit','used','reserved');
  if(financial()||work==='W14')fields.push('account');
  if(['W02','W03','W08'].includes(work))fields.push('mission');
@@ -236,11 +259,18 @@ function reflectDraft(){
  $('result').innerHTML=`<div class="positive">${t('Local draft','Projet local')} · ${esc(options()[draft.action])}. ${t('Export before editing.','Exportez avant modification.')} ${button(t('Export JSON','Exporter en JSON'),'save','draft')}</div>`;
 }
 
-let selectedRun='constitutional-test', selectedHeight=1;
-const runNames=()=>({'constitutional-test':t('Constitutional TEST','TEST constitutionnel'),
+const primary=evidence.runs?.['installed-constitutional-test']?'installed-constitutional-test':'constitutional-test';
+let selectedRun=primary, selectedHeight=1;
+const runNames=()=>({
+ 'installed-constitutional-test':t('Installed · TEST','Installation · TEST'),
+ 'installed-inert-comparison-test':t('Installed · comparison','Installation · comparaison'),'constitutional-test':t('Constitutional TEST','TEST constitutionnel'),
  'inert-comparison-test':t('Inert comparison','Comparaison inerte'),expiry:t('Expiry exercise','Essai d’expiration')});
 function actionName(b){
  const actions={
+  open:t('Opening','Ouverture'),
+  mandate:t('Set the funding envelope','Fixer l’enveloppe financière'),
+  reissue:t('Renew with new terms','Renouveler selon de nouvelles modalités'),
+  reuse:t('Apply exact prior consent','Appliquer le consentement préalable exact'),
   authorize:t('Authorize standing terms','Autoriser les modalités permanentes'),
   earn:t('Record an earned claim','Constater une créance acquise'),
   settle:t('Settle under prior terms','Régler selon les conditions préalables'),
@@ -265,10 +295,21 @@ function histories(){
  const runs=evidence.runs;if(!runs)return;
  const current=runs[selectedRun],{blocks,audit}=current,b=blocks[selectedHeight-1],expiry=selectedRun==='expiry';
  const name=runNames()[selectedRun],dash='—',h=n=>n?'H'+n:dash;
- const milestones=expiry?[1,8,10,13,24,25,26,33,34,35]:[1,4,6,14,18,21,22,29,30,43,54,56,60,63,66];
- const title=expiry?t('The deadline passes. The claim survives.','L’échéance passe. La créance subsiste.'):t('From founding authority to two procedural changes','De l’autorisation fondatrice à deux modifications de procédure');
- const subtitle=expiry?t('Three seats are enrolled when the mandate expires. A separate continuity plan supports recovery. The final eligible appointment triggers ordinary governance. A new approval settles the debt.','Trois sièges sont occupés à l’expiration du mandat. Un plan distinct assure le rétablissement. La dernière nomination admissible déclenche la gouvernance ordinaire. Un nouvel accord règle la dette.'):
-  t('The mandate ends early. A Treasury claim remains due through two recoveries and a loss of quorum. Later decisions test a delegated payment, a veto and two changes on the same history.','Le mandat prend fin par anticipation. Une créance de la Trésorerie reste due malgré deux rétablissements et une perte de quorum. Les décisions suivantes vérifient un paiement délégué, un veto et deux modifications du même historique.');
+ const milestones=blocks.filter(x=>x.height===1||x.height===x.first||x.height===x.retired||x.height===blocks.length||
+  x.effectId?.startsWith('bridge:')||['freeze','reuse','reissue','loss','return','activate'].includes(x.action)||x.before==='lost'&&x.action==='settle').map(x=>x.height);
+ const title=expiry?t('The deadline passes. The claim survives.','L’échéance passe. La créance subsiste.'):t('One continuing history','Un seul historique continu');
+ const subtitle=expiry?t('With three seats enrolled the mandate expires. A separate plan supports recovery. After handoff a fresh decision settles the balance.','Le mandat expire avec trois sièges occupés. Un plan distinct assure le rétablissement. Après la transition, une nouvelle décision règle le solde.'):
+  t('Follow the unpaid balance through retirement and recovery. Later blocks test a separate grant during quorum loss and two effective changes. The last proposal has no activation here.','Suivez le solde impayé malgré le retrait et le rétablissement. Des blocs ultérieurs éprouvent une autre autorisation sans quorum et deux changements entrés en vigueur. Le dernier projet reste sans activation.');
+ const perspective=[
+  t('Check reserved decisions and exact prior consent. No routine acknowledgement here.','Vérifiez les décisions réservées et le consentement préalable exact. Aucune confirmation de routine ici.'),
+  t('Count eligible seats once. Distinguish a new vote from an earlier instruction that remains valid.','Comptez chaque siège admissible une fois. Distinguez un nouveau vote d’une instruction antérieure encore valide.'),
+  t('Recheck the predecessor, conflicts and separate signatures. Escalate disputed authority independently.','Vérifiez le prédécesseur, les conflits et les signatures distinctes. Soumettez tout pouvoir contesté à un tiers indépendant.'),
+  t('Check the custodian generation and coverage. A balance alone never permits a debit.','Vérifiez la génération de garde et la provision. Le solde seul ne permet aucun débit.'),
+  t('Compare the origin, previous block and audit tip. Stop affected work if readers disagree.','Comparez l’origine, le bloc précédent et le dernier bloc vérifié. En cas de désaccord, arrêtez les actes touchés.'),
+  t('Check recipient and fees against your order. Retain the receipt for private review.','Comparez destinataire et frais à votre ordre. Conservez le reçu pour un examen privé.'),
+  t('Check the owner’s limits, revocation and fees before relying on an agent.','Vérifiez les limites du propriétaire, la révocation et les frais avant de compter sur un agent.'),
+  t('Reconcile each part against the same claim. Challenge discrepancies through a protected channel.','Rapprochez chaque tranche de la même créance. Contestez tout écart par une voie protégée.')
+ ][role], claim=b.bridge;
  const codes=xs=>xs.length?`<code>${esc(xs.join(' · '))}</code>`:dash;
  const names={...accountNames(),founder:t('Founder’s office','Fonction du fondateur')};
  const groups={governors:t('Governors','Gouverneurs'),review:t('Independent reviewers','Examinateurs indépendants'),cert:t('Certification','Certification'),confirm:t('Confirmation','Confirmation'),ratifiers:t('Ratifiers','Ratificateurs')};
@@ -277,20 +318,52 @@ function histories(){
  const buttonFor=(n,label)=>button(label||'H'+n,'runheight',n,`aria-pressed="${selectedHeight===n}"`);
  const footer=t('The audit counted Founder records including opening and recovery. The count does not measure actual human workload. All identities and time are simulated under one controller.','L’audit compte les dossiers du fondateur, y compris l’ouverture et le rétablissement. Ce nombre ne mesure pas la charge humaine réelle. Identités et temps sont simulés sous un seul contrôle.');
  $('main').innerHTML=intro(t('Private review · read only','Examen privé · lecture seule'),t('Inspect the TEST histories','Examiner les historiques TEST'),t('Each history has its own origin. Compare outcomes without combining balances. The earlier #433 handoff stays separate.','Chaque historique a sa propre origine. Comparez les résultats sans additionner les soldes. La transition antérieure nº 433 demeure distincte.'))+
- `<div class="tabs">${Object.entries(runNames()).map(([key,label])=>button(label+' · H'+runs[key].audit.height,'run',key,`aria-pressed="${selectedRun===key}"`)).join('')}</div>
+ `<div class="tabs">${Object.keys(runs).map(key=>button(runNames()[key]+' · H'+runs[key].audit.height,'run',key,`aria-pressed="${selectedRun===key}"`)).join('')}</div>
  <section class="card hero"><div class="eyebrow">${name} · ${esc(audit.origin.slice(0,14))}…</div><h2>${title}</h2><p>${subtitle}</p></section>
  <div class="grid"><aside><h2>${t('Milestones','Jalons')}</h2>
  ${dl([[t('Retirement','Fin du mandat'),h(audit.retirement)],[t('First quorum','Premier quorum'),h(audit.first)],[t('Claims paid','Créances réglées'),audit.paid+' / '+audit.earned],[t('Founder records','Dossiers du fondateur'),audit.founderRecordsIncludingOpening]])}
  <p class="muted">${footer}</p>
+ <details><summary>${t('Founder actions','Actes du fondateur')}</summary>
+ ${dl(Object.entries(current.founderCounts).map(([action,v])=>[action==='intervene'?t('Veto or suspension','Veto ou suspension'):actionName({action}),v]))}</details>
+ <details><summary>${t('All role signatures','Signatures par rôle')}</summary><p>${t('Opening and instructions only. Finality signatures are listed separately in each block.','Ouverture et instructions seulement. Signatures de finalité indiquées séparément dans chaque bloc.')}</p>
+ ${dl(Object.entries(current.roleCounts))}</details>
  <details><summary>${t('Origin and audit','Origine et audit')}</summary>
  ${dl([[t('Origin','Origine'),codes([audit.origin])],[t('Final block','Dernier bloc'),codes([audit.tip])],[t('Edition','Édition'),codes([audit.edition])],['SHA-256',codes([current.digest])]])}</details></aside>
  <section class="card"><div class="eyebrow">${t('Jump to a milestone','Aller à un jalon')}</div>
  <div class="tabs">${milestones.map(n=>buttonFor(n)).join('')}</div>
  ${choices(blocks.map(x=>[x.height,'H'+x.height+' · '+actionName(x)]),selectedHeight,'runSelect',t('All certified TEST blocks','Tous les blocs TEST certifiés'))}
+ ${choices([['',t('Choose a recorded effect','Choisir un effet enregistré')],...blocks.filter(x=>x.effectId).map(x=>[x.height,x.effectId+' · '+h(x.height)])],'','lookup',t('Find an original settlement on this history','Retrouver un règlement initial sur cet historique'))}
  <div class="row">${selectedHeight>1?buttonFor(selectedHeight-1,'← H'+(selectedHeight-1)):''}${selectedHeight<audit.height?buttonFor(selectedHeight+1,'H'+(selectedHeight+1)+' →'):''}</div>
  <div id="record" tabindex="-1"><h2>H${b.height} · ${esc(actionName(b))}</h2>
+ ${choices(roles.map((r,i)=>[i,r[L]]),role,'readerRole',t('Read as','Lire en qualité de'))}
+ <p class="info" id="perspective">${esc(perspective)}</p>
  <p>${esc(W(b.workflow).label[L])} · ${esc(b.workflow)}</p>
  <div class="trio">${[[b.due,t('Owed · gross atoms','Dû · atomes bruts')],[b.seats,t('Enrolled seats','Sièges inscrits')],[b.coverage,t('Recovery generation','Génération de secours')]].map(([n,label])=>`<div class="metric">${label}<strong class="number">${esc(n)}</strong></div>`).join('')}</div>
+ <p>${esc(name)} · ${esc(audit.origin.slice(0,14))}… · ${esc(R.version)} · ${t('Offline snapshot through','Copie hors ligne jusqu’à')} ${h(audit.height)}</p>
+ ${claim?`<section class="info" id="claim">
+ <h3>${t('Continuity claim','Créance de continuité')} · ${h(claim.earned)} · ${esc(claim.payer)} → ${esc(claim.recipient)}</h3>
+ ${dl([[t('Paid with fees','Réglé avec frais'),claim.paid+' + '+claim.consumed+' = '+(claim.paid+claim.consumed)],
+ [t('Remaining with fees','Solde avec frais'),claim.principal+' + '+claim.fees+' = '+(claim.principal+claim.fees)]])}
+ <p>${claim.principal||claim.fees?t('Keep the balance reserved. Verify payment authority again for the remainder.','Maintenez la provision. Vérifiez de nouveau le droit de régler le solde.'):t('Fully settled. Retain both receipts.','Règlement complet. Conservez les deux reçus.')}</p>
+ ${claim.effects.length?`<p>${t('Lost a response? Inspect the original effect on this origin before any retry. Never create a replacement payment for a certified part.','Réponse perdue ? Examinez l’effet initial sur cette origine avant tout nouvel essai. Ne repayez jamais une tranche certifiée.')}</p>
+ <div class="tabs">${claim.effects.map(x=>buttonFor(x.height,h(x.height)+' · '+x.key+' · '+x.amount+' + '+x.fee)).join('')}</div>`:''}</section>`:''}
+ <details><summary>${t('Funding, consent and effect','Financement, accord et effet')}</summary>
+ ${dl([[t('Recipient','Destinataire'),esc(b.recipient??dash)],[t('Purpose','Objet'),esc(b.purpose??dash)],
+ [t('Funding · ceiling · through','Enveloppe · plafond · échéance'),esc(b.mandate?b.mandate+' · '+b.ceiling+' · '+h(b.mandateUntil):dash)],
+ [t('Grant · consumed / cap','Autorisation · utilisé / plafond'),esc(b.grant?b.grant+' · '+b.grantUsed+' / '+b.grantCap:dash)],
+ [t('Standing method','Méthode permanente'),esc(b.grantMethod??dash)],
+ [t('Prior grant','Autorisation précédente'),esc(b.renewedFrom??dash)],
+ [t('Express quorum exception','Exception expresse de quorum'),b.permitted==null?dash:b.permitted?t('Yes','Oui'):t('No','Non')],
+ [t('Committed / free atoms','Atomes engagés / libres'),b.reserved==null?dash:esc(b.reserved+' / '+b.available)],
+ [t('Current custody generation','Génération de garde actuelle'),esc(b.custody??dash)],
+ [t('Funding receipt','Reçu du financement'),codes([b.funding??dash])],
+ [t('Reused consent','Accord réutilisé'),codes([b.reused??dash])],
+ [t('Grant receipt','Reçu d’autorisation'),codes([b.grantApproval??dash])],
+ [t('Payment authority receipt','Reçu du droit de payer'),codes([b.authority??dash])],
+ [t('Effect · this origin','Effet · cette origine'),codes([b.effectId??dash])],
+ [t('Prior block','Bloc précédent'),codes([b.previous])],
+ [t('Instruction','Instruction'),codes([b.instruction])],[t('Authority and roster versions','Versions des pouvoirs et des sièges'),esc(b.epoch+' / '+b.roster)],
+ [t('Enrolled after this act','Inscrits après cet acte'),codes(b.entered)]])}</details>
  ${dl([[t('Decision phase','Phase de décision'),esc(phaseName(b.before))],[t('Resulting phase','Phase résultante'),esc(phaseName(b.phase))],
  [t('Reference or target','Référence ou cible'),esc(ref||dash)],[t('Amount + fees','Montant + frais'),b.amount==null?dash:esc(b.amount+' + '+b.fee)],
  [t('Open claims','Créances en cours'),codes(Object.entries(b.dueClaims).map(([k,v])=>k+' · '+v))],
@@ -309,7 +382,7 @@ function histories(){
  <p>${t('Compare the exact file locally. A match establishes file identity only. Use both offline verifiers for full evidence.','Comparez localement le fichier exact. La concordance établit uniquement l’identité du fichier. Utilisez les deux vérificateurs hors ligne pour les preuves complètes.')}</p>
  <label>${esc(selectedRun+'/'+b.height)}<input type="file" id="runProof"></label><div id="match" role="status"></div></details>
  <div class="tabs">${button(t('Export proof locator','Exporter la référence de preuve'),'save','run')}</div>
- ${links(W(b.workflow).clauses)}</div></section></div>`;
+ ${button(t('Private challenge route','Voie de contestation privée'),'work','W12')}${links(Array.from(new Set([...W(b.workflow).clauses,'A34','Q24'])))}</div></section></div>`;
 }
 
 
@@ -375,8 +448,18 @@ function reference(id){
  const item=evidence.index?.[id];historyStack.push(id);
  const back=historyStack.length>1?button(t('Previous reference','Référence précédente'),'back','source'):'';
  if(!item){modal(id,`<p>${t('Exact private source unavailable. Consult the authenticated edition matching this proposal.','Source privée exacte indisponible. Consultez l’édition authentifiée correspondant à ce projet.')}</p>`);return}
+ const page=evidence.pages[id];
+ const categories={exact:t('Exact clause','Clause précise'),range:t('Clause range','Plage de clauses'),article_context:t('Article context','Contexte de l’article'),
+  home:t('Primary schedule','Annexe principale'),schedule:t('Schedule','Annexe'),schedule_range:t('Schedule range','Plage d’annexes'),
+  inherited_index:t('Inherited index','Index hérité'),inherited_group_context:t('Inherited group context','Contexte de groupe hérité')};
+ const choicesByType=Object.entries(categories).map(([k,name])=>[k,name,item[2].filter(link=>evidence.edges[id][link].includes(k)).length]).filter(x=>x[2]);
  modal(id,`${back}<p class="muted">${t('Unsigned English text · no controlling language established','Texte anglais non signé · aucune langue faisant foi établie')}</p><article lang="en"><h3>${esc(item[0])}</h3><p class="prose">${esc(item[1])}</p></article>
- <p><code>${esc(item[3])}</code></p>${item[2].length?`<h3>${t('Linked records','Renvois')}</h3>${links(item[2])}`:''}`);
+ <p><code>${esc(item[3])}</code>${page?' · PDF p. '+esc(page):''} · <a href="#ref=${esc(id)}">${t('Local link','Lien local')}</a></p>
+ ${item[2].length?`<h3>${t('Linked records','Renvois')}</h3>${choices([['all',t('All','Tous')+' · '+item[2].length],...choicesByType.map(([k,n,c])=>[k,n+' · '+c])],'all','relationship',t('Link type','Type de lien'))}<div id="linked">${links(item[2])}</div>`:''}`);
+}
+function deepLink(){
+ const id=new URLSearchParams(location.hash.slice(1)).get('ref');
+ if(id&&Object.hasOwn(evidence.index||{},id)&&historyStack.at(-1)!==id){historyStack=[];reference(id)}
 }
 function sources(){
  $('main').innerHTML=intro(t('Review index','Index de consultation'),t('Look up a decision rule','Consulter une règle de décision'),t('Read the exact English review text and linked acceptance records. An index entry does not prove compliance.','Consultez le projet anglais et les fiches de qualification liées. Une entrée de l’index ne démontre pas la conformité.'));
@@ -408,6 +491,7 @@ function trials(){
  if(!evidence.trials){$('main').innerHTML+=`<p class="risk">${t('Private trial protocol not bundled.','Protocole privé non inclus.')}</p>`;return}
  const row=evidence.trials.find(r=>r.trial_id===trial), o=observations[trial]||{};
  $('main').innerHTML+=`<div class="card">${choices(evidence.trials.map((r,i)=>[r.trial_id,r.trial_id+' · '+t(r.task,trialNames[i])]),trial,'trialSelect',t('Trial','Essai'))}
+ <p class="info" id="prompt"><strong>${t('Participant prompt','Consigne')}</strong><br>${esc(row.prompt[L])}</p>
  <p class="muted">${t('Linked case requirements','Exigences liées')}</p>${links(row.related_case_ids.split(',').map(x=>x.trim()))}
  <details><summary>${t('Original English trial instructions','Protocole original en anglais')}</summary>
  <article lang="en">${dl([['Owner',row.suggested_trial_owner],['Setup',row.setup_in_authorized_valueless_TEST],['Actions',row.actions],['Expected',row.expected_result],['Measure',row.measure],['Redact',row.redacted_evidence]].map(([k,v])=>[k,esc(v)]))}</article></details>
@@ -443,6 +527,76 @@ function exportTrials(){
  }
  save('observations.json',{schema:'genesis-control/observations/1',source:evidence.source||null,rules:R.version,rows});
 }
+const methods=()=>[t('Individual approval','Approbation individuelle'),t('Exact advance order','Ordre préalable exact'),t('Standing grant','Autorisation permanente')];
+const operators=()=>[...roles.slice(0,5).map(x=>x[L]),t('Participant or claimant','Participant ou requérant'),t('Witness or ratifier','Témoin ou ratificateur'),t('Assistance and other roles','Assistance et autres rôles')];
+const tasks=()=>({
+ setup:t('Initial setup','Mise en place'),advance:t('Advance orders','Ordres préalables'),approval:t('Other approvals','Autres accords'),
+ routine:t('Routine work','Travail courant'),exceptions:t('Exceptions','Exceptions'),support:t('Help','Assistance'),
+ recovery:t('Recovery','Rétablissement'),renewal:t('Renewal','Renouvellement'),exit:t('Exit','Sortie')});
+const service=()=>({
+ assigned:t('Demand','Demande'),eligible:t('Eligible','Admissibles'),correct:t('Correct and on time','Réussites à temps'),
+ late:t('Late','En retard'),blocked:t('Blocked work','Travail bloqué'),refused:t('Justified refusals','Refus justifiés'),
+ unknown:t('Unverified','Non vérifiés'),overdue:t('Overdue claims','Créances en retard'),exposure:t('Exposure · TEST atoms','Exposition · atomes TEST'),
+ duplicate:t('Duplicate effects','Effets en double'),falseFinal:t('False finality','Fausse finalité'),harm:t('Other critical errors','Autres erreurs critiques'),
+ duration:t('Elapsed minutes','Durée en minutes'),first:t('One-off costs · CAD cents','Coûts ponctuels · cents CA'),repeat:t('Recurring · CAD cents','Récurrents · cents CA'),
+ contacts:t('Routine Founder contacts','Contacts courants du fondateur'),strategic:t('Strategic or exceptional','Stratégiques ou exceptionnels'),alerts:t('Duplicate alerts','Alertes en double')});
+let approach=0,operator=0;
+const worksheets=Array.from({length:3},()=>({service:{},minutes:Array.from({length:8},()=>({}))}));
+const quantity=v=>/^(0|[1-9][0-9]*)$/.test(v)&&Number.isSafeInteger(Number(v));
+function tally(sheet){
+ const s=sheet.service,all=Object.keys(service()).map(k=>s[k]),hours=sheet.minutes.flatMap(row=>Object.keys(tasks()).map(k=>row[k]));
+ const total=hours.every(quantity)?hours.reduce((sum,x)=>sum+Number(x),0):null;
+ const faults=['duplicate','falseFinal','harm'].some(k=>Number(s[k])>0);
+ const invalid=[...hours,...all].some(v=>v&&!quantity(v))||(total!==null&&!Number.isSafeInteger(total))||
+   (quantity(s.first)&&quantity(s.repeat)&&!Number.isSafeInteger(Number(s.first)+Number(s.repeat)))||
+   (quantity(s.eligible)&&quantity(s.assigned)&&Number(s.eligible)>Number(s.assigned))||
+   (quantity(s.eligible)&&Number(s.correct||0)+Number(s.late||0)>Number(s.eligible));
+ const complete=!invalid&&total!==null&&all.every(quantity);
+ const unit=complete&&Number(s.correct)>0?total/Number(s.correct):null;
+ const costCents=complete?Number(s.first)+Number(s.repeat):null;
+ return {complete,invalid,faults,minutes:invalid?null:total,unit,costCents,perSuccessCents:unit===null?null:costCents/Number(s.correct)};
+}
+function workload(){
+ const sheet=worksheets[approach];
+ $('main').innerHTML=intro(t('Local comparison · human observations','Comparaison locale · observations humaines'),t('What did a correct result cost?','Combien coûte un résultat correct ?'),
+ t('Match the same demand, period, risk and safeguards. Enter one role’s minutes at a time. Count a person’s time once, even with several roles. Leave unknowns blank.','Comparez la même demande, période, exposition et protection. Saisissez les minutes par rôle. Comptez une seule fois le temps de chaque personne. Laissez les inconnues en blanc.'))+
+ '<div class="grid"><aside><h2>'+t('Matched work','Travail comparable')+'</h2>'+
+ choices(methods().map((x,i)=>[i,x]),approach,'method',t('Method','Méthode'))+
+ choices(operators().map((x,i)=>[i,x]),operator,'worker',t('Role group','Groupe de rôles'))+
+ '<p class="info">'+t('Use anonymized totals. Enter a zero only when observed. A refusal is separate from a missed service.','Utilisez des totaux anonymisés. Saisissez zéro uniquement si observé. Distinguez le refus du service manqué.')+'</p>'+links(['A34','R315-05','12.6'])+
+ '</aside><article><div class="card"><h2>'+esc(operators()[operator])+t(' · person-minutes',' · minutes-personnes')+'</h2><div class="trio">'+
+ Object.entries(tasks()).map(([k,label])=>field('mins-'+k,label,sheet.minutes[operator][k]??'',false)).join('')+
+ '</div><h2>'+t('Whole workload · enter once per method','Charge totale · une fois par méthode')+'</h2><p>'+
+ t('Use one observation period and whole units. Count an invoice once even when paid in parts. Keep flags for harm and arrears separate.','Utilisez une même période et des unités entières. Comptez une facture une fois, même réglée par tranches. Distinguez les préjudices et les arriérés.')+
+ '</p><div class="trio">'+Object.entries(service()).map(([k,label])=>field('svc-'+k,label,sheet.service[k]??'',false)).join('')+
+ '</div></div><div class="card"><h2>'+t('Comparable totals','Totaux comparables')+'</h2><div id="comparison" role="status"></div>'+
+ '<p>'+t('Only compare verified and equally protective methods. Record evidence of independence, period, comparable demand, external costs and contrary findings in the protected review. No method is selected here.','Comparez uniquement des méthodes vérifiées offrant la même protection. Consignez les preuves d’indépendance, la période, la demande, les frais externes et les résultats contraires dans le dossier protégé. Aucune sélection ici.')+'</p>'+
+ button(t('Export comparison','Exporter la comparaison'),'save','costs')+'</div></article></div>';
+ comparison();
+}
+function comparison(){
+ const format=n=>n===null?t('Unknown','Inconnu'):n.toLocaleString(L?'fr-CA':'en-CA',{maximumFractionDigits:3});
+ $('comparison').innerHTML=worksheets.map((sheet,i)=>{
+  const o=tally(sheet);
+  const covers=sheet.minutes.filter(row=>Object.keys(tasks()).every(k=>quantity(row[k]))).length;
+  return '<h3>'+methods()[i]+' · '+covers+'/8</h3>'+
+  (o.invalid?'<p class="risk">'+t('Enter safe whole numbers. Check demand, eligible items and completed items.','Entrez des nombres entiers représentables. Vérifiez la demande, l’admissibilité et les réussites.')+'</p>':
+   (o.faults?'<p class="risk">'+t('Critical finding. Stop reliance and investigate.','Constat critique. Suspendre toute utilisation et examiner.')+'</p>':'')+
+   dl([[t('Person-minutes','Minutes-personnes'),format(o.minutes)],
+   [t('Total CAD','Total $ CA'),format(o.costCents===null?null:o.costCents/100)],
+   [t('Minutes per correct, timely result','Minutes par réussite à temps'),o.complete&&!Number(sheet.service.correct)?t('Undefined','Non défini'):format(o.unit)],
+   [t('CAD per correct, timely result','$ CA par réussite à temps'),o.complete&&!Number(sheet.service.correct)?t('Undefined','Non défini'):format(o.perSuccessCents===null?null:o.perSuccessCents/100)]]))+'<hr>';
+ }).join('');
+}
+function exportCosts(){
+ if(worksheets.some(w=>tally(w).invalid)){
+  modal(t('Review inputs','Vérifier les données'),list(methods().filter((_,k)=>tally(worksheets[k]).invalid)));return;
+ }
+ save('workload.json',{schema:'genesis-control/workload/1',source:evidence.source||null,
+  status:'UNVERIFIED_INPUTS',independentReview:null,roleOrder:['founder','governor','reviewer','custodian','operator','participantOrClaimant','witnessOrRatifier','supportOrOther'],
+  methods:worksheets.map((s,i)=>({method:['individual','exact','standing'][i],...s,totals:tally(s)}))});
+}
+
 function guide(){
  $('main').innerHTML=intro(t('Quickstart','Démarrage'),t('Prepare, inspect, verify','Préparer, examiner, vérifier'),t('Use this offline aid without logging in. Select Français or English in the header at any time.','Utilisez cet outil hors ligne sans connexion. Sélectionnez Français ou English dans l’en-tête à tout moment.'))+
  `<div class="card"><ol>
@@ -451,6 +605,8 @@ function guide(){
  <li>${t('Read the linked English clauses. A material language conflict requires review. Check the exact preference before exporting. Reopen the decision if terms change.','Lisez les clauses anglaises liées. Tout écart linguistique important exige un examen. Vérifiez l’avis exact avant de l’exporter. Réexaminez toute modification.')}</li>
  <li>${t('In Handoff, compare H12 with H19, follow H40 through H46, then inspect H49. Compare the proof file locally and replay the authentic original on a separate verifier.','Dans Transition, comparez H12 et H19, suivez H40 à H46 puis examinez H49. Comparez le fichier localement et rejouez l’original authentifié sur un vérificateur distinct.')}</li>
  <li>${t('If access is lost, choose Lost access. Export only the outline. Confirm the protected route independently before sharing personal evidence.','En cas de perte, choisissez Accès perdu. Exportez uniquement le plan de demande. Vérifiez la voie protégée de façon indépendante avant toute communication de preuve personnelle.')}</li>
+ <li>${t('For a missing reply, choose the correct TEST origin and find the original effect. Match the receipt against a pinned file. Resolve conflicting readers before proceeding.','En cas de réponse perdue, choisissez la bonne origine TEST et retrouvez l’effet initial. Comparez le reçu au fichier de référence. Résolvez tout désaccord entre lecteurs avant de poursuivre.')}</li>
+ <li>${t('Compare workload across all roles from setup to exit. Use verified zeroes only. Compare equal protections and demand.','Comparez la charge de tous les rôles, de la mise en place à la sortie. Inscrivez uniquement les zéros vérifiés. Comparez à protection et demande égales.')}</li>
  <li>${t('For research, select a trial, enter observed counts and export all rows. Unobserved outcomes stay unknown. Keyboard users can Tab between actions, press Enter to choose and Escape to dismiss a dialog.','Pour la recherche, choisissez un essai, consignez les observations et exportez toutes les lignes. Les résultats non observés restent inconnus. Au clavier, utilisez Tab pour naviguer, Entrée pour choisir et Échap pour fermer une boîte de dialogue.')}</li></ol>
  <p class="risk">${t('No authenticated language, wallet, intake service, signer, live quorum, contract interpreter or field acceptance is connected. Keep confidential materials with their lawful custodian.','Aucune langue authentifiée, aucun portefeuille, guichet, signataire, quorum actif, interpréteur de contrats ou résultat de terrain connecté. Gardez les éléments confidentiels sous garde légitime.')}</p>
  ${links(['21.4','5.5','10.1','12.6'])}</div>`;
@@ -467,11 +623,12 @@ document.addEventListener('click',e=>{
  if(b.id==='recover'){role=5;go('W12');return}
  if(d.work){go(d.work);return}
  if(d.view){view=d.view;draw();if(view==='decisions')reflectDraft();return}
+ if(d.inspect){selectedRun=primary;selectedHeight=Number(d.inspect);view='histories';draw();$('record').focus();return}
  if(d.run){selectedRun=d.run;selectedHeight=1;histories();$('runSelect').focus();return}
  if(d.runheight){selectedHeight=Number(d.runheight);histories();$('record').focus();return}
  if(d.save==='run'){
   const {audit,blocks}=evidence.runs[selectedRun];
-  save(selectedRun+'-H'+selectedHeight+'.json',{schema:'genesis-control/locator/1',origin:audit.origin,
+  save(selectedRun+'-H'+selectedHeight+'.json',{schema:'genesis-control/locator/2',ruleModel:R.version,origin:audit.origin,
     source:audit.edition,profile:selectedRun,block:blocks[selectedHeight-1],status:'ISOLATED_TEST_LOCATOR_ONLY'});return;
  }
  if(d.height){height=Number(d.height);view='handoff';draw();return}
@@ -491,6 +648,7 @@ document.addEventListener('click',e=>{
    next:t('Authenticate the intake route independently. Request a receipt, reviewer and appeal procedure.','Authentifiez le guichet séparément. Demandez un reçu, un examinateur et la voie d’appel.')});return;
  }
  if(d.save==='draft'&&draft)save(work+'-preference.json',draft);
+ if(d.save==='costs')exportCosts();
  if(d.save==='observations')exportTrials();
  if(d.save==='locator'){
   const h=evidence.history;save('433-H'+height+'.json',{schema:'genesis-control/locator/1',manifest:h.manifest,
@@ -499,11 +657,16 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('input',e=>{
  const {id,value}=e.target;
+ if(view==='workload'){
+  if(id.startsWith('svc-'))worksheets[approach].service[id.slice(4)]=value;
+  if(id.startsWith('mins-'))worksheets[approach].minutes[operator][id.slice(5)]=value;
+  comparison();return
+ }
  if(id==='query'){query=value;search();return}
  if(view==='trials'&&id!=='trialSelect'){updateTrial();return}
  if(view!=='decisions')return;
  if(work==='W13'&&Object.hasOwn(exampleWindow,id)){exampleWindow[id]=value;draft=null;review=null;assess();return}
- if(id==='phase'){phase=value;inputs.yes='0';$('yes').value='0';inputs.language='unknown';$('language').value='unknown'}
+ if(id==='phase'){phase=value;if($('admission'))inputs.admission=$('admission').value='fresh';inputs.yes='0';$('yes').value='0';inputs.language='unknown';$('language').value='unknown'}
  else if(Object.hasOwn(inputs,id)){
   inputs[id]=value;
   if(!['yes','language','conflict'].includes(id)){inputs.yes='0';$('yes').value='0';inputs.language='unknown';$('language').value='unknown'}
@@ -512,12 +675,23 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('change',e=>{
  const {id,value}=e.target;
+ if(id==='relationship'){
+  const source=historyStack.at(-1);
+  $('linked').innerHTML=links(evidence.index[source][2].filter(k=>value==='all'||evidence.edges[source][k].includes(value)));return
+ }
+ if(id==='method'||id==='worker'){
+  if(id==='method')approach=Number(value);else operator=Number(value);
+  workload();$(id).focus();return
+ }
  if(id==='role'){role=Number(value);go(ids(role)[0]);$('role').focus()}
  if(id==='workflow'){go(value);$('workflow').focus()}
  if(id==='trialSelect'){trial=value;trials();$('trialSelect').focus()}
+ if(id==='readerRole'){role=Number(value);changeWork(ids(role)[0]);histories();$('readerRole').focus()}
+ if(id==='lookup'&&value){selectedHeight=Number(value);histories();$('record').focus()}
  if(id==='runSelect'){selectedHeight=Number(value);histories();$('runSelect').focus()}
  if(id==='runProof')matchProof(e.target.files[0],evidence.runs[selectedRun].blocks[selectedHeight-1].sha256)
  if(id==='proof')matchProof(e.target.files[0]);
 });
 draw(false);
+addEventListener('hashchange',deepLink);deepLink();
 })();

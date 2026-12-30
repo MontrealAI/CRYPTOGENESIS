@@ -1,5 +1,7 @@
 # RC9 installation and replay • Isolated TEST
 
+**R3.13 archive** · Use the [matching checkout](https://github.com/MontrealAI/CRYPTOGENESIS/tree/ed00b26f995daaf4a83840c049aa4c59672fec85/research/operational_sovereignty) for historical replay. [Current isolated installation guide · Guide actuel](../operational_sovereignty/installation/README.md). Pour reproduire R3.13, utiliser la version historique liée ci-dessus.
+
 **Research only · HOLD.** Use fresh disposable directories. Keep private review files, transcripts and case registers outside Git and hosted workflows. Only the two published valueless packages are inputs. No stored wallet, user credential, cloud account, existing chain or controller is used. No transaction submission is available.
 
 ## What is measured
