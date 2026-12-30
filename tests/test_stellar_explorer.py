@@ -499,7 +499,16 @@ class StellarExplorerTests(unittest.TestCase):
                     page = unquote(urlsplit(href[len(site):]).path) or 'index.html'
                     self.assertIn(page, self.files.keys(), message)
                     if url.fragment and page.endswith('.html'):
-                        self.assertIn(f'id="{unquote(url.fragment)}"', self.files[page].decode(), message)
+                        fragment = unquote(url.fragment)
+                        edition = publication.constitution_editions
+                        # The immutable illustrated reader uses its own language
+                        # hash router; only its two known home routes are permitted.
+                        if (page == 'constitution/' + edition.COLLECTION_READER
+                                and fragment in {'en/home', 'fr/home'}):
+                            self.assertEqual(sha256(self.files[page]).hexdigest(),
+                                             edition.COLLECTION_PIN, message)
+                        else:
+                            self.assertIn(f'id="{fragment}"', self.files[page].decode(), message)
                 elif not url.scheme and not url.netloc:
                     target = (path.parent / unquote(url.path)).resolve() if url.path else path
                     self.assertTrue(target.is_relative_to(ROOT) and target.exists(), message)
