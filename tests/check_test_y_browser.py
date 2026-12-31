@@ -148,7 +148,7 @@ def century_exercise(site, language, width, offline=False, frozen=False):
     """Separate century reader. No external resource or signer needed for offline use."""
     page = "index.html" if language == "en" else "fr.html"
     if offline:
-        name = 'v1/Century-Fast.html' if frozen else 'living/Living-Frontier.html'
+        name = 'v1/Century-Fast.html' if frozen else 'framing/Frontier-Observatory.html'
         url = (Path(__file__).resolve().parents[1] / 'research/century_fast' / name).as_uri()
     else:
         url = site.removesuffix("test-y/") + "century/" + page
@@ -189,7 +189,7 @@ def century_exercise(site, language, width, offline=False, frozen=False):
                 document.querySelectorAll('#evidence a.download').length, noteBefore && followUp()];
         """)
         expected = [width, "en" if offline else language, 29, "254056415", "48", True, True,
-                    True, "380062758019" if frozen else "0", True, True, True, True, 0, 4 if frozen else 8, True]
+                    True, "380062758019" if frozen else "0", True, True, True, True, 0, 4 if frozen else 10, True]
         require(observation == expected, "Century reader observation " + str(observation))
         print("Century", "v1" if frozen else "standalone" if offline else language, "PASS", observation, flush=True)
         if frozen:
@@ -203,9 +203,21 @@ def century_exercise(site, language, width, offline=False, frozen=False):
             id('policy').value='overlap';id('revise').click();
             return [bounded,science,id('watchItems').childElementCount,id('policy').options.length];
         """)
-        require(trail==[True,True,170,8], "unexpected Atlas entries "+str(trail))
+        require(trail==[True,True,170,10], "unexpected Atlas entries "+str(trail))
         wait(lambda: evaluate("return !document.getElementById('revise').disabled"), "overlap calculation")
         require(evaluate("return document.getElementById('differences').textContent.includes('2029-10')"), "ASI projection")
+        for switch, blocks, months in [('switch5', '5015599', '1092'), ('switch6', '20363600751', '1088')]:
+            evaluate("document.getElementById('" + switch + "').click()")
+            wait(lambda: evaluate("return !document.getElementById('revise').disabled"), "framing calculation")
+            reading = evaluate('''
+                const number = key => document.getElementById(key).textContent.replace(/[^0-9]/g,'');
+                return [number('proofValue'), number('atValue'),
+                        document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+                        document.getElementById('collection').hidden,
+                        document.getElementById('why').textContent.includes('618')];
+            ''')
+            require(reading == [blocks, months, True, offline, True], 'framing discrepancy ' + str(reading))
+            print("Framing", switch, "PASS", reading, flush=True)
         if offline or width==1200:
             evaluate("""
                 const id=k=>document.getElementById(k);

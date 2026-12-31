@@ -72,8 +72,12 @@ CENTURY_PINS = {
 LIVING_SOURCE = 'research/century_fast/living/'
 LIVING_SUMS = '4dcfc3cbdfddb4860f14c0b4671400ec307b8b9bba4496da4f2149b3c8a7bc0c'
 LIVING_ZIP = '76507bd2a6eb9644f2256d5fd03cb26381375979a8262878fdf51fe834bbc5b7'
+FRAMING_SOURCE = 'research/century_fast/framing/'
+FRAMING_SUMS = '0e9e2cf283268df14c866e75a8116f468b334bc6ad347d2b9665135f65f7c799'
+CENTURY_COLLECTION = '2b470686495ab96fb4b54f1258e22b2ddbf54aa0361def29f134b97343390971'
 SECTIONS['century'] = ('index.html', 'fr.html', *CENTURY_PINS, 'Living-Frontier.html',
-                       'Observatory-EN-FR.pdf', 'Living-Frontier-v1.zip')
+                       'Observatory-EN-FR.pdf', 'Living-Frontier-v1.zip', 'Frontier-Observatory.html',
+                       'Framing-EN-FR.pdf', 'Collection.sha256', 'Century-Millennium-1.1.zip')
 STATIC_PUBLIC_FILES = ROOT_FILES | {f'{section}/{name}' for section, names in SECTIONS.items() for name in names}
 SECTIONS['continuity'] = (*CONTINUITY, *CONTINUITY_HOME, NODE_R2, NODE_R7, portable_test.PROOF, mirror.CAR)
 STATIC_PUBLIC_FILES.update('continuity/' + name for name in SECTIONS['continuity'])
@@ -846,7 +850,36 @@ def expected(root=ROOT):
                 files['century/' + entry] = raw
     check(sha256(data.getvalue()).hexdigest() == LIVING_ZIP, 'calibration ZIP mismatch')
     files['century/Living-Frontier-v1.zip'] = data.getvalue()
-    reader = files['century/Living-Frontier.html']
+    # Assemble one portable collection, keeping the immutable study packages byte-identical.
+    bundle = {p.removeprefix('century/'): b for p, b in files.items() if p.startswith('century/')}
+    pins = read_file(root, FRAMING_SOURCE + 'SHA256SUMS.txt')
+    check(sha256(pins).hexdigest() == FRAMING_SUMS, 'unexpected update inventory')
+    bundle['framing/SHA256SUMS.txt'] = pins
+    for line in pins.decode('ascii').splitlines():
+        pin, entry = line.split('  ', 1)
+        check(re.fullmatch(r'[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)*', entry)
+              and not set(entry.split('/')) & {'.', '..'} and 'framing/' + entry not in bundle,
+              'unsafe or duplicate study file')
+        raw = read_file(root, FRAMING_SOURCE + entry)
+        check(sha256(raw).hexdigest() == pin, 'framing study bytes differ: ' + entry)
+        bundle['framing/' + entry] = raw
+        if entry in ('Frontier-Observatory.html', 'Framing-EN-FR.pdf'):
+            files['century/' + entry] = raw
+            bundle[entry] = raw
+        if entry == 'START.md':
+            bundle[entry] = raw
+    listing = ''.join(sha256(bundle[k]).hexdigest() + '  ' + k + chr(10) for k in sorted(bundle))
+    bundle['Collection.sha256'] = files['century/Collection.sha256'] = listing.encode('ascii')
+    combined = BytesIO()
+    with ZipFile(combined, 'w') as archive:
+        for entry, raw in sorted(bundle.items()):
+            part = ZipInfo(entry, (2026, 12, 31, 12, 0, 0))
+            part.create_system = 3
+            part.external_attr = 0o100644 << 16
+            archive.writestr(part, raw)
+    check(sha256(combined.getvalue()).hexdigest() == CENTURY_COLLECTION, 'complete collection mismatch')
+    files['century/Century-Millennium-1.1.zip'] = combined.getvalue()
+    reader = files['century/Frontier-Observatory.html']
     check(reader.count(b'<html lang="en">') == 1, 'unexpected Century language marker')
     for lang in ('en', 'fr'):
         home = governance_companion.route(lang)
@@ -936,7 +969,7 @@ def stage(output, files):
 
 
 def current_inputs(root, previous, candidate):
-    paths = [LIVING_SOURCE, CENTURY_SOURCE, test_y_portal.SOURCE, 'scripts/test_y_portal.py', 'scripts/test_y_pages.py', 'scripts/test_y_wallet.py',
+    paths = [FRAMING_SOURCE, LIVING_SOURCE, CENTURY_SOURCE, test_y_portal.SOURCE, 'scripts/test_y_portal.py', 'scripts/test_y_pages.py', 'scripts/test_y_wallet.py',
              'explorer', 'docs/developer', constitution_editions.SOURCE, constitution_editions.CURRENT_SOURCE, 'scripts/constitution_editions.py', encyclopedia_editions.SOURCE, 'scripts/encyclopedia_editions.py', encyclopedia_reconstruction.SOURCE, 'scripts/encyclopedia_reconstruction.py', film_editions.SOURCE, 'scripts/film_editions.py', governance_companion.SOURCE, 'scripts/governance_companion.py', 'scripts/millennium_milestone.py', 'scripts/committee_milestone.py', CONTINUITY_SOURCE, 'scripts/portable_test.py', 'scripts/stage_public_explorer.py', 'scripts/verify_explorer_snapshot.py',
              'qualification/tokenogenesis', 'docs/evidence/tokenogenesis', VALIDATION_SOURCE, DISCOVERY_SOURCE, GENESIS_SOURCE,
              *public_gateway.INPUTS, public_gateway.READBACK, *sorted(set(MODELS.values()))]
