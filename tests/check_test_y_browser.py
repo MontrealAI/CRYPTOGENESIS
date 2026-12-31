@@ -162,6 +162,11 @@ def century_exercise(site, language, width, offline=False):
             const num=()=>$('value').textContent.replace(/[^0-9]/g,'');
             const start=num(), lang=document.documentElement.lang.slice(0,2);
             const sizes=[layout()];
+            const followUp=()=>!$('frame-test') ? location.protocol==='file:' :
+                $('frame-test').innerText.includes(document.documentElement.lang.startsWith('fr')
+                  ? '474 octets' : '474 bytes') &&
+                $('frame-test').querySelectorAll('a[href="Century-Fast-Verification-v1.zip"]').length===2;
+            const noteBefore=followUp();
             const options=$('scenario').options.length;
             $('nextYear').click();const stepped=$('time').value;
             $('backYear').click();$('scenario').value='empty';
@@ -181,10 +186,10 @@ def century_exercise(site, language, width, offline=False):
             return [innerWidth,lang,options,start,stepped,empty,rejected,changed,last,ratio,
                 sizes.every(Boolean),document.documentElement.lang.slice(0,2)!==lang,
                 !!document.querySelector('#chart path'),external.length,
-                document.querySelectorAll('#evidence a.download').length];
+                document.querySelectorAll('#evidence a.download').length, noteBefore && followUp()];
         """)
         expected = [width, "en" if offline else language, 29, "254056415", "48", True, True,
-                    True, "380062758019", True, True, True, True, 0, 4]
+                    True, "380062758019", True, True, True, True, 0, 4, True]
         require(observation == expected, "Century reader observation " + str(observation))
         print("Century", "standalone" if offline else language, "PASS", observation, flush=True)
 

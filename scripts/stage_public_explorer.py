@@ -62,6 +62,7 @@ DEVELOPERS = ('index.html', 'fr.html', 'developer.css')
 SECTIONS = {'test-y': test_y_portal.FILES, 'developers': DEVELOPERS, 'stellar': MODELS, 'tokenogenesis': ECONOMIC, 'validation': VALIDATION, 'discovery': DISCOVERY, 'genesis': GENESIS, 'ecosystem': public_gateway.FILES, 'constitution': constitution_editions.STATIC, 'encyclopedia': tuple(n for n in encyclopedia_editions.STATIC if n not in ('index.html','fr.html')) + ('audited-en.html','audited-fr.html') + encyclopedia_reconstruction.STATIC, 'film': film_editions.STATIC, 'governance': governance_companion.STATIC}
 CENTURY_SOURCE = 'research/century_fast/v1/'
 CENTURY_PINS = {
+    'Century-Fast-Verification-v1.zip': 'c00625e77bc12135ad2f056fd16274bbc57f9be2cc172a23920ec8fa75a5dc4b',
     'Century-Fast.html': '2e472e6b0e540bf169e2fd5a528321d3fc1bb633223fde488cc0b3a9b4b8e571',
     'Century-Fast-EN.pdf': 'f50a8617bd95bd3fef0efad78cb128fac2c462cfae31d2f7ad1aebbba705d1c2',
     'Century-Fast-FR.pdf': 'f1fc374919bdc092aa749d5ac92eb3dfc1a7c67a259c93ec2fee097658ffa1c1',
@@ -818,6 +819,32 @@ def expected(root=ROOT):
         files['century/' + name] = raw
     reader = files['century/Century-Fast.html']
     check(reader.count(b'<html lang="en">') == 1, 'unexpected Century language marker')
+    # Keep the frozen reader and CSP-pinned script intact. The web edition adds
+    # a bilingual, fixed reference comparison alongside the interactive curves.
+    note = """<aside class="panel" id="frame-test">
+      <div class="en-only" lang="en"><small>Follow-up TEST · Primary scenario only</small>
+      <h3>What happens when the proof no longer fits?</h3>
+      <p>In December 2035 the model first requires 77 signatures. In a separate TEST,
+      the signature map alone exceeded the current limit by <em>474 bytes</em>.
+      If all work requires this format and eligibility is checked monthly, service falls
+      from 1,199 to 138 months. The interactive curves assume a compatible future format.</p>
+      <p>Two parts preserved every signature in a separate test. Complete block delivery at this scale remains unproven.</p>
+      <a href="Century-Fast-Verification-v1.zip" download>Verification and 58 additional paths · ZIP</a></div>
+      <div class="fr-only" lang="fr-CA"><small>Essai complémentaire · Scénario principal seulement</small>
+      <h3>Que se passe-t-il si la preuve dépasse la limite?</h3>
+      <p>En décembre 2035, le modèle exige pour la première fois 77 signatures.
+      Dans un essai TEST distinct, la table de signatures à elle seule dépassait la limite de
+      <em>474 octets</em>. Si tout le travail dépend de ce format et que l’admissibilité est
+      réévaluée chaque mois, la durée de service passe de 1 199 à 138 mois.
+      Les courbes interactives supposent un futur format compatible.</p>
+      <p>Un essai distinct en deux parties a préservé toutes les signatures.
+      La transmission du bloc complet à cette échelle reste à démontrer.</p>
+      <a href="Century-Fast-Verification-v1.zip" download>Vérification et 58 parcours supplémentaires · ZIP</a></div>
+    </aside>"""
+    anchor = b'<section id="accounts">'
+    check(reader.count(anchor) == 1 and reader.count(b'</style>') == 1, 'Century evidence anchors changed')
+    reader = reader.replace(anchor, note.encode() + anchor, 1).replace(
+        b'</style>', b'html[lang^=fr] .en-only,html[lang^=en] .fr-only{display:none}</style>', 1)
     for lang in ('en', 'fr'):
         home = governance_companion.route(lang)
         files['century/' + home] = reader if lang == 'en' else reader.replace(
