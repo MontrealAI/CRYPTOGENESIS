@@ -621,7 +621,7 @@ int main(int argc,char** argv){
  auto sc=cut[j];int m=cut[j+1].time-sc.time;
  if(sc.time>=end||sc.time+m<=start)continue;
  shot=sc.id;cache.clear();art=board(shot);string fn=format("empty%d.png",shot);
- if(ifstream(fn).good()){emptyplate=read(fn);if(emptyplate.size()!=art.size()){cerr<<fn<<" size "<<emptyplate.size()<<endl;return 3;}}
+ if(ifstream(fn).good()){emptyplate=read(fn);if(emptyplate.size()!=art.size()){cerr<<fn<<" frame border "<<emptyplate.size()<<endl;if(abs(emptyplate.cols-W)>3||abs(emptyplate.rows-H)>3)return 3;Mat tmp;copyMakeBorder(emptyplate,tmp,0,max(0,H-emptyplate.rows),0,max(0,W-emptyplate.cols),BORDER_REPLICATE);emptyplate=tmp(frame).clone();}}
  else emptyplate=art;
  cerr<<"Scene "<<shot<<" at "<<sc.time<<" frames "<<m<<endl;
  for(int f=max(sc.time,start);f<min(sc.time+m,end);f++){
