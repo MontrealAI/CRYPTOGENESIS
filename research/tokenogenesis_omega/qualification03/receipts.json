@@ -1,0 +1,61 @@
+[
+ [
+  1,
+  "6aba6fddca9fed0c3fa20177607c04fec1e79c384821635133a210b2671a77ee",
+  "self",
+  "exit",
+  10,
+  3,
+  {
+   "self": 13,
+   "donor": 16,
+   "network": 3,
+   "exit": 10
+  }
+ ],
+ [
+  2,
+  "0d34cbbc69104534448c168e01a60bc906ce9efc9e2d25ed17644ae4875a7ac7",
+  "donor",
+  "member",
+  13,
+  3,
+  {
+   "self": 13,
+   "donor": 0,
+   "network": 6,
+   "exit": 10,
+   "member": 13
+  }
+ ],
+ [
+  3,
+  "6e54138cb697f0f5025ad059af317bfdfb63941ffbaafa6d3f9860debc924c14",
+  "member",
+  "exit",
+  10,
+  3,
+  {
+   "self": 13,
+   "donor": 0,
+   "network": 9,
+   "exit": 20,
+   "member": 0
+  }
+ ],
+ [
+  4,
+  "f1a86e855c6f1e3d136df9f28b5befc460a21bdcb1f8c59bb0b1ca87eacd47d6",
+  "self",
+  "exit",
+  10,
+  3,
+  {
+   "self": 0,
+   "donor": 0,
+   "network": 12,
+   "exit": 30,
+   "member": 0
+  }
+ ]
+]
