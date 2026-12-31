@@ -24,11 +24,11 @@ Décompressez le dossier au complet avant d’ouvrir le lecteur. Les calculs fon
 
 | Evidence · Preuves | Contents · Contenu |
 |---|---|
-| [English report](Century-Fast-EN.pdf) · [Rapport en français](Century-Fast-FR.pdf) | Original F0 reference and historical controls · Référence F0 et témoins historiques |
-| [Observatory · Observatoire](Observatory-EN-FR.pdf) | F1, F2, H1–H4 and public Atlas · Atlas public et scénarios |
+| [English report](../v1/Century-Fast-EN.pdf) · [Rapport en français](../v1/Century-Fast-FR.pdf) | Original F0 reference and historical controls · Référence F0 et témoins historiques |
+| [Observatory · Observatoire](../living/Observatory-EN-FR.pdf) | F1, F2, H1–H4 and public Atlas · Atlas public et scénarios |
 | [Five frames · Cinq trames](Framing-EN-FR.pdf) | H5, H6 and the fixed-roster TEST · TEST à composition fixe |
-| [Reproduction · Reproduction](framing/README.md) | Matched simulations and new native readback · Comparaisons et nouveau contrôle natif |
-| [Manifest · Manifeste](Collection.sha256) | Every other file in this outer archive · Tous les autres fichiers du dossier principal |
+| [Reproduction · Reproduction](README.md) | Matched simulations and new native readback · Comparaisons et nouveau contrôle natif |
+| [Manifest · Manifeste](https://montrealai.github.io/CRYPTOGENESIS/century/Collection.sha256) | Every other file in this outer archive · Tous les autres fichiers du dossier principal |
 
 The research preserves three original packages. Extract each into its own directory as shown below. Check the outer hash against its independent publication before opening or running code. The command checks file consistency after extraction. The earlier SHA256SUMS.txt at the root applies to the contents of the v1 package only.
 

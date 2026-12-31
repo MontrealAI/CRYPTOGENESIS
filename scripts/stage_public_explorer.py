@@ -73,7 +73,7 @@ LIVING_SOURCE = 'research/century_fast/living/'
 LIVING_SUMS = '4dcfc3cbdfddb4860f14c0b4671400ec307b8b9bba4496da4f2149b3c8a7bc0c'
 LIVING_ZIP = '76507bd2a6eb9644f2256d5fd03cb26381375979a8262878fdf51fe834bbc5b7'
 FRAMING_SOURCE = 'research/century_fast/framing/'
-FRAMING_SUMS = '0e9e2cf283268df14c866e75a8116f468b334bc6ad347d2b9665135f65f7c799'
+FRAMING_SUMS = 'e2d9c72587e023c078f0ea8ab68eba8ffa327f6213e0dbc822796d11020e8a0d'
 CENTURY_COLLECTION = '2b470686495ab96fb4b54f1258e22b2ddbf54aa0361def29f134b97343390971'
 SECTIONS['century'] = ('index.html', 'fr.html', *CENTURY_PINS, 'Living-Frontier.html',
                        'Observatory-EN-FR.pdf', 'Living-Frontier-v1.zip', 'Frontier-Observatory.html',
@@ -867,7 +867,21 @@ def expected(root=ROOT):
             files['century/' + entry] = raw
             bundle[entry] = raw
         if entry == 'START.md':
-            bundle[entry] = raw
+            # Local manuals live in sibling folders in Git and beside the reader after extraction.
+            guide = raw
+            for source, target in (
+                    (b'../v1/Century-Fast-EN.pdf', b'Century-Fast-EN.pdf'),
+                    (b'../v1/Century-Fast-FR.pdf', b'Century-Fast-FR.pdf'),
+                    (b'../living/Observatory-EN-FR.pdf', b'Observatory-EN-FR.pdf'),
+                    (b'README.md', b'framing/README.md'),
+                    (b'https://montrealai.github.io/CRYPTOGENESIS/century/Collection.sha256', b'Collection.sha256')):
+                link = b'](' + source + b')'
+                check(guide.count(link) == 1, 'missing study guide link')
+                guide = guide.replace(link, b'](' + target + b')')
+            bundle[entry] = bundle['framing/' + entry] = guide
+            bundle['framing/SHA256SUMS.txt'] = pins.replace(pin.encode('ascii'), sha256(guide).hexdigest().encode('ascii'))
+    for link in re.findall(r'\]\(([^ )\n]+)\)', bundle['START.md'].decode('utf-8')):
+        check(urlsplit(link).path in set(bundle) | {'Collection.sha256'}, 'missing collection link ' + link)
     listing = ''.join(sha256(bundle[k]).hexdigest() + '  ' + k + chr(10) for k in sorted(bundle))
     bundle['Collection.sha256'] = files['century/Collection.sha256'] = listing.encode('ascii')
     combined = BytesIO()
