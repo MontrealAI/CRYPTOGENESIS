@@ -1,0 +1,50 @@
+{
+  "scope": "retained actual 32 common-admin local Store bootstraps of a 48-block directly certified TEST prefix; executor disconnected before peer round certificate/settlement; no independent field operation",
+  "native": {
+    "scope": "detached native dual-PQ group-index selection TEST, exact roots and rank proofs, synthetic common administration; no field independence or production claim",
+    "height": 48,
+    "tip": "71d3edadb4f3f85c1a84ac59700589541d8b5f3986b58db19c439adddcf73ffb9dcbc49afc43f0e98e03621668156f00:609b43c4d57f20b257f1ef6e0a224a16d4236347cb7d1ef7a1de6ca2914a005bd004937f644b5dd625ef28b70e63ce90",
+    "origin": "810d68d25d6737c7e20c6c3ed33b80e1cc056f6cbeb6656bf95685917898710dff03335c0e43325156d0ad74c9ccd43e:9b8d091c4c6b893e7617ee265b6a180112740655574d200c6e22413d6be946233ca6f36ca5574c286fb643312d8e1438",
+    "eligible": 35,
+    "operator_labels": 32,
+    "transitions": [
+      {
+        "height": 43,
+        "prev_count": 4,
+        "next_count": 7,
+        "prior_q": 3,
+        "next_q": 5,
+        "eligible": 35,
+        "distinct_operator_labels": 7,
+        "incoming": 6,
+        "wire_bytes": 485503,
+        "payment_certificate_bytes": 136210
+      },
+      {
+        "height": 48,
+        "prev_count": 7,
+        "next_count": 32,
+        "prior_q": 5,
+        "next_q": 22,
+        "eligible": 35,
+        "distinct_operator_labels": 32,
+        "incoming": 26,
+        "wire_bytes": 1158155
+      }
+    ],
+    "signatures_verified": 1100,
+    "one_bit_mutations_refused": 1100,
+    "extra_tampered_transitions_refused": 8,
+    "independent_balance_checks": 48,
+    "supply_atoms": 1000000000000000000
+  },
+  "actual_bootstraps": 32,
+  "distinct_pids": 32,
+  "store_statuses_checked": 32,
+  "bootstrap_records_checked": 32,
+  "bootstrap_milliseconds": 290980,
+  "active_quorum": 22,
+  "uncertified_h49_intent_sha256": "73260538e65172cede1f8279865c87c4d159997def0599b2fcc4feec32875d05",
+  "peer_round_certified": false,
+  "supply_atoms": 1000000000000000000
+}
