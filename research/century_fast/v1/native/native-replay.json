@@ -1,0 +1,48 @@
+{
+  "origin": "40f543cb7619427c8bae1cec6970c842004be59db9ce877edd656ae9704c120c86a68ffe7343658391c5a513a990099b:b5c563f81502fe7895f20b33e5b3884572984eecebde4b1050ae3e4b00fb96b9e75b8b3f9918e250b55f32cec3282ba6",
+  "tip": "4571094122cbd349bf9afaf189cd7b423be44845c90604b26e764ab304433b2a93339a279b3878c115f08d998870c48b:3e33f91d4125d7ede3976eefd336a0710b7e31172a358488100f3292ebb50bfe683df8597dd0265da9406d5f1f942736",
+  "scope": "OpenSSL CLI and native state replay",
+  "blocks": 33,
+  "checkpoints": 33,
+  "payment_months": [
+    0,
+    6,
+    36,
+    407,
+    481,
+    1199
+  ],
+  "no_settlement_month": 480,
+  "restored": [
+    "ecosystem",
+    "founder",
+    "frontier",
+    "personal",
+    "security",
+    "treasury"
+  ],
+  "signature_components": {
+    "opening": 90,
+    "validator": 198,
+    "operating": 358,
+    "checkpoint": 132,
+    "participant": 20,
+    "possession": 8
+  },
+  "accepted": 806,
+  "altered_refused": 806,
+  "native_negative_tests": 11,
+  "final_balances_atoms": {
+    "personal": 52199999999993908,
+    "ecosystem": 150000000000000000,
+    "security": 199999999999999891,
+    "frontier": 500000000000000000,
+    "treasury": 97800000000000000,
+    "fees": 100,
+    "provider": 100,
+    "buyer": 0,
+    "seller": 6001
+  },
+  "independent_balance_checks": 33,
+  "supply_atoms": 1000000000000000000
+}

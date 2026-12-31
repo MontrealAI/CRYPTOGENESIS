@@ -61,6 +61,24 @@ GENESIS = ('index.html', 'fr.html', 'theme.css', 'home.css', 'manifesto-en.txt',
 GENESIS_SOURCE = 'docs/genesis-premier/'
 DEVELOPERS = ('index.html', 'fr.html', 'developer.css')
 SECTIONS = {'test-y': test_y_portal.FILES, 'developers': DEVELOPERS, 'stellar': MODELS, 'tokenogenesis': ECONOMIC, 'validation': VALIDATION, 'discovery': DISCOVERY, 'genesis': GENESIS, 'ecosystem': public_gateway.FILES, 'constitution': constitution_editions.STATIC, 'encyclopedia': encyclopedia_edition10.roster(), 'film': film_editions.STATIC, 'governance': governance_companion.STATIC}
+CENTURY_SOURCE = 'research/century_fast/v1/'
+CENTURY_PINS = {
+    'Century-Fast-Verification-v1.zip': 'c00625e77bc12135ad2f056fd16274bbc57f9be2cc172a23920ec8fa75a5dc4b',
+    'Century-Fast.html': '2e472e6b0e540bf169e2fd5a528321d3fc1bb633223fde488cc0b3a9b4b8e571',
+    'Century-Fast-EN.pdf': 'f50a8617bd95bd3fef0efad78cb128fac2c462cfae31d2f7ad1aebbba705d1c2',
+    'Century-Fast-FR.pdf': 'f1fc374919bdc092aa749d5ac92eb3dfc1a7c67a259c93ec2fee097658ffa1c1',
+    'Century-Fast-v1.zip': '564fbb89c4fa154a76d9c56b7a6dac8a1fb8565c6ef8a16dab283951143e28a4',
+    'SHA256SUMS.txt': '8ae69c292958049b7ffa3229e693c95acdf00ab64f369b46d5a9096e9584996a',
+}
+LIVING_SOURCE = 'research/century_fast/living/'
+LIVING_SUMS = '4dcfc3cbdfddb4860f14c0b4671400ec307b8b9bba4496da4f2149b3c8a7bc0c'
+LIVING_ZIP = '76507bd2a6eb9644f2256d5fd03cb26381375979a8262878fdf51fe834bbc5b7'
+FRAMING_SOURCE = 'research/century_fast/framing/'
+FRAMING_SUMS = 'e2d9c72587e023c078f0ea8ab68eba8ffa327f6213e0dbc822796d11020e8a0d'
+CENTURY_COLLECTION = '2b470686495ab96fb4b54f1258e22b2ddbf54aa0361def29f134b97343390971'
+SECTIONS['century'] = ('index.html', 'fr.html', *CENTURY_PINS, 'Living-Frontier.html',
+                       'Observatory-EN-FR.pdf', 'Living-Frontier-v1.zip', 'Frontier-Observatory.html',
+                       'Framing-EN-FR.pdf', 'Collection.sha256', 'Century-Millennium-1.1.zip')
 STATIC_PUBLIC_FILES = ROOT_FILES | {f'{section}/{name}' for section, names in SECTIONS.items() for name in names}
 SECTIONS['continuity'] = (*CONTINUITY, *CONTINUITY_HOME, NODE_R2, NODE_R7, portable_test.PROOF, mirror.CAR)
 STATIC_PUBLIC_FILES.update('continuity/' + name for name in SECTIONS['continuity'])
@@ -332,6 +350,7 @@ def founding_edition_hero(page, home, lang, old_release, stable_release=None):
     new_actions += f'<a class="button secondary" href="governance/{governance_companion.route(lang)}">{governance_companion.label(lang)}</a>'
     new_actions += f'<a class="button secondary" href="governance/{millennium_milestone.route(lang)}">MILLENNIUM Ω</a>'
     new_actions += f'<a class="button secondary" href="governance/{committee_milestone.route(lang)}">COMMITTEE Ω</a>'
+    new_actions += f'<a class="button secondary" href="century/{governance_companion.route(lang)}">CENTURY Ω × FAST TAKEOFF Ω</a>'
     new_actions += '<a class="button secondary" href="#light-testnet">LIGHT TESTNET</a>'
     constitutional_label = 'Constitutional TESTnet' if lang == 'en' else 'TESTnet constitutionnel'
     new_actions += f'<a class="button secondary" href="#constitutional-testnet">{constitutional_label}</a>'
@@ -801,6 +820,94 @@ def expected(root=ROOT):
     files.update({'ecosystem/' + name: raw for name, raw in
                   public_gateway.consumer_archives(root, read_file, state['founding_software']).items()})
     public_gateway.validate_readback(release, files['ecosystem/rc14-download-readback.json'])
+    for name, digest in CENTURY_PINS.items():
+        if name == 'Century-Fast-v1.zip':
+            raw = b''.join(read_file(root, CENTURY_SOURCE + 'download/' + name + f'.{part:02d}')
+                           for part in range(1, 5))
+        else:
+            raw = read_file(root, CENTURY_SOURCE + name)
+        check(sha256(raw).hexdigest() == digest, 'Century study bytes differ: ' + name)
+        files['century/' + name] = raw
+    # Rebuild the supplement without Git LFS or a second copy of the datasets.
+    from io import BytesIO
+    from zipfile import ZipFile, ZipInfo
+    sums = read_file(root, LIVING_SOURCE + 'SHA256SUMS.txt')
+    check(sha256(sums).hexdigest() == LIVING_SUMS, 'unexpected calibration inventory')
+    manifest = {'SHA256SUMS.txt': LIVING_SUMS}
+    for line in sums.decode('ascii').splitlines():
+        pin, entry = line.split('  ', 1)
+        check(re.fullmatch(r'[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)*', entry)
+              and not set(entry.split('/')) & {'.', '..'} and entry not in manifest,
+              'unsafe or duplicate evidence path')
+        manifest[entry] = pin
+    data = BytesIO()
+    with ZipFile(data, 'w') as archive:
+        for entry, pin in sorted(manifest.items()):
+            raw = read_file(root, LIVING_SOURCE + entry)
+            check(sha256(raw).hexdigest() == pin, 'calibration evidence changed: ' + entry)
+            part = ZipInfo(entry, (2026, 12, 31, 12, 0, 0))
+            part.create_system = 3
+            part.external_attr = 0o100644 << 16
+            archive.writestr(part, raw)
+            if entry in ('Living-Frontier.html', 'Observatory-EN-FR.pdf'):
+                files['century/' + entry] = raw
+    check(sha256(data.getvalue()).hexdigest() == LIVING_ZIP, 'calibration ZIP mismatch')
+    files['century/Living-Frontier-v1.zip'] = data.getvalue()
+    # Assemble one portable collection, keeping the immutable study packages byte-identical.
+    bundle = {p.removeprefix('century/'): b for p, b in files.items() if p.startswith('century/')}
+    pins = read_file(root, FRAMING_SOURCE + 'SHA256SUMS.txt')
+    check(sha256(pins).hexdigest() == FRAMING_SUMS, 'unexpected update inventory')
+    bundle['framing/SHA256SUMS.txt'] = pins
+    for line in pins.decode('ascii').splitlines():
+        pin, entry = line.split('  ', 1)
+        check(re.fullmatch(r'[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)*', entry)
+              and not set(entry.split('/')) & {'.', '..'} and 'framing/' + entry not in bundle,
+              'unsafe or duplicate study file')
+        raw = read_file(root, FRAMING_SOURCE + entry)
+        check(sha256(raw).hexdigest() == pin, 'framing study bytes differ: ' + entry)
+        bundle['framing/' + entry] = raw
+        if entry in ('Frontier-Observatory.html', 'Framing-EN-FR.pdf'):
+            files['century/' + entry] = raw
+            bundle[entry] = raw
+        if entry == 'START.md':
+            # Local manuals live in sibling folders in Git and beside the reader after extraction.
+            guide = raw
+            for source, target in (
+                    (b'../v1/Century-Fast-EN.pdf', b'Century-Fast-EN.pdf'),
+                    (b'../v1/Century-Fast-FR.pdf', b'Century-Fast-FR.pdf'),
+                    (b'../living/Observatory-EN-FR.pdf', b'Observatory-EN-FR.pdf'),
+                    (b'README.md', b'framing/README.md'),
+                    (b'https://montrealai.github.io/CRYPTOGENESIS/century/Collection.sha256', b'Collection.sha256')):
+                link = b'](' + source + b')'
+                check(guide.count(link) == 1, 'missing study guide link')
+                guide = guide.replace(link, b'](' + target + b')')
+            bundle[entry] = bundle['framing/' + entry] = guide
+            bundle['framing/SHA256SUMS.txt'] = pins.replace(pin.encode('ascii'), sha256(guide).hexdigest().encode('ascii'))
+    for link in re.findall(r'\]\(([^ )\n]+)\)', bundle['START.md'].decode('utf-8')):
+        check(urlsplit(link).path in set(bundle) | {'Collection.sha256'}, 'missing collection link ' + link)
+    listing = ''.join(sha256(bundle[k]).hexdigest() + '  ' + k + chr(10) for k in sorted(bundle))
+    bundle['Collection.sha256'] = files['century/Collection.sha256'] = listing.encode('ascii')
+    combined = BytesIO()
+    with ZipFile(combined, 'w') as archive:
+        for entry, raw in sorted(bundle.items()):
+            part = ZipInfo(entry, (2026, 12, 31, 12, 0, 0))
+            part.create_system = 3
+            part.external_attr = 0o100644 << 16
+            archive.writestr(part, raw)
+    check(sha256(combined.getvalue()).hexdigest() == CENTURY_COLLECTION, 'complete collection mismatch')
+    files['century/Century-Millennium-1.1.zip'] = combined.getvalue()
+    reader = files['century/Frontier-Observatory.html']
+    check(reader.count(b'<html lang="en">') == 1, 'unexpected Century language marker')
+    for lang in ('en', 'fr'):
+        home = governance_companion.route(lang)
+        files['century/' + home] = reader if lang == 'en' else reader.replace(
+            b'<html lang="en">', b'<html lang="fr-CA">', 1)
+        caption = 'Living Frontier Observatory · 100 / 1,000 years' if lang == 'en' else 'Observatoire vivant · 100 / 1 000 ans'
+        link = f'<a class="button secondary" href="../century/{home}">CENTURY Ω × FAST TAKEOFF Ω · {caption}</a>'
+        for route in (home, millennium_milestone.route(lang), committee_milestone.route(lang)):
+            key = 'governance/' + route
+            check(b'</main>' in files[key], 'missing research journey ' + key)
+            files[key] = files[key].replace(b'</main>', ('<div class="actions">' + link + '</div></main>').encode(), 1)
     return files
 
 
@@ -882,7 +989,7 @@ def stage(output, files):
 
 
 def current_inputs(root, previous, candidate):
-    paths = [test_y_portal.SOURCE, 'scripts/test_y_portal.py', 'scripts/test_y_pages.py', 'scripts/test_y_wallet.py',
+    paths = [FRAMING_SOURCE, LIVING_SOURCE, CENTURY_SOURCE, test_y_portal.SOURCE, 'scripts/test_y_portal.py', 'scripts/test_y_pages.py', 'scripts/test_y_wallet.py',
              'explorer', 'docs/developer', constitution_editions.SOURCE, constitution_editions.CURRENT_SOURCE, 'scripts/constitution_editions.py', encyclopedia_editions.SOURCE, 'scripts/encyclopedia_editions.py', encyclopedia_reconstruction.SOURCE, 'scripts/encyclopedia_reconstruction.py',
              encyclopedia_edition10.SOURCE, 'scripts/encyclopedia_edition10.py', film_editions.SOURCE, 'scripts/film_editions.py', governance_companion.SOURCE, 'scripts/governance_companion.py', 'scripts/millennium_milestone.py', 'scripts/committee_milestone.py', CONTINUITY_SOURCE, 'scripts/portable_test.py', 'scripts/stage_public_explorer.py', 'scripts/verify_explorer_snapshot.py',
              'qualification/tokenogenesis', 'docs/evidence/tokenogenesis', VALIDATION_SOURCE, DISCOVERY_SOURCE, GENESIS_SOURCE,

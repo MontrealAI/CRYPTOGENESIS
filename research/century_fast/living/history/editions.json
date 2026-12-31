@@ -1,0 +1,16 @@
+{
+  "schema": "frontier-calibration-1",
+  "published": "2026-12-31",
+  "ledger": "56a9567bf572ceb15fde35a684cf5e53e5e83241dc3a4e0855ea561268eaab26",
+  "editions": [
+    {"id":"F0","parent":null,"scope":"frozen-research","source":"cd4dce7ea32d4b851cf07127d1f68946b98b7d0b26cf7a405c3f1e9dbf335b8f","profile":"v1","effective":"2027-01"},
+    {"id":"F1","parent":"F0","scope":"decision-replay","profile":"screen","effective":"2027-01","decision":{"manufacturingRouteGain":0,"directValidation":12,"adapterValidation":0,"automaticDemand":0}},
+    {"id":"F2","parent":"F1","scope":"conditional-format-stress","profile":"measured","effective":"2027-01","decision":{"maxMapBytes":2097152,"q77Bytes":2097626,"recheck":"monthly","allPurchasesDependOnService":true}}
+  ],
+  "reviewedTransfers": [],
+  "authorReports": [
+    {"id":"2612.28558v1","location":"Figure 9","stepTimeRatios":[0.63,0.76,0.51,0.79],"conservativeRoundingEdge":0.795,"localReplication":false,"transferred":false},
+    {"id":"2612.46850v1","unit":"tasks solved within 16 attempts","count":357,"evolution":29,"selfTraining":21,"base":20,"taskOverlap":"unknown in the intake","transferred":false}
+  ],
+  "realizedValueClaims": []
+}
