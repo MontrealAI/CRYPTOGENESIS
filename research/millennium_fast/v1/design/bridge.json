@@ -1,0 +1,53 @@
+{
+  "displayCells": 5040000,
+  "eventSlotsChecked": 120000,
+  "nonemptyEventMonths": 634,
+  "individualMarkers": 687,
+  "months": 120000,
+  "fast": {
+    "all": {
+      "net": 3202649642458517,
+      "chainNet": 2562097381664062,
+      "alphaNet": 2716034601099983,
+      "assignedShare": 389292014336566,
+      "alphaOnchain": 2172805367327496,
+      "alphaElsewhere": 543229233772487,
+      "settledAtoms": 347221742645000,
+      "feesAtoms": 3124995683805
+    },
+    "AGI": {
+      "net": 3228095301,
+      "chainNet": 2582103683,
+      "alphaNet": 2716754521,
+      "assignedShare": 409071135,
+      "alphaOnchain": 2173032548,
+      "alphaElsewhere": 543721973,
+      "settledAtoms": 57570000,
+      "feesAtoms": 518130
+    },
+    "ASI_2030": {
+      "net": 4246806076,
+      "chainNet": 3397013446,
+      "alphaNet": 3574992322,
+      "assignedShare": 537452596,
+      "alphaOnchain": 2859560850,
+      "alphaElsewhere": 715431472,
+      "settledAtoms": 70625000,
+      "feesAtoms": 635625
+    },
+    "final_3026": {
+      "net": 1037183576241,
+      "chainNet": 829733774432,
+      "alphaNet": 878603364564,
+      "assignedShare": 126864170156,
+      "alphaOnchain": 702869604276,
+      "alphaElsewhere": 175733760288,
+      "settledAtoms": 185343270000,
+      "feesAtoms": 1668089430
+    }
+  },
+  "seed": 20273027,
+  "draws": 11990,
+  "sharedCanBlock": 5,
+  "pairedCollisions": 147
+}

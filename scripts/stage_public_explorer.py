@@ -21,6 +21,7 @@ import film_editions
 import governance_companion
 import millennium_milestone
 import committee_milestone
+import millennium_fast
 import public_edition
 import public_gateway
 from verify_explorer_snapshot import FILES as ROOT_FILES, Page, verify as verify_snapshot
@@ -63,6 +64,8 @@ SECTIONS = {'test-y': test_y_portal.FILES, 'developers': DEVELOPERS, 'stellar': 
 STATIC_PUBLIC_FILES = ROOT_FILES | {f'{section}/{name}' for section, names in SECTIONS.items() for name in names}
 SECTIONS['continuity'] = (*CONTINUITY, *CONTINUITY_HOME, NODE_R2, NODE_R7, portable_test.PROOF, mirror.CAR)
 STATIC_PUBLIC_FILES.update('continuity/' + name for name in SECTIONS['continuity'])
+SECTIONS[millennium_fast.ROUTE] = millennium_fast.STATIC
+STATIC_PUBLIC_FILES.update(millennium_fast.ROUTE + '/' + name for name in millennium_fast.STATIC)
 R1_ARTIFACT = 'https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47607369882/artifacts/15969514390'
 R2_ARTIFACT = 'https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47609577847/artifacts/15969869207'
 ECONOMIC_COPY = {
@@ -547,6 +550,12 @@ def continuity_pages(root):
 
 
 def expected(root=ROOT):
+    files = _without_millennium_fast(root)
+    millennium_fast.publish(Path(root), read_file, files)
+    return files
+
+
+def _without_millennium_fast(root=ROOT):
     root = Path(root)
     files = {name: read_file(root, 'explorer/' + name) for name in ROOT_FILES}
     state, release, atlas = public_gateway.load(root, read_file)
@@ -880,6 +889,7 @@ def current_inputs(root, previous, candidate):
              'explorer', 'docs/developer', constitution_editions.SOURCE, constitution_editions.CURRENT_SOURCE, 'scripts/constitution_editions.py', encyclopedia_editions.SOURCE, 'scripts/encyclopedia_editions.py', encyclopedia_reconstruction.SOURCE, 'scripts/encyclopedia_reconstruction.py', film_editions.SOURCE, 'scripts/film_editions.py', governance_companion.SOURCE, 'scripts/governance_companion.py', 'scripts/millennium_milestone.py', 'scripts/committee_milestone.py', CONTINUITY_SOURCE, 'scripts/portable_test.py', 'scripts/stage_public_explorer.py', 'scripts/verify_explorer_snapshot.py',
              'qualification/tokenogenesis', 'docs/evidence/tokenogenesis', VALIDATION_SOURCE, DISCOVERY_SOURCE, GENESIS_SOURCE,
              *public_gateway.INPUTS, public_gateway.READBACK, *sorted(set(MODELS.values()))]
+    paths += [millennium_fast.SOURCE, 'scripts/millennium_fast.py']
     return subprocess.run(['git','-C',str(root),'diff','--quiet',previous,candidate,'--',*paths], check=False).returncode
 
 

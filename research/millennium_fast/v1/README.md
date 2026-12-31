@@ -1,0 +1,46 @@
+# MILLENNIUM Ω × FAST TAKEOFF Ω
+### 2027 — 3027  ·  Édition 1.0  ·  SOVEREIGN Ω
+
+*What if a civilization could evolve for a thousand years, without losing the sovereignty of a single individual?*
+
+*Et si une civilisation pouvait évoluer pendant mille ans sans que personne ne perde sa souveraineté?*
+
+Start with **July 2287**. Two simulated economies face the same archive failure. Only one can prove enough of its history to resume settlement. All ten trajectories, complete accounting and a new 50-block TEST experiment are in the archive. For the older 888-atom payment, see the [original evidence](https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-8242884956).
+
+Commencez en **juillet 2287**. Deux économies simulées subissent la même perte d’archives. Une seule peut établir son historique et reprendre les règlements. L’archive contient les dix trajectoires, les comptes et un nouvel essai TEST de 50 blocs. Le paiement de 888 atomes conserve son historique d’origine.
+
+[Results · Résultats](research/data/summary.csv) · [Audit](Audit-EN-FR.md) · [Sources](Sources.md) · [Model · Modèle](research/horizon.js) · [Replay · Rejeu](audit/verify_all.py) · [Native TEST](native/README.md) · [Reader · Lecteur](design/atlas.js) · [Provenance](art/Provenance.md)
+
+### Reconstruct the entire edition · Reconstituer l’édition intégrale
+
+From this directory in a checkout, use the following commands. The 16 files are ordered fragments of one standard ZIP, stored as ordinary Git objects. The public site assembles a single download during staging. The code shown alongside the fragments is a review copy. Run the full experiment in the extracted directory, where all dependencies, datasets, fonts, illustrations and public receipts are together.
+
+Dans une copie du dépôt, exécutez les commandes ci-dessous à partir de ce dossier. Les 16 fragments forment une seule archive ZIP ordinaire. La préparation du site les réunit en un seul téléchargement. Le code présenté ici facilite l’examen. Exécutez l’expérience dans le dossier extrait. Les données, les polices, les illustrations et les reçus publics y sont réunis.
+
+~~~sh
+cat download/Millennium-v1.zip.?? > Millennium-v1.zip
+grep '  Millennium-v1.zip$' SHA256SUMS.txt | sha256sum -c -
+unzip -q Millennium-v1.zip -d edition
+cd edition
+sha256sum -c SHA256SUMS.txt
+python3 -IB audit/verify_all.py
+python3 -B design/projection.py
+~~~
+
+Open **Millennium-Omega.html** locally. Switch languages at the top. See the README inside the ZIP for native replay, both reports, data definitions and rendering. Online editions are staged under `millennium-v1/index.html` and `millennium-v1/fr.html`. [Download hashes](SHA256SUMS.txt) and [ZIP inventory](inventory.sha256) cover different sets of bytes.
+
+Ouvrez **Millennium-Omega.html** hors ligne. Le choix de la langue se trouve en haut de la page. Le guide de l’archive présente les deux rapports, le rejeu natif, les définitions et la mise en page. Les empreintes des téléchargements et le manifeste interne portent sur deux ensembles de fichiers distincts.
+
+### Scope · Portée
+
+All amounts are conditional or valueless TEST. The first century is pinned to [#451](https://github.com/MontrealAI/CRYPTOGENESIS/pull/451). Independent implementations share one administration. No adoption, live authority change, real financial SOV or launch action. All 163 operational HOLDs remain. W28 stays separate.
+
+Les montants sont hypothétiques ou exprimés en TEST sans valeur. Le premier siècle reprend la version précisée dans la demande nº 451. Les programmes de vérification distincts relèvent de la même administration. Aucune adoption, modification des pouvoirs réels, activation financière du SOV ni mise en service. Les 163 réserves opérationnelles demeurent en vigueur. W28 reste distinct.
+
+### Additional native check · Contrôle natif complémentaire
+
+[Fresh full V5 replay](Millennium-V5-Native-Supplement.json) · [Nouveau rejeu intégral de V5](Millennium-V5-Native-Supplement.json)  
+SHA-256 `37748dd3aee9ca98bca167e408d265031149063669dff22d7f2c19c3da701046`
+
+Completed after the ZIP was frozen. The full re-execution of the 1,953 historical blocks matched the earlier report. The supplement is external to the 181-member inventory.  
+Réalisé après le gel de l’archive ZIP. Le rejeu intégral des 1 953 blocs historiques concorde avec le rapport antérieur. Le supplément est distinct du manifeste des 181 fichiers.
