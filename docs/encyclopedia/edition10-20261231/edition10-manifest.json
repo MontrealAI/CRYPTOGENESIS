@@ -1,0 +1,230 @@
+{
+  "assets": [
+    {
+      "bytes": 1942901,
+      "name": "Omega-Changes-10.csv",
+      "sha256": "2ac86dd434b2d35dd86db6041ae3098af2b8bef9ec9763fcbba242212cb8c8e8"
+    },
+    {
+      "bytes": 95112,
+      "name": "Omega-Concordance-EN-FR-10.csv",
+      "sha256": "5f150905badcfaf9e5de23f23a9139e3981b6efa091ca96c8fe2454222cedd7e"
+    },
+    {
+      "bytes": 193222082,
+      "name": "Omega-Editorial-Sources-10.zip",
+      "sha256": "69d6654256c536e55c04c9833a252d4fadf1df4a7e3379e488175259869cc4b2"
+    },
+    {
+      "bytes": 352931455,
+      "name": "Omega-Encyclopedia-v8.8.8-10-Collection.zip",
+      "sha256": "a94022361e29c9e1c383c130ec536f3c1a0ed69e5aacbcbafb7f12828cb9dace"
+    },
+    {
+      "bytes": 51689781,
+      "name": "Omega-Encyclopedia-v8.8.8-EN-10.pdf",
+      "sha256": "00866501343bd9e31332f1fed08ae88959178545def6eadc77aa95e1668eb173"
+    },
+    {
+      "bytes": 69676811,
+      "name": "Omega-Encyclopedia-v8.8.8-EN-FR-10.html",
+      "sha256": "fbb8ed5cb4430b5a8eb092fee13d6338b4fda7d2c5b9efc71d7b5cf4d31ec08d"
+    },
+    {
+      "bytes": 51844660,
+      "name": "Omega-Encyclopedia-v8.8.8-FR-10.pdf",
+      "sha256": "f92de292805f7f94292e38fb2aeb413ca9c1dcd91d94b58800f1ac35a3b4c5f8"
+    },
+    {
+      "bytes": 199330,
+      "name": "Omega-Lineage-10.csv",
+      "sha256": "ad37cd5efcc697b1d5944347beccf841c6445b960fd3402c226d57ed6a3e79ee"
+    },
+    {
+      "bytes": 4449737,
+      "name": "Omega-Reconstruction-Kit-10.zip",
+      "sha256": "7c3eca615448993eff76c2eead1d1508622ef81197746db299fe36f062e80d41"
+    },
+    {
+      "bytes": 874,
+      "name": "Omega-SHA256-10.txt",
+      "sha256": "4ee075fbce24dc3a79539a96a8ddacf5887dbe15f9b25d16551bdd61c34edcc9"
+    },
+    {
+      "bytes": 1432346,
+      "name": "Omega-Verification-EN-FR-10.pdf",
+      "sha256": "3701b62266b56417c51dc91d623240eeff8e029e09921feb2772a4119fc97e50"
+    }
+  ],
+  "controls": 471,
+  "date": "2026-12-31",
+  "edition": 10,
+  "illustrations": 42,
+  "media": [
+    {
+      "bytes": 133888,
+      "name": "Body.ttf",
+      "sha256": "7ed00e7c9cdf16ab7e2fd2361fe45d4f0b61263cd60aae398b27b7ee08108827"
+    },
+    {
+      "bytes": 665952,
+      "name": "Display.ttf",
+      "sha256": "8a41a6f966a0d60daa5065609150ad666347c789432369bb3d7951020a022131"
+    },
+    {
+      "bytes": 218212,
+      "name": "Label.ttf",
+      "sha256": "cf74841e461235ac7205369329b14fd13a126af4c93927f8b287cad9aa6ffaab"
+    },
+    {
+      "bytes": 4387,
+      "name": "OFL-cormorant-garamond.txt",
+      "sha256": "60700d351cac4650c51f3f9db318d2a420f8b45052dba2715eb5fec41f0f6956"
+    },
+    {
+      "bytes": 4456,
+      "name": "OFL-ibm-plex-sans.txt",
+      "sha256": "7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da"
+    },
+    {
+      "bytes": 4423,
+      "name": "OFL-lora.txt",
+      "sha256": "1d9a970809ac804b582a6ce7f0ebc4e7fefcbfd7ff6299cad35ee656a21be716"
+    },
+    {
+      "bytes": 218236,
+      "name": "Sans.ttf",
+      "sha256": "8685116dfbcfa639621631c4af0ad62e52ddeb9979acbec0007ccef2e4801a27"
+    },
+    {
+      "bytes": 3774790,
+      "name": "edition10-cover.png",
+      "sha256": "fba8a75217917adfb6354564edf7fc65b58d04ebe15485e3b57cdebe71fda77d"
+    },
+    {
+      "bytes": 967432,
+      "name": "edition10-receipt.jpg",
+      "sha256": "4a6641fca09898d96090e97ccfa3a238acbb77384f452247d2c6a016deb257a2"
+    },
+    {
+      "bytes": 6306,
+      "name": "edition10.css",
+      "sha256": "5e45678ed795a72adfc7b6fbae44f688a504aabccdfe551a8e70bbf6de446202"
+    }
+  ],
+  "operational_cases_hold": 163,
+  "pages": {
+    "en": 422,
+    "fr": 447
+  },
+  "reader_parts": [
+    {
+      "bytes": 3600000,
+      "name": "reader-part-00",
+      "sha256": "7dd849dc7461fa26f80904b13084eedbf9eca127816da279f831c1fba82f0251"
+    },
+    {
+      "bytes": 3600000,
+      "name": "reader-part-01",
+      "sha256": "7027f6b50419cac3c49ed871ebb7a2db448bf2fe404bff11df555f5ec46edfda"
+    },
+    {
+      "bytes": 3600000,
+      "name": "reader-part-02",
+      "sha256": "ee1b09b5993f4f92dc409de938c17d7857cd1a66beefa0404d4f47083a88cc19"
+    },
+    {
+      "bytes": 3600000,
+      "name": "reader-part-03",
+      "sha256": "f0f952fdb0234bb88d2565f6610a5e2297ad185cbe534a0f9949b19a10baf05a"
+    },
+    {
+      "bytes": 3600000,
+      "name": "reader-part-04",
+      "sha256": "dfb5e1fa16560c2c35d6ec1a66a1336b5481710f6241c334bf20b24bbba5d2b2"
+    },
+    {
+      "bytes": 3600000,
+      "name": "reader-part-05",
+      "sha256": "340f748ce6f6db842154a871e82c75274d02cd2ceb9e79d8aab6cfcffee8716e"
+    },
+    {
+      "bytes": 3600000,
+      "name": "reader-part-06",
+      "sha256": "d2b94d9657148e609fcdfc90d7a32d199701f4aac3f382e91bb7e389e2266a4b"
+    },
+    {
+      "bytes": 3600000,
+      "name": "reader-part-07",
+      "sha256": "69b9780a021679bac152298475ce14e29150fe6a3390b3b808823be370aca230"
+    },
+    {
+      "bytes": 3600000,
+      "name": "reader-part-08",
+      "sha256": "a1437c686fe876d98f93428d08cf2568bc65818cffcb172d68663aea8f1af8f3"
+    },
+    {
+      "bytes": 3600000,
+      "name": "reader-part-09",
+      "sha256": "8eb4dcbe7d133250a9f06c9d9d7f684563d62e9c4f5b0211f7f1dcf50a83d48c"
+    },
+    {
+      "bytes": 3600000,
+      "name": "reader-part-10",
+      "sha256": "a829b7e8ee8b70da2f8fea8128aae05f407dfc0ec5dcd6bfe742fcdfffe66713"
+    },
+    {
+      "bytes": 3600000,
+      "name": "reader-part-11",
+      "sha256": "46284774bb227f07f1cfabe83e4b90c54790154523db4311521356e3754e8da5"
+    },
+    {
+      "bytes": 3600000,
+      "name": "reader-part-12",
+      "sha256": "bce6ee341a4f8cff68e952ef87639f00e2e62249f02f18bb9565fbe5dc65d5f7"
+    },
+    {
+      "bytes": 3600000,
+      "name": "reader-part-13",
+      "sha256": "078de09564299432197459f2e069ca81a063b555272c5288d287396c30310e1c"
+    },
+    {
+      "bytes": 3600000,
+      "name": "reader-part-14",
+      "sha256": "14ed15ff1950e039bbfb1e8864d17acdf8888986451d4a6de8345b76e20d5148"
+    },
+    {
+      "bytes": 3600000,
+      "name": "reader-part-15",
+      "sha256": "8460f86cfe67083d9082fc797051b118c8252f8b0b11421f6876c47be449242d"
+    },
+    {
+      "bytes": 3600000,
+      "name": "reader-part-16",
+      "sha256": "ffe02b4ed48bda432f200f407c9a3de9832e40d61a0c09d56585e515b51d2791"
+    },
+    {
+      "bytes": 3600000,
+      "name": "reader-part-17",
+      "sha256": "04b5ca47e414efd9391242d0a175a33f47e11dcc397413a18c3ffbc01be5e7a4"
+    },
+    {
+      "bytes": 3600000,
+      "name": "reader-part-18",
+      "sha256": "082fc7d019f4352ffc2a586bf9236dd091349cd95879d118e24786076c579682"
+    },
+    {
+      "bytes": 1276811,
+      "name": "reader-part-19",
+      "sha256": "a0fd20fa9b7ae2d4e178c9444146e5c3a1d2980be97d3e0b34aae118a22b3877"
+    }
+  ],
+  "release": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/encyclopedia-omega-v8.8.8-edition10-20261231",
+  "schema": "encyclopedia-illustrated/10",
+  "status": "documentary-only",
+  "tag": "encyclopedia-omega-v8.8.8-edition10-20261231",
+  "w28": {
+    "hold": 6,
+    "pass": 5
+  }
+}
