@@ -1,0 +1,9 @@
+# R3.18 — actual peer-driven 4→7 growth rehearsal
+
+Distinct signed nine-decimal TEST origin, common local administration. The same source-bound GrowthLedger as the previous direct additive trial admitted three independent process identities under predecessor certificate and required Founder/operator/entrant and Governor/reviewer quorum. No private source or keys are included; no field independence or production authority claim.
+
+14 certified blocks. Four validators initially; additions at H9, H11, H13. Quorums transitioned 3→4→5→5. Each entrant replayed and verified every predecessor record from peers, installed its authorized wallet and exact bootstrap certificate, signed the next actual native payment, and rejoined after other peers were deliberately stopped. Seven persistent native stores agreed at H14; v1 and v2 remained uninterrupted. v7 cold-restarted from its exact certified history. No change to monetary property on admission.
+
+Detached native CLI replay verified 216 authentic signatures and rejected 216 altered signatures; 15 adversarial membership mutations rejected; 14 independent balance deltas and 1 billion TEST conserved. Separate round verifier independently verified 328 signatures (includes native signatures counted by the first verifier), refused 328 bit mutations and 42 tampered seals. These counts overlap and must not be added as unique signatures. No direct votes by the producer; actual peer round journals and predecessor-certified membership are reused. No live external operators or 10M deployed validators claimed.
+
+The source-bound native research profile is unchanged. Both new peer-growth harness and independent verifier are supplied; run them using the exact prepared R3.18 runtime and local test credentials. This is lab evidence, not a change to frozen R3.18, canonical main or real SOV. C$0.
