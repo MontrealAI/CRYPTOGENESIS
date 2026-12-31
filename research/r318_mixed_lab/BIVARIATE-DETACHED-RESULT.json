@@ -1,0 +1,9 @@
+{
+  "scope": "independent retained synthetic dual-PQ signed attestation fixture; no private transport, secure dealer protocol or certified agreement",
+  "fixture_sha256": "ff5bb43dee13fb11b270016e04c8051c5e91e97541431b956d5d7e4c3f72bb5a",
+  "qualified_sets": 16,
+  "valid_native_signature_components": 96,
+  "altered_signature_components_refused": 96,
+  "independent_pair_reconstructions": 48,
+  "private_keys_present": false
+}
