@@ -256,6 +256,29 @@ class StellarExplorerTests(unittest.TestCase):
         self.assertEqual(rejoin['final_native_stores'], 32)
         self.assertEqual(rejoin['original_seals_unchanged'], 22)
         self.assertTrue(rejoin['duplicate_payment_refused'])
+        f49 = d['fortynine_fixture']
+        self.assertEqual((f49['local_processes'],f49['quorum'],f49['stopped_processes']), (49,33,16))
+        self.assertEqual(f49['all_signature_components_checked'], 1808)
+        self.assertEqual(f49['altered_signatures_refused'], 1808)
+        self.assertEqual(f49['actual_channel_packet_count'], 101)
+        r49 = f49['same_origin_rejoin']
+        self.assertEqual((r49['cold_reopened_H66'],r49['cold_reopened_H65'],r49['actual_framed_peer_sync'],r49['final_native_stores'],r49['original_seals_unchanged']), (33,16,16,49,33))
+        self.assertTrue(r49['duplicate_payment_refused'])
+        self.assertEqual(r49['new_round_journals_controller_observed'],0)
+        self.assertFalse(f49['independent_operators'])
+        self.assertFalse(f49['native_v1_oversized_message_admitted'])
+        self.assertFalse(d['packet_transport_research']['shared_cache_deployed'])
+        cache = d['packet_transport_research']['actual_shared_cache_fixture']
+        self.assertTrue(cache['distinct_origin_unmatched_comparison'])
+        self.assertEqual((cache['local_processes'],cache['native_quorum'],cache['actual_final_stores']), (49,33,33))
+        self.assertEqual((cache['prior_distinct_packet_response_body_bytes'],cache['candidate_packet_response_body_bytes'],cache['shared_hits']), (2931104044,152464101,101149))
+        self.assertEqual(cache['all_signature_components_checked'],1810)
+        self.assertEqual(cache['altered_signatures_refused'],1810)
+        memory = d['packet_transport_research']['cache_retention_research']
+        self.assertTrue(memory['intern_only_transfer_identical'])
+        self.assertFalse(memory['total_process_memory_measured'])
+        self.assertEqual(memory['baseline_peak_unique_raw_bytes'],2*memory['interned_peak_unique_raw_bytes'])
+        self.assertEqual(memory['reclamation_churn_transfer_increase_percent_hundredths'],8462)
         self.assertEqual(d['restart_fixture']['certified_active_rosters'], [4,7,32])
         self.assertEqual(d['restart_fixture']['local_processes'], 32)
         self.assertEqual(d['restart_fixture']['quorum'], 22)
@@ -273,13 +296,14 @@ class StellarExplorerTests(unittest.TestCase):
         for lang,home,other in [('en','index.html','fr'),('fr','fr.html','en')]:
             route=m.route(lang)
             page=self.files['governance/'+route].decode()
-            for evidence in (m.REGISTRY,m.PROOFS,m.PEERS,m.EVIDENCE,m.RESTART,m.CARRIER,m.VIEWCHANGE,m.FRAMED,m.REJOIN):
+            for evidence in (m.REGISTRY,m.PROOFS,m.PEERS,m.EVIDENCE,m.RESTART,m.CARRIER,m.VIEWCHANGE,m.FRAMED,m.REJOIN,m.FORTYNINE,m.FORTYNINE_REJOIN,m.DELTA,m.SHARED,m.SHARED_ACTUAL,m.CACHE_RETENTION):
                 self.assertIn(evidence,page)
             self.assertIn('COMMITTEE Ω',page)
             self.assertIn('13 / 20',page)
             self.assertIn('14 / 20',page)
             self.assertIn('id="restart"',page)
             self.assertIn('id="framed"',page)
+            self.assertIn('id="fortynine"',page)
             self.assertIn('24.95%' if lang=='en' else '24,95 %',page)
             self.assertIn(f'href="{m.route(other)}"',page)
             self.assertIn(f'lang="{lang}"',page)
