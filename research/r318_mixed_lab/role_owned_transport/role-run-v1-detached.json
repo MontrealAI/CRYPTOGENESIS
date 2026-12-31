@@ -1,0 +1,14 @@
+{
+  "origin": "ea06d31c1ff0cb8c7508d7c4cbfea746c5b767527b3273d36b53c71c79fbe1a6fbb13ee55a9406a476bd967a1a3fd090:7cba48505f1df5954d02f5bfc5f298ee9613dd9d177c72cec2bcd6d3fa077377d57ce3b4c591f63475561bdf1dfd63f8",
+  "tip": "b60609684cd0eb55269d1df67202f68e9ddb45b23a8b3683e2b7d28db0932ac6dcf7a6267e4a428cd9bce5b78d5191d2:d0ff7e301ebd09924a6a70a70bc69580fca9d2a707abe5d3580b8943faaf9ba149712a4b9b54d6999e60d79b61a84e7d",
+  "height": 18,
+  "original_native_components": 180,
+  "altered_refused": 180,
+  "receipt_heights": {
+    "3042b71081b586030194bb5489544c5d595077e671c6802d70b69852ef040185": 4,
+    "eaa491167c3bdb93e5e44322dee3eb8d8b96b4031e487c0422991fa9af3240ee": 17,
+    "6bbfa69ab754c5c06ce1c08d4d704dccdb40f41f40807aa8c7e0fe71294ec7ff": 18
+  },
+  "conserved_atoms": "1000000000000000000",
+  "native_scope": "keyless exact installed wheel replay; independent CLI signature checks; no field or next-day claim"
+}
