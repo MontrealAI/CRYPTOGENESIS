@@ -1,0 +1,37 @@
+{
+  "scope": "independent NumPy multivariate hypergeometric method with fresh seed",
+  "rows": [
+    {
+      "groups": 100,
+      "committee": 20,
+      "trials": 6000,
+      "unique_mean": 18.206666666666667,
+      "min_s_mean": 6.225333333333333,
+      "min_l_mean": 5.273166666666667
+    },
+    {
+      "groups": 100,
+      "committee": 128,
+      "trials": 6000,
+      "unique_mean": 72.3615,
+      "min_s_mean": 13.539333333333333,
+      "min_l_mean": 13.1605
+    },
+    {
+      "groups": 1000,
+      "committee": 20,
+      "trials": 6000,
+      "unique_mean": 19.808333333333334,
+      "min_s_mean": 7.808333333333334,
+      "min_l_mean": 6.808333333333334
+    },
+    {
+      "groups": 1000,
+      "committee": 128,
+      "trials": 6000,
+      "unique_mean": 120.1655,
+      "min_s_mean": 36.1655,
+      "min_l_mean": 35.1655
+    }
+  ]
+}

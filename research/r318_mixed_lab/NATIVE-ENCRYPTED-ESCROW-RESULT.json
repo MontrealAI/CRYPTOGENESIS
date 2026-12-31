@@ -1,0 +1,55 @@
+{
+  "scope": "separate local native TEST using actual encrypted delivery with signed off-chain acknowledgments; external verifier does not decrypt packets; no PVSS, independent custody, bias, real user or production claim",
+  "height": 27,
+  "tip": "e4b712bc67e0550d50acfa764efe67dd2bd1f20e72c5a823896a1e4ef639cf4a6b7d6ba498871accdc39bd773fa7d70b:d00f74f081090e9127630b7cf7d27560e70e01ee006a0b9999f7efd56aed589a9bae9f7b8c57efc30d44d7e89b25891b",
+  "origin": "17d5bafc6388a04e031a99e6b1fb65c6041faf337f6b453f15c67ccb14a812f7036c5fd7991b8bbd217c6dce62ba5d28:1819746a2e4ff2db308e1221a9a74817035fcb8527d7e9fcdfe9ce57121794be1690012a29fb22b439883f6168f81c53",
+  "eligible": 7,
+  "threshold_openings_reconstructed": 3,
+  "inconsistent_dealer_hold": true,
+  "transitions": [
+    {
+      "height": 14,
+      "prev_count": 4,
+      "next_count": 7,
+      "prior_q": 3,
+      "next_q": 5,
+      "eligible": 7,
+      "incoming": 3,
+      "wire_bytes": 449857,
+      "payment_certificate_bytes": 136206
+    },
+    {
+      "height": 19,
+      "prev_count": 7,
+      "next_count": 4,
+      "prior_q": 5,
+      "next_q": 3,
+      "eligible": 7,
+      "incoming": 0,
+      "wire_bytes": 445132,
+      "payment_certificate_bytes": 81724
+    },
+    {
+      "height": 24,
+      "prev_count": 4,
+      "next_count": 7,
+      "prior_q": 3,
+      "next_q": 5,
+      "eligible": 7,
+      "incoming": 3,
+      "wire_bytes": 449857,
+      "payment_certificate_bytes": 136206
+    }
+  ],
+  "signatures_verified": 526,
+  "one_bit_mutations_refused": 526,
+  "extra_tampered_transitions_refused": 15,
+  "independent_balance_checks": 27,
+  "supply_atoms": 1000000000000000000,
+  "encrypted_packets": 36,
+  "native_key_and_packet_signatures": 78,
+  "delivery_ack_signatures": 72,
+  "all_authentic_signatures": 676,
+  "all_bit_alterations_refused": 676,
+  "native_commit_delivery_contexts": 4
+}
