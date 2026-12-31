@@ -18,6 +18,7 @@ import constitution_editions
 import encyclopedia_editions
 import encyclopedia_reconstruction
 import film_editions
+import detour_editions
 import governance_companion
 import public_edition
 import public_gateway
@@ -57,7 +58,7 @@ GENESIS = ('index.html', 'fr.html', 'theme.css', 'home.css', 'manifesto-en.txt',
            'SOVEREIGN_OMEGA_Public_Vision_Kit.zip')
 GENESIS_SOURCE = 'docs/genesis-premier/'
 DEVELOPERS = ('index.html', 'fr.html', 'developer.css')
-SECTIONS = {'test-y': test_y_portal.FILES, 'developers': DEVELOPERS, 'stellar': MODELS, 'tokenogenesis': ECONOMIC, 'validation': VALIDATION, 'discovery': DISCOVERY, 'genesis': GENESIS, 'ecosystem': public_gateway.FILES, 'constitution': constitution_editions.STATIC, 'encyclopedia': tuple(n for n in encyclopedia_editions.STATIC if n not in ('index.html','fr.html')) + ('audited-en.html','audited-fr.html') + encyclopedia_reconstruction.STATIC, 'film': film_editions.STATIC, 'governance': governance_companion.STATIC}
+SECTIONS = {'test-y': test_y_portal.FILES, 'developers': DEVELOPERS, 'stellar': MODELS, 'tokenogenesis': ECONOMIC, 'validation': VALIDATION, 'discovery': DISCOVERY, 'genesis': GENESIS, 'ecosystem': public_gateway.FILES, 'constitution': constitution_editions.STATIC, 'encyclopedia': tuple(n for n in encyclopedia_editions.STATIC if n not in ('index.html','fr.html')) + ('audited-en.html','audited-fr.html') + encyclopedia_reconstruction.STATIC, 'film': film_editions.STATIC + detour_editions.STATIC, 'governance': governance_companion.STATIC}
 STATIC_PUBLIC_FILES = ROOT_FILES | {f'{section}/{name}' for section, names in SECTIONS.items() for name in names}
 SECTIONS['continuity'] = (*CONTINUITY, *CONTINUITY_HOME, NODE_R2, NODE_R7, portable_test.PROOF, mirror.CAR)
 STATIC_PUBLIC_FILES.update('continuity/' + name for name in SECTIONS['continuity'])
@@ -554,12 +555,17 @@ def expected(root=ROOT):
     files.update({'encyclopedia/'+name: raw for name, raw in encyclopedia_reconstruction.preserve_audited(encyclopedia_editions.publish(root, read_file)).items()})
     files.update({'encyclopedia/'+name: raw for name, raw in encyclopedia_reconstruction.publish(root, read_file).items()})
     files.update({'film/'+name: raw for name, raw in film_editions.publish(root, read_file).items()})
+    files.update({'film/'+name: raw for name,raw in detour_editions.publish(root, read_file).items()})
     files.update({'governance/'+name: raw for name, raw in governance_companion.publish(root, read_file).items()})
     for lang in ('en', 'fr'):
         key = 'constitution/' + constitution_editions.route(lang)
         marker = b'<section class="collection-section" aria-labelledby="collection-heading">'
         check(files[key].count(marker) == 1, 'expected collection feature')
-        files[key] = files[key].replace(marker, (film_editions.notice(lang, '../') + governance_companion.notice(lang, '../')).encode() + marker, 1)
+        files[key] = files[key].replace(marker, (detour_editions.notice(lang, '../') + film_editions.notice(lang, '../') + governance_companion.notice(lang, '../')).encode() + marker, 1)
+        film_key = 'film/' + film_editions.route(lang)
+        marker = b'<section class="section"><h2>'
+        check(marker in files[film_key], 'expected original film section')
+        files[film_key] = files[film_key].replace(marker, detour_editions.notice(lang, '../').encode() + marker, 1)
     files.update({'test-y/'+name: raw for name, raw in test_y_portal.publish(root, read_file).items()})
     files.update({'developers/'+name: read_file(root, 'docs/developer/'+name) for name in DEVELOPERS})
     for name, lang in PORTALS.items():
@@ -869,7 +875,7 @@ def stage(output, files):
 
 def current_inputs(root, previous, candidate):
     paths = [test_y_portal.SOURCE, 'scripts/test_y_portal.py', 'scripts/test_y_pages.py', 'scripts/test_y_wallet.py',
-             'explorer', 'docs/developer', constitution_editions.SOURCE, constitution_editions.CURRENT_SOURCE, 'scripts/constitution_editions.py', encyclopedia_editions.SOURCE, 'scripts/encyclopedia_editions.py', encyclopedia_reconstruction.SOURCE, 'scripts/encyclopedia_reconstruction.py', film_editions.SOURCE, 'scripts/film_editions.py', governance_companion.SOURCE, 'scripts/governance_companion.py', CONTINUITY_SOURCE, 'scripts/portable_test.py', 'scripts/stage_public_explorer.py', 'scripts/verify_explorer_snapshot.py',
+             'explorer', 'docs/developer', constitution_editions.SOURCE, constitution_editions.CURRENT_SOURCE, 'scripts/constitution_editions.py', encyclopedia_editions.SOURCE, 'scripts/encyclopedia_editions.py', encyclopedia_reconstruction.SOURCE, 'scripts/encyclopedia_reconstruction.py', film_editions.SOURCE, 'scripts/film_editions.py', detour_editions.SOURCE, 'scripts/detour_editions.py', governance_companion.SOURCE, 'scripts/governance_companion.py', CONTINUITY_SOURCE, 'scripts/portable_test.py', 'scripts/stage_public_explorer.py', 'scripts/verify_explorer_snapshot.py',
              'qualification/tokenogenesis', 'docs/evidence/tokenogenesis', VALIDATION_SOURCE, DISCOVERY_SOURCE, GENESIS_SOURCE,
              *public_gateway.INPUTS, public_gateway.READBACK, *sorted(set(MODELS.values()))]
     return subprocess.run(['git','-C',str(root),'diff','--quiet',previous,candidate,'--',*paths], check=False).returncode

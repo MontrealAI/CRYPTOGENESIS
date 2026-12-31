@@ -1,0 +1,19 @@
+{
+  "canonical_sha256": "48a6c25990adf6ee801ac0414454ef4e59502d68ea322d23432ac7d976c92414",
+  "reader_sha256": "d645772c8945d555593def494fcb54649c4badaa2d5288fad2801da3cdc6e681",
+  "illustrated_EN_sha256": "5838bc202a7cd76499cc67dd050a46c6665fee6e1a7da613b023eacf938ae097",
+  "illustrated_FR_sha256": "95f812b3860192299a6c379c8a4ffc865d2a303d18211a9e3bcd7fbb1b3c51d3",
+  "canonical_folios": 239,
+  "illustrated_pages": 288,
+  "clauses": 210,
+  "schedules": 34,
+  "qualification_cases_HOLD": 163,
+  "testnet_sections": 27,
+  "clause_case_associations": 2994,
+  "schedule_case_associations": 464,
+  "reader_route_and_folio_matches": 434,
+  "source_FR_terms_verified": [
+    "9.17",
+    "9.18"
+  ]
+}
