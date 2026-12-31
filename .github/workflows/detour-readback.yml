@@ -1,0 +1,46 @@
+name: The Detour • public byte check
+on:
+  push:
+    branches: ['film/the-detour-omega-r318-4k']
+    paths: ['film-omega/readback.request']
+permissions:
+  contents: read
+jobs:
+  playback:
+    if: github.repository == 'MontrealAI/CRYPTOGENESIS' && github.ref == 'refs/heads/film/the-detour-omega-r318-4k'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: 2e2159bd60046fa1b85a83ba6b691b9c4693fda0
+          sparse-checkout: film-omega/screening
+          persist-credentials: false
+      - name: Check remote files and public downloads independently
+        working-directory: film-omega/screening
+        run: |
+          set -euo pipefail
+          sha256sum -c SHA256SUMS
+          base='https://raw.githubusercontent.com/MontrealAI/CRYPTOGENESIS/2e2159bd60046fa1b85a83ba6b691b9c4693fda0/film-omega/screening'
+          for f in *.mp4; do
+            echo "$f"
+            curl --retry 3 --max-time 120 --proto '=https' -fLsS "$base/$f" -o "$RUNNER_TEMP/$f"
+            cmp "$RUNNER_TEMP/$f" "$f"
+            sha256sum "$RUNNER_TEMP/$f"
+          done
+      - name: Measure delivered sound and compare encoded pictures
+        working-directory: film-omega/screening
+        run: |
+          set -euo pipefail
+          sudo apt-get -qq update
+          sudo apt-get -qq install -y --no-install-recommends ffmpeg
+          for f in *.mp4; do
+            echo "Check $f"
+            ffprobe -v error -show_entries stream=codec_name,codec_type,nb_frames,width,height,duration -of compact "$f"
+            ffmpeg -hide_banner -nostats -xerror -i "$f" -vn -af ebur128=peak=true:framelog=verbose -f null - 2>&1 | tail -n 14
+            ffmpeg -v error -i "$f" -map 0:v:0 -c:v copy -f hash -hash sha256 - > "$RUNNER_TEMP/$f.picture"
+          done
+          for cut in Constitution-Omega Trailer Vertical; do
+            cmp "$RUNNER_TEMP/$cut-EN"*.picture "$RUNNER_TEMP/$cut-FR-QC"*.picture
+            echo "$cut EN and FR picture payloads identical"
+          done
