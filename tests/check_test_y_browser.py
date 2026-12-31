@@ -104,6 +104,8 @@ def exercise(root, lang, width):
             request("POST", box + "/clear", {})
             request("POST", box + "/value", {"text": txid})
             require(not text("recovery"), "stale payment confirmation")
+            require(request("GET", element("saveReceipt") + "/attribute/href") is None,
+                    "stale receipt download")
             click("recover")
 
         def payment(n, amount):
@@ -112,6 +114,9 @@ def exercise(root, lang, width):
             require(expected in line and f"visitor → builder · {amount} " in line and
                     ("+ 9 fee. Do not resend." if en else "+ 9 de frais. Ne le renvoyez pas.") in line,
                     f"wrong {lang} payment at block {n}")
+            txid = request("GET", element("query") + "/property/value")
+            require(request("GET", element("saveReceipt") + "/property/download") ==
+                    f"TEST-Y-H{n}-{txid}.json", "receipt download does not identify this payment")
             require(request("GET", "/url") == url, "search changed the public URL")
             print(lang, line, flush=True)
 
@@ -132,6 +137,8 @@ def exercise(root, lang, width):
         require(("No verified payment" if en else "Aucun paiement vérifié") in text("recovery")
                 and ("Do not resend." if en else "Ne le renvoyez pas.") in text("recovery"),
                 "unknown ID must stay unresolved without retry")
+        require(request("GET", element("saveReceipt") + "/attribute/href") is None,
+                "unknown ID offers a receipt")
         search(COLD)
         payment(15, 888)
         request("POST", "/refresh", {})

@@ -17,8 +17,17 @@ const messages = english ? {
 let payments = null
 const query = get('query')
 const recovery = get('recovery')
+const save = get('saveReceipt')
+function clearReceipt () {
+  if (save.hasAttribute('href')) URL.revokeObjectURL(save.href)
+  save.removeAttribute('href')
+  save.removeAttribute('download')
+  get('portable').hidden = true
+}
+window.addEventListener('pagehide', clearReceipt)
 const lookupId = () => query.value.trim().toLowerCase()
 function recover () {
+  clearReceipt()
   const id = lookupId()
   recovery.dataset.state = 'pending'
   if (!/^[a-f0-9]{64}$/.test(id)) {
@@ -44,6 +53,11 @@ function recover () {
     return
   }
   const { height, actor, to, amount, fee } = payment
+  if (payment.receipt && typeof URL.createObjectURL === 'function') {
+    save.href = URL.createObjectURL(new Blob([payment.receipt], { type: 'application/json' }))
+    save.download = 'TEST-Y-H' + height + '-' + id + '.json'
+    get('portable').hidden = false
+  }
   recovery.dataset.state = 'verified'
   recovery.textContent = english
     ? `One signed payment at block ${height}. ${actor} → ${to} · ${amount} atoms + ${fee} fee. Do not resend.`
@@ -56,6 +70,7 @@ function status (state) {
 }
 
 function verify (file) {
+  clearReceipt()
   let worker
   const requested = recovery.dataset.state === 'pending' ? lookupId() : null
   payments = null
@@ -103,7 +118,11 @@ get('example').addEventListener('click', () => {
   query.dispatchEvent(new Event('input'))
   recover()
 })
+query.addEventListener('keydown', event => {
+  if (event.key === 'Enter' && !event.isComposing && !get('recover').disabled) recover()
+})
 query.addEventListener('input', event => {
+  clearReceipt()
   recovery.textContent = ''
   recovery.dataset.state = ''
   const value = event.target.value.trim().toLowerCase()

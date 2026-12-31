@@ -96,7 +96,9 @@ def publish(root, read):
                         for n in (HISTORY, OBSERVER, NODE, WALLET, LOCAL)}
     files['network.json'] = canonical(net) + b'\n'
     config = {'files': table, 'zip': HISTORY, **net['downloads'][HISTORY]}
-    files['check.js'] = b'const pin = ' + canonical(config) + b';\n' + read(root, SOURCE + 'worker.js')
+    files['check.js'] = (b'const pin = ' + canonical(config) + b';\n'
+                         + read(root, SOURCE + 'transfers.js') + b'\n;\n'
+                         + read(root, SOURCE + 'worker.js'))
     from test_y_pages import render
     for lang, home in [('en', 'index.html'), ('fr', 'fr.html')]:
         files[home] = render(lang, home, net).encode()
