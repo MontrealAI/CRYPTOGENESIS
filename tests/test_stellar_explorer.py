@@ -220,6 +220,43 @@ class StellarExplorerTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Encyclopedia bytes differ"):
             edition.publish(ROOT, changed)
 
+    def test_millennium_public_milestone_is_exact_bilingual_and_bounded(self):
+        m = publication.millennium_milestone
+        d = loads(self.files['governance/millennium-evidence.json'])
+        self.assertEqual(d, m.AGGREGATE)
+        self.assertTrue(d['same_origin'])
+        self.assertEqual(d['preserved_prefix'], {'first':1,'last':684})
+        self.assertEqual(d['resumed_suffix'], {'first':685,'last':1953})
+        self.assertEqual(d['certified_blocks'], 1953)
+        self.assertEqual(d['independently_checked_balance_deltas'], 1953)
+        self.assertEqual(d['modeled_annual_observations'], 1000)
+        self.assertEqual(sum(r['original_checks'] for r in d['openssl_disjoint_ranges']), 27890)
+        self.assertEqual(sum(r['altered_refusals'] for r in d['openssl_disjoint_ranges']), 27890)
+        self.assertEqual(d['settled_claims'], {'total':83,'independent':42,'held_then_settled':41})
+        self.assertEqual(d['original_receipt'], {'height':8,'amount_atoms':888,'preserved':True})
+        self.assertEqual(d['conserved_TEST_tokens'], 1000000000)
+        self.assertEqual(d['full_operational_cases_hold'], 163)
+        self.assertFalse(d['real_SOV'])
+        self.assertFalse(d['live_network'])
+        for lang,home,other in [('en','index.html','fr'),('fr','fr.html','en')]:
+            route=m.route(lang)
+            p=self.files['governance/'+route].decode()
+            self.assertIn('MILLENNIUM Ω',p)
+            self.assertIn('H1–684',p)
+            self.assertIn('H685–1953',p)
+            self.assertIn('163',p)
+            self.assertIn(m.EVIDENCE,p)
+            self.assertIn('millennium-evidence.json',p)
+            self.assertIn(f'href="{m.route(other)}"',p)
+            self.assertIn(f'lang="{lang}"',p)
+            self.assertNotIn('<form',p)
+            self.assertNotIn('<script',p)
+            self.assertIn(f'href="{route}"'.encode(), self.files['governance/'+home])
+            self.assertIn(f'governance/{route}'.encode(), self.files[home])
+            self.assertIn(f'../governance/{route}'.encode(), self.files['constitution/'+home])
+            library=publication.public_gateway.ROUTES[lang]['library']
+            self.assertIn(f'../governance/{route}'.encode(), self.files['ecosystem/'+library])
+
     def test_governance_companion_is_pinned_bilingual_and_nonoperative(self):
         g = publication.governance_companion
         published = {key.split('/',1)[1]: value for key,value in self.files.items() if key.startswith('governance/')}

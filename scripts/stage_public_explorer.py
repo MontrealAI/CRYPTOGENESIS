@@ -19,6 +19,7 @@ import encyclopedia_editions
 import encyclopedia_reconstruction
 import film_editions
 import governance_companion
+import millennium_milestone
 import public_edition
 import public_gateway
 from verify_explorer_snapshot import FILES as ROOT_FILES, Page, verify as verify_snapshot
@@ -327,6 +328,7 @@ def founding_edition_hero(page, home, lang, old_release, stable_release=None):
     new_actions += f'<a class="button secondary" href="encyclopedia/{encyclopedia_editions.route(lang)}">{encyclopedia_editions.label(lang)}</a>'
     new_actions += f'<a class="button secondary" href="film/{film_editions.route(lang)}">{film_editions.label(lang)}</a>'
     new_actions += f'<a class="button secondary" href="governance/{governance_companion.route(lang)}">{governance_companion.label(lang)}</a>'
+    new_actions += f'<a class="button secondary" href="governance/{millennium_milestone.route(lang)}">MILLENNIUM Ω</a>'
     new_actions += '<a class="button secondary" href="#light-testnet">LIGHT TESTNET</a>'
     constitutional_label = 'Constitutional TESTnet' if lang == 'en' else 'TESTnet constitutionnel'
     new_actions += f'<a class="button secondary" href="#constitutional-testnet">{constitutional_label}</a>'
@@ -582,7 +584,8 @@ def expected(root=ROOT):
                  f'<a href="constitution/{constitution_editions.route(lang)}">{constitution_editions.label(lang)}</a> '
                  f'<a href="encyclopedia/{encyclopedia_editions.route(lang)}">{encyclopedia_editions.label(lang)}</a> '
                  f'<a href="film/{film_editions.route(lang)}">{film_editions.label(lang)}</a> '
-                 f'<a href="governance/{governance_companion.route(lang)}">{governance_companion.label(lang)}</a>')
+                 f'<a href="governance/{governance_companion.route(lang)}">{governance_companion.label(lang)}</a> '
+                 f'<a href="governance/{millennium_milestone.route(lang)}">MILLENNIUM Ω</a>')
         page = insert_nav(files[name].decode(), links)
         edition_link = public_gateway.link(f'ecosystem/{routes["library"]}#edition', edition['title'][lang])
         if name in (lab['home'], 'docs.html', 'docs-fr.html'):
@@ -840,6 +843,7 @@ def verify_links(files):
         check(f'encyclopedia/{encyclopedia_editions.route(lang)}' in pages[name].links, f'missing Encyclopedia library in {name}')
         check(f'film/{film_editions.route(lang)}' in pages[name].links, f'missing Film library in {name}')
         check(f'governance/{governance_companion.route(lang)}' in pages[name].links, f'missing Art of Governance in {name}')
+        check(f'governance/{millennium_milestone.route(lang)}' in pages[name].links, f'missing MILLENNIUM milestone in {name}')
 
 
 def verify_tree(output, files):
@@ -869,7 +873,7 @@ def stage(output, files):
 
 def current_inputs(root, previous, candidate):
     paths = [test_y_portal.SOURCE, 'scripts/test_y_portal.py', 'scripts/test_y_pages.py', 'scripts/test_y_wallet.py',
-             'explorer', 'docs/developer', constitution_editions.SOURCE, constitution_editions.CURRENT_SOURCE, 'scripts/constitution_editions.py', encyclopedia_editions.SOURCE, 'scripts/encyclopedia_editions.py', encyclopedia_reconstruction.SOURCE, 'scripts/encyclopedia_reconstruction.py', film_editions.SOURCE, 'scripts/film_editions.py', governance_companion.SOURCE, 'scripts/governance_companion.py', CONTINUITY_SOURCE, 'scripts/portable_test.py', 'scripts/stage_public_explorer.py', 'scripts/verify_explorer_snapshot.py',
+             'explorer', 'docs/developer', constitution_editions.SOURCE, constitution_editions.CURRENT_SOURCE, 'scripts/constitution_editions.py', encyclopedia_editions.SOURCE, 'scripts/encyclopedia_editions.py', encyclopedia_reconstruction.SOURCE, 'scripts/encyclopedia_reconstruction.py', film_editions.SOURCE, 'scripts/film_editions.py', governance_companion.SOURCE, 'scripts/governance_companion.py', 'scripts/millennium_milestone.py', CONTINUITY_SOURCE, 'scripts/portable_test.py', 'scripts/stage_public_explorer.py', 'scripts/verify_explorer_snapshot.py',
              'qualification/tokenogenesis', 'docs/evidence/tokenogenesis', VALIDATION_SOURCE, DISCOVERY_SOURCE, GENESIS_SOURCE,
              *public_gateway.INPUTS, public_gateway.READBACK, *sorted(set(MODELS.values()))]
     return subprocess.run(['git','-C',str(root),'diff','--quiet',previous,candidate,'--',*paths], check=False).returncode
