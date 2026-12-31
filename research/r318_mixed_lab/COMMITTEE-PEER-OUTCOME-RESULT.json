@@ -1,0 +1,39 @@
+{
+  "scope": "actual native signer-free Peer.receive and native pacemaker/journal, authenticated historic H65; injected exact CLI timeouts; no live multi-peer consensus, no signing, no field qualification",
+  "origin": "05e63d48abd74707114de5bac3b494643a0fd012bfa5f09c4964d81c3f644cd5c23b54ba83199ddc4a580f03d5e8d946:758e1428f818ffd587b58106ac7da5a6846ae64da48127f78dfd18db843a85f53a40c89e141a4b88e663a2f02693c0b1",
+  "original_timeout_packets": 33,
+  "baseline": {
+    "inbox": 32,
+    "round": 0,
+    "persisted_native_timeout": false,
+    "new_votes": 0,
+    "explicit_interruptions": 1,
+    "native_dispatches": 34,
+    "approved": 32,
+    "requests": 5,
+    "body_bytes": 938013,
+    "request_target_bytes": 2302,
+    "unchanged_polls": 2,
+    "altered_refused": true,
+    "invalid_snapshot_no_retry": true,
+    "no_new_block": true,
+    "history_tip": "89fbb3d5a66936c0ab1a514bed502e07ce88df2c152f9b227e9d44f0359b21728a3772d63d58e6299ab9aad2b3afe477:e44d966177497172852c8a737e9c7ca1b9320b6a197936d99f8f64e5327a378cc86420d79bdd9ca131b4b47b8e5250df"
+  },
+  "candidate": {
+    "inbox": 33,
+    "round": 1,
+    "persisted_native_timeout": true,
+    "new_votes": 0,
+    "explicit_interruptions": 2,
+    "native_dispatches": 36,
+    "approved": 33,
+    "requests": 5,
+    "body_bytes": 938013,
+    "request_target_bytes": 2302,
+    "unchanged_polls": 2,
+    "altered_refused": true,
+    "invalid_snapshot_no_retry": true,
+    "no_new_block": true,
+    "history_tip": "89fbb3d5a66936c0ab1a514bed502e07ce88df2c152f9b227e9d44f0359b21728a3772d63d58e6299ab9aad2b3afe477:e44d966177497172852c8a737e9c7ca1b9320b6a197936d99f8f64e5327a378cc86420d79bdd9ca131b4b47b8e5250df"
+  }
+}
