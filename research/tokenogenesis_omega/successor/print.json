@@ -1,0 +1,174 @@
+{
+ "decision": [
+  {
+   "page": 1,
+   "space": 254,
+   "chars": 656,
+   "links": 0
+  },
+  {
+   "page": 2,
+   "space": 79,
+   "chars": 1304,
+   "links": 0
+  },
+  {
+   "page": 3,
+   "space": 91,
+   "chars": 1234,
+   "links": 1
+  },
+  {
+   "page": 4,
+   "space": 198,
+   "chars": 772,
+   "links": 0
+  },
+  {
+   "page": 5,
+   "space": 27,
+   "chars": 1427,
+   "links": 0
+  },
+  {
+   "page": 6,
+   "space": 65,
+   "chars": 1314,
+   "links": 1
+  }
+ ],
+ "study": [
+  {
+   "page": 1,
+   "space": 254,
+   "chars": 616,
+   "links": 0
+  },
+  {
+   "page": 2,
+   "space": 99,
+   "chars": 1304,
+   "links": 0
+  },
+  {
+   "page": 3,
+   "space": 154,
+   "chars": 1657,
+   "links": 0
+  },
+  {
+   "page": 4,
+   "space": 157,
+   "chars": 1409,
+   "links": 0
+  },
+  {
+   "page": 5,
+   "space": 101,
+   "chars": 1310,
+   "links": 0
+  },
+  {
+   "page": 6,
+   "space": 69,
+   "chars": 1442,
+   "links": 0
+  },
+  {
+   "page": 7,
+   "space": 58,
+   "chars": 1489,
+   "links": 0
+  },
+  {
+   "page": 8,
+   "space": 87,
+   "chars": 1510,
+   "links": 8
+  },
+  {
+   "page": 9,
+   "space": 66,
+   "chars": 1545,
+   "links": 8
+  },
+  {
+   "page": 10,
+   "space": 66,
+   "chars": 1496,
+   "links": 8
+  },
+  {
+   "page": 11,
+   "space": 66,
+   "chars": 1563,
+   "links": 8
+  },
+  {
+   "page": 12,
+   "space": 254,
+   "chars": 691,
+   "links": 0
+  },
+  {
+   "page": 13,
+   "space": 75,
+   "chars": 1427,
+   "links": 0
+  },
+  {
+   "page": 14,
+   "space": 154,
+   "chars": 1659,
+   "links": 0
+  },
+  {
+   "page": 15,
+   "space": 133,
+   "chars": 1519,
+   "links": 0
+  },
+  {
+   "page": 16,
+   "space": 52,
+   "chars": 1407,
+   "links": 0
+  },
+  {
+   "page": 17,
+   "space": 69,
+   "chars": 1535,
+   "links": 0
+  },
+  {
+   "page": 18,
+   "space": 34,
+   "chars": 1573,
+   "links": 0
+  },
+  {
+   "page": 19,
+   "space": 87,
+   "chars": 1661,
+   "links": 8
+  },
+  {
+   "page": 20,
+   "space": 66,
+   "chars": 1680,
+   "links": 8
+  },
+  {
+   "page": 21,
+   "space": 66,
+   "chars": 1733,
+   "links": 8
+  },
+  {
+   "page": 22,
+   "space": 66,
+   "chars": 1737,
+   "links": 8
+  }
+ ]
+}

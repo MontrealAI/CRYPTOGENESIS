@@ -1,0 +1,12 @@
+{
+  "cap11": "OVER_CAP",
+  "cap12": "RESERVED",
+  "certified_through": 7,
+  "duplicate": "BUSY",
+  "net": 10,
+  "projected_fee": 2,
+  "signed": false,
+  "spender": "sponsor-1",
+  "submitted": false,
+  "unresolved": "UNRESOLVED"
+}

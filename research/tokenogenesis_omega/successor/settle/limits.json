@@ -1,0 +1,27 @@
+{
+  "after_sponsored_exit": 15,
+  "alternate_same_nonce": "BUSY",
+  "before_sponsored_exit": 12,
+  "cap14": "CAP",
+  "cap15": "HELD",
+  "competing_requests": [
+    "BUSY",
+    "HELD"
+  ],
+  "fee_charged_on_refund": 3,
+  "live_before_loss": "WAIT_PRIOR",
+  "native_totals": {
+    "buyer": 15,
+    "helper": 3,
+    "reviewer": 3,
+    "worker": 6
+  },
+  "refunded_principal": 11,
+  "restored_next": "CAP",
+  "simulated_meter_only": {
+    "charged": 6,
+    "released": 4,
+    "reserved": 10,
+    "wrong_height": "REFUSED"
+  }
+}
