@@ -18,6 +18,10 @@ TEST-Y a finalisé un paiement après le redémarrage à froid du serveur. Vous 
 
 **📖 [CONSTITUTION Ω v8.8.8 ∞ | R3.18 — Une Constitution pour l’ère de la superintelligence](https://montrealai.github.io/CRYPTOGENESIS/constitution/fr.html)** · Découvrez les principes d’une civilisation en évolution perpétuelle et les huit grands offices de l’évolution d’AURARCHY Ω. Explorez le lecteur bilingue, la Constitution illustrée et le compagnon AURARCHY, ou retrouvez les éditions R3.11. Les sept fichiers originaux sont conservés dans [l’archive du dépôt](docs/constitution/README.md), avec reconstruction à l’octet près et vérification SHA-256. **Non signée · Sans effet juridique.**
 
+**📚 [L’Encyclopédie de la reconstruction civilisationnelle Ω · Édition illustrée 10](https://montrealai.github.io/CRYPTOGENESIS/encyclopedia/fr.html)** · [English](https://montrealai.github.io/CRYPTOGENESIS/encyclopedia/index.html) · [Les 11 fichiers](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/encyclopedia-omega-v8.8.8-edition10-20261231). Retrouvez le virement H13 de TEST-Y dans le lecteur bilingue. Le recueil compte 447 pages en français et 422 en anglais, 42 illustrations et un registre de 471 contrôles. W28 conserve cinq réussites et six cas en attente. Les 163 cas de qualification opérationnelle restent en suspens. Cette édition documentaire ne confère aucun pouvoir opérationnel ou financier.
+
+[Édition antérieure de 425 pages](https://montrealai.github.io/CRYPTOGENESIS/encyclopedia/reconstruction-fr.html) · [Édition auditée de 357 pages](https://montrealai.github.io/CRYPTOGENESIS/encyclopedia/audited-fr.html)
+
 **[Répétition du validateur TEST sous Linux](research/genesis_test/rc7_validator/README.md)** · Installez ensemble le pair natif, le portefeuille et IPFS privé. Cet essai isolé utilise des identités jetables et ne confère aucune autorité publique ou financière.
 
 **La qualification est non négociable.** Démontrer l’intégrité constitutionnelle, la résilience cryptographique, la continuité opérationnelle et la qualification complète de SOVEREIGN Ω NODE ∞ et de SOVEREIGN Ω WALLET ∞ avant toute mise en production autorisée.
