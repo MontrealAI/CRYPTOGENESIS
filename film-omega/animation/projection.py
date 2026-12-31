@@ -121,7 +121,7 @@ for (a,i,_),(b,_,_) in zip(edl,edl[1:]):
 ff('-i',deliver[0][0],'-vf',"select='"+'+'.join('eq(n,'+str(z)+')' for z in v)+"',scale=448:252:flags=lanczos,tile=3x4:nb_frames=12:padding=2:margin=2:color=0x0a0711",'-fps_mode','passthrough','-q:v','2',out/'proof'/'sequence-%02d.jpg')
 assert len(list((out/'proof').glob('*.jpg')))==12
 for f in ['Chapters.md','Index-R318.csv']:shutil.copyfile(previous/f,out/f)
-for f in ['Transcript-EN.md','Transcript-FR.md']:shutil.copyfile(P('..')/f,out/f)
+for f in ['Transcript-EN.md','Transcript-FR.md']:shutil.copyfile(P(f),out/f)
 checks['method']='All 6600 output timestamps within 1 ms of 24 fps. Complete H.264 decodes, spatial measurements on 160 x 90 luma. Stereo PCM compared to source at 48 kHz. Embedded timed captions and chapter tables compared to the earlier cut. Frame differences measure change, not performance quality.'
 for dest in [out,master]:
     (dest/'Verification.json').write_text(json.dumps(checks,indent=2,ensure_ascii=False)+'\n')
