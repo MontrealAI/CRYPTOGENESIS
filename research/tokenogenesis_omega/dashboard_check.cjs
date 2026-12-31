@@ -16,7 +16,7 @@ function choose(id,x){
  const n=el(id); n.value=String(x); n.dispatchEvent(new w.Event('input')); check();
 }
 for(let l=0;l<2;l++){
- for(let i=0;i<6;i++){
+ for(let i=0;i<7;i++){
   el('nav').children[i].click();check();
   if(i===1)for(let j=0;j<10;j++){choose('sample',j);choose('point',619);choose('point',3)}
   if(i===2)for(let j=0;j<16;j++){choose('rev',j);choose('help',18-j);choose('ok',j%2)}
@@ -28,6 +28,10 @@ for(let l=0;l<2;l++){
   if(i===4)for(let s of ['fast','slow','stalled','adverse']){
    choose('scenario',s);
    for(let p of ['screen','hindsight','static','expand']){choose('policy',p);for(let k=0;k<8;k++)choose('year',k)}
+  }
+  if(i===6){
+    assert(el('out').textContent.includes('426'));
+    for(let r of [2,14,144])for(let h of [0,13,39,144])for(let m of ['self','advance','cosign']){choose('opsR',r);choose('opsH',h);choose('opsMode',m)}
   }
   if(i===5){
     assert.equal(d.querySelectorAll('details').length,32);

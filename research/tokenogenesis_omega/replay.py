@@ -19,6 +19,16 @@ with tempfile.TemporaryDirectory() as s:
         check(name+'.json',[py,'-B',here/(cmd+'.py'),stream])
     for name,cmd in [('frontier','frontier'),('frontier-verification','frontier_verify'),('terms','terms')]:
         check(name+'.json',[py,'-B',here/(cmd+'.py')])
+    check('batch.json',[py,'-B',here/'batch.py'])
+    check('joint.json',[py,'-B',here/'joint.py',stream])
+    independent=json.loads(subprocess.check_output([py,'-B',here/'verify_joint.py',stream]))
+    primary=json.loads((here/'joint.json').read_bytes())
+    assert len(independent)==len(primary)==72
+    assert len({(v['rule'],v['mode'],v['R'],v['H']) for v in independent})==72
+    for v,x in zip(independent,primary,strict=True):
+        assert set(v)==set('rule mode R H orders covered_paths covered_orders min_opening_sum zero_fee_opening_sum helper_debit receipts payer surplus'.split())
+        assert all(x[k]==value for k,value in v.items())
+    print("PASS separate 72-cell funding replay")
     shutil.copy(here/'selection.py',dest)
     subprocess.run([py,'-B',dest/'selection.py'],cwd=dest,check=True,stdout=subprocess.DEVNULL)
     if json.loads((dest/'selection.json').read_bytes())!=json.loads((here/'selection.json').read_bytes()):

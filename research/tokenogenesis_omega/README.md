@@ -10,6 +10,12 @@
 - Read the [executive report](Executive.html), [audit](audit.md), [decision register](register.csv), [frozen comparison](design.md), [price proof](price-certificate.json), [Pareto analysis](pareto.md), [native trials](native.md), [committee analysis](selection.md), [FRONTIER study](frontier.md) and [supplementary terms](terms.md).
 - [Supplementary results](terms.json) retain the private-cost auction, resource fees, steady coverage, review continuity, and two-right state model. [Formal binding](review.json) contains only commitments and counts. The confidential material stays outside this directory.
 
+## What changes when the network has to stay available?
+
+[Joint cash test](joint.md) · In 72 comparisons the operating budget is separate from buyer and reviewer cash. Under the illustrative 120-unit opening budget per market, 343 original and 426 minimum-price orders land on paths fully covering all twelve periods of readiness costs. Only two of 384 minimum-price paths need no opening funds at all. A theoretical aggregate balance cannot meet another owner’s shortfall.
+
+[Sealed batch comparison](batch.md) · Under fixed resource costs, sealed truthful reports and a fixed roster, modeled welfare improves from 870 to 1,001. Customer utility falls and 68 of 552 pairs have a profitable joint change. The follow-up rebate increases aggregate customer utility but still leaves 36 customers worse off. The actual chain ordering game remains unmeasured. Both supplementary comparisons are reproduced below. The 32 original research dispositions remain unchanged.
+
 ## Reproduce
 
 Set LAB to the absolute path of this research folder and ROOT to a clean CRYPTOGENESIS checkout at e182f87cda44834c68e74d972fd1a9135703f575. A clean review branch carrying only this new folder can also reproduce the economic models. The native evidence runner explicitly checks the original Git commit. Use Python 3.12, Node 24 and the pinned Wasmtime environment from [native.md](native.md). Do not run Python with optimizations that disable assertions.
@@ -30,7 +36,7 @@ The primary stream is reconstructed exactly by the first command after OUT is de
 
 The public ledger of tests in regressions.json contains 98 distinct test identifiers that each passed at least once. The first broad run passed 83/86. Three isolated Wasm subprocesses had no dependency in the interpreter environment. The pinned disposable environment reran all three successfully. Of 53 supplementary tests, 52 passed and one required a dedicated browser run. That separate local run passed with Chromium 143 and SOV_ADDRESS_BROWSER=1. It checks address display, QR transfer into a prepared payment and unchanged height zero. It never submits a payment. Native settlement evidence comes from the separate histories. No claim of a complete repository test suite. Use the identifiers in the JSON as unittest targets from ROOT.
 
-The optional HTML checks are dashboard_check.cjs with jsdom 27.4.0, and layout_test.py with Playwright and local headless Chromium. The 848 DOM assertions and 24 offline layout/interaction views include English and Canadian French on 390 and 1,280 pixel widths. No public browser, AWS user, financial wallet or production service was used.
+The optional HTML checks are dashboard_check.cjs with jsdom 27.4.0, and layout_test.py with Playwright and local headless Chromium. The 1,066 DOM assertions and 28 offline layout/interaction views include English and Canadian French on 390 and 1,280 pixel widths. No public browser, AWS user, financial wallet or production service was used.
 
 ## Repeatable discovery and review
 
