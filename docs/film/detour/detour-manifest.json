@@ -491,6 +491,20 @@
       "bytes": 696,
       "git_blob": "3f64a93b9002ec2d4ce353eb3792a99ff04c9aa0",
       "sha256": "de4d95be93a89a4ed88197878e4c762684abd44af3fc36f0fcdbd6069ebd6fb0"
+    },
+    {
+      "name": "detour-Constitution-Omega-FR-QC-4K.mp4",
+      "source": "film-omega/screening/Constitution-Omega-FR-QC-4K.mp4",
+      "bytes": 79488470,
+      "git_blob": "10f6eaf9f4c02ed8afcd249af8d4fbfa0946fac1",
+      "sha256": "fc052f4ba65e555289eb79df4ee6e9e7d621088e63a584512ac1933536adddce"
+    },
+    {
+      "name": "detour-Constitution-Omega-FR-QC-4K.srt",
+      "source": "film-omega/screening/Constitution-Omega-FR-QC-4K.srt",
+      "bytes": 5655,
+      "git_blob": "f112ca3b7ae19380c91b8fdbf322f0b1dc4f163d",
+      "sha256": "f70141b84a24f88e2a8ee2822c68406cad2fabe032aba383070b64a15270ac8a"
     }
   ]
 }
