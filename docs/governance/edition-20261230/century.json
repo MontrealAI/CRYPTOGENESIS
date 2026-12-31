@@ -1,0 +1,11 @@
+{
+  "schema":"sovereign-century-evidence-summary/1",
+  "recorded":"2026-12-30",
+  "start":2027,"end":2127,"years":100,"height":223,"verified_signatures":3318,"mutations_refused":3318,
+  "validator_replacements":5,"recovery_generations":4,"settled_claims":10,"native_refusals":89,
+  "supply_atoms":"1000000000000000000","original_payment_atoms":888,"original_payment_height":8,
+  "source":"9d3d1035375f516c0815190bb87871b690eb1ea2",
+  "evidence_url":"https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-8237520811",
+  "audit_sha256":"dede8bf1cad4a9cd1c575cf032aca9536a3b73ada741eabeed9d2b2121beacf5",
+  "scope":"Modeled action UTC, one common administrator, untimed native certificate profile; not real elapsed time or full production parity. All 163 full operational cases HOLD."
+}
