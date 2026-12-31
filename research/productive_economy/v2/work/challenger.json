@@ -1,0 +1,49 @@
+{
+  "batches": {
+    "B": {
+      "bytes": 18733,
+      "corrupt": 28,
+      "mixed": 28,
+      "other_refusals": 3,
+      "packets": {
+        "bz2_equal": 20840,
+        "bz2_trim": 18733,
+        "zlib_equal": 21956,
+        "zlib_trim": 20176
+      },
+      "pairs": 28,
+      "production_ns": 76264307,
+      "sha256": "347d3cdf8d5d87daf214b84514452f030bd419e2906056132ceeb82b4e0fff55",
+      "singles": 8,
+      "status": "PASS",
+      "test_ns": 11513904459,
+      "triple_refusals": 56
+    },
+    "C": {
+      "bytes": 17381,
+      "corrupt": 55,
+      "mixed": 55,
+      "other_refusals": 3,
+      "packets": {
+        "bz2_equal": 20290,
+        "bz2_trim": 17381,
+        "zlib_equal": 23110,
+        "zlib_trim": 19409
+      },
+      "pairs": 55,
+      "production_ns": 152100368,
+      "sha256": "13b5ecf34ad11e9a395c4b931365c23807763bcb5dc3666e3d48d88f61decd68",
+      "singles": 11,
+      "status": "PASS",
+      "test_ns": 17173726201,
+      "triple_refusals": 165
+    }
+  },
+  "scope": "Post-hoc challenger on B and C only. Same frozen public bytes and fault cases. Technical test only. No new purchase or signed native acceptance.",
+  "total": {
+    "bz2_equal": 41130,
+    "bz2_trim": 36114,
+    "zlib_equal": 45066,
+    "zlib_trim": 39585
+  }
+}

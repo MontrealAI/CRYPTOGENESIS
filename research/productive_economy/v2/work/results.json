@@ -1,0 +1,241 @@
+{
+  "all": {
+    "best_backup": 761852,
+    "best_fixed_pq_payload": 206970,
+    "cpu_ns": {
+      "acceptance": 47504132096,
+      "build": 259981711,
+      "bz2_backup": 598409482,
+      "bz2_restore": 303662469,
+      "repair_largest_pair": 332290120,
+      "xz6_backup": 541560989,
+      "xz6_restore": 30531968,
+      "zlib9_backup": 169035247,
+      "zlib9_restore": 23570438,
+      "zstd19_backup": 3192115654,
+      "zstd19_restore": 58338382
+    },
+    "online_pairs_strictly_cheaper": 138,
+    "qualified_pq": 206309,
+    "raw_pq": 409540,
+    "raw_unequal": 383101,
+    "single_xor": 204758,
+    "source_bytes": 1396146,
+    "zlib_pq_equal": 211898
+  },
+  "batches": {
+    "A": {
+      "audit": {
+        "batch": "A",
+        "bytes": 166724,
+        "double_corrupt": 55,
+        "double_missing": 55,
+        "files": 11,
+        "mixed": 55,
+        "other_refused": 3,
+        "sha256": "4bcd368d2090da7af3410ab3cee1f7e02f06ad8e3ee88ea78b466cab781552dd",
+        "singles": 11,
+        "status": "PASS",
+        "triple_refused": 165
+      },
+      "backup": {
+        "bz2": 675747,
+        "xz6": 675796,
+        "zlib9": 678677,
+        "zstd19": 665892
+      },
+      "best_backup": 665892,
+      "best_fixed_pq_method": "zstd19",
+      "best_fixed_pq_payload": 165840,
+      "cpu_ns": {
+        "acceptance": 29862265427,
+        "build": 151393819,
+        "bz2_backup": 530907266,
+        "bz2_restore": 288417856,
+        "repair_largest_pair": 176070307,
+        "xz6_backup": 329034638,
+        "xz6_restore": 26575032,
+        "zlib9_backup": 89545829,
+        "zlib9_restore": 19949980,
+        "zstd19_backup": 1976618823,
+        "zstd19_restore": 14455643
+      },
+      "fixed_pq_payloads": {
+        "bz2": 167266,
+        "xz6": 168792,
+        "zlib9": 166832,
+        "zstd19": 165840
+      },
+      "minimum_direct_pair_bytes": 110274,
+      "qualified_pq": 166724,
+      "raw_pq": 220980,
+      "raw_unequal": 220954,
+      "sha256": "4bcd368d2090da7af3410ab3cee1f7e02f06ad8e3ee88ea78b466cab781552dd",
+      "single_xor": 110486,
+      "source_bytes": 903965,
+      "traffic": {
+        "best_online": 83073,
+        "online_pairs_equal": 0,
+        "online_pairs_strictly_cheaper": 55,
+        "pair_requests": 55,
+        "worst_online": 165741
+      },
+      "widths": [
+        83412,
+        83304
+      ],
+      "zlib_pq_equal": 166832
+    },
+    "B": {
+      "audit": {
+        "batch": "B",
+        "bytes": 20176,
+        "double_corrupt": 28,
+        "double_missing": 28,
+        "files": 8,
+        "mixed": 28,
+        "other_refused": 3,
+        "sha256": "cbc28eba0c1318c357088f5625b935a2ee7e6f02934234df29ec2ede7967ec1b",
+        "singles": 8,
+        "status": "PASS",
+        "triple_refused": 56
+      },
+      "backup": {
+        "bz2": 49723,
+        "xz6": 51848,
+        "zlib9": 60502,
+        "zstd19": 52623
+      },
+      "best_backup": 49723,
+      "best_fixed_pq_method": "bz2",
+      "best_fixed_pq_payload": 20840,
+      "cpu_ns": {
+        "acceptance": 5812353021,
+        "build": 88886702,
+        "bz2_backup": 20399937,
+        "bz2_restore": 6724350,
+        "repair_largest_pair": 97399329,
+        "xz6_backup": 86059900,
+        "xz6_restore": 1741041,
+        "zlib9_backup": 35667103,
+        "zlib9_restore": 1648244,
+        "zstd19_backup": 543605190,
+        "zstd19_restore": 37592309
+      },
+      "fixed_pq_payloads": {
+        "bz2": 20840,
+        "xz6": 20968,
+        "zlib9": 21956,
+        "zstd19": 21068
+      },
+      "minimum_direct_pair_bytes": 40987,
+      "qualified_pq": 20176,
+      "raw_pq": 83814,
+      "raw_unequal": 77183,
+      "sha256": "cbc28eba0c1318c357088f5625b935a2ee7e6f02934234df29ec2ede7967ec1b",
+      "single_xor": 41903,
+      "source_bytes": 243774,
+      "traffic": {
+        "best_online": 11703,
+        "online_pairs_equal": 0,
+        "online_pairs_strictly_cheaper": 28,
+        "pair_requests": 28,
+        "worst_online": 18725
+      },
+      "widths": [
+        10974,
+        9194
+      ],
+      "zlib_pq_equal": 21956
+    },
+    "C": {
+      "audit": {
+        "batch": "C",
+        "bytes": 19409,
+        "double_corrupt": 55,
+        "double_missing": 55,
+        "files": 11,
+        "mixed": 55,
+        "other_refused": 3,
+        "sha256": "b55b2c3e2e323b03c51ca14840bfd38ab373a3a5515c690db1677a516b2891f5",
+        "singles": 11,
+        "status": "PASS",
+        "triple_refused": 165
+      },
+      "backup": {
+        "bz2": 46237,
+        "xz6": 49784,
+        "zlib9": 58234,
+        "zstd19": 50321
+      },
+      "best_backup": 46237,
+      "best_fixed_pq_method": "bz2",
+      "best_fixed_pq_payload": 20290,
+      "cpu_ns": {
+        "acceptance": 11829513648,
+        "build": 19701190,
+        "bz2_backup": 47102279,
+        "bz2_restore": 8520263,
+        "repair_largest_pair": 58820484,
+        "xz6_backup": 126466451,
+        "xz6_restore": 2215895,
+        "zlib9_backup": 43822315,
+        "zlib9_restore": 1972214,
+        "zstd19_backup": 671891641,
+        "zstd19_restore": 6290430
+      },
+      "fixed_pq_payloads": {
+        "bz2": 20290,
+        "xz6": 21648,
+        "zlib9": 23110,
+        "zstd19": 21712
+      },
+      "minimum_direct_pair_bytes": 17524,
+      "qualified_pq": 19409,
+      "raw_pq": 104746,
+      "raw_unequal": 84964,
+      "sha256": "b55b2c3e2e323b03c51ca14840bfd38ab373a3a5515c690db1677a516b2891f5",
+      "single_xor": 52369,
+      "source_bytes": 248407,
+      "traffic": {
+        "best_online": 5153,
+        "online_pairs_equal": 0,
+        "online_pairs_strictly_cheaper": 55,
+        "pair_requests": 55,
+        "worst_online": 17373
+      },
+      "widths": [
+        11551,
+        7850
+      ],
+      "zlib_pq_equal": 23110
+    }
+  },
+  "fresh": {
+    "best_backup": 95960,
+    "best_fixed_pq_payload": 41130,
+    "cpu_ns": {
+      "acceptance": 17641866669,
+      "build": 108587892,
+      "bz2_backup": 67502216,
+      "bz2_restore": 15244613,
+      "repair_largest_pair": 156219813,
+      "xz6_backup": 212526351,
+      "xz6_restore": 3956936,
+      "zlib9_backup": 79489418,
+      "zlib9_restore": 3620458,
+      "zstd19_backup": 1215496831,
+      "zstd19_restore": 43882739
+    },
+    "online_pairs_strictly_cheaper": 83,
+    "qualified_pq": 39585,
+    "raw_pq": 188560,
+    "raw_unequal": 162147,
+    "single_xor": 94272,
+    "source_bytes": 492181,
+    "zlib_pq_equal": 45066
+  },
+  "scope": "A known batch. B and C disjoint held-out source inventories. No benchmark launches a payment. Timings vary.",
+  "terms": "e618d299873bc49416ca7c64f1efcc4e26ff135f98cea98996729fa72faff176",
+  "zstd": "*** Zstandard CLI (64-bit) v1.5.7, by Yann Collet ***"
+}

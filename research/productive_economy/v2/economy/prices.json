@@ -1,0 +1,12 @@
+{
+  "consent_only": true,
+  "minimum_gain": 100,
+  "per_call": 20,
+  "posted": 2750,
+  "readiness": 120,
+  "recovery_terms": 2,
+  "slots": 2,
+  "success_floor_pct": 88,
+  "term": "example-1",
+  "unit": "scenario-cent"
+}

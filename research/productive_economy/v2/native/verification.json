@@ -1,0 +1,84 @@
+{
+  "active_research_licences": 2,
+  "head": {
+    "chain_id": "05a617cd9ada7ae52da6b81173af48cf38fd3c3d27deb2d2d564195ca41e0637e7000d2500263a44bebe3fbd500c478e:3ab436bf8a5bbc7324253f3ff409f4de79fc8a0854f9e55c6390ef281429460d13ef4529a3f8679e577fcc2e15ae3086",
+    "height": 56,
+    "root": "dd085ca724868279524e1a2c9cfdd4a27890892fd8907e316d23b636fed60a1025bd3b40f451f411e298e3ab22092141:87326fc986b8a09450284a17f096ecec950ee5b539ace1cbce911fee81342a898c0e0d8e9550573a6a11275df986b709",
+    "tip": "5c00a7ff147fc4cce8be6dade84dd209189d4495e1b6b2ee9c7594359f947db8bfed6c441ea682bd18116dc17ec1daa5:3386fe77d3f458c01f322546755b111e0fb041f6a92de6f14b29439e8304b436ac4a9a186959a1be59abbc4036d86dda"
+  },
+  "owner_version": 2,
+  "paid": {
+    "A": {
+      "amount": 2000,
+      "artifact": "4bcd368d2090da7af3410ab3cee1f7e02f06ad8e3ee88ea78b466cab781552dd",
+      "height": 10,
+      "payment": "d597a3956c68cdde345df3f81f39028e89536b2fc0baa22ff9bd27283516b196",
+      "qualified": true,
+      "review": "reviewer-0"
+    },
+    "B": {
+      "amount": 3500,
+      "artifact": "cbc28eba0c1318c357088f5625b935a2ee7e6f02934234df29ec2ede7967ec1b",
+      "height": 29,
+      "payment": "0ce8ca3710e3574bac3bcdf7f988e9caac5843ac786e62d49195e270c62f90b7",
+      "qualified": true,
+      "review": "arbiter"
+    },
+    "C": {
+      "amount": 3500,
+      "artifact": "b55b2c3e2e323b03c51ca14840bfd38ab373a3a5515c690db1677a516b2891f5",
+      "height": 56,
+      "payment": "02aae6e49a0c24d172ea3406044d5892fc42715ed9bad71f26d0be9850ce03d5",
+      "qualified": true,
+      "review": "reviewer-3"
+    }
+  },
+  "reports": [
+    {
+      "duty": "check-A",
+      "earned": 90,
+      "examiner": "reviewer-0",
+      "funded": 2,
+      "paid": 8,
+      "ref": "727a0e0d89340cb34093be91f4dfd7a848f8c18243d9e24f4fa2ae1d111670d3",
+      "reviewed": 4
+    },
+    {
+      "duty": "check-backup",
+      "earned": 90,
+      "examiner": "arbiter",
+      "funded": 17,
+      "paid": 27,
+      "ref": "d9399adf1742bf85fbce7fc0baa241279283ee68567b46c64aecb5c673f6e651",
+      "reviewed": 22
+    },
+    {
+      "duty": "check-C",
+      "earned": 90,
+      "examiner": "reviewer-3",
+      "funded": 34,
+      "paid": 42,
+      "ref": "77c82be276311cebdd4c075d8ac865b15b1bcd85536473d5e1bb87329ef8b57a",
+      "reviewed": 38
+    },
+    {
+      "duty": "check-D",
+      "earned": 90,
+      "examiner": "reviewer-3",
+      "funded": 48,
+      "paid": 54,
+      "ref": "f668a613eca80f089fa17dc902c1cc04b3839ec37449a366f0a3ac38ed0e1c16",
+      "reviewed": 50
+    }
+  ],
+  "scope": "TEST only. Technical acceptance, account-level authority and ordered receipts.",
+  "source": {
+    "check.py": "dfc7c8a928e188b501fbef7f7732dec36e3387cc13607a7c58d7220b7c516486",
+    "produce.py": "074bea711e9ea77832dd677e76645996bce1ecfb4d2f8260de45f28f807393df",
+    "range.py": "d170edac1d3ff0a2fbdd321325b9a9aa4217be7efcc8575da1d6780b5bf29682",
+    "source-lock.json": "b776950df47807b71bcc4383459cf1e886d8dc523733824b2128bb9a87b97ccd",
+    "terms.json": "46b5e3b0bb080f6cc21785131db2284142164020bffe90366c577164f36adc3c",
+    "work.json": "e618d299873bc49416ca7c64f1efcc4e26ff135f98cea98996729fa72faff176"
+  },
+  "status": "PASS"
+}

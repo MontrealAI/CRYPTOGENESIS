@@ -1,0 +1,87 @@
+{
+  "assumptions": {
+    "CAD_per_kWh": 0.15,
+    "additional_fixed_adaptation_CAD_first_deployment": 2,
+    "copies": "Repeated distribution of the same verified update from a single already authorized endpoint. No new orders or extra production. If code is distributed to every recipient, its measured uncompressed incremental bytes are charged on every copy.",
+    "host_excluding_energy_CAD_per_CPU_hour": 1,
+    "watts_per_active_core": 100
+  },
+  "cases": [
+    {
+      "case": "already_installed",
+      "conditional_CAD_per_decimal_GB": 0.1,
+      "first_strict_win_copies": 1502,
+      "least_cost_of_two": "zlib9",
+      "net_advantage_one_copy_CAD": -0.0002493013
+    },
+    {
+      "case": "already_installed",
+      "conditional_CAD_per_decimal_GB": 10.0,
+      "first_strict_win_copies": 16,
+      "least_cost_of_two": "zlib9",
+      "net_advantage_one_copy_CAD": -0.0002328475
+    },
+    {
+      "case": "already_installed",
+      "conditional_CAD_per_decimal_GB": 1000.0,
+      "first_strict_win_copies": 1,
+      "least_cost_of_two": "bz2",
+      "net_advantage_one_copy_CAD": 0.0014125325
+    },
+    {
+      "case": "first_deployment",
+      "conditional_CAD_per_decimal_GB": 0.1,
+      "first_strict_win_copies": 12116499,
+      "least_cost_of_two": "zlib9",
+      "net_advantage_one_copy_CAD": -2.0137619394
+    },
+    {
+      "case": "first_deployment",
+      "conditional_CAD_per_decimal_GB": 10.0,
+      "first_strict_win_copies": 121169,
+      "least_cost_of_two": "zlib9",
+      "net_advantage_one_copy_CAD": -2.0137997178
+    },
+    {
+      "case": "first_deployment",
+      "conditional_CAD_per_decimal_GB": 1000.0,
+      "first_strict_win_copies": 1215,
+      "least_cost_of_two": "zlib9",
+      "net_advantage_one_copy_CAD": -2.0175775578
+    }
+  ],
+  "decision": "ABSTAIN",
+  "incremental_raw_script_bytes": 5478,
+  "installed_only_break_even_CAD_per_decimal_GB_one_copy": 150.1007863568,
+  "measured_total_CPU_ns_median": {
+    "bz2": 2725234762,
+    "zlib9": 1840423900
+  },
+  "packet_bytes": {
+    "bz2": 18832,
+    "zlib9": 20494
+  },
+  "reason": "No verified buyer, funded offer, complete cost coverage or independent commercial reviewer.",
+  "recorded_extra_search_CPU_ns": 47924655243,
+  "required_unpriced": [
+    "onboarding",
+    "acquisition",
+    "engineering",
+    "development",
+    "rights clearance",
+    "research",
+    "human work",
+    "inference",
+    "reviewer financing",
+    "support",
+    "maintenance",
+    "failure and retries",
+    "late collection",
+    "capital",
+    "network service",
+    "refund remedies"
+  ],
+  "saving_per_packet": 1662,
+  "scope": "Matched infrastructure, support, storage, technology rights, access, review policy and quality. Charge differential resource costs only. No estimated demand or projected sales.",
+  "stage": "Technical consumption only, no commercially approved quote"
+}

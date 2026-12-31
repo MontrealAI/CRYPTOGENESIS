@@ -1,0 +1,52 @@
+{
+  "status": "PASS",
+  "checkpoint": "fc7c02a96d6762dce45b0320c54f0face21a83ba99a76710d84547fc9b00d2ef",
+  "totals": {
+    "buyer_refunds": 100,
+    "committed_from_sales": 7000,
+    "declared_expenses": 700,
+    "declared_reserve": 400,
+    "fees": 6208,
+    "job_refunds": 154,
+    "licence_sales": 12800,
+    "reserved": 9514,
+    "settled": 9360
+  },
+  "settlements": [
+    {
+      "scope": "isolated TEST only",
+      "height": 10,
+      "chain": "05a617cd9ada7ae52da6b81173af48cf38fd3c3d27deb2d2d564195ca41e0637e7000d2500263a44bebe3fbd500c478e:3ab436bf8a5bbc7324253f3ff409f4de79fc8a0854f9e55c6390ef281429460d13ef4529a3f8679e577fcc2e15ae3086",
+      "block": "99071af6b8e0e0fc95dc69f42b8bd7703eac22008e6520610788b8e4a8b032dd27326524a4a90a7f01cd418bd5aea6f0:821e94422f0ace2d500a75b3b188612d2d0ca1e0cfa16685c65f591c5a3ac51dadf514d51d4a9dc10794dc56394aba88",
+      "root": "4d0bd664385fcbafc6dbcf139e07106ee4fa2b929caddc4e8c31b9695ad048f0aec28423794cf8fbc8832a0fc77cf453:48d24c28712f14b72f1ab65e4b50eb9d049f3fce43c3fce42080d9b4cca7401d51d3bdd2d6455c61f393fe5bc67725c5",
+      "job": "@fc.l6njaabojf3efbfgf7pnczuljic3kpo4gtdb4fhz6cmjjseydo6q",
+      "original": "d597a3956c68cdde345df3f81f39028e89536b2fc0baa22ff9bd27283516b196",
+      "payee": "worker-0",
+      "amount": 2000
+    },
+    {
+      "scope": "isolated TEST only",
+      "height": 29,
+      "chain": "05a617cd9ada7ae52da6b81173af48cf38fd3c3d27deb2d2d564195ca41e0637e7000d2500263a44bebe3fbd500c478e:3ab436bf8a5bbc7324253f3ff409f4de79fc8a0854f9e55c6390ef281429460d13ef4529a3f8679e577fcc2e15ae3086",
+      "block": "bc18bbfbfccbfecb287ff3807a5f0e46c53494b4bc36ad8a80ce29eec60d9a3befd23b364c78cd5c2373c569c62d2db7:0d1f6a95737630909414a903b1cf338a6c9943b24bbd94c2642a3134bf9b433807f632f5d86a119bcff7521a853ea2de",
+      "root": "fa3933d1506e6e7d07334116871437fd5dfeeb5719c810b5614601442eac82c082cd319f7da3fd24705cc7a34636ac34:020fc9317fb3a6bee560c78a27b5df5c419df67b36bb48a4bfb9b6436ef1c924b5d6c1d2c2c47d56f380fea72f88a2e3",
+      "job": "capital.vmcg54azlnq6xggym43fphfcmk3dh7opxlhz76ikpzhoyqtwxpza",
+      "original": "0ce8ca3710e3574bac3bcdf7f988e9caac5843ac786e62d49195e270c62f90b7",
+      "payee": "worker-1",
+      "amount": 3500
+    },
+    {
+      "scope": "isolated TEST only",
+      "height": 56,
+      "chain": "05a617cd9ada7ae52da6b81173af48cf38fd3c3d27deb2d2d564195ca41e0637e7000d2500263a44bebe3fbd500c478e:3ab436bf8a5bbc7324253f3ff409f4de79fc8a0854f9e55c6390ef281429460d13ef4529a3f8679e577fcc2e15ae3086",
+      "block": "5c00a7ff147fc4cce8be6dade84dd209189d4495e1b6b2ee9c7594359f947db8bfed6c441ea682bd18116dc17ec1daa5:3386fe77d3f458c01f322546755b111e0fb041f6a92de6f14b29439e8304b436ac4a9a186959a1be59abbc4036d86dda",
+      "root": "dd085ca724868279524e1a2c9cfdd4a27890892fd8907e316d23b636fed60a1025bd3b40f451f411e298e3ab22092141:87326fc986b8a09450284a17f096ecec950ee5b539ace1cbce911fee81342a898c0e0d8e9550573a6a11275df986b709",
+      "job": "capital.gggslcsiud2cwp5mcextgmx46m73dt76fvnnd7ythdiacyrvkqzq",
+      "original": "02aae6e49a0c24d172ea3406044d5892fc42715ed9bad71f26d0be9850ce03d5",
+      "payee": "worker-1",
+      "amount": 3500
+    }
+  ],
+  "negative_payment_tests": 3,
+  "scope": "technical TEST, no commercial authority"
+}

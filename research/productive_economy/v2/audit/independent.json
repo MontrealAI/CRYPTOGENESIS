@@ -1,0 +1,17 @@
+{
+  "A": {
+    "pairs": 55,
+    "packet": "4bcd368d2090da7af3410ab3cee1f7e02f06ad8e3ee88ea78b466cab781552dd",
+    "refusals": 2
+  },
+  "B": {
+    "pairs": 28,
+    "packet": "cbc28eba0c1318c357088f5625b935a2ee7e6f02934234df29ec2ede7967ec1b",
+    "refusals": 2
+  },
+  "C": {
+    "pairs": 55,
+    "packet": "b55b2c3e2e323b03c51ca14840bfd38ab373a3a5515c690db1677a516b2891f5",
+    "refusals": 2
+  }
+}

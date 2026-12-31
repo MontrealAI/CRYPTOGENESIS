@@ -1,0 +1,357 @@
+{
+  "handoff_sha256": "eb03a7cbaf714aca28994376842d3295d764b23e7310fc80c25af78c73fa7945",
+  "histories": [
+    {
+      "accounting_sha256": "18a47cf08cd0b4b2086c592dd9b65bb7d96ea94a1d3fc0a98cbfe3a3752b5a00",
+      "balances_sha256": "0e7dd1c2d2fbd139dae195c7c2d374f914c03b95f034382ae4b256097523804a",
+      "checkpoint_sha256": "6a33879eeb190b6b80e3ce59b5d631a5fb2a36619271b4f311796c5ef5e9e8b2",
+      "controller_and_refusal_cases": 24,
+      "deliveries": [
+        {
+          "amount": 2000,
+          "height": 5,
+          "recipient": "worker-0",
+          "status": "settled",
+          "transaction": "728e8ca76913a15da450848b166f10a9319ff11fa5bdfc7132c5c6764e539b48"
+        },
+        {
+          "amount": 3500,
+          "height": 16,
+          "recipient": "worker-1",
+          "status": "settled",
+          "transaction": "10689914c13bd6f36c405228b97ff445a111922f0c9276efe461830284809531"
+        },
+        {
+          "amount": 3500,
+          "height": 29,
+          "recipient": "worker-1",
+          "status": "settled",
+          "transaction": "4c489cf37ff198951b053bdc38e003ecfaa7d2c4adf3e7519b08acd626e681b9"
+        }
+      ],
+      "financial_reconstruction": "PASS",
+      "height": 42,
+      "origin": "7e9dcd8b972f52b42300fcaf09d40e5c070dea63b8ec161a0343786466ce32cc4b05923f7cf9bf625d20df02cd1bc7be:7423fcfa3bcf7126b707ccfd8c654788a7f05cc3170236e6b475ad8c49660adbe6cf0867bc44ca878a39dafad3d7aaed",
+      "other_resolutions": {
+        "cancel": {
+          "amount": 70,
+          "height": 39,
+          "recipient": "sponsor-1",
+          "status": "refunded",
+          "transaction": "94302519b2061aee23d176e78e6bc63fc2da0d1e70ef3f8a8c07ce96f0ddcc41"
+        },
+        "downstream": {
+          "amount": 40,
+          "height": 40,
+          "recipient": "sponsor-1",
+          "status": "refunded",
+          "transaction": "175bdbe9bb1defc05b8fbe96a9e9e362fc038240979f125e38b356ec9bf72d11"
+        },
+        "failure": {
+          "amount": 30,
+          "height": 41,
+          "recipient": "sponsor-1",
+          "status": "refunded",
+          "transaction": "3025bc1646f7a0706ba04ea276d3ed099166d3966843afb1587ec0ba3ecdf111"
+        },
+        "withheld": {
+          "amount": 25,
+          "height": 42,
+          "recipient": "sponsor-1",
+          "status": "refunded",
+          "transaction": "fd4e6f2803c4f4e3429c8b4ff0faec75173394a073c60d00a44f562e27ade7e7"
+        }
+      },
+      "owner_and_validator_changes": [
+        [
+          17,
+          "set_recovery"
+        ],
+        [
+          18,
+          "recover"
+        ],
+        [
+          19,
+          "replace_validator"
+        ]
+      ],
+      "proposal_specific_refusals": 0,
+      "sales": [
+        {
+          "allocation": 10,
+          "price": 6400,
+          "principal": 3500,
+          "prior_free": 745,
+          "remaining_after_stated_costs_and_holds": 1042,
+          "sale": 8
+        },
+        {
+          "allocation": 23,
+          "price": 6400,
+          "principal": 3500,
+          "prior_free": 3036,
+          "remaining_after_stated_costs_and_holds": 2294,
+          "sale": 21
+        }
+      ],
+      "seller_after_holds": 5330,
+      "seller_cash": 6430,
+      "supply": 240547,
+      "terminal_escrow": 0,
+      "totals": {
+        "buyer_refunds": 100,
+        "committed_from_sales": 7000,
+        "declared_expenses": 700,
+        "declared_reserve": 400,
+        "fees": 6169,
+        "job_refunds": 165,
+        "licence_sales": 12800,
+        "reserved": 9165,
+        "settled": 9000
+      },
+      "unique_committed_ids": 42
+    },
+    {
+      "accounting_sha256": "1b69a7f5ccac39b5db02916719a47d879ac02464d0fb4a33e7f68615496966da",
+      "balances_sha256": "5e1aacfe053d94c9bea486957fb791a821ee70a0c7a8ed226d92b7cecc9c5b46",
+      "checkpoint_sha256": "fc7c02a96d6762dce45b0320c54f0face21a83ba99a76710d84547fc9b00d2ef",
+      "controller_and_refusal_cases": 26,
+      "deliveries": [
+        {
+          "amount": 2000,
+          "height": 10,
+          "recipient": "worker-0",
+          "status": "settled",
+          "transaction": "d597a3956c68cdde345df3f81f39028e89536b2fc0baa22ff9bd27283516b196"
+        },
+        {
+          "amount": 3500,
+          "height": 29,
+          "recipient": "worker-1",
+          "status": "settled",
+          "transaction": "0ce8ca3710e3574bac3bcdf7f988e9caac5843ac786e62d49195e270c62f90b7"
+        },
+        {
+          "amount": 3500,
+          "height": 56,
+          "recipient": "worker-1",
+          "status": "settled",
+          "transaction": "02aae6e49a0c24d172ea3406044d5892fc42715ed9bad71f26d0be9850ce03d5"
+        }
+      ],
+      "financial_reconstruction": "PASS",
+      "height": 56,
+      "origin": "05a617cd9ada7ae52da6b81173af48cf38fd3c3d27deb2d2d564195ca41e0637e7000d2500263a44bebe3fbd500c478e:3ab436bf8a5bbc7324253f3ff409f4de79fc8a0854f9e55c6390ef281429460d13ef4529a3f8679e577fcc2e15ae3086",
+      "other_resolutions": {
+        "check-A": {
+          "amount": 90,
+          "height": 8,
+          "recipient": "reviewer-0",
+          "status": "settled",
+          "transaction": "727a0e0d89340cb34093be91f4dfd7a848f8c18243d9e24f4fa2ae1d111670d3"
+        },
+        "check-B": {
+          "amount": 90,
+          "height": 23,
+          "recipient": "sponsor-1",
+          "status": "refunded",
+          "transaction": "12eaa14b49e54a09b0c6445db8bdc2f59f27d61e8c56b04443dd45416394de1b"
+        },
+        "check-C": {
+          "amount": 90,
+          "height": 42,
+          "recipient": "reviewer-3",
+          "status": "settled",
+          "transaction": "77c82be276311cebdd4c075d8ac865b15b1bcd85536473d5e1bb87329ef8b57a"
+        },
+        "check-D": {
+          "amount": 90,
+          "height": 54,
+          "recipient": "reviewer-3",
+          "status": "settled",
+          "transaction": "f668a613eca80f089fa17dc902c1cc04b3839ec37449a366f0a3ac38ed0e1c16"
+        },
+        "check-backup": {
+          "amount": 90,
+          "height": 27,
+          "recipient": "arbiter",
+          "status": "settled",
+          "transaction": "d9399adf1742bf85fbce7fc0baa241279283ee68567b46c64aecb5c673f6e651"
+        },
+        "deficient": {
+          "amount": 64,
+          "height": 55,
+          "recipient": "sponsor-0",
+          "status": "refunded",
+          "transaction": "6caf19514bb09d15cdac2f3dd38aa1ab1e84bd8a72b73b70f44647f857502f34"
+        }
+      },
+      "owner_and_validator_changes": [
+        [
+          44,
+          "set_recovery"
+        ],
+        [
+          45,
+          "recover"
+        ],
+        [
+          46,
+          "replace_validator"
+        ]
+      ],
+      "proposal_specific_refusals": 13,
+      "sales": [
+        {
+          "allocation": 15,
+          "price": 6400,
+          "principal": 3500,
+          "prior_free": 745,
+          "remaining_after_stated_costs_and_holds": 1042,
+          "sale": 13
+        },
+        {
+          "allocation": 33,
+          "price": 6400,
+          "principal": 3500,
+          "prior_free": 3036,
+          "remaining_after_stated_costs_and_holds": 2294,
+          "sale": 31
+        }
+      ],
+      "seller_after_holds": 5330,
+      "seller_cash": 6430,
+      "supply": 240547,
+      "terminal_escrow": 0,
+      "totals": {
+        "buyer_refunds": 100,
+        "committed_from_sales": 7000,
+        "declared_expenses": 700,
+        "declared_reserve": 400,
+        "fees": 6208,
+        "job_refunds": 154,
+        "licence_sales": 12800,
+        "reserved": 9514,
+        "settled": 9360
+      },
+      "unique_committed_ids": 56
+    }
+  ],
+  "model_to_execution": [
+    {
+      "gap": "No live validator service budget or demonstrated security cost recovery.",
+      "model": "Prefunded term and security cover",
+      "observed": "Orders and five review mandates prefund principal. Fees move to a collector."
+    },
+    {
+      "gap": "Counterreview and sponsor acceptance are required. No unconditional retainer or proven independence.",
+      "model": "Funded reviewer replacement",
+      "observed": "B uses a pre-funded backup and the original reviewer cancels. D pays the negative report."
+    },
+    {
+      "gap": "No independent payment over a silent sponsor before acceptance. The screened veto alternative loses 104955 Canadian cents of aggregate cash relative to the modeled protected case.",
+      "model": "Appeal on sponsor refusal",
+      "observed": "Worker appeal resolves a missing reviewer. Accepted principal survives expiry."
+    },
+    {
+      "gap": "The two allowances remain conditional in the account. No proof of full external costs, rights or investment return.",
+      "model": "Reinvest only collected free surplus",
+      "observed": "Each licence proceeds reference funds one successor. Liquidity before each sale was below principal."
+    },
+    {
+      "gap": "Under common control no sale proves private demand. Never pool TEST, synthetic CAD or long-horizon USD.",
+      "model": "Equivalent, payable useful outcomes",
+      "observed": "Three settlements per origin with separate transaction identifiers."
+    }
+  ],
+  "qualification": {
+    "FAIL": [
+      "Universal sponsor hold-up protection. The first history returns the withheld order before sponsor acceptance.",
+      "Coalition immunity. At the modeled 30% detection level the service and review pair can gain 620 Canadian cents.",
+      "Robust positive cash generation. Even one cent of omitted cost per start erases the aggregate cash gain with assignments held fixed."
+    ],
+    "HOLD": [
+      "Independent beneficial controllers and adjudication, customer assent, legal title and standing terms remain unestablished.",
+      "The positive model assumes an enforceable appeal path beyond the demonstrated service flow. Its automatic protection cannot be imported from a separate TOKENOGENESIS experiment.",
+      "Measured cost, repeat demand, qualified field throughput, sustainable security funding, secure custody and operational parity remain open."
+    ],
+    "NOT RUN": [
+      "Commercial collection, external buyer trial, production launch, active network changes and live financial operation."
+    ],
+    "PASS": [
+      "Every committed account delta, account total, job balance, hold, remaining budget, transaction ID and fee reconciles independently in both fixtures.",
+      "The second origin pays four reports including a rejection. The unused appointment returns 90. H43 acceptance survives credential change, validator replacement and expiry until H56.",
+      "Ordinary screened assignments reconcile at maturity. Greedy selects exactly the same work on all 96 paths.",
+      "The source handoff preserves cumulative and annual denominators and overlapping horizons."
+    ]
+  },
+  "scope": "Separate internal readback. No native VM or study imports. Commitments and double entry checked directly. Signature validation, full state transitions and refusal execution belong to the respective native replay tools. All TEST amounts are valueless.",
+  "screen": {
+    "accrual_by_environment": {
+      "acceleration": 14365,
+      "combined": -11785,
+      "liquidity": 12580,
+      "online": -5520,
+      "outage": 49650,
+      "refusal": 9110,
+      "scarce": 15950,
+      "zero": -5520
+    },
+    "accrual_if_all_receivables_lost": 190,
+    "cash_by_environment": {
+      "acceleration": 5425,
+      "combined": -16685,
+      "liquidity": -20620,
+      "online": -5520,
+      "outage": 40750,
+      "refusal": -2240,
+      "scarce": 4600,
+      "zero": -5520
+    },
+    "cash_gain_leave_one_environment_out": {
+      "acceleration": -5235,
+      "combined": 16875,
+      "liquidity": 20810,
+      "online": 5710,
+      "outage": -40560,
+      "refusal": 2430,
+      "scarce": -4410,
+      "zero": 5710
+    },
+    "cash_if_extra_cent_per_start": -263,
+    "cash_median_cents": -460.0,
+    "cash_positive_paths": 36,
+    "inputs": {
+      "fresh.ndjson.gz": "aa9106f59807d5e996c31e284ad994541660c813268afb7ed20dabebe5606f60",
+      "screen.ndjson.gz": "514853950f41b4bfbdedcfd2f10a8f44b0082f4b18363e5b53c30f67ddda0f95"
+    },
+    "paths": 96,
+    "policy_differences": {
+      "greedy_cash_delta_vs_exact": 0,
+      "greedy_paths_changed": 0,
+      "greedy_profit_delta_vs_exact": 0,
+      "veto_cash_delta_vs_exact": -104955,
+      "veto_paths_changed": 4,
+      "veto_profit_delta_vs_exact": -114305
+    },
+    "scope": "Fixed assignments. Synthetic CAD cents. No dispatch after perturbation. Eight equal-weight environments, twelve paths each.",
+    "sums": {
+      "accepted": 401,
+      "cash_gain": 190,
+      "collected": 869130,
+      "earned": 947770,
+      "expense": 868940,
+      "profit": 78830,
+      "protected": 44175,
+      "receivable": 78640,
+      "refunded": 78735,
+      "starts": 453
+    },
+    "uncovered_cents_per_start_to_exhaust_accrual": [
+      78830,
+      453
+    ]
+  },
+  "strategy_sha256": "27fd4771d76cf713dd0990f4e32eb6ecaf2c41d790aba49de6347421832d77e0"
+}

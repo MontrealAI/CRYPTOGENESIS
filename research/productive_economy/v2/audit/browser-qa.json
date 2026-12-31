@@ -1,0 +1,191 @@
+{
+  "browser": "Chromium",
+  "browser_version": "143.0.7499.0",
+  "mode": "No external network. Local file and loopback HTTP only.",
+  "pdf": "PASS",
+  "routes": {
+    "Economy-II.html": {
+      "pace": 5,
+      "receipts": [
+        {
+          "height": 10,
+          "id": "d597a3956c68cdde345df3f81f39028e89536b2fc0baa22ff9bd27283516b196",
+          "origin": "56",
+          "seal_compared": true
+        },
+        {
+          "height": 29,
+          "id": "0ce8ca3710e3574bac3bcdf7f988e9caac5843ac786e62d49195e270c62f90b7",
+          "origin": "56",
+          "seal_compared": true
+        },
+        {
+          "height": 56,
+          "id": "02aae6e49a0c24d172ea3406044d5892fc42715ed9bad71f26d0be9850ce03d5",
+          "origin": "56",
+          "seal_compared": true
+        },
+        {
+          "height": 5,
+          "id": "728e8ca76913a15da450848b166f10a9319ff11fa5bdfc7132c5c6764e539b48",
+          "origin": "42",
+          "seal_compared": true
+        },
+        {
+          "height": 16,
+          "id": "10689914c13bd6f36c405228b97ff445a111922f0c9276efe461830284809531",
+          "origin": "42",
+          "seal_compared": true
+        },
+        {
+          "height": 29,
+          "id": "4c489cf37ff198951b053bdc38e003ecfaa7d2c4adf3e7519b08acd626e681b9",
+          "origin": "42",
+          "seal_compared": true
+        }
+      ],
+      "repair": {
+        "duplicate_refused": true,
+        "pairs": 28,
+        "verified_downloads": 2
+      },
+      "sha256": "82731df23ffb2d34c9f50cd84ae50b9ac6a1e2bd6c2dfa57f445cb0896ff9c4d",
+      "stress": 24,
+      "viewports": [
+        [
+          "en",
+          320
+        ],
+        [
+          "en",
+          390
+        ],
+        [
+          "en",
+          1360
+        ],
+        [
+          "en",
+          1920
+        ],
+        [
+          "fr",
+          320
+        ],
+        [
+          "fr",
+          390
+        ],
+        [
+          "fr",
+          1360
+        ],
+        [
+          "fr",
+          1920
+        ]
+      ]
+    },
+    "fr.html": {
+      "evidence": {
+        "downloads": {
+          "Economy-II-EN.pdf": "ba7e8f129cea018e794b0954a5a7afe3792da9c5d44dd50f292633d09155233d",
+          "Economy-II-FR.pdf": "d2d28f08d10bcef4806fc332804431eb49b431792d581451c9c7f8db03ab30e4",
+          "Proof-56.part0": "a9902bc932f3d2c39d0b1b213f2f61ff062b553161f1bc63cefe79398df494cf",
+          "Proof-56.part1": "e147c3bb7eb6d333f6b9115eecd74c27abdd5568adf6cb5870815d398b17fa86",
+          "SHA256SUMS": "84c8ef46e2019a0658e0aa86d98b5f5cf6d7bf383bf01bfe3b9ccdccb6e96c1a"
+        },
+        "zip_entries": 68,
+        "zip_sha256": "8cd20b08843f7cb860387dc6d88e6ebb0c00e59cf84277520c4e6dc305560fde"
+      },
+      "pace": 5,
+      "sha256": "399049c71fe1726ea49b64eec44c4ca045eb85e453d23d2656933c5bc08a1bf7",
+      "stress": 24,
+      "viewports": [
+        [
+          "fr",
+          320
+        ],
+        [
+          "fr",
+          390
+        ],
+        [
+          "fr",
+          1360
+        ],
+        [
+          "fr",
+          1920
+        ],
+        [
+          "en",
+          320
+        ],
+        [
+          "en",
+          390
+        ],
+        [
+          "en",
+          1360
+        ],
+        [
+          "en",
+          1920
+        ]
+      ]
+    },
+    "index.html": {
+      "evidence": {
+        "downloads": {
+          "Economy-II-EN.pdf": "ba7e8f129cea018e794b0954a5a7afe3792da9c5d44dd50f292633d09155233d",
+          "Economy-II-FR.pdf": "d2d28f08d10bcef4806fc332804431eb49b431792d581451c9c7f8db03ab30e4",
+          "Proof-56.part0": "a9902bc932f3d2c39d0b1b213f2f61ff062b553161f1bc63cefe79398df494cf",
+          "Proof-56.part1": "e147c3bb7eb6d333f6b9115eecd74c27abdd5568adf6cb5870815d398b17fa86",
+          "SHA256SUMS": "84c8ef46e2019a0658e0aa86d98b5f5cf6d7bf383bf01bfe3b9ccdccb6e96c1a"
+        },
+        "zip_entries": 68,
+        "zip_sha256": "8cd20b08843f7cb860387dc6d88e6ebb0c00e59cf84277520c4e6dc305560fde"
+      },
+      "pace": 5,
+      "sha256": "9dcc1d2387ead8d8c522851234011588f2deb3a553d229424934ec0cb1b7e05d",
+      "stress": 24,
+      "viewports": [
+        [
+          "en",
+          320
+        ],
+        [
+          "en",
+          390
+        ],
+        [
+          "en",
+          1360
+        ],
+        [
+          "en",
+          1920
+        ],
+        [
+          "fr",
+          320
+        ],
+        [
+          "fr",
+          390
+        ],
+        [
+          "fr",
+          1360
+        ],
+        [
+          "fr",
+          1920
+        ]
+      ]
+    }
+  },
+  "status": "PASS"
+}

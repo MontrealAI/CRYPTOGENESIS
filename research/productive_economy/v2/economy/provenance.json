@@ -1,0 +1,12 @@
+{
+  "repo": "MontrealAI/CRYPTOGENESIS",
+  "commit": "c6defbd9ab74c35496886ab32f9d74345ca85c1f",
+  "files": {
+    "research/tokenogenesis_omega/successor/claims/verified.json": "61f4ebf7719b20b259d0ab9d85a6680a1a2637601c7f5bd2ae9a9880c2701d01",
+    "research/tokenogenesis_omega/successor/claims/README.md": "21247d07ecefe4cd41f72aa88e86a0d0d79ce019f6b5c019e2b9c056af679e03",
+    "research/tokenogenesis_omega/successor/cover/cover.py": "4f7cf28251ea9fcebc6ee074f66917c8f2e6f993be45304c0677863b8ee38975",
+    "research/tokenogenesis_omega/successor/cover/contract.py": "8ddf6e2d50fb0f3035191753f9e5f97647544e359ffa3e2cd300f1cd563f58ac",
+    "research/tokenogenesis_omega/successor/cover/protocol.md": "13432a2c1ae4f43db8d100f88c8ad6008540d531cbe8262fb1b47032868b67e1",
+    "research/tokenogenesis_omega/successor/cover/checked.json": "06a6364aae09f3b5a87fdeadad176b4a29b55dcf2ae02adcf2de253814f85a2f"
+  }
+}

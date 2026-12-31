@@ -1,0 +1,54 @@
+{
+  "byte_controls": {
+    "bz2": {
+      "backup_bytes": 23814,
+      "comparison_cpu_ns": 29480951,
+      "equal": 25928,
+      "max_direct_pair": 18824,
+      "trimmed": 18832
+    },
+    "xz6": {
+      "backup_bytes": 24896,
+      "comparison_cpu_ns": 114925810,
+      "equal": 26680,
+      "max_direct_pair": 19252,
+      "trimmed": 19260
+    },
+    "zlib9": {
+      "backup_bytes": 28172,
+      "comparison_cpu_ns": 43199972,
+      "equal": 28786,
+      "max_direct_pair": 20486,
+      "trimmed": 20494
+    },
+    "zstd19": {
+      "backup_bytes": 25193,
+      "comparison_cpu_ns": 2262140918,
+      "equal": 26776,
+      "max_direct_pair": 19275,
+      "trimmed": 19283
+    }
+  },
+  "byte_regret": 0,
+  "bytes": 18832,
+  "corrupt": 21,
+  "delta_vs_zlib": 1662,
+  "files": 7,
+  "mixed": 21,
+  "other_refusals": 3,
+  "packet_sha256": "6865b4a48c52a1a32bcf79b8670d6bed9e7b5100157dda1fa8c22aa0669369fd",
+  "pairs": 21,
+  "production_cpu_ns": 28468385,
+  "scope": "Disjoint E. Byte controls, decompression checks and complete fault suite on selected method. No native job or proceeds.",
+  "selected": "bz2",
+  "single": 7,
+  "source_bytes": 114347,
+  "status": "PASS",
+  "terms": "98f796933c30e83764faa766aaa1ca2c494f9ec46e5e591e630869dac919471d",
+  "test_cpu_ns": 2139890454,
+  "triple_refusals": 35,
+  "widths": [
+    12960,
+    5864
+  ]
+}

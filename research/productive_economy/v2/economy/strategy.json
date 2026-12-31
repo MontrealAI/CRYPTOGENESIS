@@ -1,0 +1,558 @@
+{
+  "buyer": {
+    "cases": 2601,
+    "delay_gain_if_one_percent_float": 0,
+    "note": "Prepayment precludes recovering float. Unobserved delay preferences or side payments are outside the game.",
+    "positive_buyer_profiles": 676,
+    "profitable_binary_lies": 0,
+    "protected_with_no_time_value_gain": 0,
+    "veto_free_rides": 676,
+    "veto_gain": 2450
+  },
+  "effort": {
+    "0": [
+      {
+        "coalition_gain": -400,
+        "fake": 1,
+        "reviewer": 220,
+        "skip": 0,
+        "worker": -50
+      },
+      {
+        "coalition_gain": 360,
+        "fake": 0,
+        "reviewer": 580,
+        "skip": 1,
+        "worker": 350
+      },
+      {
+        "coalition_gain": 1160,
+        "fake": 1,
+        "reviewer": 580,
+        "skip": 1,
+        "worker": 1150
+      }
+    ],
+    "30": [
+      {
+        "coalition_gain": -400,
+        "fake": 1,
+        "reviewer": 220,
+        "skip": 0,
+        "worker": -50
+      },
+      {
+        "coalition_gain": 180,
+        "fake": 0,
+        "reviewer": 400,
+        "skip": 1,
+        "worker": 350
+      },
+      {
+        "coalition_gain": 620,
+        "fake": 1,
+        "reviewer": 400,
+        "skip": 1,
+        "worker": 790
+      }
+    ],
+    "70": [
+      {
+        "coalition_gain": -400,
+        "fake": 1,
+        "reviewer": 220,
+        "skip": 0,
+        "worker": -50
+      },
+      {
+        "coalition_gain": -60,
+        "fake": 0,
+        "reviewer": 160,
+        "skip": 1,
+        "worker": 350
+      },
+      {
+        "coalition_gain": -100,
+        "fake": 1,
+        "reviewer": 160,
+        "skip": 1,
+        "worker": 310
+      }
+    ],
+    "95": [
+      {
+        "coalition_gain": -400,
+        "fake": 1,
+        "reviewer": 220,
+        "skip": 0,
+        "worker": -50
+      },
+      {
+        "coalition_gain": -210,
+        "fake": 0,
+        "reviewer": 10,
+        "skip": 1,
+        "worker": 350
+      },
+      {
+        "coalition_gain": -550,
+        "fake": 1,
+        "reviewer": 10,
+        "skip": 1,
+        "worker": 10
+      }
+    ]
+  },
+  "fake_plus_skip_min_detection_percent": 65,
+  "repeated": [
+    {
+      "detection": 10,
+      "deviation_profitable": true,
+      "discount": 50,
+      "gain_fraction": "100",
+      "remaining_including_now": 1
+    },
+    {
+      "detection": 50,
+      "deviation_profitable": true,
+      "discount": 50,
+      "gain_fraction": "100",
+      "remaining_including_now": 1
+    },
+    {
+      "detection": 95,
+      "deviation_profitable": true,
+      "discount": 50,
+      "gain_fraction": "100",
+      "remaining_including_now": 1
+    },
+    {
+      "detection": 10,
+      "deviation_profitable": true,
+      "discount": 90,
+      "gain_fraction": "100",
+      "remaining_including_now": 1
+    },
+    {
+      "detection": 50,
+      "deviation_profitable": true,
+      "discount": 90,
+      "gain_fraction": "100",
+      "remaining_including_now": 1
+    },
+    {
+      "detection": 95,
+      "deviation_profitable": true,
+      "discount": 90,
+      "gain_fraction": "100",
+      "remaining_including_now": 1
+    },
+    {
+      "detection": 10,
+      "deviation_profitable": true,
+      "discount": 99,
+      "gain_fraction": "100",
+      "remaining_including_now": 1
+    },
+    {
+      "detection": 50,
+      "deviation_profitable": true,
+      "discount": 99,
+      "gain_fraction": "100",
+      "remaining_including_now": 1
+    },
+    {
+      "detection": 95,
+      "deviation_profitable": true,
+      "discount": 99,
+      "gain_fraction": "100",
+      "remaining_including_now": 1
+    },
+    {
+      "detection": 10,
+      "deviation_profitable": true,
+      "discount": 50,
+      "gain_fraction": "3913/40",
+      "remaining_including_now": 3
+    },
+    {
+      "detection": 50,
+      "deviation_profitable": true,
+      "discount": 50,
+      "gain_fraction": "713/8",
+      "remaining_including_now": 3
+    },
+    {
+      "detection": 95,
+      "deviation_profitable": true,
+      "discount": 50,
+      "gain_fraction": "6347/80",
+      "remaining_including_now": 3
+    },
+    {
+      "detection": 10,
+      "deviation_profitable": true,
+      "discount": 90,
+      "gain_fraction": "95041/1000",
+      "remaining_including_now": 3
+    },
+    {
+      "detection": 50,
+      "deviation_profitable": true,
+      "discount": 90,
+      "gain_fraction": "15041/200",
+      "remaining_including_now": 3
+    },
+    {
+      "detection": 95,
+      "deviation_profitable": true,
+      "discount": 90,
+      "gain_fraction": "105779/2000",
+      "remaining_including_now": 3
+    },
+    {
+      "detection": 10,
+      "deviation_profitable": true,
+      "discount": 99,
+      "gain_fraction": "9428671/100000",
+      "remaining_including_now": 3
+    },
+    {
+      "detection": 50,
+      "deviation_profitable": true,
+      "discount": 99,
+      "gain_fraction": "1428671/20000",
+      "remaining_including_now": 3
+    },
+    {
+      "detection": 95,
+      "deviation_profitable": true,
+      "discount": 99,
+      "gain_fraction": "9144749/200000",
+      "remaining_including_now": 3
+    },
+    {
+      "detection": 10,
+      "deviation_profitable": true,
+      "discount": 50,
+      "gain_fraction": "497181/5120",
+      "remaining_including_now": 10
+    },
+    {
+      "detection": 50,
+      "deviation_profitable": true,
+      "discount": 50,
+      "gain_fraction": "87581/1024",
+      "remaining_including_now": 10
+    },
+    {
+      "detection": 95,
+      "deviation_profitable": true,
+      "discount": 50,
+      "gain_fraction": "742439/10240",
+      "remaining_including_now": 10
+    },
+    {
+      "detection": 10,
+      "deviation_profitable": true,
+      "discount": 90,
+      "gain_fraction": "840116747629/10000000000",
+      "remaining_including_now": 10
+    },
+    {
+      "detection": 50,
+      "deviation_profitable": true,
+      "discount": 90,
+      "gain_fraction": "40116747629/2000000000",
+      "remaining_including_now": 10
+    },
+    {
+      "detection": 95,
+      "deviation_profitable": false,
+      "discount": 90,
+      "gain_fraction": "-1037781795049/20000000000",
+      "remaining_including_now": 10
+    },
+    {
+      "detection": 10,
+      "deviation_profitable": true,
+      "discount": 99,
+      "gain_fraction": "751708017525533021029/10000000000000000000",
+      "remaining_including_now": 10
+    },
+    {
+      "detection": 50,
+      "deviation_profitable": false,
+      "discount": 99,
+      "gain_fraction": "-48291982474466978971/2000000000000000000",
+      "remaining_including_now": 10
+    },
+    {
+      "detection": 95,
+      "deviation_profitable": false,
+      "discount": 99,
+      "gain_fraction": "-2717547667014872600449/20000000000000000000",
+      "remaining_including_now": 10
+    },
+    {
+      "detection": 10,
+      "deviation_profitable": true,
+      "discount": 50,
+      "gain_fraction": "533812895285277/5497558138880",
+      "remaining_including_now": 40
+    },
+    {
+      "detection": 50,
+      "deviation_profitable": true,
+      "discount": 50,
+      "gain_fraction": "94008244174877/1099511627776",
+      "remaining_including_now": 40
+    },
+    {
+      "detection": 95,
+      "deviation_profitable": true,
+      "discount": 50,
+      "gain_fraction": "796596174324263/10995116277760",
+      "remaining_including_now": 40
+    },
+    {
+      "detection": 10,
+      "deviation_profitable": true,
+      "discount": 90,
+      "gain_fraction": "743286456053016031776166413095985115630429/10000000000000000000000000000000000000000",
+      "remaining_including_now": 40
+    },
+    {
+      "detection": 50,
+      "deviation_profitable": false,
+      "discount": 90,
+      "gain_fraction": "-56713543946983968223833586904014884369571/2000000000000000000000000000000000000000",
+      "remaining_including_now": 40
+    },
+    {
+      "detection": 95,
+      "deviation_profitable": false,
+      "discount": 90,
+      "gain_fraction": "-2877557334992695396252838151176282803021849/20000000000000000000000000000000000000000",
+      "remaining_including_now": 40
+    },
+    {
+      "detection": 10,
+      "deviation_profitable": true,
+      "discount": 99,
+      "gain_fraction": "69018099852073490421181936530765413249753603053034026810452083448462424706084029/10000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "remaining_including_now": 40
+    },
+    {
+      "detection": 50,
+      "deviation_profitable": false,
+      "discount": 99,
+      "gain_fraction": "-730981900147926509578818063469234586750246396946965973189547916551537575293915971/2000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "remaining_including_now": 40
+    },
+    {
+      "detection": 95,
+      "deviation_profitable": false,
+      "discount": 99,
+      "gain_fraction": "-15688656102810603681997543205915457148254681541992353490601410414479213930584403449/20000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "remaining_including_now": 40
+    }
+  ],
+  "skip_min_detection_percent": 61,
+  "suppliers": {
+    "first": {
+      "count": {
+        "1": {
+          "deviations": 3240,
+          "max_gain": 5,
+          "profitable_profiles": 125,
+          "total_profiles": 216
+        },
+        "2": {
+          "deviations": 22680,
+          "max_gain": 5,
+          "profitable_profiles": 199,
+          "total_profiles": 216
+        },
+        "3": {
+          "deviations": 46440,
+          "max_gain": 5,
+          "profitable_profiles": 212,
+          "total_profiles": 216
+        }
+      },
+      "witness": {
+        "1": {
+          "cost": [
+            1,
+            6,
+            6
+          ],
+          "gain": 5,
+          "group": [
+            0
+          ],
+          "reports": [
+            6,
+            6,
+            6
+          ]
+        },
+        "2": {
+          "cost": [
+            1,
+            1,
+            6
+          ],
+          "gain": 5,
+          "group": [
+            0,
+            1
+          ],
+          "reports": [
+            6,
+            6,
+            6
+          ]
+        },
+        "3": {
+          "cost": [
+            1,
+            1,
+            1
+          ],
+          "gain": 5,
+          "group": [
+            0,
+            1,
+            2
+          ],
+          "reports": [
+            6,
+            6,
+            6
+          ]
+        }
+      }
+    },
+    "posted": {
+      "count": {
+        "1": {
+          "deviations": 3240,
+          "max_gain": 0,
+          "profitable_profiles": 0,
+          "total_profiles": 216
+        },
+        "2": {
+          "deviations": 22680,
+          "max_gain": 3,
+          "profitable_profiles": 60,
+          "total_profiles": 216
+        },
+        "3": {
+          "deviations": 46440,
+          "max_gain": 3,
+          "profitable_profiles": 70,
+          "total_profiles": 216
+        }
+      },
+      "witness": {
+        "2": {
+          "cost": [
+            4,
+            1,
+            1
+          ],
+          "gain": 3,
+          "group": [
+            0,
+            1
+          ],
+          "reports": [
+            5,
+            1,
+            1
+          ]
+        },
+        "3": {
+          "cost": [
+            4,
+            1,
+            1
+          ],
+          "gain": 3,
+          "group": [
+            0,
+            1,
+            2
+          ],
+          "reports": [
+            5,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    "second": {
+      "count": {
+        "1": {
+          "deviations": 3240,
+          "max_gain": 0,
+          "profitable_profiles": 0,
+          "total_profiles": 216
+        },
+        "2": {
+          "deviations": 22680,
+          "max_gain": 5,
+          "profitable_profiles": 165,
+          "total_profiles": 216
+        },
+        "3": {
+          "deviations": 46440,
+          "max_gain": 5,
+          "profitable_profiles": 200,
+          "total_profiles": 216
+        }
+      },
+      "witness": {
+        "2": {
+          "cost": [
+            1,
+            1,
+            6
+          ],
+          "gain": 5,
+          "group": [
+            0,
+            1
+          ],
+          "reports": [
+            1,
+            6,
+            6
+          ]
+        },
+        "3": {
+          "cost": [
+            1,
+            1,
+            1
+          ],
+          "gain": 5,
+          "group": [
+            0,
+            1,
+            2
+          ],
+          "reports": [
+            1,
+            6,
+            6
+          ]
+        }
+      }
+    }
+  },
+  "unit": "Distinct nonposting games. See README. No underwriting from these results."
+}

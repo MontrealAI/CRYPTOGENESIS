@@ -1,0 +1,613 @@
+{
+  "additional_controller_observations": 13,
+  "approved": {
+    "A": {
+      "amount": 2000,
+      "artifact": "4bcd368d2090da7af3410ab3cee1f7e02f06ad8e3ee88ea78b466cab781552dd",
+      "height": 10,
+      "payment": "d597a3956c68cdde345df3f81f39028e89536b2fc0baa22ff9bd27283516b196",
+      "qualified": true,
+      "review": "reviewer-0"
+    },
+    "B": {
+      "amount": 3500,
+      "artifact": "cbc28eba0c1318c357088f5625b935a2ee7e6f02934234df29ec2ede7967ec1b",
+      "height": 29,
+      "payment": "0ce8ca3710e3574bac3bcdf7f988e9caac5843ac786e62d49195e270c62f90b7",
+      "qualified": true,
+      "review": "arbiter"
+    },
+    "C": {
+      "amount": 3500,
+      "artifact": "b55b2c3e2e323b03c51ca14840bfd38ab373a3a5515c690db1677a516b2891f5",
+      "height": 56,
+      "payment": "02aae6e49a0c24d172ea3406044d5892fc42715ed9bad71f26d0be9850ce03d5",
+      "qualified": true,
+      "review": "reviewer-3"
+    }
+  },
+  "checkers": [
+    {
+      "duty": "check-A",
+      "earned": 90,
+      "examiner": "reviewer-0",
+      "funded": 2,
+      "paid": 8,
+      "ref": "727a0e0d89340cb34093be91f4dfd7a848f8c18243d9e24f4fa2ae1d111670d3",
+      "reviewed": 4
+    },
+    {
+      "duty": "check-backup",
+      "earned": 90,
+      "examiner": "arbiter",
+      "funded": 17,
+      "paid": 27,
+      "ref": "d9399adf1742bf85fbce7fc0baa241279283ee68567b46c64aecb5c673f6e651",
+      "reviewed": 22
+    },
+    {
+      "duty": "check-C",
+      "earned": 90,
+      "examiner": "reviewer-3",
+      "funded": 34,
+      "paid": 42,
+      "ref": "77c82be276311cebdd4c075d8ac865b15b1bcd85536473d5e1bb87329ef8b57a",
+      "reviewed": 38
+    },
+    {
+      "duty": "check-D",
+      "earned": 90,
+      "examiner": "reviewer-3",
+      "funded": 48,
+      "paid": 54,
+      "ref": "f668a613eca80f089fa17dc902c1cc04b3839ec37449a366f0a3ac38ed0e1c16",
+      "reviewed": 50
+    }
+  ],
+  "closing_seller": 6430,
+  "commercial_collections_CAD": 0,
+  "complete_cost_profit": null,
+  "conditional_sale_paths": [
+    {
+      "buyer": "sponsor-2",
+      "contract": 1,
+      "declared_expense": 350,
+      "declared_reserve": 200,
+      "expense_receipts": {
+        "372cc7b4dbb5a6a78360909e99c137507d62ae16d988992a0ade92da4b1d4c10": 1252,
+        "a3ba9503f6f4888f3ed9e8644b4b7ddd610cb2afdc6377589e9043140c26066f": 3
+      },
+      "free_before": 745,
+      "gross": 6400,
+      "job": "capital.vmcg54azlnq6xggym43fphfcmk3dh7opxlhz76ikpzhoyqtwxpza",
+      "paid_refund": 50,
+      "pre_sale_balance": 745,
+      "principal": 3500,
+      "prior_holdbacks": 0,
+      "reinvestment": "8c344f6fa5695e1d43f3b41b34d3b088c87d5ebdc4ca481670725c181b412cb6",
+      "reinvestment_fee": 3,
+      "residual_before_unreported_costs": 1042,
+      "sale_height": 13,
+      "seller": "worker-0",
+      "seller_fee": 0
+    },
+    {
+      "buyer": "sponsor-3",
+      "contract": 1,
+      "declared_expense": 350,
+      "declared_reserve": 200,
+      "expense_receipts": {
+        "6e8cfc2b5e844455d42370c34ad051614fc964923b3db0ba8dc18114dc8eeab5": 3
+      },
+      "free_before": 3036,
+      "gross": 6400,
+      "job": "capital.gggslcsiud2cwp5mcextgmx46m73dt76fvnnd7ythdiacyrvkqzq",
+      "paid_refund": 50,
+      "pre_sale_balance": 3586,
+      "principal": 3500,
+      "prior_holdbacks": 550,
+      "reinvestment": "a8680c5d7515406d094cb5ed20600e90e334b54cfdc227854c1145e7628f8c8c",
+      "reinvestment_fee": 3,
+      "residual_before_unreported_costs": 2294,
+      "sale_height": 31,
+      "seller": "worker-0",
+      "seller_fee": 0
+    }
+  ],
+  "final_escrow": 0,
+  "native_refusals_replayed": 13,
+  "opening_seller": 3,
+  "operations": [
+    {
+      "action": "job_commission",
+      "actor": "sponsor-0",
+      "fee": 3,
+      "height": 1,
+      "transaction": "7239299d8ef7fdefb26fd4835e8d4fe52502101812e62f3f5c7865136617d019"
+    },
+    {
+      "action": "job_commission",
+      "actor": "sponsor-1",
+      "fee": 3,
+      "height": 2,
+      "transaction": "9b58e76a228aa6aa5c085e2539ec4ab847debddc73c6d050ccd853b12ccd9bc0"
+    },
+    {
+      "action": "job_submit",
+      "actor": "worker-0",
+      "fee": 3,
+      "height": 3,
+      "transaction": "a7a2ee3d573547dfed7d10f03e5c4ad82525728237dfdb26eec1ee6ae5ff2d16"
+    },
+    {
+      "action": "job_review",
+      "actor": "reviewer-0",
+      "fee": 3,
+      "height": 4,
+      "transaction": "4684a3b1eeb04b9402f6cbbcf83c3dd02b6d5f4456b8948cd33b74d5ac123f56"
+    },
+    {
+      "action": "job_submit",
+      "actor": "reviewer-0",
+      "fee": 3,
+      "height": 5,
+      "transaction": "e33e9b02940b024f1144701a9f14b1f20c3a0d6610ba4fe5fd6a2a504da1addf"
+    },
+    {
+      "action": "job_review",
+      "actor": "worker-3",
+      "fee": 3,
+      "height": 6,
+      "transaction": "07b30a9eb5565f5860da13824568b9254ce48115adaa31446de8aea21e1991c2"
+    },
+    {
+      "action": "job_accept",
+      "actor": "sponsor-1",
+      "fee": 3,
+      "height": 7,
+      "transaction": "0871af08c81163116c14dccbe20a54a0ee8e777b54ec183445f2aae362785b82"
+    },
+    {
+      "action": "job_settle",
+      "actor": "reviewer-0",
+      "fee": 3,
+      "height": 8,
+      "transaction": "727a0e0d89340cb34093be91f4dfd7a848f8c18243d9e24f4fa2ae1d111670d3"
+    },
+    {
+      "action": "job_accept",
+      "actor": "sponsor-0",
+      "fee": 3,
+      "height": 9,
+      "transaction": "bf45e8b06e6e5f2faf3447bc5f063de153a9ff212f25e3fbb56b8163e70c9968"
+    },
+    {
+      "action": "job_settle",
+      "actor": "sponsor-0",
+      "fee": 3,
+      "height": 10,
+      "transaction": "d597a3956c68cdde345df3f81f39028e89536b2fc0baa22ff9bd27283516b196"
+    },
+    {
+      "action": "deploy",
+      "actor": "worker-0",
+      "fee": 1252,
+      "height": 11,
+      "transaction": "372cc7b4dbb5a6a78360909e99c137507d62ae16d988992a0ade92da4b1d4c10"
+    },
+    {
+      "action": "omega_quote_licence",
+      "actor": "worker-0",
+      "fee": 3,
+      "height": 12,
+      "transaction": "a3ba9503f6f4888f3ed9e8644b4b7ddd610cb2afdc6377589e9043140c26066f"
+    },
+    {
+      "action": "omega_buy_licence",
+      "actor": "sponsor-2",
+      "fee": 1203,
+      "height": 13,
+      "transaction": "ab046ef0195b61eb98d86736579ca262b633fdcfbacf9ff90a7e4eec4276bbf2"
+    },
+    {
+      "action": "invoke",
+      "actor": "sponsor-2",
+      "fee": 1203,
+      "height": 14,
+      "transaction": "d448ce8623741033ebdff23622c7624311eecd6dab87fa892a8b8f7bf51251db"
+    },
+    {
+      "action": "capital_reinvest",
+      "actor": "worker-0",
+      "fee": 3,
+      "height": 15,
+      "transaction": "8c344f6fa5695e1d43f3b41b34d3b088c87d5ebdc4ca481670725c181b412cb6"
+    },
+    {
+      "action": "job_commission",
+      "actor": "sponsor-1",
+      "fee": 3,
+      "height": 16,
+      "transaction": "b649adc77959a75b75f4dd8f7a6044825ee919ced3a2d5bd81a38bf76cde4e56"
+    },
+    {
+      "action": "job_commission",
+      "actor": "sponsor-1",
+      "fee": 3,
+      "height": 17,
+      "transaction": "a5204cc270676abbb8d699c0767f28948a75d1858e76a91c7985472c55feaf29"
+    },
+    {
+      "action": "economic_grant",
+      "actor": "worker-1",
+      "fee": 3,
+      "height": 18,
+      "transaction": "1b58f0ec64fd02d69dacd5cc0ec8f0c0319ebe1a4f98e883569231f0fb74df06"
+    },
+    {
+      "action": "economic_act",
+      "actor": "worker-2",
+      "fee": 3,
+      "height": 19,
+      "transaction": "917117accd9f3b62f5c3d5fdc4476471ed3821124e17f2a001f3c44f6eaef788"
+    },
+    {
+      "action": "economic_revoke",
+      "actor": "worker-1",
+      "fee": 3,
+      "height": 20,
+      "transaction": "940e1571b519d301cdc6f53ecc74d33c3a4a3a339f8059a071f131a8eb6cff5c"
+    },
+    {
+      "action": "job_dispute",
+      "actor": "worker-1",
+      "fee": 3,
+      "height": 21,
+      "transaction": "bfc7dd1057e46a62998af8def85e18d417e59ddbdc4b7cb91157b29f7e20e3c6"
+    },
+    {
+      "action": "job_review",
+      "actor": "arbiter",
+      "fee": 3,
+      "height": 22,
+      "transaction": "15cfe627dca2a044fa17c47c0e90c11b01340f7407059d8943338a25737963a3"
+    },
+    {
+      "action": "job_cancel",
+      "actor": "reviewer-2",
+      "fee": 3,
+      "height": 23,
+      "transaction": "12eaa14b49e54a09b0c6445db8bdc2f59f27d61e8c56b04443dd45416394de1b"
+    },
+    {
+      "action": "job_submit",
+      "actor": "arbiter",
+      "fee": 3,
+      "height": 24,
+      "transaction": "e395f5df3e1222f75c3e3e4d3f79dbe0184eb90d8592c8782352f8d880209760"
+    },
+    {
+      "action": "job_review",
+      "actor": "worker-3",
+      "fee": 3,
+      "height": 25,
+      "transaction": "d372053f532e5bd2441fd7957e812f1df192ec3be02e97f0447315a4fb2cbdbd"
+    },
+    {
+      "action": "job_accept",
+      "actor": "sponsor-1",
+      "fee": 3,
+      "height": 26,
+      "transaction": "f67267fab02e7d31193a35b52c867a6279017b793c36890ceef51d22865a85ab"
+    },
+    {
+      "action": "job_settle",
+      "actor": "arbiter",
+      "fee": 3,
+      "height": 27,
+      "transaction": "d9399adf1742bf85fbce7fc0baa241279283ee68567b46c64aecb5c673f6e651"
+    },
+    {
+      "action": "job_accept",
+      "actor": "worker-0",
+      "fee": 3,
+      "height": 28,
+      "transaction": "60862590de09547197665b16a178633290d7263ee69cf7681ae91eacaa447478"
+    },
+    {
+      "action": "job_settle",
+      "actor": "worker-1",
+      "fee": 3,
+      "height": 29,
+      "transaction": "0ce8ca3710e3574bac3bcdf7f988e9caac5843ac786e62d49195e270c62f90b7"
+    },
+    {
+      "action": "omega_quote_licence",
+      "actor": "worker-0",
+      "fee": 3,
+      "height": 30,
+      "transaction": "6e8cfc2b5e844455d42370c34ad051614fc964923b3db0ba8dc18114dc8eeab5"
+    },
+    {
+      "action": "omega_buy_licence",
+      "actor": "sponsor-3",
+      "fee": 1203,
+      "height": 31,
+      "transaction": "318d258a48a0f42b3fac112f3332fcf33fb1cffe2d5ad1ff1338d00162355433"
+    },
+    {
+      "action": "invoke",
+      "actor": "sponsor-3",
+      "fee": 1203,
+      "height": 32,
+      "transaction": "de98e5be8672f191f28e7c24f6978b12e649b577eae1eef2cd60bb70a91f312e"
+    },
+    {
+      "action": "capital_reinvest",
+      "actor": "worker-0",
+      "fee": 3,
+      "height": 33,
+      "transaction": "a8680c5d7515406d094cb5ed20600e90e334b54cfdc227854c1145e7628f8c8c"
+    },
+    {
+      "action": "job_commission",
+      "actor": "sponsor-1",
+      "fee": 3,
+      "height": 34,
+      "transaction": "3b50d6a0f073525210f49642faeefcad8d617bd1df14ba0bfcebc82137f67591"
+    },
+    {
+      "action": "economic_grant",
+      "actor": "worker-1",
+      "fee": 3,
+      "height": 35,
+      "transaction": "469282ad9c2105873c30370e1ebf64b6f04f749a05790078094b3bcd2aa18cd5"
+    },
+    {
+      "action": "economic_act",
+      "actor": "worker-2",
+      "fee": 3,
+      "height": 36,
+      "transaction": "b3fc48fc9a92b1c51e983e87986811bcac8d188ed33f66226a5fc979d907e664"
+    },
+    {
+      "action": "economic_revoke",
+      "actor": "worker-1",
+      "fee": 3,
+      "height": 37,
+      "transaction": "0a139f099c489ce815f42cdb48a10c2e0e5288fc06f12b8a1d45145e83744e6a"
+    },
+    {
+      "action": "job_review",
+      "actor": "reviewer-3",
+      "fee": 3,
+      "height": 38,
+      "transaction": "21aa7a8769afd1c5a1d1596aa55bd27ac18595f1f1d0bb4032050f606be84b03"
+    },
+    {
+      "action": "job_submit",
+      "actor": "reviewer-3",
+      "fee": 3,
+      "height": 39,
+      "transaction": "5753919dc94feba1796f0b0a77306763be04d33e2e27f3a36856ec91c78cdecd"
+    },
+    {
+      "action": "job_review",
+      "actor": "worker-3",
+      "fee": 3,
+      "height": 40,
+      "transaction": "102dd7a3464bc7cd79e93bdb082a024b7c48bbcd2bdd59e7c515827b45fc8be0"
+    },
+    {
+      "action": "job_accept",
+      "actor": "sponsor-1",
+      "fee": 3,
+      "height": 41,
+      "transaction": "fc3c0ed108cc4fe7662897156f6d6c1fd53795f00ce24c20032086e76827a091"
+    },
+    {
+      "action": "job_settle",
+      "actor": "reviewer-3",
+      "fee": 3,
+      "height": 42,
+      "transaction": "77c82be276311cebdd4c075d8ac865b15b1bcd85536473d5e1bb87329ef8b57a"
+    },
+    {
+      "action": "job_accept",
+      "actor": "worker-0",
+      "fee": 3,
+      "height": 43,
+      "transaction": "075e1ccef44093d216c4428f9c7c63dff379e037bbcf6b4ac7822d5f8944d4b5"
+    },
+    {
+      "action": "set_recovery",
+      "actor": "worker-0",
+      "fee": 0,
+      "height": 44,
+      "transaction": "9dbc5a48f1599f2612f2afda4a8ad00331e7efb5243c0c810eaa4d7d26df6fd1"
+    },
+    {
+      "action": "recover",
+      "actor": "worker-0",
+      "fee": 0,
+      "height": 45,
+      "transaction": "7b5a23839e21d92b2f44127d8753f5b0f038bbc2d3e5b2433c75125968e8ce8e"
+    },
+    {
+      "action": "replace_validator",
+      "actor": "governance",
+      "fee": 0,
+      "height": 46,
+      "transaction": "85b75a4545b07d0987676da57153fbd41e7adc73e74d113a04de05ed8aa65191"
+    },
+    {
+      "action": "job_commission",
+      "actor": "sponsor-0",
+      "fee": 3,
+      "height": 47,
+      "transaction": "bf284c97fb4bbdbe6ba6655f79ce44dbc8b9be3f9432c4f1dd65a67e143ffb9b"
+    },
+    {
+      "action": "job_commission",
+      "actor": "sponsor-1",
+      "fee": 3,
+      "height": 48,
+      "transaction": "34fc1205b83e5daa056d54632d26d5ad0c4e4a41ba2039563808ee0ef497c1c0"
+    },
+    {
+      "action": "job_submit",
+      "actor": "worker-1",
+      "fee": 3,
+      "height": 49,
+      "transaction": "0936b38a9a471aa5662244a0a83196eb6f51d5db1021a48bf8794a6530740005"
+    },
+    {
+      "action": "job_review",
+      "actor": "reviewer-3",
+      "fee": 3,
+      "height": 50,
+      "transaction": "764b58d96147d05ead73daf985e47064762426320d63ca9c3f90eb4b922dcfff"
+    },
+    {
+      "action": "job_submit",
+      "actor": "reviewer-3",
+      "fee": 3,
+      "height": 51,
+      "transaction": "ecb6f4760104e9dd82f937c01f6fd8c48253c206a9bdbab7a8391f3cb8aee810"
+    },
+    {
+      "action": "job_review",
+      "actor": "worker-3",
+      "fee": 3,
+      "height": 52,
+      "transaction": "b644422dac2cfe50101aa778508328af7dcdf8c37f38340926916209d87d41cc"
+    },
+    {
+      "action": "job_accept",
+      "actor": "sponsor-1",
+      "fee": 3,
+      "height": 53,
+      "transaction": "d549d9247d9f65f29e2163f17b983718e83d17620ed5ec7d1245f21dda839df3"
+    },
+    {
+      "action": "job_settle",
+      "actor": "reviewer-3",
+      "fee": 3,
+      "height": 54,
+      "transaction": "f668a613eca80f089fa17dc902c1cc04b3839ec37449a366f0a3ac38ed0e1c16"
+    },
+    {
+      "action": "job_refund",
+      "actor": "sponsor-0",
+      "fee": 3,
+      "height": 55,
+      "transaction": "6caf19514bb09d15cdac2f3dd38aa1ab1e84bd8a72b73b70f44647f857502f34"
+    },
+    {
+      "action": "job_settle",
+      "actor": "worker-1",
+      "fee": 3,
+      "height": 56,
+      "transaction": "02aae6e49a0c24d172ea3406044d5892fc42715ed9bad71f26d0be9850ce03d5"
+    }
+  ],
+  "postponed_claim": {
+    "accepted": 43,
+    "amount": 3500,
+    "expires": 52,
+    "paid": 56,
+    "policy_transition": [
+      44,
+      45
+    ],
+    "refund_refused_after": 55,
+    "validator_replaced": 46
+  },
+  "repairs": [
+    {
+      "batch": "A",
+      "bytes": 166724,
+      "double_corrupt": 55,
+      "double_missing": 55,
+      "files": 11,
+      "mixed": 55,
+      "other_refused": 3,
+      "sha256": "4bcd368d2090da7af3410ab3cee1f7e02f06ad8e3ee88ea78b466cab781552dd",
+      "singles": 11,
+      "status": "PASS",
+      "triple_refused": 165
+    },
+    {
+      "batch": "B",
+      "bytes": 20176,
+      "double_corrupt": 28,
+      "double_missing": 28,
+      "files": 8,
+      "mixed": 28,
+      "other_refused": 3,
+      "sha256": "cbc28eba0c1318c357088f5625b935a2ee7e6f02934234df29ec2ede7967ec1b",
+      "singles": 8,
+      "status": "PASS",
+      "triple_refused": 56
+    },
+    {
+      "batch": "C",
+      "bytes": 19409,
+      "double_corrupt": 55,
+      "double_missing": 55,
+      "files": 11,
+      "mixed": 55,
+      "other_refused": 3,
+      "sha256": "b55b2c3e2e323b03c51ca14840bfd38ab373a3a5515c690db1677a516b2891f5",
+      "singles": 11,
+      "status": "PASS",
+      "triple_refused": 165
+    }
+  ],
+  "schema": "alpha.omega.repair.proof.v2",
+  "scope": "One isolated native TEST history. Counterparty, market, commercial profit, ongoing service, production parity and TEST-Y continuity are not established.",
+  "seller_free_after_declared": 5330,
+  "sha256": {
+    "Native-TEST-56.zip": "8cd20b08843f7cb860387dc6d88e6ebb0c00e59cf84277520c4e6dc305560fde",
+    "accounting.json": "1b69a7f5ccac39b5db02916719a47d879ac02464d0fb4a33e7f68615496966da",
+    "run/pin.json": "fc7c02a96d6762dce45b0320c54f0face21a83ba99a76710d84547fc9b00d2ef",
+    "source-lock.json": "b776950df47807b71bcc4383459cf1e886d8dc523733824b2128bb9a87b97ccd",
+    "terms.json": "46b5e3b0bb080f6cc21785131db2284142164020bffe90366c577164f36adc3c",
+    "verification.json": "f22c6aec86d75f637d0bc2a132425f5920955d853cd7f72e30a10a401e07e907"
+  },
+  "status": "PASS",
+  "supply": 240547,
+  "terminal": {
+    "chain_id": "05a617cd9ada7ae52da6b81173af48cf38fd3c3d27deb2d2d564195ca41e0637e7000d2500263a44bebe3fbd500c478e:3ab436bf8a5bbc7324253f3ff409f4de79fc8a0854f9e55c6390ef281429460d13ef4529a3f8679e577fcc2e15ae3086",
+    "height": 56,
+    "root": "dd085ca724868279524e1a2c9cfdd4a27890892fd8907e316d23b636fed60a1025bd3b40f451f411e298e3ab22092141:87326fc986b8a09450284a17f096ecec950ee5b539ace1cbce911fee81342a898c0e0d8e9550573a6a11275df986b709",
+    "tip": "5c00a7ff147fc4cce8be6dade84dd209189d4495e1b6b2ee9c7594359f947db8bfed6c441ea682bd18116dc17ec1daa5:3386fe77d3f458c01f322546755b111e0fb041f6a92de6f14b29439e8304b436ac4a9a186959a1be59abbc4036d86dda"
+  },
+  "timing": {
+    "children_cpu_ns": 51260291000,
+    "cpu_ns": 50528976112,
+    "wall_ns": 104036813387
+  },
+  "tokenogenesis": {
+    "git_blob_ids": {
+      "README.md": "5533dc04bc94f8c754a7623f828add1e9032eeb4",
+      "claims/README.md": "b97673d90f6ae299332375d102dc31d37b6e0fc8",
+      "cover/protocol.md": "d13dd30ab2e4fcd8654243da9771c40ae4590d28",
+      "settle/README.md": "c3f51a67dea3c5b9799bba9220d4f579062f1eb8"
+    },
+    "scope": "Reference texts verified against the prior R2 collection. Short-term prefunding of review duties. No upgrade, reserve transfer or adoption of the distinct experimental protected-claims ledger.",
+    "sha": "c6defbd9ab74c35496886ab32f9d74345ca85c1f",
+    "tree": "research/tokenogenesis_omega/successor"
+  },
+  "totals": {
+    "buyer_refunds": 100,
+    "committed_from_sales": 7000,
+    "declared_expenses": 700,
+    "declared_reserve": 400,
+    "fees": 6208,
+    "job_refunds": 154,
+    "licence_sales": 12800,
+    "reserved": 9514,
+    "settled": 9360
+  }
+}

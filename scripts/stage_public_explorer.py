@@ -65,6 +65,11 @@ SECTIONS['continuity'] = (*CONTINUITY, *CONTINUITY_HOME, NODE_R2, NODE_R7, porta
 STATIC_PUBLIC_FILES.update('continuity/' + name for name in SECTIONS['continuity'])
 SECTIONS['productive-economy'] = ('index.html', 'fr.html', 'Restore-H15.html', 'Productive-Economy-EN.pdf', 'Productive-Economy-FR.pdf', 'Evidence.zip', 'SHA256SUMS')
 STATIC_PUBLIC_FILES.update('productive-economy/' + name for name in SECTIONS['productive-economy'])
+SECTIONS['productive-economy-2'] = (
+    'index.html', 'fr.html', 'cover.jpg', 'hero.jpg', 'new.jpg', 'proof.jpg',
+    'Economy-II-EN.pdf', 'Economy-II-FR.pdf', 'Proof-56.part0', 'Proof-56.part1', 'SHA256SUMS',
+)
+STATIC_PUBLIC_FILES.update('productive-economy-2/' + name for name in SECTIONS['productive-economy-2'])
 R1_ARTIFACT = 'https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47607369882/artifacts/15969514390'
 R2_ARTIFACT = 'https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47609577847/artifacts/15969869207'
 ECONOMIC_COPY = {
@@ -593,6 +598,7 @@ def expected(root=ROOT):
                  f'<a href="governance/{committee_milestone.route(lang)}">COMMITTEE Ω</a>')
         economy = 'Productive economy' if lang == 'en' else 'Économie productive'
         links += f' <a href="productive-economy/{lab["home"]}">{economy}</a>'
+        links += f' <a href="productive-economy-2/{lab["home"]}">{economy} II</a>'
         page = insert_nav(files[name].decode(), links)
         edition_link = public_gateway.link(f'ecosystem/{routes["library"]}#edition', edition['title'][lang])
         if name in (lab['home'], 'docs.html', 'docs-fr.html'):
@@ -739,6 +745,16 @@ def expected(root=ROOT):
     for entry in manifest.decode('ascii').splitlines():
         digest, name = entry.split('  ')
         check(sha256(files['productive-economy/' + name]).hexdigest() == digest, f'changed productive economy file {name}')
+    for name in SECTIONS['productive-economy-2']:
+        files['productive-economy-2/' + name] = read_file(root, 'docs/productive-economy-2/' + name)
+    inventory = files['productive-economy-2/SHA256SUMS']
+    check(sha256(inventory).hexdigest() == '84c8ef46e2019a0658e0aa86d98b5f5cf6d7bf383bf01bfe3b9ccdccb6e96c1a', 'changed productive economy II inventory')
+    rows = [entry.split('  ') for entry in inventory.decode('ascii').splitlines()]
+    check(sorted(name for _, name in rows) == sorted(SECTIONS['productive-economy-2'][:-1]),
+          'unexpected productive economy II coverage')
+    for digest, name in rows:
+        check(sha256(files['productive-economy-2/' + name]).hexdigest() == digest,
+              f'changed productive economy II file {name}')
     for lang, words in public_gateway.COPY.items():
         name = f'genesis/{words["home"]}'
         routes = public_gateway.ROUTES[lang]
@@ -850,6 +866,8 @@ def verify_links(files):
     for name, lang in PORTALS.items():
         check(f'stellar/model-{lang}.html' in pages[name].links, f'missing matching model in {name}')
         check(f'tokenogenesis/{ECONOMIC_COPY[lang]["home"]}' in pages[name].links, f'missing economic tools in {name}')
+        check(f'productive-economy-2/{ECONOMIC_COPY[lang]["home"]}' in pages[name].links,
+              f'missing productive economy II in {name}')
         check(f'validation/{ECONOMIC_COPY[lang]["home"]}' in pages[name].links, f'missing validation tools in {name}')
         check(f'discovery/{ECONOMIC_COPY[lang]["home"]}' in pages[name].links, f'missing discovery tools in {name}')
         check(f'genesis/{ECONOMIC_COPY[lang]["home"]}' in pages[name].links, f'missing Genesis library in {name}')
@@ -887,7 +905,7 @@ def stage(output, files):
 
 
 def current_inputs(root, previous, candidate):
-    paths = ['docs/productive-economy', test_y_portal.SOURCE, 'scripts/test_y_portal.py', 'scripts/test_y_pages.py', 'scripts/test_y_wallet.py',
+    paths = ['docs/productive-economy', 'docs/productive-economy-2', test_y_portal.SOURCE, 'scripts/test_y_portal.py', 'scripts/test_y_pages.py', 'scripts/test_y_wallet.py',
              'explorer', 'docs/developer', constitution_editions.SOURCE, constitution_editions.CURRENT_SOURCE, 'scripts/constitution_editions.py', encyclopedia_editions.SOURCE, 'scripts/encyclopedia_editions.py', encyclopedia_reconstruction.SOURCE, 'scripts/encyclopedia_reconstruction.py', film_editions.SOURCE, 'scripts/film_editions.py', governance_companion.SOURCE, 'scripts/governance_companion.py', 'scripts/millennium_milestone.py', 'scripts/committee_milestone.py', CONTINUITY_SOURCE, 'scripts/portable_test.py', 'scripts/stage_public_explorer.py', 'scripts/verify_explorer_snapshot.py',
              'qualification/tokenogenesis', 'docs/evidence/tokenogenesis', VALIDATION_SOURCE, DISCOVERY_SOURCE, GENESIS_SOURCE,
              *public_gateway.INPUTS, public_gateway.READBACK, *sorted(set(MODELS.values()))]

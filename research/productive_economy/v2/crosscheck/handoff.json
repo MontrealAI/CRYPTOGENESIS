@@ -1,0 +1,122 @@
+{
+  "century": {
+    "commit": "2af566cc87ff84e1c6da6277ca7d4a9d0d625882",
+    "fast": {
+      "accepted": 25676780239,
+      "alphaNet": 491662249204282,
+      "capex": 991288325985,
+      "chainNet": 462879639852162,
+      "collections": 1078623414789857,
+      "ecosystem": 28979619971728,
+      "net": 578601109120069,
+      "onchain": 20541424076,
+      "opex": 499031017343803,
+      "participants": 57959239944059,
+      "securityUSD": 6258862919,
+      "series_sha256": "cd4dce7ea32d4b851cf07127d1f68946b98b7d0b26cf7a405c3f1e9dbf335b8f"
+    },
+    "fast_agi_window_net_USD_over_15_quadrillion": [
+      3228095301,
+      "15000000000000000"
+    ],
+    "fast_reported_asi_ratio_to_128_quintillion_annual": "3.564403560886719e-8",
+    "pull": 451,
+    "qualification": "Count buyer checks, partial blocks and certificates in batch capacity. The monthly CSV assumes voluntary independent acceptance.",
+    "repo": "MontrealAI/CRYPTOGENESIS",
+    "reported": {
+      "refusals": 24,
+      "rows": 34800,
+      "separate_test_states": 33,
+      "signed_native_purchases": 6
+    },
+    "sha256": {
+      "Audit-EN-FR.md": "646cd21d142e55028342a1efd238ab32164c25c7f56d113336198baee01b82b7",
+      "SHA256SUMS.txt": "8ae69c292958049b7ffa3229e693c95acdf00ab64f369b46d5a9096e9584996a",
+      "data/scorecard.csv": "6ab87118cb0e948987cf24beb4e07daf6d3c6a53efad347726b690d7a0864f84",
+      "lineage/coupling.json": "79becc6ad0ac1284998cc19714572ae7af9c8c44399d65066d2c90e9aa8805d4",
+      "model.js": "5c003f7e2f26db3e3471a65185f8b613a7632c5e8b525a12dbfa4017c704e64e"
+    },
+    "source": "research/century_fast/v1"
+  },
+  "export": {
+    "economics": "Use screened ordinary paths as synthetic CAD sensitivity vectors only. Calibrate demand, acceptance, acquisition, lag and cost independently. Never import estimated returns as initial liquidity.",
+    "external_calibration": false,
+    "fields": [
+      "readback.json/histories",
+      "readback.json/screen",
+      "readback.json/qualification"
+    ],
+    "gates": [
+      "Independent assent and control",
+      "Eligible funded work and rights",
+      "Qualified review or funded adjudication",
+      "Available energy including construction, materials, compute, logistics and labour",
+      "Capacity after verification and network limits",
+      "Finite security funding before duty",
+      "Reserve all liabilities before reinvestment"
+    ],
+    "new_money_or_issuance": false,
+    "technical": "Use the local receipts by origin and transaction ID. The two origins do not represent six independent customer purchases."
+  },
+  "millennium": {
+    "fast": {
+      "accepted": 434027201905,
+      "alphaNet": 2716034601099983,
+      "capex": 41450277513330,
+      "chainNet": 2562097381664062,
+      "collections": 5382333328117142,
+      "ecosystem": 162205013784168,
+      "net": 3202649642458517,
+      "onchain": 347221742645,
+      "opex": 2138233408145295,
+      "participants": 324410027574366,
+      "securityUSD": 111136256653,
+      "series_sha256": "aa11af1d9183ee23d7787836e5db3dce0554fc282f28c186573f19aab6ec39ef"
+    },
+    "fast_century_prefix_sha256": "cd4dce7ea32d4b851cf07127d1f68946b98b7d0b26cf7a405c3f1e9dbf335b8f",
+    "qualification": "Reserve construction energy and cap total use. Re-test changes against additional policies and coordinated buyers. A public V5 supplement sits outside the original SHA256SUMS.txt.",
+    "reported": {
+      "demand_first": 965,
+      "energy_first_after_network": 8471,
+      "energy_first_before_network": 8473,
+      "expanded_cells": 117,
+      "fast_successor_months": 10800,
+      "material_first": 1155,
+      "paired_manipulation": true,
+      "prior_draft_over_budget_months": 4058,
+      "prior_ranking_reversed": true,
+      "refusals": 144,
+      "rows": 120000
+    },
+    "reported_V5": {
+      "height": 1953,
+      "modified_signatures_refused": 27890,
+      "original_post_genesis_signatures_verified": 27890,
+      "recovery_generations": 33,
+      "settled_claims": 83,
+      "validator_replacements": 34
+    },
+    "sha256": {
+      "Audit-EN-FR.md": "bbf3794de5d2791c8089ab549c6ac2c74bcfdfb361e61168492d9712f243035d",
+      "Millennium-V5-Native-Supplement.json": "37748dd3aee9ca98bca167e408d265031149063669dff22d7f2c19c3da701046",
+      "SHA256SUMS.txt": "15aa15bb714e62021fa1b03e3422af7d86c616d723a49c9f97ae66017e2eede4",
+      "summary.csv": "42569f4814f26ea7c98529e4c75e042e9320db59925efdc949ade45fb52e5cfe"
+    },
+    "supplement_ref": "https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-8242884956"
+  },
+  "readback": {
+    "century_summary_rows": 29,
+    "checks": [
+      "Git blob identity and inventory match for Century records",
+      "Inventory match for Millennium audit and summary",
+      "Collections less operating and capital outlays equals net",
+      "Ownership slices equal net",
+      "Attempted count covers accepted and accepted covers on-chain",
+      "All prefix fields match source scenario digests"
+    ],
+    "matching_first_century_prefix_digests": 10,
+    "millennium_summary_rows": 10,
+    "scope": "Aggregate checks only. Monthly trajectories, V5 signatures and the earlier studies were not rerun here."
+  },
+  "scope": "Cumulative whole USD scenario flows. The millennium embeds the first century. Do not add horizons, channel and ownership slices, or TEST units. Security is inside costs."
+}

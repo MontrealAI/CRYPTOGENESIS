@@ -1,0 +1,44 @@
+{
+  "acceptance": "Use the same complete suite as A through C. Compare zlib9 and bz2 corrected controls, also reduction from xz6 and zstd19 with same row lengths and direct backup as byte controls. No exclusive winner required. Preserve losses.",
+  "batch": {
+    "browser_access.py": {
+      "bytes": 10955,
+      "origin": "source/cryptogenesis/browser_access.py",
+      "sha256": "55e642c29e901ce6e66cd825d65c277a093bc17e161b5dc52f7e3d036a87df58"
+    },
+    "wallet.py": {
+      "bytes": 5743,
+      "origin": "source/cryptogenesis/wallet.py",
+      "sha256": "d615b14611c9da4f1e25a87b48be4108c70befb918861652a32d380393a58b6f"
+    },
+    "wallet_app.py": {
+      "bytes": 61303,
+      "origin": "source/cryptogenesis/wallet_app.py",
+      "sha256": "f0ce505dc2d9210a7faa93ccb637720d0fdc46b7ac8c1248509fdeabe6d1b7d2"
+    },
+    "wallet_evm_address.py": {
+      "bytes": 5858,
+      "origin": "source/cryptogenesis/wallet_evm_address.py",
+      "sha256": "b4a0ae423e400e0ac82a1100587ca1ef4f06984d4e023dc6759ac99939a65744"
+    },
+    "wallet_network.py": {
+      "bytes": 7303,
+      "origin": "source/cryptogenesis/wallet_network.py",
+      "sha256": "928837ecf67b0af1623d0fbb60b1562ab948e179fe0b51b1f35a294896f038ca"
+    },
+    "wallet_sdk.py": {
+      "bytes": 20976,
+      "origin": "source/cryptogenesis/wallet_sdk.py",
+      "sha256": "88094e7e581f974579cc8547e771c5e9f0dd34ed0460e2c7f720a2439ff97761"
+    },
+    "wallet_storage.py": {
+      "bytes": 2209,
+      "origin": "source/cryptogenesis/wallet_storage.py",
+      "sha256": "686b7d7d5a7b8898c1b5e716d2cc8f58aa1330477d9e08d8fc6c508c65f924fc"
+    }
+  },
+  "costs": "Include all 4 codec search CPU and engineering/acquisition/support/review opportunity costs as separate terms. No billing, field energy or actual wages claimed. A free online transfer or zero utility may defeat offline provisioning.",
+  "label": "E",
+  "policy": "Select trimmed bzip2 level 9 from B+C versus trimmed zlib level 9. Freeze that choice before generating any E packet. No native or financial claim.",
+  "selection": "All pinned top-level Python files in cryptogenesis with prefixes wallet, browser, explorer, public or visitor, no size selection. A disjoint wallet client update."
+}
