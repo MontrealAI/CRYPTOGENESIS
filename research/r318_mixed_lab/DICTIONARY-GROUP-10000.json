@@ -1,0 +1,59 @@
+{
+  "population": 10000,
+  "groups": 1000,
+  "root": {
+    "schema": "research-operator-groups/1",
+    "global_registry": {
+      "count": 10000,
+      "root": "df0ba129f105407d2629edca4be319c106a302b9ae15c162b1b6214a2a9cfc0268a393b4b75dadae0ae2782c405650d6:2393b2c347e318df62c40dede59927397e0b7ac090c2dc548e40759dd7c881f905a1f6687f64d8a9078fbaaf7c170f67"
+    },
+    "group_registry": {
+      "count": 1000,
+      "root": "a05fc68815bfafec1a735cee37f567d366a63101141363199c27dd5e708c7288692fcc09b4a964a9eec787edfeae8120:8894e06fb0aa2f342a76153ccb1782117f61f8e49079bd35d4474c50d242fc0d2c130ad53c309d680fd57d9f285e9ca3"
+    }
+  },
+  "rows": [
+    {
+      "size": 20,
+      "old_packed_bytes": 102695,
+      "dictionary_bytes": 86103,
+      "total_path_steps": 532,
+      "unique_siblings": 402,
+      "byte_saving": 16592,
+      "exact_native_proofs": true
+    },
+    {
+      "size": 64,
+      "old_packed_bytes": 334035,
+      "dictionary_bytes": 250923,
+      "total_path_steps": 1742,
+      "unique_siblings": 1109,
+      "byte_saving": 83112,
+      "exact_native_proofs": true
+    },
+    {
+      "size": 128,
+      "old_packed_bytes": 660600,
+      "dictionary_bytes": 462603,
+      "total_path_steps": 3431,
+      "unique_siblings": 1937,
+      "byte_saving": 197997,
+      "exact_native_proofs": true
+    }
+  ],
+  "refusal_count": 30,
+  "refusal_classes": [
+    "duplicate dictionary",
+    "invalid dictionary index",
+    "mutated global rank",
+    "noncanonical base64",
+    "noncanonical chunk boundary",
+    "omitted group",
+    "reordered dictionary",
+    "reordered group",
+    "stale epoch",
+    "truncated dictionary"
+  ],
+  "scope": "synthetic registry proof encoding only; native verifier unchanged; not full certificate or field qualification",
+  "elapsed_s": 2.631
+}
