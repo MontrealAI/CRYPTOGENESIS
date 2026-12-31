@@ -84,6 +84,37 @@ def chrome(width):
                 driver.wait()
 
 
+def millennium_exercise(site, lang, width):
+    """Exercise the actual bytes built from the two research archives."""
+    url = site.removesuffix("test-y/") + "millennium-v1/" + ("index.html" if lang == "en" else "fr.html")
+    with chrome(width) as request:
+        request("POST", "/url", {"url": url})
+        require(request("GET", "/url") == url, "unexpected Millennium reader destination")
+
+        def run(script):
+            return request("POST", "/execute/sync", {"script": script, "args": []})
+
+        wait(lambda: run("return document.getElementById('status').hidden"), "Millennium data")
+        result = run("""
+            const el = id => document.getElementById(id);
+            const fit = () => document.documentElement.scrollWidth <= document.documentElement.clientWidth;
+            const start = [innerWidth, document.documentElement.lang, fit(), el('scenario').length, el('metric').length];
+            el('wire-go').click();
+            const first = [el('year').value, el('month').value, el('scenario').value, el('versus').value,
+                el('metric').value, el('readout').textContent.trim(), fit()];
+            el('lang').click();
+            const after = [document.documentElement.lang, el('scenario').value, fit()];
+            el('loss').click();
+            return [start, first, after, el('year').value, el('month').value, el('readout').textContent.trim(), fit()];
+        """)
+        expected = [[width, lang, True, 12, 40],
+                    ["2035", "11", "monthly", "fast", "onchain", "0", True],
+                    ["fr-CA" if lang == "en" else "en", "monthly", True],
+                    "2287", "6", "0", True]
+        require(result == expected, "Millennium reader mismatch " + str(result))
+        print("Millennium", lang, "PASS", result, flush=True)
+
+
 def exercise(root, lang, width):
     en = lang == "en"
     suffix = "index.html" if en else "fr.html"
@@ -146,5 +177,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("site", choices=ROOTS)
     root = ROOTS[parser.parse_args().site]
+    millennium_exercise(root, "en", 1200)
+    millennium_exercise(root, "fr-CA", 375)
     exercise(root, "en", 1200)
     exercise(root, "fr", 375)

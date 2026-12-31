@@ -11,6 +11,20 @@
 
 *Et si une civilisation pouvait évoluer pendant mille ans sans que personne ne perde sa souveraineté?*
 
+**New finding · 474 bytes.** [Compare the current encoding with the ten original reference paths](frames/Reading.md). The updated offline reader opens the original scenarios and two matched FAST variants. [Monthly results](frames/monthly.csv) · [No redesign](frames/persistent.csv) · [Supplement inventory](frames/inventory.sha256). The earlier reports and archive retain their exact original scope.
+
+**Nouveau résultat · 474 octets.** [Comparer la limite d’encodage avec les dix scénarios initiaux](frames/Reading.md). L’atlas mis à jour ajoute deux variantes appariées du scénario rapide. Les deux rapports et l’archive d’origine gardent leur portée exacte.
+
+~~~sh
+cat download/Millennium-Frames.zip.?? > Millennium-Frames.zip
+grep '  Millennium-Frames.zip$' SHA256SUMS.txt | sha256sum -c -
+unzip -q Millennium-Frames.zip -d frames-kit
+(cd frames-kit && sha256sum -c SHA256SUMS.txt)
+~~~
+
+Open **frames-kit/Millennium-12.html** in a browser. For reproduction, use **v1** as the extraction directory for the original kit.  
+Ouvrez **frames-kit/Millennium-12.html** dans un navigateur. Pour la reproduction, extrayez l’archive initiale dans le dossier **v1**.
+
 Start with **July 2287**. Two simulated economies face the same archive failure. Only one can prove enough of its history to resume settlement. All ten trajectories, complete accounting and a new 50-block TEST experiment are in the archive. For the older 888-atom payment, see the [original evidence](https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-8242884956).
 
 Commencez en **juillet 2287**. Deux économies simulées subissent la même perte d’archives. Une seule peut établir son historique et reprendre les règlements. L’archive contient les dix trajectoires, les comptes et un nouvel essai TEST de 50 blocs. Le paiement de 888 atomes conserve son historique d’origine.
@@ -26,16 +40,16 @@ Dans une copie du dépôt, exécutez les commandes ci-dessous à partir de ce do
 ~~~sh
 cat download/Millennium-v1.zip.?? > Millennium-v1.zip
 grep '  Millennium-v1.zip$' SHA256SUMS.txt | sha256sum -c -
-unzip -q Millennium-v1.zip -d edition
-cd edition
+unzip -q Millennium-v1.zip -d v1
+cd v1
 sha256sum -c SHA256SUMS.txt
 python3 -IB audit/verify_all.py
 python3 -B design/projection.py
 ~~~
 
-Open **Millennium-Omega.html** locally. Switch languages at the top. See the README inside the ZIP for native replay, both reports, data definitions and rendering. Online editions are staged under `millennium-v1/index.html` and `millennium-v1/fr.html`. [Download hashes](SHA256SUMS.txt) and [ZIP inventory](inventory.sha256) cover different sets of bytes.
+The ten-path reader **Millennium-Omega.html** remains available offline. Switch languages at the top. See the README inside the ZIP for native replay, both reports, data definitions and rendering. Online editions are staged under `millennium-v1/index.html` and `millennium-v1/fr.html`. [Download hashes](SHA256SUMS.txt) and [ZIP inventory](inventory.sha256) cover different sets of bytes.
 
-Ouvrez **Millennium-Omega.html** hors ligne. Le choix de la langue se trouve en haut de la page. Le guide de l’archive présente les deux rapports, le rejeu natif, les définitions et la mise en page. Les empreintes des téléchargements et le manifeste interne portent sur deux ensembles de fichiers distincts.
+Le lecteur initial **Millennium-Omega.html** reste disponible hors ligne. Le choix de la langue se trouve en haut de la page. Le guide de l’archive présente les deux rapports, le rejeu natif, les définitions et la mise en page. Les empreintes des téléchargements et le manifeste interne portent sur deux ensembles de fichiers distincts.
 
 ### Scope · Portée
 
