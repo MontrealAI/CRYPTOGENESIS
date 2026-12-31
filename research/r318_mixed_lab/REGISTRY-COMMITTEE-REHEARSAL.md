@@ -1,0 +1,16 @@
+# R3.18 counted registry and adaptive committee — executed TEST
+
+Separate source-bound R3.18 experimental authority, nine-decimal TEST; one common administrator, synthetic operator evidence, direct native certificates (not peer-driven here). Four founding signers, first Governor body at H7, original H8 888-atom payment. Eligible identity count rose 4→25 through 21 native, predecessor-certified admissions, active voting roster stayed four. No entry under founding authority. Each admission required lawful institutional threshold, Founder/Operator and exact entrant possession, fresh shared keys, counted predecessor proof, and unchanged account ownership.
+
+Separate new commit/reveal profile: three enrolled checkpoint identities commit independently supplied test contributions over one exact parent and epoch; all three must reveal exact committed values, no registry edits during unresolved draw and no silent redraw. Selected ranks derived using unchanged native authenticated selection and fault concentration checks; successor handoff needs exact rank evidence, incoming consent/possession and successor quorum approval, under predecessor native certificate. This mitigates opportunistic seed replacement but **does not prove distributed unbiasability or real independent control**; last-reveal withholding remains a liveness HOLD requiring independently qualified recovery, not unauthorized redraw. Scope is a test adapter, not a production integration.
+
+| Stage | Eligible | Active | Finality quorum | Next payment certificate bytes |
+|---|---:|---:|---:|---:|
+| Founding | 4 | 4 | 3 | measured earlier |
+| H32/H33 | 25 | 7 | 5 | 136,210 |
+| H36/H37 | 25 | 20 | 14 | 381,387 |
+| H40/H41 | 25 | 4 | 3 | 81,726 |
+
+Original first trial actually certified 29 blocks including all 21 eligible registrations, then correctly refused the H30 seed commitment because the inherited expandable TEST body's 256KiB limit left no room under that rule. Raw failure and signed prefix separately preserved privately. No hidden activation and no attempt to recover random signing keys. A new origin with explicit body-budget adaptation reserved canonical worst-case full predecessor roster certificate bytes and exact envelope overhead; original native hard 2MiB complete block wire limit, transaction admission, _preview, _wire(block), _quorum and cryptographic verification remained intact. Native committee profile is NOT silently widened. Measured rotation block sizes 479,397 / 780,068 / 691,442 bytes. No artificial population cap added; active experimental cap remains existing component TEST bound, larger cases require separately qualified evidence transport.
+
+Detached CLI independently replayed 41 blocks; 1,016 genuine signatures verified and 1,016 single-bit altered refused; 12 additional tampered transitions rejected; 33 producer refusals; all 41 independent balance checks preserved exactly 1 billion TEST. Independently recomputed contributions, rank sampling and registry root; all three successor payments verified. Original H8 receipt preserved. Direct signed proof, not independently administered network/testnet commissioning. Earlier separate peer-driven 4→7 origin preserved; do not conflate. No change to frozen R3.18, canonical main, real SOV or actual financial authority. C$0.

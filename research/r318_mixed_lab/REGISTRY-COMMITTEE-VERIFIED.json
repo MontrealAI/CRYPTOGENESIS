@@ -1,0 +1,47 @@
+{
+  "scope": "detached native dual-PQ, distinct source-bound R3.18 registry TEST, synthetic common administration; no field or production claim",
+  "height": 41,
+  "tip": "3e105aaacdd94d7ac842739c421c16abf350cd12e27ae809859b4acbbe28253de9ed3b0342f36b70421d6b295d2027c2:0b82b80e501fb9f151ab536614c201324a1bdf65c2b3fbe89b04831ce0f0c32a73cd6ab15d1d81ec18bf6eef3dfc0fbd",
+  "origin": "667852fec562b806b647fedcf367a620eebfdd464f574ce9903fba5787adc71f02231461951bce6d10ec68214afda0c7:c57c1f950d543a111f580d8a4979f86bba38bba5848abefde67f68a7b06f32ea1945b9ebd9734ebb0493c27cfac3b7d9",
+  "eligible": 25,
+  "transitions": [
+    {
+      "height": 32,
+      "prev_count": 4,
+      "next_count": 7,
+      "prior_q": 3,
+      "next_q": 5,
+      "eligible": 25,
+      "incoming": 6,
+      "wire_bytes": 479397,
+      "payment_certificate_bytes": 136210
+    },
+    {
+      "height": 36,
+      "prev_count": 7,
+      "next_count": 20,
+      "prior_q": 5,
+      "next_q": 14,
+      "eligible": 25,
+      "incoming": 13,
+      "wire_bytes": 780068,
+      "payment_certificate_bytes": 381387
+    },
+    {
+      "height": 40,
+      "prev_count": 20,
+      "next_count": 4,
+      "prior_q": 14,
+      "next_q": 3,
+      "eligible": 25,
+      "incoming": 3,
+      "wire_bytes": 691442,
+      "payment_certificate_bytes": 81726
+    }
+  ],
+  "signatures_verified": 1016,
+  "one_bit_mutations_refused": 1016,
+  "extra_tampered_transitions_refused": 12,
+  "independent_balance_checks": 41,
+  "supply_atoms": 1000000000000000000
+}
