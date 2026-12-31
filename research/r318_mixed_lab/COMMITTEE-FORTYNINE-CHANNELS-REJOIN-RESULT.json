@@ -1,0 +1,18 @@
+{
+  "scope": "detached replay of actual restart and sixteen framed peer-sync readbacks; common administration",
+  "origin": "c0635b202e05316543338c8c08f4e0ebfdf372ee74d0e6e3c26d840e2b0a706679de44a8d8900667534b8cc50aa43e33:45865300b89eb0f572e0b40ef234df5b0d128018f3eb2e683417a9de94645b8a82ab6fac8be89639b973710a81cc646b",
+  "tip": "9b5f213c91fd55b79de64b875d3b1f1381ea372ec8628df39953fe9b4a060fad17fa5491e093239dda35892ce6bbcb5d:1fe248bfaac97b034a2ce5cde8f1beab83ab79162ae3900e40799463e99ccc7ccdaffec467b3e0d7280e642896629e9a",
+  "bootstrap_milliseconds": 527402,
+  "cold_reopened_h66": 33,
+  "cold_reopened_h65": 16,
+  "final_store_readbacks": 49,
+  "source_counts": {
+    "peer-sync": 16,
+    "local-quorum": 33
+  },
+  "independently_verified_exact_native_block": 49,
+  "original_seal_hashes_checked": 33,
+  "duplicate_original_intent_refused": true,
+  "controller_reported_new_round_journals": 0,
+  "supply_atoms": 1000000000000000000
+}
