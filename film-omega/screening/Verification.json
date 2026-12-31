@@ -1,0 +1,1133 @@
+{
+  "negative": {
+    "picture": "69479e800ae441a515e664b4dad30246a14b5f8002f52f1b65ec5d151b54066d",
+    "crf": 17,
+    "sources": {
+      "images/09.png": "35a3f48cb555428eb9c9edefd47dbfd0a96316e642cb8d2cae13025f60099558",
+      "images/10.png": "682ad4daa65fa32344f4b507a8246f94f54a5551135860c8b02a315c9cd448b7",
+      "images/02.jpg": "bff8362f954d60a9f615c7276a98127362a4904057764ba806e7fdc4378a4784",
+      "images/11.png": "06d1008e20fc4db386b1087070af1b8e77aaedfc5066b38de70a766372f592c5",
+      "images/41.png": "c24c0c5d10281e2420ef5e4314be374900041c3af1f202bcd69e9df9e2bb045a",
+      "images/12.png": "276938cd114e547430e386f653c25f466eddf807f404ad26623b71cb2df0d8c7",
+      "images/47.png": "9274ffebf045d1b41d4a2a089b4518f1185b473ebda5bc4d551ce3c83fe2e23c",
+      "images/39.png": "aabc1b05ff5cc430520420f97019e29cff40c13fa74f6b75eff3c8287894c771",
+      "images/08.jpg": "61d5c5f450e4522222d59265486b82ecbbde7acbd1a97e89c712266a0438c02a",
+      "images/43.png": "a3a64ada837d073ce8c2547cff245e0d642116380bc46bb041d6c75850c3405a",
+      "images/03.jpg": "a454372a2934c90c72a44f3ff1dcd24ff3ef8e2f72da381ab737549a5f28f183",
+      "images/05.jpg": "c895dbdecacab76502ce01ac38a04b1e2a19e87fc0ec916825c4bb711007abe9",
+      "images/01.jpg": "53d0d284317268a65afce7e2ffc74ee183c67b17348a61785373a5943fbaf3e4",
+      "images/04.jpg": "948502aba7442df4094f6b85af69af1541694b39b366634517dbbd204d7a3e68",
+      "images/28.png": "7b7c14081b91b916cd030038755a07aa6e3879a6029ba7e9fa691dd9697dc16f",
+      "images/13.png": "ca7ffc3a573ad365ae9e79cf8a5ad99c77488459ef13bb17da3a91a872dff0da",
+      "images/36.png": "fcb07afd32942804e670b81c98518050d7ce4cd3578e75aecb2f4c9408159c53",
+      "images/14.png": "39122970698eef5f21e06f8a6e9b4c13aa0d1da3076a480ab9843691cff9fadd",
+      "images/15.png": "7272428b1c3bc690f00acb491046cb385302e94ee5157d9ea61b0f9106175fdf",
+      "images/40.png": "57e959dc6c60a273e2d2f679f19bea543c4e75b57f7241969f05e59a8b59299e",
+      "images/16.png": "e4e8f78591b21e987a1fb04bb9e61b1e53b40020906aa3b98ad55bb4f31b883d",
+      "images/35.png": "af783a7f1b3f7fa38a5ee53c53a280a1241e7e4b2e6df3041b16eafcb3470123",
+      "images/34.png": "0d74187c81c99147759221d7163931b87ed98306b4673a96172418164004fd2c",
+      "images/17.png": "7710e007596001d27464c8bef90885b07306e4dad0cafb133263ae2d4bf2af41",
+      "images/18.png": "b671818bb2592a3bcc3950fc66109580ef9ac1a5d6dc2ddeda2758b29b161da1",
+      "images/19.png": "0f9480df65f069ab53e45eade5c953127c224bc16ed3c91e573141067e0a5c32",
+      "images/48.png": "bca8f97149bca31cc23629b69784a7e7559672b0509c5ec7b5b49fa68b4e7d44",
+      "images/06.jpg": "37d2e655a027164e977d0e6df613728b37eb1b8f1c4ef66d2626528c8c140cc3",
+      "images/20.png": "dfd0a5cbca84d2362ffa7c46ce5912dd1f2f47446d68c2bad396d551b1419ad0",
+      "images/37.png": "bed756d9947d13a9b2cd400b85c9dd33daf8b5b957bcd9bbd2b676790b748178",
+      "images/46.png": "a62f38c5068c84ad99532866ac66937510963b869e040c0e6c15928a769d034f",
+      "images/21.png": "9953b012123c15578ad281464651e8c0249b127d6bdd0646e510ea0472c2a1c9",
+      "images/23.png": "a0df320eb8fed4dd851606f5a63f151d362debebdbead362049db88687d9ad5a",
+      "images/24.png": "781cfefa5b794f0139b52e022c61e1e922aa164e27600fc4400ec0a55394a5a0",
+      "images/25.png": "f86f0bc8eccfed2ceb7e50242724c6a8ef7b6918cb886661a38113dca20da07f",
+      "images/26.png": "0bb9a3d37e673f97990c3bfd4085c74580e7e91c447886cbca0b91437c85cea6",
+      "images/42.png": "986f137a2dcb7476ca678ee0a4f86b87c4d83096a93e2aea164483cdb6bfa362",
+      "images/27.png": "9ff302f624581e049af47f0d4db169c170ab94d6abaccfed5e7f2d4167a734c9",
+      "images/45.png": "122fc3258c9cfb34adce3ae845b1446e81d2d825dc1414d4c3c43903a9e79db0",
+      "images/22.png": "72d0a801431ad66fd1115719cf3569327e61f27437653c737c0decde909c96b8",
+      "images/38.png": "58372578fa693ea1ffb2d1964efd5f1b901485ed7f64c6b7da1aa6815b43bf7f",
+      "images/29.png": "1a596d947fd30dc56fe0d1c40684d1fbb147bff541efd7aba679e5e9ab36f336",
+      "images/30.png": "5a1ea52519f7f23a639e201aad16ef4d9deb267c4cbc262a6bb584a5bdb1de5c",
+      "images/31.png": "d75e13543a6297380f728e246ca271bfc37213ca5cf9073e5dd54cf217c5fa12",
+      "images/07.jpg": "58ae2670fd99819bc8aea88a33ec672359d7c65a59d78f8510fb75a057231482",
+      "images/32.png": "77b72a6f4c8242c7c7ef8604ad31da8a8bf480214d1f773df9d970289aedf78f",
+      "images/44.png": "614b84efe8356f9e4ea6ee21679726b5e1841c32215877bd5f77ace5e72fa8a5",
+      "images/33.png": "5f663ce364a579ba99428a45b04289cd2814c2c5afb948a106bcde2dc3b51299"
+    },
+    "cut": "d29c0a3c6463fcd1a56234d338c47f2e864f2a4e1b8c7d37b08575593003249a",
+    "source_commit": "3c8071669e35a1e0ed8aa3f7ab41609b7ea2428d"
+  },
+  "verification_commit": "f8712dc0b94b76e2b88d2760d58b4b917376966d",
+  "files": [
+    {
+      "file": "Constitution-Omega-EN-4K.mp4",
+      "bytes": 79500838,
+      "sha256": "c2a567b8545a8b7b44ca434a3c9eae4d6f2eaf9c2f7f01b079a91ff2200b3d2e",
+      "codec": "h264",
+      "dimensions": [
+        3840,
+        2160
+      ],
+      "fps": 24,
+      "play_seconds": 275.0,
+      "chapter_count": 14,
+      "AAC": "eng",
+      "sample_rate": 48000,
+      "stereo": true,
+      "audio_peak_dBFS": -2.06,
+      "audio_correlation": 0.99995,
+      "minimum_one_second_correlation": 0.99836,
+      "compared_seconds": 275,
+      "subtitle_cues": 63,
+      "max_subtitle_error_ms": 0.0,
+      "decoded_frames": 6600,
+      "max_frame_mean_abs_RGB_error_8bit": 6.357,
+      "min_picture_change": 13.28,
+      "shot_columns": [
+        "frame_in",
+        "last_frame",
+        "painting",
+        "scene",
+        "worst_RGB_MAE"
+      ],
+      "shots": [
+        [
+          0,
+          233,
+          "09",
+          "Night census",
+          4.045
+        ],
+        [
+          234,
+          425,
+          "10",
+          "A light at the window",
+          3.686
+        ],
+        [
+          426,
+          542,
+          "02",
+          "The straight line",
+          2.073
+        ],
+        [
+          543,
+          668,
+          "11",
+          "The proposal",
+          5.152
+        ],
+        [
+          669,
+          860,
+          "41",
+          "Eight missions",
+          4.508
+        ],
+        [
+          861,
+          1049,
+          "12",
+          "The bearing",
+          4.824
+        ],
+        [
+          1050,
+          1148,
+          "47",
+          "Delegation",
+          5.497
+        ],
+        [
+          1149,
+          1295,
+          "39",
+          "The hourglass",
+          4.074
+        ],
+        [
+          1296,
+          1415,
+          "08",
+          "A loan",
+          2.04
+        ],
+        [
+          1416,
+          1622,
+          "43",
+          "The chain",
+          4.367
+        ],
+        [
+          1623,
+          1775,
+          "03",
+          "A valley in a globe",
+          2.053
+        ],
+        [
+          1776,
+          1853,
+          "05",
+          "The refusal",
+          2.068
+        ],
+        [
+          1854,
+          1919,
+          "01",
+          "We will go around",
+          2.027
+        ],
+        [
+          1920,
+          2039,
+          "04",
+          "The secret",
+          2.006
+        ],
+        [
+          2040,
+          2156,
+          "28",
+          "Falling short",
+          3.965
+        ],
+        [
+          2157,
+          2321,
+          "13",
+          "A tool that invents",
+          4.607
+        ],
+        [
+          2322,
+          2576,
+          "36",
+          "The unfamiliar bridge",
+          6.181
+        ],
+        [
+          2577,
+          2702,
+          "14",
+          "Failure",
+          4.004
+        ],
+        [
+          2703,
+          2789,
+          "15",
+          "Light",
+          4.607
+        ],
+        [
+          2790,
+          2897,
+          "40",
+          "Independent eyes",
+          4.852
+        ],
+        [
+          2898,
+          3074,
+          "16",
+          "The handover",
+          4.494
+        ],
+        [
+          3075,
+          3248,
+          "35",
+          "A crossing in rain",
+          3.337
+        ],
+        [
+          3249,
+          3332,
+          "34",
+          "Hold",
+          3.785
+        ],
+        [
+          3333,
+          3440,
+          "17",
+          "Lightning",
+          4.074
+        ],
+        [
+          3441,
+          3518,
+          "18",
+          "The persistent record",
+          4.113
+        ],
+        [
+          3519,
+          3653,
+          "19",
+          "Recovery",
+          4.985
+        ],
+        [
+          3654,
+          3767,
+          "48",
+          "The two locks",
+          6.357
+        ],
+        [
+          3768,
+          3935,
+          "06",
+          "The first train",
+          2.075
+        ],
+        [
+          3936,
+          4043,
+          "20",
+          "The first arrivals",
+          5.506
+        ],
+        [
+          4044,
+          4148,
+          "37",
+          "An exchange",
+          5.071
+        ],
+        [
+          4149,
+          4268,
+          "46",
+          "The next bridge",
+          4.718
+        ],
+        [
+          4269,
+          4367,
+          "21",
+          "Back at home",
+          6.132
+        ],
+        [
+          4368,
+          4472,
+          "23",
+          "Rehearsal",
+          4.187
+        ],
+        [
+          4473,
+          4571,
+          "24",
+          "The blue ticket",
+          4.0
+        ],
+        [
+          4572,
+          4799,
+          "25",
+          "Five allocations",
+          4.671
+        ],
+        [
+          4800,
+          5015,
+          "26",
+          "Change proposed",
+          3.968
+        ],
+        [
+          5016,
+          5153,
+          "42",
+          "Separate hands",
+          3.308
+        ],
+        [
+          5154,
+          5237,
+          "27",
+          "One continuous history",
+          3.802
+        ],
+        [
+          5238,
+          5360,
+          "45",
+          "The horizon",
+          4.193
+        ],
+        [
+          5361,
+          5468,
+          "22",
+          "The limit",
+          3.799
+        ],
+        [
+          5469,
+          5660,
+          "38",
+          "One small test",
+          4.953
+        ],
+        [
+          5661,
+          5777,
+          "29",
+          "A single collector",
+          4.026
+        ],
+        [
+          5778,
+          5906,
+          "30",
+          "A whole star",
+          4.149
+        ],
+        [
+          5907,
+          6032,
+          "31",
+          "A drop of dew",
+          4.668
+        ],
+        [
+          6033,
+          6095,
+          "07",
+          "Three passengers",
+          2.071
+        ],
+        [
+          6096,
+          6212,
+          "32",
+          "The view from inside",
+          2.971
+        ],
+        [
+          6213,
+          6380,
+          "44",
+          "The capped pen",
+          3.958
+        ],
+        [
+          6381,
+          6599,
+          "33",
+          "The Detour",
+          4.453
+        ]
+      ]
+    },
+    {
+      "file": "Constitution-Omega-FR-QC-4K.mp4",
+      "bytes": 79488470,
+      "sha256": "fc052f4ba65e555289eb79df4ee6e9e7d621088e63a584512ac1933536adddce",
+      "codec": "h264",
+      "dimensions": [
+        3840,
+        2160
+      ],
+      "fps": 24,
+      "play_seconds": 275.0,
+      "chapter_count": 14,
+      "AAC": "fra",
+      "sample_rate": 48000,
+      "stereo": true,
+      "audio_peak_dBFS": -2.62,
+      "audio_correlation": 0.99996,
+      "minimum_one_second_correlation": 0.99916,
+      "compared_seconds": 275,
+      "subtitle_cues": 65,
+      "max_subtitle_error_ms": 0.0,
+      "decoded_frames": 6600,
+      "max_frame_mean_abs_RGB_error_8bit": 6.357,
+      "min_picture_change": 13.28,
+      "shot_columns": [
+        "frame_in",
+        "last_frame",
+        "painting",
+        "scene",
+        "worst_RGB_MAE"
+      ],
+      "shots": [
+        [
+          0,
+          233,
+          "09",
+          "Night census",
+          4.045
+        ],
+        [
+          234,
+          425,
+          "10",
+          "A light at the window",
+          3.686
+        ],
+        [
+          426,
+          542,
+          "02",
+          "The straight line",
+          2.073
+        ],
+        [
+          543,
+          668,
+          "11",
+          "The proposal",
+          5.152
+        ],
+        [
+          669,
+          860,
+          "41",
+          "Eight missions",
+          4.508
+        ],
+        [
+          861,
+          1049,
+          "12",
+          "The bearing",
+          4.824
+        ],
+        [
+          1050,
+          1148,
+          "47",
+          "Delegation",
+          5.497
+        ],
+        [
+          1149,
+          1295,
+          "39",
+          "The hourglass",
+          4.074
+        ],
+        [
+          1296,
+          1415,
+          "08",
+          "A loan",
+          2.04
+        ],
+        [
+          1416,
+          1622,
+          "43",
+          "The chain",
+          4.367
+        ],
+        [
+          1623,
+          1775,
+          "03",
+          "A valley in a globe",
+          2.053
+        ],
+        [
+          1776,
+          1853,
+          "05",
+          "The refusal",
+          2.068
+        ],
+        [
+          1854,
+          1919,
+          "01",
+          "We will go around",
+          2.027
+        ],
+        [
+          1920,
+          2039,
+          "04",
+          "The secret",
+          2.006
+        ],
+        [
+          2040,
+          2156,
+          "28",
+          "Falling short",
+          3.965
+        ],
+        [
+          2157,
+          2321,
+          "13",
+          "A tool that invents",
+          4.607
+        ],
+        [
+          2322,
+          2576,
+          "36",
+          "The unfamiliar bridge",
+          6.181
+        ],
+        [
+          2577,
+          2702,
+          "14",
+          "Failure",
+          4.004
+        ],
+        [
+          2703,
+          2789,
+          "15",
+          "Light",
+          4.607
+        ],
+        [
+          2790,
+          2897,
+          "40",
+          "Independent eyes",
+          4.852
+        ],
+        [
+          2898,
+          3074,
+          "16",
+          "The handover",
+          4.494
+        ],
+        [
+          3075,
+          3248,
+          "35",
+          "A crossing in rain",
+          3.337
+        ],
+        [
+          3249,
+          3332,
+          "34",
+          "Hold",
+          3.785
+        ],
+        [
+          3333,
+          3440,
+          "17",
+          "Lightning",
+          4.074
+        ],
+        [
+          3441,
+          3518,
+          "18",
+          "The persistent record",
+          4.113
+        ],
+        [
+          3519,
+          3653,
+          "19",
+          "Recovery",
+          4.985
+        ],
+        [
+          3654,
+          3767,
+          "48",
+          "The two locks",
+          6.357
+        ],
+        [
+          3768,
+          3935,
+          "06",
+          "The first train",
+          2.075
+        ],
+        [
+          3936,
+          4043,
+          "20",
+          "The first arrivals",
+          5.506
+        ],
+        [
+          4044,
+          4148,
+          "37",
+          "An exchange",
+          5.071
+        ],
+        [
+          4149,
+          4268,
+          "46",
+          "The next bridge",
+          4.718
+        ],
+        [
+          4269,
+          4367,
+          "21",
+          "Back at home",
+          6.132
+        ],
+        [
+          4368,
+          4472,
+          "23",
+          "Rehearsal",
+          4.187
+        ],
+        [
+          4473,
+          4571,
+          "24",
+          "The blue ticket",
+          4.0
+        ],
+        [
+          4572,
+          4799,
+          "25",
+          "Five allocations",
+          4.671
+        ],
+        [
+          4800,
+          5015,
+          "26",
+          "Change proposed",
+          3.968
+        ],
+        [
+          5016,
+          5153,
+          "42",
+          "Separate hands",
+          3.308
+        ],
+        [
+          5154,
+          5237,
+          "27",
+          "One continuous history",
+          3.802
+        ],
+        [
+          5238,
+          5360,
+          "45",
+          "The horizon",
+          4.193
+        ],
+        [
+          5361,
+          5468,
+          "22",
+          "The limit",
+          3.799
+        ],
+        [
+          5469,
+          5660,
+          "38",
+          "One small test",
+          4.953
+        ],
+        [
+          5661,
+          5777,
+          "29",
+          "A single collector",
+          4.026
+        ],
+        [
+          5778,
+          5906,
+          "30",
+          "A whole star",
+          4.149
+        ],
+        [
+          5907,
+          6032,
+          "31",
+          "A drop of dew",
+          4.668
+        ],
+        [
+          6033,
+          6095,
+          "07",
+          "Three passengers",
+          2.071
+        ],
+        [
+          6096,
+          6212,
+          "32",
+          "The view from inside",
+          2.971
+        ],
+        [
+          6213,
+          6380,
+          "44",
+          "The capped pen",
+          3.958
+        ],
+        [
+          6381,
+          6599,
+          "33",
+          "The Detour",
+          4.453
+        ]
+      ]
+    },
+    {
+      "file": "Trailer-EN.mp4",
+      "bytes": 6161942,
+      "sha256": "c93956dc56671728b20f8d5ad2fbbe6651a983f6e36212f2d5169f14328b11c7",
+      "codec": "h264",
+      "dimensions": [
+        1920,
+        1080
+      ],
+      "fps": 24,
+      "play_seconds": 30.0,
+      "chapter_count": 0,
+      "AAC": "eng",
+      "sample_rate": 48000,
+      "stereo": true,
+      "audio_peak_dBFS": -2.07,
+      "audio_correlation": 0.99994,
+      "minimum_one_second_correlation": 0.99965,
+      "compared_seconds": 30,
+      "subtitle_cues": 6,
+      "max_subtitle_error_ms": 0.0,
+      "decoded_frames": 720,
+      "max_frame_mean_abs_RGB_error_8bit": 4.695,
+      "min_picture_change": 41.53,
+      "shot_columns": [
+        "frame_in",
+        "last_frame",
+        "painting",
+        "scene",
+        "worst_RGB_MAE"
+      ],
+      "shots": [
+        [
+          0,
+          62,
+          "09",
+          "Light",
+          4.075
+        ],
+        [
+          63,
+          113,
+          "10",
+          "The question",
+          3.699
+        ],
+        [
+          114,
+          147,
+          "03",
+          "The offer",
+          2.081
+        ],
+        [
+          148,
+          191,
+          "05",
+          "The refusal",
+          2.092
+        ],
+        [
+          192,
+          257,
+          "06",
+          "A detour",
+          2.106
+        ],
+        [
+          258,
+          380,
+          "29",
+          "One sail",
+          4.077
+        ],
+        [
+          381,
+          506,
+          "30",
+          "One star",
+          4.191
+        ],
+        [
+          507,
+          573,
+          "31",
+          "The drop",
+          4.695
+        ],
+        [
+          574,
+          638,
+          "32",
+          "The view",
+          2.985
+        ],
+        [
+          639,
+          719,
+          "33",
+          "Title",
+          4.507
+        ]
+      ]
+    },
+    {
+      "file": "Trailer-FR-QC.mp4",
+      "bytes": 6160736,
+      "sha256": "568c82100e9f0d4e0acc633aeee79b6d27848e7864341a830fff411bb4c2acb9",
+      "codec": "h264",
+      "dimensions": [
+        1920,
+        1080
+      ],
+      "fps": 24,
+      "play_seconds": 30.0,
+      "chapter_count": 0,
+      "AAC": "fra",
+      "sample_rate": 48000,
+      "stereo": true,
+      "audio_peak_dBFS": -3.84,
+      "audio_correlation": 0.99995,
+      "minimum_one_second_correlation": 0.99957,
+      "compared_seconds": 30,
+      "subtitle_cues": 6,
+      "max_subtitle_error_ms": 0.0,
+      "decoded_frames": 720,
+      "max_frame_mean_abs_RGB_error_8bit": 4.695,
+      "min_picture_change": 41.53,
+      "shot_columns": [
+        "frame_in",
+        "last_frame",
+        "painting",
+        "scene",
+        "worst_RGB_MAE"
+      ],
+      "shots": [
+        [
+          0,
+          62,
+          "09",
+          "Light",
+          4.075
+        ],
+        [
+          63,
+          113,
+          "10",
+          "The question",
+          3.699
+        ],
+        [
+          114,
+          147,
+          "03",
+          "The offer",
+          2.081
+        ],
+        [
+          148,
+          191,
+          "05",
+          "The refusal",
+          2.092
+        ],
+        [
+          192,
+          257,
+          "06",
+          "A detour",
+          2.106
+        ],
+        [
+          258,
+          380,
+          "29",
+          "One sail",
+          4.077
+        ],
+        [
+          381,
+          506,
+          "30",
+          "One star",
+          4.191
+        ],
+        [
+          507,
+          573,
+          "31",
+          "The drop",
+          4.695
+        ],
+        [
+          574,
+          638,
+          "32",
+          "The view",
+          2.985
+        ],
+        [
+          639,
+          719,
+          "33",
+          "Title",
+          4.507
+        ]
+      ]
+    },
+    {
+      "file": "Vertical-EN.mp4",
+      "bytes": 3144906,
+      "sha256": "8bad9d14476d4746ba1c84d1b6740d15fd2a508a43ea8dcf540c79c5bf702fd0",
+      "codec": "h264",
+      "dimensions": [
+        1080,
+        1920
+      ],
+      "fps": 24,
+      "play_seconds": 24.0,
+      "chapter_count": 0,
+      "AAC": "eng",
+      "sample_rate": 48000,
+      "stereo": true,
+      "audio_peak_dBFS": -2.07,
+      "audio_correlation": 0.99995,
+      "minimum_one_second_correlation": 0.99979,
+      "compared_seconds": 24,
+      "subtitle_cues": 4,
+      "max_subtitle_error_ms": 0.0,
+      "decoded_frames": 576,
+      "max_frame_mean_abs_RGB_error_8bit": 5.396,
+      "min_picture_change": 48.19,
+      "shot_columns": [
+        "frame_in",
+        "last_frame",
+        "painting",
+        "scene",
+        "worst_RGB_MAE"
+      ],
+      "shots": [
+        [
+          0,
+          113,
+          "51",
+          "Spark",
+          5.396
+        ],
+        [
+          114,
+          370,
+          "52",
+          "One star",
+          3.871
+        ],
+        [
+          371,
+          495,
+          "51",
+          "One decision",
+          5.386
+        ],
+        [
+          496,
+          575,
+          "53",
+          "The Detour",
+          4.567
+        ]
+      ]
+    },
+    {
+      "file": "Vertical-FR-QC.mp4",
+      "bytes": 3144133,
+      "sha256": "e64f64fcad365c06cd725e37f6a36f4f8a075fd5072b52fe17de0b46049399b0",
+      "codec": "h264",
+      "dimensions": [
+        1080,
+        1920
+      ],
+      "fps": 24,
+      "play_seconds": 24.0,
+      "chapter_count": 0,
+      "AAC": "fra",
+      "sample_rate": 48000,
+      "stereo": true,
+      "audio_peak_dBFS": -4.12,
+      "audio_correlation": 0.99995,
+      "minimum_one_second_correlation": 0.99983,
+      "compared_seconds": 24,
+      "subtitle_cues": 4,
+      "max_subtitle_error_ms": 0.0,
+      "decoded_frames": 576,
+      "max_frame_mean_abs_RGB_error_8bit": 5.396,
+      "min_picture_change": 48.19,
+      "shot_columns": [
+        "frame_in",
+        "last_frame",
+        "painting",
+        "scene",
+        "worst_RGB_MAE"
+      ],
+      "shots": [
+        [
+          0,
+          113,
+          "51",
+          "Spark",
+          5.396
+        ],
+        [
+          114,
+          370,
+          "52",
+          "One star",
+          3.871
+        ],
+        [
+          371,
+          495,
+          "51",
+          "One decision",
+          5.386
+        ],
+        [
+          496,
+          575,
+          "53",
+          "The Detour",
+          4.567
+        ]
+      ]
+    }
+  ]
+}
