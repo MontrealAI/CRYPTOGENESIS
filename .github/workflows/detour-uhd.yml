@@ -1,0 +1,19 @@
+name: The Detour • 4K proof
+on:
+  push:
+    branches: ['film/the-detour-omega-r318-4k']
+    paths: ['film-omega/screen-test.txt']
+permissions:
+  contents: read
+jobs:
+  picture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - name: Check encoder and decoder with a one-second UHD signal
+        run: |
+          set -euo pipefail
+          if ! command -v ffmpeg; then sudo apt-get -qq update && sudo apt-get -qq install -y --no-install-recommends ffmpeg; fi
+          ffmpeg -v error -f lavfi -i "color=c=0x120f26:s=3840x2160:r=24:d=1" -f lavfi -i "anullsrc=r=48000:cl=stereo:d=1" -c:v libx264 -threads 3 -preset veryfast -pix_fmt yuv420p -c:a aac -movflags +faststart proof.mp4
+          ffprobe -v error -count_frames -show_entries stream=width,height,r_frame_rate,nb_read_frames,codec_name -of json proof.mp4
+          ffmpeg -v error -xerror -i proof.mp4 -f null -
