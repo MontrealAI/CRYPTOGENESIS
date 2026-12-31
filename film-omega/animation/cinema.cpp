@@ -358,12 +358,12 @@ void fall(){
 void bridge(){
  pic=emptyplate.clone();
  water(1236,116,28,100);water(341,493,34,120);water(204,271,26,146);water(1540,124,22,94);
- double nose=1018-134*t-11*t*t;
- auto rail=[](double x){return 893-.155*x-.000171*pow(max(0.,x-550),2)-.000562*pow(max(0.,x-1090),2);};
+ double nose=871-105*t-13*t*t;
+ auto rail=[](double x){return 894-.155*x-.000119*pow(max(0.,x-595),2)-.000379*pow(max(0.,x-1040),2)-.000652*pow(max(0.,x-1210),2);};
  auto engine=take("train",{{325,390},{334,379},{340,359},{353,352},{391,348},{400,341},{422,344},{438,349},{438,373},{391,382},{358,391},{329,393}},1.1);
  auto coach=take("car",{{439,348},{447,342},{495,332},{505,334},{508,357},{441,371}},.9,false);
  double x=nose;
- for(int j=0;j<5;j++){
+ for(int j=0;j<4;j++){
  double f=1.034-(x-752)*.00042;
  double a=atan((rail(x+10)-rail(x-10))/20)+.2;
  P on(x,rail(x));P c=j?P(948,730):P(766,772);
@@ -371,14 +371,14 @@ void bridge(){
  expose(j?coach:engine,c,on,a,f);
  if(j==0){
  P p=on+rot((P(677,739)-c)*f,a);
- glare(p,1.18,sun,121*f);
+ glare(p,.82,sun,89*f);
  for(int k=-7;k<=6;k++) ray(p,p+rot(P(-188.,32.+k*4.)*f,a),.08,sun,4);
  for(int i=0;i<27;i++){
  double g=phase(t*1.53+noise(i));
  P r=on+rot(P(-49+g*153,-75-g*68+7*cos(g*4+.1*i))*f,a);
  glow(r,(13+g*49)*f,milk,.069*sin(g*pi));}
  }
- x+=(j?143:188)*f*cos(a-.2);
+ x+=(j?140:181)*f*cos(a-.2);
  }
  faintpetals(44,.78,141);
  for(int j=0;j<64;j++){
@@ -448,11 +448,166 @@ void assent(){
 }
 
 
+void crossingLine(){
+ water(1482,307,32,205);water(207,421,36,172);water(1552,407,26,102);water(1134,531,22,108);
+ for(double x:{0.,1.}){
+ Path p=twice({{326+174*x,310},{394+126*x,243},{468+79*x,187},{580+x*19,112}});
+ double step=s(.36,.91);P start=p.front(),end=curve(p,.53*step);
+ ray(start,end,.76*s(.2,.52)*(1-s(2.38,3.12)),sun,1.4);
+ glare(end,s(.27,.74)*(1-s(2.11,3.39)),sun,48);
+ }
+ fallout(D(418,216),1.19,sun,78,.98,138);
+ glow(D(440,178),377,night,s(1.39,3.61)*.38);
+ faintpetals(52,.88,157);
+ fly(D(481-s(.64,4.86)*177+21*sin(t*3),151-39*cos(2.2*t)+36*u),.118+.092*u,t*3.46,true,.26*sin(t*3));
+}
+void proposal(){
+ pic=emptyplate.clone();
+ P hub(818,296),foot(817,655);
+ double a=-2.19+2.4*s(0,3.45)-.26*s(3.07,4.68)+.042*t;
+ double mag=.024+.946*s(.16,3.12);P q=at(foot,hub,s(.06,2.45))+P(0,12*cos(t*2.3));
+ dust(72,391,97,789,552,lilac,13,54);
+ for(int j=0;j<2;j++){
+ Path arch;
+ for(int i=0;i<=84;i++){double ang=T*i/84;arch.push_back(q+rot(P(361*cos(ang),181*sin(ang))*mag,1.25*sin(.69*t+j*2)));}
+ for(int i=1;i<=84;i++)brush(arch[i-1],arch[i],2.84,sun,.75);
+ for(int i=0;i<5;i++)sparkle(curve(arch,phase(t*.26+i*.2)),5.8,milk,.92);
+ }
+ Path tips={{798,18},{1044,112},{1152,307},{1078,526},{816,633},{520,520},{398,276},{526,75}};
+ vector<Path> leaves={{{798,12},{746,87},{762,191},{809,228},{852,189},{860,102}},{{1045,111},{923,136},{854,209},{907,264},{985,215}},{{1154,308},{1045,266},{923,270},{931,336},{1003,351}},{{1077,524},{1005,414},{914,356},{869,408},{935,472}},{{817,631},{866,503},{854,408},{758,404},{753,504}},{{520,520},{673,457},{750,395},{682,340},{584,414}},{{398,278},{532,322},{673,337},{724,274},{573,238}},{{523,75},{581,179},{703,243},{751,194},{675,133}}};
+ for(int i=0;i<8;i++){
+ double f=s(.06+.17*i,1.8+.17*i);double angle=a-.95*(1-f);
+ expose(part("l"+to_string(i),leaves[i],true,1.35),hub,q,angle,mag*(.25+.75*f),f);
+ sparkle(q+rot(tips[i]-hub,angle)*mag,10,milk,.74*f*beat(2.13+i*.21,.57));
+ }
+ expose(oval("center",hub,130,109),hub,q,a,mag);
+ glare(q,.68+.22*sin(t*4.2),sky,124);
+ glare(foot,beat(1.37,.83),sun,217);
+ double z=blink({.77,2.65,4.71});
+ glass(D(721,325),15,14,-.5,z,-1,-.85);glass(D(694,314),8,14,.72,z,-.73,-1);
+}
+void eight(){
+ P q=D(419,156);
+ // Eight successive needles lock to the star. Counter-rotating orbital lights.
+ double a=-1.58+1.58*s(.25,4.02)+.037*sin(3*t)*s(4.11,2.32);
+ expose(oval("inner",q,189,188,0,4.),q,q,a);
+ for(int j=0;j<8;j++){
+ double when=.22+j*.474;
+ P p=q+dir(T*j/8-pi/2+a)*196;
+ glare(p,beat(when,.27),sun,92);sparkle(p,8,sun,s(when,when+.27));
+ if(t>when && t<when+.7)ray(q,at(q,p,s(when,when+.56)),.65*beat(when+.37,.28),milk,1.08);
+ }
+ for(int i=0;i<3;i++){
+ Path v;
+ for(int j=0;j<=76;j++){double b=T*(j/76.+.24*t+.33*i);v.push_back(q+rot(P(326*cos(b),83*sin(b)),.39*sin(.8*t+i*3)));}
+ for(int j=1;j<=76;j++) brush(v[j-1],v[j],1+j*.043,lilac,j*.0069);
+ sparkle(v.back(),10,sun,1.23);
+ }
+ for(double x:{312.,537.}){
+ P lock=D(x,395);wheelface(lock,39,(x<400?1:-1)*1.55*s(4.06,6.22));
+ glare(lock,beat(5.88,.69),lilac,76);}
+ glare(q,.38+.36*sin(t*3.2),lilac,135);dust(106,308,76,1100,659,sun,6,42);
+}
+void bearing(){
+ pic=emptyplate.clone();
+ P peg(553,695);
+ double a=.391*cos(3.08*t)*exp(-.63*t)-.194*beat(2.98,.64)+.132*beat(4.56,.54)+.047*cos(6.1*t)*exp(-.7*max(0.,t-4.73));
+ auto& needle=part("hand",{{89,902},{229,813},{347,744},{463,708},{503,675},{574,624},{688,571},{1074,427},{827,574},{599,702},{496,734},{101,915}},false,1.25);
+ expose(needle,peg,peg,a);
+ expose(oval("hub",peg,70,58),peg,peg);
+ P tip=peg+rot(P(1069,431)-peg,a);glare(tip,.42+.21*cos(4*t),sun,52);
+ glare({557,670},.72*beat(4.56,.31),sun,79);
+ water(1461,305,59,195);water(1586,403,52,123);
+ Path route={{375,367},{530,351},{814,311},{1035,286},{1194,267}};
+ trail(route,s(4.71,6.82),s(5.19,7.32),sun,6.2,.92);
+ faintpetals(37,.73,96);
+}
+void delegate(){
+ pic=emptyplate.clone();
+ P pivot=D(268,119);double v=s(1.31,3.81);P q=pivot+P(-510*v,-213*v);
+ double f=s(.59,1.61)-.09*beat(1.86,.18);
+ auto& arm=take("fore",{{-30,-65},{62,-38},{150,13},{179,9},{189,27},{237,36},{268,59},{300,78},{297,136},{277,148},{241,170},{184,149},{154,166},{46,128},{-30,104}},1.45,false);
+ expose(arm,pivot,q);
+ expose(take("claw1",{{263,106},{281,87},{332,74},{357,67},{394,86},{425,132},{422,180},{405,146},{372,121},{340,109},{294,117}},1.45),pivot,q,-f*.359);
+ expose(take("claw2",{{268,127},{305,151},{323,155},{340,184},{368,207},{403,216},{376,225},{322,213},{276,182},{266,162}},1.4),pivot,q,f*.241);
+ expose(oval("pin",pivot,42,42),pivot,q,-1.74*f);
+ double z=blink({.28,1.59,3.08});
+ glass(D(584,239),15,31,.62,z,-1,.2-s(1.08,1.48));glass(D(640,263),29,37,.69,z,-.91,.31-s(1.08,1.48));
+ glare(D(414,192),.86*beat(1.63,.52),Col(147,77,255),134);
+ fallout(D(417,192),1.22,sun,42,.83,195);
+ dust(59,293,85,1210,629,sun,-21,15);
+}
+void timeglass(){
+ double q=t*.33;
+ wheelface(D(563,178),24,q);wheelface(D(751,217),28,-q);
+ for(int i=0;i<146;i++){
+ double v=phase(noise(i)+t*1.39);
+ P p=D(655.8+(noise(i+168)-.52)*(1.35+9*v*v),156+v*v*84);
+ brush(p,p+P(0,2+v*v*6),noise(i)*1.65+.5,sun,.71);
+ }
+ for(int i=0;i<74;i++){
+ double v=phase(noise(i*3)+t*(1.21+noise(i)));
+ P p=D(656+(i%2?-1:1)*35*v,241-12*sin(v*pi)+15*v);
+ glow(p,1+2*noise(i),sun,.8*sin(pi*v));}
+ Path route=twice({{432,207},{387,229},{505,265},{506,289},{410,312},{434,335},{309,375},{234,374},{106,396},{55,416},{199,460}});
+ trail(route,s(.11,5.87),s(1.48,6.27),sun,6.5,.76);
+ glare(D(239,257),beat(2.81,.42),sun,58);
+ dust(42,192,107,1204,695,milk,7,21,3.5);
+}
+void arcReflection(P ctr,P r,double start,double stop,double k){
+ double q=s(start,stop);if(q==0||q==1)return;
+ for(int j=-7;j<=7;j++){
+ double x=-1+q*2+.015*j;if(abs(x)>1)continue;
+ double a=sin(q*pi)*k*(1-abs(j)*.105);
+ double m=r.y*sqrt(1-x*x);
+ P p=ctr+P(x*r.x,0);
+ ray(p+P(m*.32,-m),p+P(-m*.32,m),.08*a,milk,1.47);
+ }
+ sparkle(ctr+P((q-.5)*r.x*2,r.y*(.5-q)*.62),13,sun,k*.75);
+}
+void loan(){
+ double x=.23+.66*sin(2.1*t);double a=blink({.82,3.95}),b=blink({1.58,4.36});
+ glass(D(232,256),23,36,.52,a,.98-x,1-x);glass(D(287,219),11,27,.22,a,.99-x,1-x);
+ glass(D(484,173),29,51,-.46,b,-.66,.84-x);glass(D(600,215),46,50,-.61,b,-.93,.84-x);
+ Path ring;
+ for(int i=0;i<=93;i++)ring.push_back(D(404+116*cos(T*i/93.),296+90*sin(T*i/93.)));
+ trail(ring,u*1.26,u*1.26-.25,sun,6,.68);
+ arcReflection(D(404,296),D(103,74),.61,4.09,.89);
+ fly(D(355+95*s(.34,4.63),271-34*sin(3.14*u)+14*sin(t*4)),.108,3.88*t,false,.22*sin(4*t));
+ glare(D(325,291),.47+.25*sin(t*2.44),sun,121);
+ dust(38,553,295,556,464,sun,-16,31);
+}
+void chain(){
+ double l=blink({1.02,2.84,5.63,8.02}),r=blink({1.81,4.71,6.33});
+ double y=.88*sin(t*1.64);
+ glass(D(183,208),37,51,.69,l,.66,y);glass(D(268,173),19,43,.24,l,.86,y);
+ glass(D(595,193),19,40,-.32,r,-.76,-y);glass(D(685,222),37,47,-.69,r,-.9,-y);
+ Path cable=twice({{268,277},{277,316},{302,376},{351,420},{406,440},{460,430},{495,399},{513,358}});
+ for(int i=0;i<4;i++){
+ double p=phase(.285*t+.25*i);
+ trail(cable,p,p-.14,sun,4.2,.81);}
+ arcReflection(D(402,209),D(57,53),.12,2.4,.91);
+ arcReflection(D(402,209),D(57,53),5.66,7.65,.88);
+ for(int i=0;i<86;i++){double f=phase(noise(i+66)+(.11+.57*noise(i))*t);P p(711+420*noise(i+96),300*f);
+ brush(p,p+P(0,9+41*noise(i+72)),1.6,sky,.31*sin(pi*f));}
+ meteor({{453,149},{427,179},{385,214},{358,244}},3.48,4.55,1.54,sun);
+ glare(D(511,356),beat(4.08,.33),sun,90);glare(D(271,285),beat(7.45,.32),sun,65);
+}
+void home(){
+ double a=blink({.34,2.51}),b=blink({1.25,3.61});
+ glass(D(274,219),33,35,-.29,a,.69,.1+.72*sin(2*t));
+ glass(D(337,185),17,30,-.54,a,.85,.7);glass(D(516,187),20,34,.46,b,-.78,.21+.78*cos(3*t));glass(D(588,212),31,36,.55,b,-.68,.81);
+ arcReflection(D(404,272),D(46,43),.66,2.45,.91);
+ fly(D(-60+247*t,268-36*t-35*sin(3*t)),.162,t*3.04,false,.29*cos(3*t));
+ faintpetals(95,.96,132);
+ glare(D(429,297),beat(1.21,.4),sun,94);
+}
 
 
 
 
-void draw(){switch(shot){case 10: light();break;case 3: offer();break;case 20:market();break;case 9:countLights();break;case 17:fall();break;case 6:bridge();break;case 7:passengers();break;case 4:three();break;case 1:assent();break;case 5:refusal();break;default:break;}}
+
+void draw(){switch(shot){case 10: light();break;case 3: offer();break;case 20:market();break;case 9:countLights();break;case 17:fall();break;case 6:bridge();break;case 7:passengers();break;case 4:three();break;case 1:assent();break;case 5:refusal();break;case 2:crossingLine();break;case 11:proposal();break;case 41:eight();break;case 12:bearing();break;case 47:delegate();break;case 39:timeglass();break;case 8:loan();break;case 43:chain();break;case 21:home();break;default:break;}}
 
 struct Shot {int time,id;string title;};
 int main(int argc,char** argv){
