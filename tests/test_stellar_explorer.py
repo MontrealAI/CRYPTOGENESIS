@@ -197,6 +197,29 @@ class StellarExplorerTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Playback part differs'):
             f.publish(ROOT, changed)
 
+    def test_detour_originals_and_bilingual_navigation(self):
+        d = publication.detour_editions
+        self.assertEqual(len(d.ART), 51)
+        self.assertEqual(len(d.VIDEOS), 6)
+        for name, (size, oid, digest) in d.PINS.items():
+            data = self.files['film/' + name]
+            self.assertEqual(len(data), size)
+            if digest:
+                self.assertEqual(sha256(data).hexdigest(), digest)
+        for lang in ('en', 'fr'):
+            page = self.files['film/' + d.route(lang)]
+            self.assertIn(f'../film/{d.route(lang)}'.encode(), self.files['constitution/' + publication.film_editions.route(lang)])
+            self.assertIn(f'../film/{d.route(lang)}'.encode(), self.files['film/' + publication.film_editions.route(lang)])
+            self.assertIn(b'detour-art-53.png', page)
+            self.assertEqual(page.count(b'<figure>'), 51)
+        for name in d.CAPTIONS:
+            self.assertTrue(self.files['film/'+name].startswith(b'WEBVTT\n'))
+        def changed(root, path):
+            raw = publication.read_file(root, path)
+            return raw + b" " if path.endswith('detour-art-01.jpg') else raw
+        with self.assertRaisesRegex(ValueError, 'Detour original differs'):
+            d.publish(ROOT, changed)
+
     def test_encyclopedia_review_edition_is_exact_and_discoverable(self):
         edition = publication.encyclopedia_editions
         prefix = "encyclopedia/"
