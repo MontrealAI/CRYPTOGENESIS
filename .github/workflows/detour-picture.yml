@@ -1,0 +1,31 @@
+name: The Detour • picture negative
+on:
+  push:
+    branches: ['film/the-detour-omega-r318-4k']
+    paths: ['film-omega/picture.request']
+permissions:
+  contents: read
+jobs:
+  picture:
+    if: github.repository == 'MontrealAI/CRYPTOGENESIS' && github.ref == 'refs/heads/film/the-detour-omega-r318-4k'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          sparse-checkout: film-omega
+          persist-credentials: false
+      - name: Film tools
+        run: |
+          sudo apt-get -qq update
+          sudo apt-get -qq install -y --no-install-recommends ffmpeg python3-numpy
+      - name: Conform paintings and encode the shared 24 fps UHD negative
+        working-directory: film-omega
+        run: /usr/bin/python3 -u negative.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: detour-picture
+          path: film-omega/negative/
+          if-no-files-found: error
+          retention-days: 3
+          compression-level: 0

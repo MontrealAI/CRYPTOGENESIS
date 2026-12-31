@@ -1,0 +1,49 @@
+0 09 Night census
+9.75 10 A light at the window
+17.75 02 The straight line
+22.625 11 The proposal
+27.875 41 Eight missions
+35.875 12 The bearing
+43.75 47 Delegation
+47.875 39 The hourglass
+54 08 A loan
+59 43 The chain
+67.625 03 A valley in a globe
+74 05 The refusal
+77.25 01 We will go around
+80 04 The secret
+85 28 Falling short
+89.875 13 A tool that invents
+96.75 36 The unfamiliar bridge
+107.375 14 Failure
+112.625 15 Light
+116.25 40 Independent eyes
+120.75 16 The handover
+128.125 35 A crossing in rain
+135.375 34 Hold
+138.875 17 Lightning
+143.375 18 The persistent record
+146.625 19 Recovery
+152.25 48 The two locks
+157 06 The first train
+164 20 The first arrivals
+168.5 37 An exchange
+172.875 46 The next bridge
+177.875 21 Back at home
+182 23 Rehearsal
+186.375 24 The blue ticket
+190.5 25 Five allocations
+200 26 Change proposed
+209 42 Separate hands
+214.75 27 One continuous history
+218.25 45 The horizon
+223.375 22 The limit
+227.875 38 One small test
+235.875 29 A single collector
+240.75 30 A whole star
+246.125 31 A drop of dew
+251.375 07 Three passengers
+254 32 The view from inside
+258.875 44 The capped pen
+265.875 33 The Detour
+275 00 End
