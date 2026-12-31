@@ -1,0 +1,87 @@
+{
+  "legacy_codec_refusal": "encoded JSON exceeds protocol byte limit",
+  "framed_bytes": 2456491,
+  "max_component_bytes": 627672,
+  "frame_extra_refusals": 8,
+  "captured_multibatch_snapshots": 0,
+  "packet_counts": [],
+  "packet_bytes": [],
+  "packet_frame_refusals": 0,
+  "scope": "same-origin persistent-workspace disposable local 32-peer first-proposer-loss fixture, no field independence",
+  "native": {
+    "scope": "detached native dual-PQ group-index selection TEST, exact roots and rank proofs, synthetic common administration; no field independence or production claim",
+    "height": 49,
+    "tip": "9ea7d1d43efe1ef65a720001aa3599c1c20b4e5e84f8a4f33b61bed8081b23257248c8f6fe26c25c44914922f50d4231:6ddd01237297b7eb1f6aaffa8e340af2dfdf9d28f1d514ad130dcf288245b33d2f3201386b67caca19c47c494b3b0a71",
+    "origin": "fc69813f712e014420eaefdfdb8d8990f819e4dc71b8b04269058cd4f86e410c4c855c27783bcdb8ac5412a6795cec1d:80ca5f3147dcf9a82f9876d01d6db75a10bc9452f7018b1568ec18e873e9228ee0ba9cfe38f5fa704e24d01ad2958949",
+    "eligible": 35,
+    "operator_labels": 32,
+    "transitions": [
+      {
+        "height": 43,
+        "prev_count": 4,
+        "next_count": 7,
+        "prior_q": 3,
+        "next_q": 5,
+        "eligible": 35,
+        "distinct_operator_labels": 7,
+        "incoming": 7,
+        "wire_bytes": 512890,
+        "payment_certificate_bytes": 136211
+      },
+      {
+        "height": 48,
+        "prev_count": 7,
+        "next_count": 32,
+        "prior_q": 5,
+        "next_q": 22,
+        "eligible": 35,
+        "distinct_operator_labels": 32,
+        "incoming": 26,
+        "wire_bytes": 1158156,
+        "payment_certificate_bytes": 599319
+      }
+    ],
+    "signatures_verified": 1148,
+    "one_bit_mutations_refused": 1148,
+    "extra_tampered_transitions_refused": 8,
+    "independent_balance_checks": 49,
+    "supply_atoms": 1000000000000000000
+  },
+  "actual_bootstrap_runs": [
+    {
+      "run": 1,
+      "bootstrap_only": false,
+      "milliseconds": 250993,
+      "boot_heights": [
+        48
+      ],
+      "distinct_pids": 32
+    }
+  ],
+  "final_actual_peer_seals": 22,
+  "final_active_peers": 22,
+  "native_quorum": 22,
+  "round": 1,
+  "initial_proposer": "v25",
+  "successor_proposer": "v26",
+  "stopped_processes": [
+    "v25",
+    "v10",
+    "v11",
+    "v12",
+    "v13",
+    "v14",
+    "v15",
+    "v16",
+    "v17",
+    "v18"
+  ],
+  "timeout_signature_pairs": 22,
+  "native_semantic_seal_bytes_unbounded_measurement": 2455621,
+  "round_signature_components_verified": 134,
+  "total_authentic_signatures": 1282,
+  "total_one_bit_mutations_refused": 1282,
+  "extra_rejections": 7,
+  "signed_command_sha256": "2ee30cbbd845badf06f6c14602d1828a5a5a939e4a6f8e3f5703ac0eb2088e54",
+  "supply_atoms": 1000000000000000000
+}
