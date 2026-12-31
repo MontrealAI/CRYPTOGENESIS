@@ -47,10 +47,17 @@ def master(l,where):
     cues=[]
     for a,b,t in parse_srt(P(f'audio/{l}/original.srt').read_text()):
         d=offset(a)
-        if l=='en' and a<1:a=2.08
-        if l=='fr' and a<2:a=2.08
+        if l=='en' and a<1:a=1.96
         if 67.58<a<68:
             cues.extend([(75.09,76.95,'The butterfly declines.' if l=='en' else 'Le papillon refuse.'),(77.04,79.45,'Pip takes the long way round.' if l=='en' else 'Pip fait le grand détour.')])
+        elif len(t)>82:
+            if a<50: mark,join=(50.60 if l=='en' else 50.25),', '
+            elif a<120: mark,join=116.92,'. '
+            elif a<140: mark,join=137.20,' et '
+            elif a<200: mark,join=192.60,', '
+            else: mark,join=(241.04 if l=='en' else 241.01),'. '
+            p=t.index(join)+(1 if join!=' et ' else 0)
+            cues.extend([(a+d,mark+d-.04,t[:p]),(mark+d,b+d,t[p:].strip())])
         else:cues.append((a+d,b+d,t))
     # The offer and discovery play without narration. Brackets identify sound descriptions.
     cues.extend([(68.5,72.25,'[Wind in the branches. Glass chimes.]' if l=='en' else '[Le vent dans les branches. Le verre tinte.]'),

@@ -104,6 +104,11 @@ def main():
             mux(track,root,lang,target,feature)
             shutil.copy(root.with_suffix('.srt'),target.with_suffix('.srt'))
             data['files'].append(verify(target,edit,lang,shape,mix,cues,feature,lang=='en'))
+    # Two short listening reels cut from final AAC, exclusively for checkback.
+    for l in ('EN','FR-QC'):
+        groups=['atrim=start='+str(a)+':end='+str(b)+',asetpts=PTS-STARTPTS' for a,b in [(66.5,85.7),(156.45,164.7),(271.05,275)]]
+        flt='[0:a]asplit=3[x0][x1][x2];'+';'.join('[x'+str(i)+']'+f+'[y'+str(i)+']' for i,f in enumerate(groups))+';[y0][y1][y2]concat=n=3:v=0:a=1[listen]'
+        run(['-i',out/('Constitution-Omega-'+l+'-4K.mp4'),'-filter_complex',flt,'-map','[listen]','-ar','14000','-ac','1','-c:a','pcm_s16le',out/('QC-'+l+'.wav')])
     (out/'Verification.json').write_text(json.dumps(data,indent=2,ensure_ascii=False)+'\n')
     (out/'SHA256SUMS').write_text(''.join(f'{digest(p)}  {p.name}\n' for p in sorted(out.iterdir()) if p.is_file() and p.name!='SHA256SUMS'))
 if __name__=='__main__':main()

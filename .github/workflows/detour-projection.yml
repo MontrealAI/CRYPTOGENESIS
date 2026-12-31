@@ -1,0 +1,75 @@
+name: The Detour • bilingual projection and verification
+on:
+  push:
+    branches: ['film/the-detour-omega-r318-4k']
+    paths: ['film-omega/print.request']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  screening:
+    if: github.repository == 'MontrealAI/CRYPTOGENESIS' && github.ref == 'refs/heads/film/the-detour-omega-r318-4k'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 43
+    env:
+      OPENBLAS_NUM_THREADS: 1
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          sparse-checkout: film-omega
+      - name: Film tools
+        run: |
+          sudo apt-get -qq update
+          sudo apt-get -qq install -y --no-install-recommends ffmpeg python3-numpy
+      - name: Validate timing, chapter map and both sound edits
+        working-directory: film-omega
+        run: |
+          mkdir -p work
+          /usr/bin/python3 -u - <<'PY'
+          import release as r
+          r.makeguide(r.tmp)
+          for l in ['en','fr']:
+              for func,args in [(r.master,(l,r.tmp/l)),(r.teaser,(l,r.tmp/'test',False)),(r.teaser,(l,r.tmp/'test',True))]:
+                  x,q=func(*args)
+                  print(l, len(x)/24000, len(q), abs(x).max(), q[-1])
+          PY
+      - name: Find the independently encoded shared picture
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for i in {1..55}; do
+            state=$(gh api "repos/MontrealAI/CRYPTOGENESIS/actions/runs/52869140515" --jq '.conclusion // .status')
+            echo "Picture job $state"
+            case "$state" in
+              success) gh run download 52869140515 -n detour-picture -D film-omega/negative && break ;;
+              in_progress|queued|waiting|pending) sleep 12 ;;
+              *) break ;;
+            esac
+          done
+      - name: Assemble and decode all six prints
+        working-directory: film-omega
+        run: |
+          set -euo pipefail
+          if [ ! -s negative/identity.json ]; then /usr/bin/python3 -u negative.py; fi
+          /usr/bin/python3 -u release.py
+          cd screening
+          sha256sum -c SHA256SUMS
+      - name: Keep verified program for retrieval
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: detour-screening
+          path: film-omega/screening/
+          if-no-files-found: error
+          retention-days: 5
+          compression-level: 0
+      - name: Place only film deliverables on the dedicated film branch
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/film/the-detour-omega-r318-4k
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f -- film-omega/screening
+          git diff --cached --name-only | awk '!/^film-omega\/screening\// {exit 1}'
+          git commit -m "The Detour · Le Détour | UHD, trailers and QC [skip ci]"
+          git push origin HEAD:refs/heads/film/the-detour-omega-r318-4k
