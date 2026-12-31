@@ -24,8 +24,12 @@ jobs:
           merge-multiple: true
       - name: Install film utilities
         run: |
-          sudo timeout 90s apt-get -o Acquire::Retries=1 -o Acquire::http::Timeout=12 -o Acquire::https::Timeout=12 -qq update || echo 'Proceeding with local package index'
-          sudo timeout 135s apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=14 -o Acquire::https::Timeout=14 -qq install -y --no-install-recommends ffmpeg python3-numpy libopencv-core-dev libopencv-imgcodecs-dev libopencv-imgproc-dev
+          set -euxo pipefail
+          printf 'deb [signed-by=/usr/share/keyrings/ubuntu-archive-keyring.gpg] https://archive.ubuntu.com/ubuntu noble main universe multiverse restricted\ndeb [signed-by=/usr/share/keyrings/ubuntu-archive-keyring.gpg] https://archive.ubuntu.com/ubuntu noble-updates main universe multiverse restricted\ndeb [signed-by=/usr/share/keyrings/ubuntu-archive-keyring.gpg] https://security.ubuntu.com/ubuntu noble-security main universe multiverse restricted\n' > "$RUNNER_TEMP/film.list"
+          opts=(-o "Dir::Etc::sourcelist=$RUNNER_TEMP/film.list" -o Dir::Etc::sourceparts=- -o Acquire::Languages=none)
+          sudo timeout -k 4 80 apt-get "${opts[@]}" -o 'Acquire::Retries=1' -o 'Acquire::http::Timeout=10' -o 'Acquire::https::Timeout=10' -o 'Acquire::ForceIPv4=true' -q update || echo 'Proceeding with cached index'
+          sudo timeout -k 5 150 apt-get "${opts[@]}" -o 'Acquire::Retries=1' -o 'Acquire::http::Timeout=10' -o 'Acquire::https::Timeout=10' -o 'Acquire::ForceIPv4=true' install -q -y --no-install-recommends ffmpeg libopencv-core-dev libopencv-imgcodecs-dev libopencv-imgproc-dev python3-numpy
+          ffmpeg -version
       - name: Assemble the feature, check all frames, audio, captions and chapters
         working-directory: film-omega/animation
         run: /usr/bin/python3 projection.py
