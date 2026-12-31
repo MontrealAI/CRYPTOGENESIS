@@ -7,6 +7,12 @@ permissions:
   contents: write
 jobs:
   workshop:
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        reel: [0, 1, 2, 3, 4]
     if: github.repository == 'MontrealAI/CRYPTOGENESIS' && github.ref == 'refs/heads/film/the-detour-omega-r318-4k'
     runs-on: ubuntu-24.04
     timeout-minutes: 42
@@ -21,27 +27,69 @@ jobs:
         run: |
           sudo apt-get -qq update
           sudo apt-get -qq install -y --no-install-recommends ffmpeg libopencv-core-dev libopencv-imgcodecs-dev libopencv-imgproc-dev
-      - name: Expose the requested frames
+      - name: Animate the reel and strike both UHD prints
         working-directory: film-omega/animation
+        run: bash render.sh ${{ matrix.reel }}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: picture-${{ matrix.reel }}
+          path: film-omega/animation/reel
+          compression-level: 0
+          retention-days: 2
+  projection:
+    needs: workshop
+    if: github.repository == 'MontrealAI/CRYPTOGENESIS' && github.ref == 'refs/heads/film/the-detour-omega-r318-4k'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          sparse-checkout: film-omega
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: picture-*
+          path: film-omega/animation/reel
+          merge-multiple: true
+      - name: Install film utilities
         run: |
-          set -euo pipefail
-          mkdir -p output
-          bash render.sh
-      - name: Save the projection
+          sudo apt-get -qq update
+          sudo apt-get -qq install -y --no-install-recommends ffmpeg python3-numpy
+      - name: Assemble the feature, check all frames, audio, captions and chapters
+        working-directory: film-omega/animation
+        run: /usr/bin/python3 projection.py
+      - name: Preserve diagnostics for a conform error
+        if: failure()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: detour-motion
-          path: film-omega/animation/output/
+          name: unverified-proofs
+          path: |
+            film-omega/animation/master/
+            film-omega/animation/output/prints/
+          compression-level: 0
+          retention-days: 2
+      - name: Save the full bitrate bilingual master
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: The-Detour-4K-bilingual-master
+          path: film-omega/animation/master/
           if-no-files-found: error
           compression-level: 0
-          retention-days: 7
+          retention-days: 30
+      - name: Save the screening copies
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: The-Detour-UHD
+          path: film-omega/animation/output/prints/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30
       - name: Keep the new frames on the film branch
         run: |
           set -euo pipefail
           test "$GITHUB_REF" = refs/heads/film/the-detour-omega-r318-4k
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -f -- film-omega/animation/output
+          git add -f -- film-omega/animation/output/prints
           git diff --cached --name-only | awk '!/^film-omega\/animation\/output\// {exit 1}'
           git commit -m "The Detour | animation camera output [skip ci]"
           git push origin HEAD:refs/heads/film/the-detour-omega-r318-4k
