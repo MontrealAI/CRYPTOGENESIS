@@ -142,9 +142,60 @@ def exercise(root, lang, width):
         print(lang, "PASS unknown ID, original ID recovery and fresh replay after reload", flush=True)
 
 
+
+
+def century_exercise(site, language, width, offline=False):
+    """Separate century reader. No external resource or signer needed for offline use."""
+    page = "index.html" if language == "en" else "fr.html"
+    if offline:
+        url = (Path(__file__).resolve().parents[1] / "research/century_fast/v1/Century-Fast.html").as_uri()
+    else:
+        url = site.removesuffix("test-y/") + "century/" + page
+    with chrome(width) as request:
+        def evaluate(code):
+            return request("POST", "/execute/sync", {"script": code, "args": []})
+        request("POST", "/url", {"url": url})
+        require(request("GET", "/url") == url, "unexpected Century URL")
+        observation = evaluate("""
+            const $=id=>document.getElementById(id);
+            const layout=()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth;
+            const num=()=>$('value').textContent.replace(/[^0-9]/g,'');
+            const start=num(), lang=document.documentElement.lang.slice(0,2);
+            const sizes=[layout()];
+            const options=$('scenario').options.length;
+            $('nextYear').click();const stepped=$('time').value;
+            $('backYear').click();$('scenario').value='empty';
+            $('scenario').dispatchEvent(new Event('change'));
+            const empty=$('value').textContent.includes('-') || $('value').textContent.includes('−');
+            $('scenario').value='fast';$('scenario').dispatchEvent(new Event('change'));
+            $('assume').open=true;$('sagi').value='2031-01';$('apply').click();
+            const rejected=!!$('error').textContent;
+            $('reset').click();$('sdemand').value='0';$('apply').click();
+            const changed=num()!==start && !$('error').textContent;
+            $('reset').click();$('lang').click();$('auditTitle').click();$('mathTitle').click();
+            $('zoom').click();sizes.push(layout());
+            $('time').value=1199;$('time').dispatchEvent(new Event('input'));
+            const last=num();$('metric').value='asiRatio';$('metric').dispatchEvent(new Event('change'));
+            const ratio=$('value').textContent.includes('%');
+            const external=performance.getEntriesByType('resource').filter(i=>/^https?:/.test(i.name));
+            return [innerWidth,lang,options,start,stepped,empty,rejected,changed,last,ratio,
+                sizes.every(Boolean),document.documentElement.lang.slice(0,2)!==lang,
+                !!document.querySelector('#chart path'),external.length,
+                document.querySelectorAll('#evidence a.download').length];
+        """)
+        expected = [width, "en" if offline else language, 29, "254056415", "48", True, True,
+                    True, "380062758019", True, True, True, True, 0, 4]
+        require(observation == expected, "Century reader observation " + str(observation))
+        print("Century", "standalone" if offline else language, "PASS", observation, flush=True)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("site", choices=ROOTS)
     root = ROOTS[parser.parse_args().site]
     exercise(root, "en", 1200)
     exercise(root, "fr", 375)
+    century_exercise(root, "en", 1200)
+    century_exercise(root, "fr", 375)
+    if root == ROOTS["staged"]:
+        century_exercise(root, "en", 375, offline=True)
