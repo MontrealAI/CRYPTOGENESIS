@@ -29,3 +29,15 @@ Décodage intégral des six films. Chaque image a été comparée à une version
 All six MP4 downloads from [the pinned public commit](https://github.com/MontrealAI/CRYPTOGENESIS/tree/2e2159bd60046fa1b85a83ba6b691b9c4693fda0/film-omega/screening) were fetched without credentials and compared byte for byte against a fresh checkout. The 21 entries in SHA256SUMS were also verified on that checkout. [Independent readback job](https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/52871599772).
 
 Un autre environnement a téléchargé les six fichiers publics sans authentification. Chacun est identique, octet pour octet, à la copie du dépôt. Les 21 fichiers du manifeste correspondent à leurs empreintes SHA-256.
+
+## Listening levels · Niveaux sonores
+
+The [independent run](https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/52871599772) also measured the delivered 48 kHz audio with FFmpeg’s EBU R128 filter and true-peak oversampling. The elementary video stream hashes matched within each language pair. Each pair has identical encoded pictures. Audio, subtitle and chapter data are localized.
+
+| Program | Integrated loudness EN / FR | True peak EN / FR |
+|---|---|---|
+| UHD | −19.4 / −19.0 LUFS | −2.0 / −2.6 dBTP |
+| Trailer | −19.4 / −19.1 LUFS | −2.1 / −3.8 dBTP |
+| Vertical | −19.3 / −19.1 LUFS | −2.1 / −4.1 dBTP |
+
+Pour chacun des trois montages, l’empreinte de la piste vidéo est identique dans les deux langues. Les mesures de sonie intégrée et de crête vraie portent sur les fichiers livrés.
