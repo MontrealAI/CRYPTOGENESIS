@@ -1,0 +1,18 @@
+GENESIS PREPARED
+77 PREVOTES VERIFIED
+77 PRECOMMITS VERIFIED
+77 NATIVE APPLICATION VOTES CERTIFIED
+Traceback (most recent call last):
+  File "scale77_native_round.py", line 150, in <module>
+    if __name__=='__main__':main(Path(sys.argv[1]).resolve())
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "scale77_native_round.py", line 147, in main
+    (root/'summary.json').write_bytes(codec.canonical(summary));print(json.dumps(summary),flush=True)
+                                      ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "cryptogenesis/codec.py", line 57, in canonical
+    _validate(value)
+  File "cryptogenesis/codec.py", line 50, in _validate
+    _validate(item, depth + 1, budget)
+  File "cryptogenesis/codec.py", line 52, in _validate
+    raise CodecError("unsupported JSON value type")
+cryptogenesis.codec.CodecError: unsupported JSON value type
