@@ -5,6 +5,7 @@ import json,sys,math,argparse
 root=Path(__file__).resolve().parent.parent
 arg=argparse.ArgumentParser(description=__doc__)
 arg.add_argument('--hosted',action='store_true')
+arg.add_argument('--french',action='store_true',help='Start in Québec French')
 arg.add_argument('--output',type=Path,default=root/'reader/Productive-Economy.html')
 arg.add_argument('--run',type=Path,default=root/'run')
 arg.add_argument('--archive-only',action='store_true',help='Preview from actual local archives without native claims')
@@ -56,8 +57,10 @@ header{position:sticky;top:0;z-index:3;border-bottom:1px solid var(--grid)}.row,
 @media(max-width:950px){.grid,.hero .wrap{grid-template-columns:1fr;gap:25px}.hero .wrap{padding-top:60px}.hero svg{max-width:450px}nav .row{display:none}.chapter{padding:48px 0}.metrics{grid-template-columns:repeat(2,1fr)}.compact{grid-template-columns:repeat(3,1fr)}.stat{border-bottom:1px solid var(--grid)}.card{padding:20px}.logo span{font-size:10px;letter-spacing:1px}.chapter .grid{margin-bottom:12px}}
 @media(max-width:480px){.logo span{display:none}.compact .value{font-size:21px}.compact .stat{font-size:12px}.num{font-size:12px}body{font-size:16px}.hero a{padding:11px 14px}.buttons button{padding:9px}.row{gap:9px}h1{font-size:48px}.stat{font-size:13px}.card{padding:16px}.compact{gap:6px}.buttons{gap:5px}}
 @media print{header,button,input,select,.buttons{display:none}*{print-color-adjust:exact}.chapter,.footer{padding:24px 0}.hero svg{max-width:280px}.card,.chart,.metrics{break-inside:avoid}.list{max-height:none}.grid,.hero .wrap{display:block}}
+.skip{position:fixed;top:.5rem;left:1rem;z-index:8;padding:10px 18px;border-radius:8px;color:var(--ink);background:var(--gold);transform:translateY(-165%)}.skip:focus{transform:none}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
 </style>
-<body><header id="nav"></header><main id="main"></main><footer id="foot"></footer>
+<body><a class="skip" href="#main" id="skip">Skip to content</a><header id="nav"></header><main id="main" tabindex="-1"></main><footer id="foot"></footer>
 <noscript>Enable JavaScript for the embedded research reader. Activez JavaScript pour explorer les résultats hors ligne.</noscript>
 <script>
 "use strict";
@@ -91,6 +94,7 @@ function render(){
  document.documentElement.lang=t('en','fr-CA');
  document.title=t('The first productive economy','La première économie productive')+' · α × Ω';
  const labels=[t('Delivery','Livraison'),t('Receipts','Reçus'),t('Economics','Économie'),t('Scale','Échelle')], ids=['work','trace','choice','scale'];
+ by('skip').textContent=t('Skip to content','Aller au contenu');
  by('nav').innerHTML=`<nav class=wrap><a class=logo href="#top">α × Ω<span>ALPHA GENESIS · SOVEREIGN</span></a><div class=row>${ids.map((n,j)=>`<a href="#${n}">${labels[j]}</a>`).join('')}</div>${select([['en','EN'],['fr','FR']],t('en','fr'),'lang')}</nav>`;
  wire('lang',id=>{fr=id==='fr';try{history.replaceState(null,'','#'+id)}catch(e){location.hash=id}render()});
  let saved=sum(0,'gzip_bytes')-sum(0,'bytes');
@@ -137,7 +141,7 @@ function render(){
  <div><div class=micro>${t('Autonomous participant','Agent autonome')}</div><p>${t('Check the scope, funded amount and original transaction before acting. After any lost confirmation, inspect the existing receipt before retrying. Stop if the proof fails, a dispute is pending or the mandate has expired. This reader cannot sign or transact.','Vérifier la portée du mandat, le montant financé et la transaction d’origine avant d’agir. En cas de perte de la confirmation, consulter le reçu existant avant toute nouvelle tentative. S’arrêter si la preuve échoue, si un litige demeure ouvert ou si le mandat a expiré. Cette interface ne permet ni de signer ni de transiger.')}</p></div></div>
  <div class=row><button class=primary id=export>${t('Save reader data','Enregistrer les données')} ↓ JSON</button>
  ${d.hosted?'<a href="Productive-Economy-EN.pdf">PDF · EN</a><a href="Productive-Economy-FR.pdf">PDF · FR</a><a href="Evidence.zip">'+t('Evidence','Preuves')+' · ZIP</a>':''}</div>
- <div class="row spacer"><a href="https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab/tree/research/productive-economy-v1/research/productive_economy/v1">GitHub · ALPHA ↗</a><a href="https://github.com/MontrealAI/CRYPTOGENESIS/tree/research/productive-economy-v1/research/productive_economy/v1">GitHub · SOVEREIGN ↗</a><a href="https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab">AGI-Alpha-Invention-Flywheel-Lab</a><a href="https://github.com/MontrealAI/CRYPTOGENESIS">CRYPTOGENESIS</a><a href="#top">${t('Top','Haut de page')} ↑</a></div></div>`;
+ <div class="row spacer"><a href="https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab/tree/ab24289daddca98d96d9f4e6af48e7703733b3ae/research/productive_economy/v1">GitHub · ALPHA</a><a href="https://github.com/MontrealAI/CRYPTOGENESIS/tree/528836609cabb7c63e2b15cf630f0dbe5a77a37e/research/productive_economy/v1">GitHub · SOVEREIGN</a><a href="https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab">AGI-Alpha-Invention-Flywheel-Lab</a><a href="https://github.com/MontrealAI/CRYPTOGENESIS">CRYPTOGENESIS</a><a href="#top">${t('Top','Haut de page')} ↑</a></div></div>`;
  by('export').onclick=()=>{const u=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:'application/json'}));let a=document.createElement('a');a.href=u;a.download='Productive-Economy-data.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),3000)};
  batch();journal();model();horizon();
 }
@@ -153,7 +157,8 @@ function batch(){
  <div class=chart>${bar(t('Originals','Originaux'),v.raw_bytes,v.raw_bytes)}${bar('ZIP',v.zip_bytes,v.raw_bytes)}${bar('gzip',v.gzip_bytes,v.raw_bytes)}${bar('XZ',v.bytes,v.raw_bytes)}${bar(t('Zstd · later test','Zstd · essai ultérieur'),d.controls.batches[v.batch].methods.zstd19_name.bytes,v.raw_bytes)}${bar(t('Optional recovery','Récupération facultative'),r.bytes,v.raw_bytes)}</div>
  ${x.production?`<p class=small>${t('Measured production CPU','Temps processeur mesuré')} · ${fmt(x.production.cpu_ns/1e6,1)} ms</p>`:''}
  ${hash('SHA-256 · XZ',v.sha256)}${hash('SHA-256 · XOR',r.sha256)}
- <a class="accent small" href="#trace">${t('See this receipt','Voir le reçu correspondant')} ↓</a>`;
+ <div class="row"><a class="accent small" href="Restore-H15.html${fr?'#fr':''}">${t('Repair one record','Réparer un fichier')}</a>
+ <a class="accent small" href="#trace">${t('See this receipt','Voir le reçu correspondant')} ↓</a></div>`;
  wire('range',j=>{ix=+j;batch()});
  if(!live){by('receipt').innerHTML=t('Archive-only preview. No native receipts included.','Aperçu des archives. Aucun reçu natif inclus.');return}
  const sale=ix?d.sales[ix-1]:null, start=sale?sale.height:x.funding.height;
@@ -223,6 +228,16 @@ function horizon(){
 render();
 addEventListener('hashchange',()=>{if(['#en','#fr'].includes(location.hash)){fr=location.hash==='#fr';render()}});
 </script></body></html>'''
+if a.french:
+    html=html.replace('lang="en"','lang="fr-CA"',1).replace("let fr=location.hash.startsWith('#fr')","let fr=location.hash!=='#en'").replace('>Skip to content</a>','>Aller au contenu</a>')
+if a.hosted:
+    title,missing,lang=('La première économie productive','Votre navigateur n’affiche pas les PDF intégrés.','FR') if a.french else ('The first productive economy','Your browser does not display embedded PDFs.','EN')
+    pdf='Productive-Economy-'+lang+'.pdf'
+    fallback=f'''<noscript><article class="wrap"><h1>{title}</h1>
+    <p><a href="Productive-Economy-EN.pdf" download>PDF · EN</a> · <a href="Productive-Economy-FR.pdf" download>PDF · FR</a> · <a href="Evidence.zip" download>ZIP</a> · <a href="SHA256SUMS" download>SHA-256</a></p>
+    <object type="application/pdf" data="{pdf}" width="100%" height="800"><p>{missing} <a href="{pdf}" download>PDF · {lang}</a></p></object></article></noscript>'''
+    html=html[:html.index('<noscript>')]+fallback+html[html.index('</noscript>')+len('</noscript>'):]
+    html=html.replace("base-uri 'none'","object-src 'self'; base-uri 'none'").replace("+' · ZIP</a>'", "+' · ZIP</a> <a href=SHA256SUMS>SHA-256</a>'")
 payload=json.dumps(data,ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c')
 a.output.write_text(html.replace('@@DATA@@',payload),encoding='utf-8')
 print(a.output.name,digest(a.output),len(data['events']))

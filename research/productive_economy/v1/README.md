@@ -8,6 +8,12 @@ A real internal delivery, an isolated payment experiment and a separate economic
 
 **Décision.** Conserver l’outil de récupération hors ligne. Renoncer à la commercialisation selon les hypothèses de référence. Un même exploitant administrait les comptes d’essai, y compris ceux chargés de l’examen. Les contrôles techniques sont distincts. Aucune vente à un tiers, aucun transfert de droits réels ni aucune rentabilité commerciale ne sont établis.
 
+### Restore a single record in your browser
+
+Open **Restore-H15.html** from the release or alongside the public reader. Keep both standalone HTML files together. Select the affected range and provide the other extracted records from that range. The browser checks each expected name, size and SHA-256 locally, then offers the recovered record for download if exactly one is missing or damaged. Verify the chain independently before relying on it. The application embeds all three recovery shards. To rebuild it after restore, use `python3 -B companion/build.py` and compare the generated file with the release. The browser test uses Python Playwright.
+
+**Récupération locale.** Ouvrez **Restore-H15.html**, choisissez la tranche et sélectionnez les fichiers extraits qui restent dans cette tranche. Si un seul fichier manque ou a été endommagé, le navigateur permet d’enregistrer sa copie reconstituée. Aucune donnée ne quitte l’appareil. La vérification des signatures demeure une étape distincte.
+
 ### Use the delivery
 
 In the published research directory, download the adjacent Pages file Evidence.zip if you do not have a full checkout. In the complete offline release the original records and all signed receipts are already present. Run the commands from this directory. Use a new output directory for every write.

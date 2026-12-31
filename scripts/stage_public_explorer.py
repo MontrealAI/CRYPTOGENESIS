@@ -63,7 +63,7 @@ SECTIONS = {'test-y': test_y_portal.FILES, 'developers': DEVELOPERS, 'stellar': 
 STATIC_PUBLIC_FILES = ROOT_FILES | {f'{section}/{name}' for section, names in SECTIONS.items() for name in names}
 SECTIONS['continuity'] = (*CONTINUITY, *CONTINUITY_HOME, NODE_R2, NODE_R7, portable_test.PROOF, mirror.CAR)
 STATIC_PUBLIC_FILES.update('continuity/' + name for name in SECTIONS['continuity'])
-SECTIONS['productive-economy'] = ('index.html', 'fr.html', 'Productive-Economy-EN.pdf', 'Productive-Economy-FR.pdf', 'Evidence.zip', 'SHA256SUMS')
+SECTIONS['productive-economy'] = ('index.html', 'fr.html', 'Restore-H15.html', 'Productive-Economy-EN.pdf', 'Productive-Economy-FR.pdf', 'Evidence.zip', 'SHA256SUMS')
 STATIC_PUBLIC_FILES.update('productive-economy/' + name for name in SECTIONS['productive-economy'])
 R1_ARTIFACT = 'https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47607369882/artifacts/15969514390'
 R2_ARTIFACT = 'https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47609577847/artifacts/15969869207'
@@ -735,7 +735,7 @@ def expected(root=ROOT):
     for name in SECTIONS['productive-economy']:
         files['productive-economy/' + name] = read_file(root, 'docs/productive-economy/' + name)
     manifest = files['productive-economy/SHA256SUMS']
-    check(sha256(manifest).hexdigest() == 'eb5748ae924285891f65d2560f1f91f036eae08920e983d7cb6364cdf869ab5f', 'changed productive economy inventory')
+    check(sha256(manifest).hexdigest() == '5dbb0c1f11d4cd1fcdc934dbde3e9e94fe060d3483bffea1a83ef269e6f0afd7', 'changed productive economy inventory')
     for entry in manifest.decode('ascii').splitlines():
         digest, name = entry.split('  ')
         check(sha256(files['productive-economy/' + name]).hexdigest() == digest, f'changed productive economy file {name}')
