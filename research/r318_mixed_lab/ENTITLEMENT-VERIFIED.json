@@ -1,0 +1,109 @@
+{
+  "baseline": {
+    "actual_signatures_verified": 216,
+    "altered_signatures_refused": 216,
+    "height": 21,
+    "independent_balance_escrow_checks": 21,
+    "independent_entitlements": [],
+    "origin": "09ee52f2b2127fe3c76a88cfa8f3103ae45c910d95f84dd3e19b5f886363e93d127165bd7b2187f5b1174df31e2031b3:9561fa6679f49fc697d1ba25f88932bdc774b75c415093416458f302874896e4a3c95afa648c97d711e2fa2e33f02a41",
+    "paid": [
+      [
+        "job-sponsor",
+        "job-worker",
+        1000,
+        "c9c99dd70133c9b2d34ac8bbc34081d22aa4295af9ce47dc19bc8106db35131e789cedfddf3566a4f7e521c378481677:4584051742511a5842d3537e578143544c0797a83e4d3a2f65429d717e10be9d75d10518c9de0a93a2cae72391098a4b"
+      ],
+      [
+        "job-sponsor",
+        "job-worker",
+        1000,
+        "c9c99dd70133c9b2d34ac8bbc34081d22aa4295af9ce47dc19bc8106db35131e789cedfddf3566a4f7e521c378481677:4584051742511a5842d3537e578143544c0797a83e4d3a2f65429d717e10be9d75d10518c9de0a93a2cae72391098a4b"
+      ]
+    ],
+    "scope": "source-bound native signed R3.18 synthetic legacy duplicate-ID baseline",
+    "terminal_jobs": {
+      "delivery-first": {
+        "amount": 1000,
+        "escrow": 0,
+        "reason": "accepted",
+        "status": "settled"
+      },
+      "delivery-renamed": {
+        "amount": 1000,
+        "escrow": 0,
+        "reason": "accepted",
+        "status": "settled"
+      }
+    },
+    "tip": "d5d7515ee07c77e905f6ee31620ea023506a75f6494c6faa52236d3dcf2d93109672624daec62d9f799ff730e9ec0e39:207ba714b2179da3a2855cc39998570ec755089a4d454b53c9e8c4998be128e23369b816ce9ebcb53686e82fb254331b",
+    "total_supply_atoms": 1000000000000000000
+  },
+  "protected": {
+    "actual_signatures_verified": 296,
+    "altered_signatures_refused": 296,
+    "height": 31,
+    "independent_balance_escrow_checks": 31,
+    "independent_entitlements": [
+      "delivery",
+      "licence",
+      "maintenance"
+    ],
+    "origin": "2def2045840afb0fed6b1bf481b5437290e6a52e1a5ebb2ff4d555a710268ff388c4577e3319674f15b060485cef4635:69f0c9cc5a9371b19f84ee9867f986dff8d62776aa3cf58adc5e58134002bcad051e8058e24c3ccc23397a0f3c8fcded",
+    "paid": [
+      [
+        "job-sponsor",
+        "job-worker",
+        1000,
+        "c9c99dd70133c9b2d34ac8bbc34081d22aa4295af9ce47dc19bc8106db35131e789cedfddf3566a4f7e521c378481677:4584051742511a5842d3537e578143544c0797a83e4d3a2f65429d717e10be9d75d10518c9de0a93a2cae72391098a4b"
+      ],
+      [
+        "job-sponsor",
+        "job-worker",
+        600,
+        "c9c99dd70133c9b2d34ac8bbc34081d22aa4295af9ce47dc19bc8106db35131e789cedfddf3566a4f7e521c378481677:4584051742511a5842d3537e578143544c0797a83e4d3a2f65429d717e10be9d75d10518c9de0a93a2cae72391098a4b"
+      ],
+      [
+        "job-sponsor",
+        "job-maintainer",
+        400,
+        "c9c99dd70133c9b2d34ac8bbc34081d22aa4295af9ce47dc19bc8106db35131e789cedfddf3566a4f7e521c378481677:4584051742511a5842d3537e578143544c0797a83e4d3a2f65429d717e10be9d75d10518c9de0a93a2cae72391098a4b"
+      ],
+      [
+        "other-sponsor",
+        "job-worker",
+        600,
+        "c9c99dd70133c9b2d34ac8bbc34081d22aa4295af9ce47dc19bc8106db35131e789cedfddf3566a4f7e521c378481677:4584051742511a5842d3537e578143544c0797a83e4d3a2f65429d717e10be9d75d10518c9de0a93a2cae72391098a4b"
+      ]
+    ],
+    "scope": "source-bound native signed R3.18 synthetic prospective scoped grant, native sponsor-bound Job",
+    "terminal_jobs": {
+      "@fc.42muxngceb6yehjg6h2otfnsffr75pufwfokov6u2okvjxco5p6q": {
+        "amount": 600,
+        "escrow": 0,
+        "reason": "accepted",
+        "status": "settled"
+      },
+      "@fc.yjq2x4wzamxz5gzxynftl4rlhunrjrmj33sydluao2ggym5k3rsq": {
+        "amount": 400,
+        "escrow": 0,
+        "reason": "accepted",
+        "status": "settled"
+      },
+      "@fc.zzcck5ak6t2d4hok4n4mhscvwfxocsjz6twuwfzzjkdhjofv6ugq": {
+        "amount": 1000,
+        "escrow": 0,
+        "reason": "accepted",
+        "status": "settled"
+      },
+      "unrelated-licence": {
+        "amount": 600,
+        "escrow": 0,
+        "reason": "accepted",
+        "status": "settled"
+      }
+    },
+    "tip": "5f46427117960a8254c1f4e8433712b85144e6ba151f3adfecf5e52a4ca15d359e331c58bf040729164667e28c7767dc:14f9fa40911ca16ab6ba7e68df7c7629458cde9b4214fb52f30527d8370b0cc70029f607d795a6722668ebe223479ec4",
+    "total_supply_atoms": 1000000000000000000
+  },
+  "scope": "Two distinct source-bound synthetic common-administration R3.18 direct native TEST histories; not field qualification or production deployment."
+}
