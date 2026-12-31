@@ -31,6 +31,10 @@ Extract the original ten-path archive into a directory named **v1**. Extract **M
 
 Extrayez l’archive des dix scénarios dans **v1**, puis le supplément **Millennium-Frames.zip** dans **frames-kit**, au même niveau. Celui-ci reprend les entrées publiques pertinentes du premier supplément de CENTURY, dont l’empreinte figure ci-dessus. Les 58 séries contraintes du premier siècle ont été reproduites à l’identique. Un contrôle à l’aide d’OpenSSL a vérifié 154 composantes et refusé 154 altérations. La mesure utilise un message de diagnostic sous une même administration. Les registres natifs distincts le demeurent.
 
+Keep the original ZIPs beside the extracted folders. In local file mode, the reader in **frames-kit** refers to the original PDFs, audit, sample and summary under **../v1**. Its own manifest stays local. Hosted links and copies at the root of the full collection use the flat download layout.
+
+Conservez les archives à côté des dossiers extraits. En mode hors ligne, le lecteur dans **frames-kit** renvoie aux PDF, à l’audit, à l’échantillon et au sommaire de **../v1**. Son propre manifeste reste dans le dossier. Les liens du site et ceux à la racine de la collection intégrale renvoient aux fichiers du même répertoire.
+
 ~~~sh
 cd frames-kit
 sha256sum -c SHA256SUMS.txt

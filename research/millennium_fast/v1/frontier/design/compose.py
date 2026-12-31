@@ -7,7 +7,7 @@ def load(name):return json.loads((root/name).read_text())
 def pack(item):return json.dumps(item,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')
 src,trace,dest=map(Path,sys.argv[1:])
 b=src.read_bytes()
-assert hashlib.sha256(b).hexdigest()=='7c9ccd1daab81194c6de165e71738af1b93e4376085cbc57e5fa4d495e04669c'
+assert hashlib.sha256(b).hexdigest()=='822eff860f128753a5391ce87313909cc213de98ef5aea5b1c328a450d720800'
 page=b.decode()
 def edit(old,new):
  global page

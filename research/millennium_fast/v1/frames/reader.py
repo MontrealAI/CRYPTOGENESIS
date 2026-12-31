@@ -62,5 +62,18 @@ edit('All files, data and replay kit · ZIP|Dossier complet, données et outils 
 edit('<a href="Audit-EN-FR.md"', '''<a href="Millennium-Frames.zip" download data-t="Signature limits · 20 additional runs, code and checks|Limite de taille · 20 simulations supplémentaires, code et vérifications"></a><a href="Audit-EN-FR.md"''')
 edit('>Illustrated report · English PDF','>Original study · English PDF')
 edit('>Rapport illustré · PDF en français','>Étude initiale · PDF en français')
+edit('if(location.protocol===\'file:\'){\n for(const [name,path] of [[\'proof.zip\',\'native/proof.zip\'],[\'summary.csv\',\'research/data/summary.csv\']]){\n  document.querySelector(\'a[href="\'+name+\'"]\').setAttribute(\'href\',path);\n }\n}',"""if(location.protocol==='file:'){
+ const folder=location.pathname.split('/').at(-2);
+ if(['frames-kit','frontier','frontier-kit'].includes(folder)){
+  const sibling={'proof.zip':'native/proof.zip','summary.csv':'research/data/summary.csv',
+    'Millennium-EN.pdf':'Millennium-EN.pdf','Millennium-FR.pdf':'Millennium-FR.pdf','Audit-EN-FR.md':'Audit-EN-FR.md'};
+  const kits=['Millennium-v1.zip','Millennium-Frames.zip','Millennium-Frontier.zip','Living-Frontier-v1.zip'];
+  for(const link of document.querySelectorAll('a[href]')){
+   const name=link.getAttribute('href');
+   if(Object.hasOwn(sibling,name))link.setAttribute('href','../v1/'+sibling[name]);
+   else if(kits.includes(name))link.setAttribute('href','../'+name);
+  }
+ }
+}""")
 output.write_text(page)
 print('bytes',output.stat().st_size)

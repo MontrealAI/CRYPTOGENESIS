@@ -13,7 +13,7 @@
 
 ## Living Frontier Observatory · Observatoire vivant des avancées
 
-[Reproduction and evidence · Reproduction et preuves](frontier/README.md) · [One century, two continuations · Un siècle, deux prolongements](frontier/joint/README.md) · [Inventory · Inventaire](frontier/inventory.sha256)
+[Reproduction and evidence · Reproduction et preuves](frontier/README.md) · [After the last sale · Après la dernière vente](frontier/after/README.md) · [One century, two continuations · Un siècle, deux prolongements](frontier/joint/README.md) · [Inventory · Inventaire](frontier/inventory.sha256)
 
 **Open Millennium-Live.html first.** The 36 shared CENTURY × MILLENNIUM scenarios start with FAST and a monthly check of the signature size. In December 2035 the map exceeds the modeled limit by 474 bytes. Follow one decade on the ginkgo leaf, then compare operating results. Two [further tests](frontier/framing/README.md) explore what grouping transactions would cost if the later five-frame experiment could be repeated. The physical study tests 17 paths under different assumptions after 2126. The three existing watches supplied seven current references. None warranted a parameter change. All figures are conditional. Neither historical TEST run issued SOV or earned commercial revenue.
 
@@ -30,6 +30,17 @@ unzip -q Living-Frontier-v1.zip -d living-451
 ~~~
 
 Use **frontier-kit** as the **frontier** working directory described in the extracted guide. Les commandes du guide extrait se lancent à partir de **frontier-kit**.
+
+### Complete collection · Collection intégrale
+
+From this research directory in a checkout, run the [offline packager](assemble.py) in a fresh directory. It checks the four ZIPs and rebuilds the single collection with both languages, the earlier readers, all downloads and the public TEST evidence. The SHA-256 of the archive depends on the compression library. Each extracted file has an independent digest.
+
+Dans ce répertoire de recherche, lancez le [programme d’assemblage](assemble.py) dans un nouveau dossier. Il vérifie les quatre archives et produit la collection intégrale avec les deux langues, les lecteurs antérieurs, les téléchargements et les preuves TEST publiques. La bibliothèque de compression peut influer sur l’empreinte de l’archive. Chaque fichier extrait possède sa propre empreinte.
+
+~~~sh
+mkdir offline
+(cd offline && python3 -IB ../assemble.py)
+~~~
 
 ## Earlier editions · Éditions antérieures
 

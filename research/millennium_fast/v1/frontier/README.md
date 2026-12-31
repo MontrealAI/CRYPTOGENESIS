@@ -1,7 +1,7 @@
 # Living Frontier Observatory · Observatoire vivant des avancées
 **MILLENNIUM Ω × FAST TAKEOFF Ω · 2026-12-31.1**
 
-[Shared results · Résultats communs](joint/README.md) · [Five frames · Cinq trames](framing/README.md) · [Watch history · Historique](history.md) · [Replays · Essais](replays/README.md) · [Benchmarks · Comparaisons](context/README.md) · [Admission](guard/README.md) · [Simulation](engine/README.md) · [Display audit · Vérification de l’affichage](design/columns.json) · [Art · Illustrations](art/inventory.json) · [Reports · Rapports](print/README.md)
+[Shared results · Résultats communs](joint/README.md) · [After the last sale · Après la dernière vente](after/README.md) · [Five frames · Cinq trames](framing/README.md) · [Watch history · Historique](history.md) · [Replays · Essais](replays/README.md) · [Benchmarks · Comparaisons](context/README.md) · [Admission](guard/README.md) · [Simulation](engine/README.md) · [Display audit · Vérification de l’affichage](design/columns.json) · [Art · Illustrations](art/inventory.json) · [Reports · Rapports](print/README.md)
 
 ## English
 
@@ -40,6 +40,7 @@ python3 -IB framing/derive.py trial.js
 cmp trial.js framing/projection.js
 python3 -IB framing/verify.py | cmp - framing/independent.json
 python3 -IB framing/five.py | cmp - framing/five.json
+python3 -IB after/tail.py ../living-451 framing | cmp - after/result.json
 python3 -IB history.py
 python3 -IB history_test.py
 python3 -IB guard/check.py --pin 03187b98d2a3f9a96379714bf71fa1f677d174c5c41950526dd29bcd562caf29 --replay
@@ -67,4 +68,14 @@ python3 -IB transition/intro.py ../living-451
 python3 -IB print/report.py
 python3 -IB print/check.py
 python3 -IB study/collect.py .
+~~~
+
+### Local downloads · Téléchargements locaux
+
+Keep the ZIPs beside the extracted directories. The readers in **frames-kit** and **frontier** (also **frontier-kit**) use the sibling **v1** for the audit, earlier reports, native proof and summary. In the full collection, the standalone reader also works at the top level with flat downloads. The HTML alone supports offline simulation. The files linked as downloads require the collection. With Python Playwright and Chromium installed, run the link check after extraction.
+
+Conservez les archives au même niveau que les dossiers extraits. Les lecteurs dans **frames-kit** et **frontier** (ou **frontier-kit**) trouvent l’audit, les rapports initiaux, la preuve native et le sommaire dans le dossier voisin **v1**. Dans la collection intégrale, le lecteur à la racine utilise les fichiers du même dossier. Le fichier HTML seul permet d’explorer la simulation hors ligne. Les téléchargements exigent les fichiers de la collection. Une fois les dossiers extraits, vérifiez les liens avec Playwright pour Python et Chromium.
+
+~~~sh
+python3 -IB design/local.py
 ~~~

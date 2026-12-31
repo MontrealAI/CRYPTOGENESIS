@@ -8,12 +8,12 @@ ROUTE = 'millennium-v1'
 BUNDLE = 'Millennium-v1.zip'
 PIN = '64fa4e0de13d00d4b95735d1fb6a84163265b6a6b2af8132842ffba0c3a4e421'
 FRAMES = 'Millennium-Frames.zip'
-FRAMES_PIN = 'ab43b41b23e85b74e82c4e193cd3f0b3dbc4492c7197c62c57b9e780388f3294'
+FRAMES_PIN = '5d3515faa910c99842f2fec7675d2283d4819ab909509ce35162a145cf869315'
 READER = 'Millennium-12.html'
 JOINT = 'Living-Frontier-v1.zip'
 JOINT_PIN = '76507bd2a6eb9644f2256d5fd03cb26381375979a8262878fdf51fe834bbc5b7'
 LIVING = 'Millennium-Frontier.zip'
-LIVING_PIN = '53d2fa0d45394eaa15d353ef57cf3bae27a3593047761c415523361c41d18224'
+LIVING_PIN = '41966f7971070928b9d6f12a410f7f478f9a6b4eaddcb09c053e52a28d50da6a'
 NEW = ('Millennium-Live.html', 'Millennium-Live-EN.pdf', 'Millennium-Live-FR.pdf',
        'Frontier-EN.pdf', 'Frontier-FR.pdf')
 MEMBERS = ('Millennium-EN.pdf', 'Millennium-FR.pdf', 'Millennium-Omega.html',
