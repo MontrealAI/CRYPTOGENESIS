@@ -1,0 +1,41 @@
+{
+  "scope": "CSV replay of aggregate authorization, capacity and accounting. No native identities or signatures inferred.",
+  "verdict": "PASS",
+  "scenarios": 29,
+  "monthly_rows": 34800,
+  "rejected_mutations": {
+    "first": "month 0 / serial collision or gap",
+    "admitted": "month 0 / admission",
+    "onchain": "month 0 / batch shape",
+    "offchain": "month 0 / acceptance",
+    "disputed": "month 0 / claims",
+    "buyerAtoms": "month 0 / ownership or atoms",
+    "sellerAtoms": "month 0 / ownership or atoms",
+    "feesAtoms": "month 0 / ownership or atoms",
+    "treasuryAtoms": "month 0 / ownership or atoms",
+    "securityAtoms": "month 0 / ownership or atoms",
+    "founderAtoms": "month 0 / ownership or atoms",
+    "award": "month 0 / unearned duty",
+    "cash": "month 0 / available cash",
+    "refund": "month 0 / opening or refund",
+    "escrow": "month 0 / buyer ledger",
+    "chainNet": "month 0 / channel economics",
+    "capex": "month 0 / capital invoice",
+    "matured": "month 0 / commissioning",
+    "verifications": "month 0 / verification limit",
+    "txCap": "month 0 / non-maximal transaction frontier",
+    "q": "month 0 / committee or quorum",
+    "safe": "month 0 / risk envelope",
+    "edition": "month 0 / upgrade authority",
+    "agiNet": "month 0 / reference windows"
+  },
+  "model_sha256": "5c003f7e2f26db3e3471a65185f8b613a7632c5e8b525a12dbfa4017c704e64e",
+  "policy_sha256": "4b41004bd658719178c08d7ffe7adf5deb2d67f55bc7364bf65b848e97a48713",
+  "inputs_sha256": "c21ddc034cdb939fa9ecd88af735cc0206e5c5a915722ea8ee8f6623ca924ad0",
+  "scorecard_sha256": "6ab87118cb0e948987cf24beb4e07daf6d3c6a53efad347726b690d7a0864f84",
+  "schedules_sha256": {
+    "ranges.csv": "842de43b0a16e710e3c8b1a089f6a8f610f65158b1a09e558ab48ab6bede91aa",
+    "boundary.csv": "29a11607a391d4531d7bab2b1cdb73e5b709a9bde926936c97231772a85fb5cb",
+    "interventions.csv": "b67e678e3d0e6f694a1102a680a7bca27c2feae14975668352ba4abdb51bac09"
+  }
+}
