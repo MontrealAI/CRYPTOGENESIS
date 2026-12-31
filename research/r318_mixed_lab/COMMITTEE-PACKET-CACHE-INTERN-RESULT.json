@@ -1,0 +1,131 @@
+{
+  "scope": "third arm identity interning only, retain authenticated height contents; matched constructed native-authenticated H66 objects over real loopback HTTP",
+  "origin": "b0681e8cbcb696dbac56633384f919750f5923ef868209bdd8d3e183daa78a81ca15f8fad3f73be7e31acce3989ec034:38b3a5df618f79bc72458b0bbb18abd5ed5883cb6a632cf5f5459d53bc8852586d213b8d559cc3cf0bd4a2f5fe1a54ad",
+  "tip": "ce8657091624108cb6bccdf91fe06efa7051d967ed4b69c48abba915d0ab3c3d2fbd1c4efd2e6928b28732e6a33cfe97:d1420eeaeefa5cd1806ca146d9affc5c61038417da1a1a7471f68d967c67eab83049f47d20c18168110e6dfed9e9d811",
+  "scenarios": {
+    "stable_then_terminal": {
+      "transcript": "91d8f89b89770632fac8c736496f9867adb8775b016a6cbdc1dc2ada290c6623",
+      "packet_readbacks": 6635,
+      "states": [
+        {
+          "approved_objects": 133,
+          "approved_bytes": 3650795,
+          "raw_references": 3567,
+          "unique_raw_objects": 133,
+          "unique_raw_bytes": 3650795
+        },
+        {
+          "approved_objects": 133,
+          "approved_bytes": 3650795,
+          "raw_references": 3567,
+          "unique_raw_objects": 133,
+          "unique_raw_bytes": 3650795
+        },
+        {
+          "approved_objects": 133,
+          "approved_bytes": 3650795,
+          "raw_references": 199,
+          "unique_raw_objects": 133,
+          "unique_raw_bytes": 3650795
+        },
+        {
+          "approved_objects": 133,
+          "approved_bytes": 3650795,
+          "raw_references": 133,
+          "unique_raw_objects": 133,
+          "unique_raw_bytes": 3650795
+        }
+      ],
+      "interned_references": 3301,
+      "body_bytes": 4305969,
+      "request_target_bytes": 11878,
+      "requests": 169,
+      "shared_hits": 3168
+    },
+    "relay_churn_return": {
+      "transcript": "efc677d3ea8bd5e39a66e63ff7d4d329725a5c54ec09200cd94b1f01fcbb198a",
+      "packet_readbacks": 6668,
+      "states": [
+        {
+          "approved_objects": 133,
+          "approved_bytes": 3650795,
+          "raw_references": 3567,
+          "unique_raw_objects": 133,
+          "unique_raw_bytes": 3650795
+        },
+        {
+          "approved_objects": 133,
+          "approved_bytes": 3650795,
+          "raw_references": 199,
+          "unique_raw_objects": 133,
+          "unique_raw_bytes": 3650795
+        },
+        {
+          "approved_objects": 133,
+          "approved_bytes": 3650795,
+          "raw_references": 199,
+          "unique_raw_objects": 133,
+          "unique_raw_bytes": 3650795
+        },
+        {
+          "approved_objects": 133,
+          "approved_bytes": 3650795,
+          "raw_references": 3567,
+          "unique_raw_objects": 133,
+          "unique_raw_bytes": 3650795
+        },
+        {
+          "approved_objects": 133,
+          "approved_bytes": 3650795,
+          "raw_references": 133,
+          "unique_raw_objects": 133,
+          "unique_raw_bytes": 3650795
+        }
+      ],
+      "interned_references": 3301,
+      "body_bytes": 4315209,
+      "request_target_bytes": 12373,
+      "requests": 202,
+      "shared_hits": 6469
+    },
+    "progress_then_terminal": {
+      "transcript": "9edfcdabc0ef5689d706486d182fe08b3871ff77c61f9ec338bcc52ac9125b32",
+      "packet_readbacks": 3367,
+      "states": [
+        {
+          "approved_objects": 33,
+          "approved_bytes": 900730,
+          "raw_references": 99,
+          "unique_raw_objects": 33,
+          "unique_raw_bytes": 900730
+        },
+        {
+          "approved_objects": 133,
+          "approved_bytes": 3650795,
+          "raw_references": 3567,
+          "unique_raw_objects": 133,
+          "unique_raw_bytes": 3650795
+        },
+        {
+          "approved_objects": 133,
+          "approved_bytes": 3650795,
+          "raw_references": 199,
+          "unique_raw_objects": 133,
+          "unique_raw_bytes": 3650795
+        },
+        {
+          "approved_objects": 133,
+          "approved_bytes": 3650795,
+          "raw_references": 133,
+          "unique_raw_objects": 133,
+          "unique_raw_bytes": 3650795
+        }
+      ],
+      "interned_references": 2245,
+      "body_bytes": 3993613,
+      "request_target_bytes": 12902,
+      "requests": 201,
+      "shared_hits": 3168
+    }
+  }
+}
