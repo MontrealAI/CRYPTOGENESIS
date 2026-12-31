@@ -69,7 +69,11 @@ CENTURY_PINS = {
     'Century-Fast-v1.zip': '564fbb89c4fa154a76d9c56b7a6dac8a1fb8565c6ef8a16dab283951143e28a4',
     'SHA256SUMS.txt': '8ae69c292958049b7ffa3229e693c95acdf00ab64f369b46d5a9096e9584996a',
 }
-SECTIONS['century'] = ('index.html', 'fr.html', *CENTURY_PINS)
+LIVING_SOURCE = 'research/century_fast/living/'
+LIVING_SUMS = '4dcfc3cbdfddb4860f14c0b4671400ec307b8b9bba4496da4f2149b3c8a7bc0c'
+LIVING_ZIP = '76507bd2a6eb9644f2256d5fd03cb26381375979a8262878fdf51fe834bbc5b7'
+SECTIONS['century'] = ('index.html', 'fr.html', *CENTURY_PINS, 'Living-Frontier.html',
+                       'Observatory-EN-FR.pdf', 'Living-Frontier-v1.zip')
 STATIC_PUBLIC_FILES = ROOT_FILES | {f'{section}/{name}' for section, names in SECTIONS.items() for name in names}
 SECTIONS['continuity'] = (*CONTINUITY, *CONTINUITY_HOME, NODE_R2, NODE_R7, portable_test.PROOF, mirror.CAR)
 STATIC_PUBLIC_FILES.update('continuity/' + name for name in SECTIONS['continuity'])
@@ -817,39 +821,38 @@ def expected(root=ROOT):
             raw = read_file(root, CENTURY_SOURCE + name)
         check(sha256(raw).hexdigest() == digest, 'Century study bytes differ: ' + name)
         files['century/' + name] = raw
-    reader = files['century/Century-Fast.html']
+    # Rebuild the supplement without Git LFS or a second copy of the datasets.
+    from io import BytesIO
+    from zipfile import ZipFile, ZipInfo
+    sums = read_file(root, LIVING_SOURCE + 'SHA256SUMS.txt')
+    check(sha256(sums).hexdigest() == LIVING_SUMS, 'unexpected calibration inventory')
+    manifest = {'SHA256SUMS.txt': LIVING_SUMS}
+    for line in sums.decode('ascii').splitlines():
+        pin, entry = line.split('  ', 1)
+        check(re.fullmatch(r'[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)*', entry)
+              and not set(entry.split('/')) & {'.', '..'} and entry not in manifest,
+              'unsafe or duplicate evidence path')
+        manifest[entry] = pin
+    data = BytesIO()
+    with ZipFile(data, 'w') as archive:
+        for entry, pin in sorted(manifest.items()):
+            raw = read_file(root, LIVING_SOURCE + entry)
+            check(sha256(raw).hexdigest() == pin, 'calibration evidence changed: ' + entry)
+            part = ZipInfo(entry, (2026, 12, 31, 12, 0, 0))
+            part.create_system = 3
+            part.external_attr = 0o100644 << 16
+            archive.writestr(part, raw)
+            if entry in ('Living-Frontier.html', 'Observatory-EN-FR.pdf'):
+                files['century/' + entry] = raw
+    check(sha256(data.getvalue()).hexdigest() == LIVING_ZIP, 'calibration ZIP mismatch')
+    files['century/Living-Frontier-v1.zip'] = data.getvalue()
+    reader = files['century/Living-Frontier.html']
     check(reader.count(b'<html lang="en">') == 1, 'unexpected Century language marker')
-    # Keep the frozen reader and CSP-pinned script intact. The web edition adds
-    # a bilingual, fixed reference comparison alongside the interactive curves.
-    note = """<aside class="panel" id="frame-test">
-      <div class="en-only" lang="en"><small>Follow-up TEST · Primary scenario only</small>
-      <h3>What happens when the proof no longer fits?</h3>
-      <p>In December 2035 the model first requires 77 signatures. In a separate TEST,
-      the signature map alone exceeded the current limit by <em>474 bytes</em>.
-      If all work requires this format and eligibility is checked monthly, service falls
-      from 1,199 to 138 months. The interactive curves assume a compatible future format.</p>
-      <p>Two parts preserved every signature in a separate test. Complete block delivery at this scale remains unproven.</p>
-      <a href="Century-Fast-Verification-v1.zip" download>Verification and 58 additional paths · ZIP</a></div>
-      <div class="fr-only" lang="fr-CA"><small>Essai complémentaire · Scénario principal seulement</small>
-      <h3>Que se passe-t-il si la preuve dépasse la limite?</h3>
-      <p>En décembre 2035, le modèle exige pour la première fois 77 signatures.
-      Dans un essai TEST distinct, la table de signatures à elle seule dépassait la limite de
-      <em>474 octets</em>. Si tout le travail dépend de ce format et que l’admissibilité est
-      réévaluée chaque mois, la durée de service passe de 1 199 à 138 mois.
-      Les courbes interactives supposent un futur format compatible.</p>
-      <p>Un essai distinct en deux parties a préservé toutes les signatures.
-      La transmission du bloc complet à cette échelle reste à démontrer.</p>
-      <a href="Century-Fast-Verification-v1.zip" download>Vérification et 58 parcours supplémentaires · ZIP</a></div>
-    </aside>"""
-    anchor = b'<section id="accounts">'
-    check(reader.count(anchor) == 1 and reader.count(b'</style>') == 1, 'Century evidence anchors changed')
-    reader = reader.replace(anchor, note.encode() + anchor, 1).replace(
-        b'</style>', b'html[lang^=fr] .en-only,html[lang^=en] .fr-only{display:none}</style>', 1)
     for lang in ('en', 'fr'):
         home = governance_companion.route(lang)
         files['century/' + home] = reader if lang == 'en' else reader.replace(
             b'<html lang="en">', b'<html lang="fr-CA">', 1)
-        caption = 'Explore the simulated economy' if lang == 'en' else 'Explorer l’économie simulée'
+        caption = 'Living Frontier Observatory · 100 / 1,000 years' if lang == 'en' else 'Observatoire vivant · 100 / 1 000 ans'
         link = f'<a class="button secondary" href="../century/{home}">CENTURY Ω × FAST TAKEOFF Ω · {caption}</a>'
         for route in (home, millennium_milestone.route(lang), committee_milestone.route(lang)):
             key = 'governance/' + route
@@ -933,7 +936,7 @@ def stage(output, files):
 
 
 def current_inputs(root, previous, candidate):
-    paths = [CENTURY_SOURCE, test_y_portal.SOURCE, 'scripts/test_y_portal.py', 'scripts/test_y_pages.py', 'scripts/test_y_wallet.py',
+    paths = [LIVING_SOURCE, CENTURY_SOURCE, test_y_portal.SOURCE, 'scripts/test_y_portal.py', 'scripts/test_y_pages.py', 'scripts/test_y_wallet.py',
              'explorer', 'docs/developer', constitution_editions.SOURCE, constitution_editions.CURRENT_SOURCE, 'scripts/constitution_editions.py', encyclopedia_editions.SOURCE, 'scripts/encyclopedia_editions.py', encyclopedia_reconstruction.SOURCE, 'scripts/encyclopedia_reconstruction.py', film_editions.SOURCE, 'scripts/film_editions.py', governance_companion.SOURCE, 'scripts/governance_companion.py', 'scripts/millennium_milestone.py', 'scripts/committee_milestone.py', CONTINUITY_SOURCE, 'scripts/portable_test.py', 'scripts/stage_public_explorer.py', 'scripts/verify_explorer_snapshot.py',
              'qualification/tokenogenesis', 'docs/evidence/tokenogenesis', VALIDATION_SOURCE, DISCOVERY_SOURCE, GENESIS_SOURCE,
              *public_gateway.INPUTS, public_gateway.READBACK, *sorted(set(MODELS.values()))]

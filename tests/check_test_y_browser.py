@@ -144,11 +144,12 @@ def exercise(root, lang, width):
 
 
 
-def century_exercise(site, language, width, offline=False):
+def century_exercise(site, language, width, offline=False, frozen=False):
     """Separate century reader. No external resource or signer needed for offline use."""
     page = "index.html" if language == "en" else "fr.html"
     if offline:
-        url = (Path(__file__).resolve().parents[1] / "research/century_fast/v1/Century-Fast.html").as_uri()
+        name = 'v1/Century-Fast.html' if frozen else 'living/Living-Frontier.html'
+        url = (Path(__file__).resolve().parents[1] / 'research/century_fast' / name).as_uri()
     else:
         url = site.removesuffix("test-y/") + "century/" + page
     with chrome(width) as request:
@@ -162,10 +163,9 @@ def century_exercise(site, language, width, offline=False):
             const num=()=>$('value').textContent.replace(/[^0-9]/g,'');
             const start=num(), lang=document.documentElement.lang.slice(0,2);
             const sizes=[layout()];
-            const followUp=()=>!$('frame-test') ? location.protocol==='file:' :
-                $('frame-test').innerText.includes(document.documentElement.lang.startsWith('fr')
-                  ? '474 octets' : '474 bytes') &&
-                $('frame-test').querySelectorAll('a[href="Century-Fast-Verification-v1.zip"]').length===2;
+            const followUp=()=>!$('observatory') ? location.protocol==='file:' :
+                $('why').textContent.includes('474') && $('liveSources')!==null &&
+                $('differences').innerText.includes('138') && $('policy').value==='measured';
             const noteBefore=followUp();
             const options=$('scenario').options.length;
             $('nextYear').click();const stepped=$('time').value;
@@ -189,9 +189,39 @@ def century_exercise(site, language, width, offline=False):
                 document.querySelectorAll('#evidence a.download').length, noteBefore && followUp()];
         """)
         expected = [width, "en" if offline else language, 29, "254056415", "48", True, True,
-                    True, "380062758019", True, True, True, True, 0, 4, True]
+                    True, "380062758019" if frozen else "0", True, True, True, True, 0, 4 if frozen else 8, True]
         require(observation == expected, "Century reader observation " + str(observation))
-        print("Century", "standalone" if offline else language, "PASS", observation, flush=True)
+        print("Century", "v1" if frozen else "standalone" if offline else language, "PASS", observation, flush=True)
+        if frozen:
+            return
+        trail = evaluate("""
+            const id=k=>document.getElementById(k);
+            id('lenses').querySelectorAll('button')[2].click();
+            const bounded=id('brief').innerText.includes('12/12') || id('brief').innerText.includes('12');
+            id('lenses').querySelectorAll('button')[3].click();
+            const science=id('brief').innerText.replace(/[^0-9]/g,'').includes('53248');
+            id('policy').value='overlap';id('revise').click();
+            return [bounded,science,id('watchItems').childElementCount,id('policy').options.length];
+        """)
+        require(trail==[True,True,170,8], "unexpected Atlas entries "+str(trail))
+        wait(lambda: evaluate("return !document.getElementById('revise').disabled"), "overlap calculation")
+        require(evaluate("return document.getElementById('differences').textContent.includes('2029-10')"), "ASI projection")
+        if offline or width==1200:
+            evaluate("""
+                const id=k=>document.getElementById(k);
+                id('horizon').value='12000';id('policy').value='measured';id('revise').click();
+            """)
+            wait(lambda: evaluate("return !document.getElementById('revise').disabled"),"paired 12000-month calculation")
+            observed = evaluate("""
+              const id=k=>document.getElementById(k);
+              id('time').value=11999;id('time').dispatchEvent(new Event('input'));
+              return [id('date').textContent.includes('3026'),id('time').max,
+                id('differences').textContent.includes('306'),
+                document.documentElement.scrollWidth<=document.documentElement.clientWidth];
+            """)
+            require(observed == [True,'11999',True,True], "millennium mismatch "+str(observed))
+            print("Observatory paired millennium PASS",observed,flush=True)
+        print("Observatory primary and transfer PASS",trail,flush=True)
 
 
 if __name__ == "__main__":
@@ -203,4 +233,5 @@ if __name__ == "__main__":
     century_exercise(root, "en", 1200)
     century_exercise(root, "fr", 375)
     if root == ROOTS["staged"]:
+        century_exercise(root, "en", 375, offline=True, frozen=True)
         century_exercise(root, "en", 375, offline=True)
