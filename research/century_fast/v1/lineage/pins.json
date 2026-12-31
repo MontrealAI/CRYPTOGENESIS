@@ -1,0 +1,95 @@
+{
+  "repositories": {
+    "CRYPTOGENESIS": "https://github.com/MontrealAI/CRYPTOGENESIS",
+    "Flywheel": "https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab"
+  },
+  "baseline": "6e234491ef69401b584a3e3d1a137d3a99c3f5ef",
+  "mixed_PR_439_open_draft": "773610fd190765da81d03cad25b6ef96e398db68",
+  "source_directory": "research/r318_mixed_lab/economic_capture/fast_takeoff/",
+  "original_manifest_at_both_refs": {
+    "sha256": "314df11d3976b8b2b541ec8509b3c3e554633528f8be20ae400576d12edc1bc5",
+    "git_blob": "288309d39ee90af05cab31f4fed268d15c11f6b3"
+  },
+  "sources": {
+    "audit_fast_transition.py": {
+      "sha256": "581037567e04022e4dfa48e0dad7ae3e8cf499479e6fcfb925a43724b7937543",
+      "git_blob": "09226ebf62fd3b936c03f481fef51188bd1fcabe"
+    },
+    "audit_fast_v2.py": {
+      "sha256": "fe37e196f1f364b2a530889c056cb9026af171b54cbdec7ff492a5742269149f",
+      "git_blob": "f2e91892c0797da861f5c7b96d1302d971cb6bba"
+    },
+    "audit_policy_results.py": {
+      "sha256": "4705a5c279edd73675ea2b7700394a0d114503fbbd2553cd1fe26254be063117",
+      "git_blob": "3345fe78091802978ccb375f903b34464b45a84d"
+    },
+    "bootstrap_sensitivity.py": {
+      "sha256": "3dbf73bd6864de8d4b70b92419988467fa45aa4af8e291d4a6df1507559d23a8",
+      "git_blob": "cbc7478caaba5f45fc5fe93587fed12400cd33fc"
+    },
+    "chronos_fast_transition.py": {
+      "sha256": "1e6d2d0f18e817dd373ac507c86f5bf9a398c48c91f5970bfa6e0303c0b4a028",
+      "git_blob": "153e71e09ca656d395e8d0a4d6568899b127b2f3"
+    },
+    "chronos_policy_lab.py": {
+      "sha256": "1efb45ab210e01188b9d9d9efad2d7df656e902f6ba2d9fe3d7819994763b49c",
+      "git_blob": "a9f805126e99af3f048be81352eeac8af435d1af"
+    }
+  },
+  "expected": {
+    "capture-fast-v2-report.json": {
+      "sha256": "46b806e601f7509872efb49c9481cc9c5f4fad8fc8ecb04822a20762e72978c3",
+      "bytes": 670095
+    },
+    "capture-fast-v2-en-fr.csv": {
+      "sha256": "bb0e891adc0d5ac59dbc91590eb1b540c519f8053965a8620a8c0ddb1fb7439d",
+      "bytes": 1495755
+    },
+    "fast-v2-audit.json": {
+      "sha256": "a9b344220354e263f0b679b9345dd63cf18f778028d898af6bb53b66a94dcb1e",
+      "bytes": 2858
+    },
+    "capture-fast-v2-audit.json": {
+      "sha256": "8a287fd2e0b966825d426ca9ead2739d5db1c09f5cc95e64d7ae8c15711b02ca",
+      "bytes": 35065
+    },
+    "BOOTSTRAP-SENSITIVITY.json": {
+      "sha256": "dcf2e6b15cbbbffeb7b2c84be46e3a80a69271a43c7c2f7ba7a3196be67c9b14",
+      "bytes": 76289,
+      "git_blob": "cf939b085050e698ea67f03f861663e3978b7a53"
+    },
+    "fast-v3-policy-results.json": {
+      "sha256": "9c5f57eaf37e8c23cc0cb5d1ecdb345dbad153561e589d9200aefc0e611a8d08",
+      "bytes": 149011,
+      "git_blob": "4a59226d53d70030f76886aa88bc80bfe49b02ee"
+    },
+    "fast-v3-policy-audit.json": {
+      "sha256": "23e5f436e6c439e37178690ea1ebe9c3c037d7729db322c915af929f6defff59",
+      "bytes": 8304,
+      "git_blob": "ff0da76ea0c74a4149634cfda17acaa65d8ac919"
+    },
+    "sensitivity.csv": {
+      "sha256": "fe8ceb392494f4f94c0e2af0623b15b0b15f39e4a5ab0ac3674a74f842ccd5bc",
+      "bytes": 2294
+    }
+  },
+  "sensitivity_original_sha256": {
+    "archive": "3731cc718b0d60975360ecbb3af983c6ad941d60609019f51565be0b54c0e88e",
+    "manifest": "73d92b2e1df5f859da75791103fea91647d350ad40e16cf40a9cd48557776e98",
+    "script": "9fa6d7301e1cbb865ba8f2f1cc5337d3afda202759cd3785cb19e363f1c1cca2",
+    "output": "8eaeeb2e4358347bdb8fb3bf4638aa26ccb8c8dc34517082d0ce8490c16e077f"
+  },
+  "flywheel": {
+    "head": "ee2d08580578eef0b6042d8393e8376df99952f6",
+    "blobs": {
+      "README.md": "de3881d50bd67fbc248265207a9198acde5d42ec",
+      "docs/alpha-genesis/README.md": "1982f98be40f0f29509a7ae8218e3b97806eb743",
+      "campaign/omega-economy-v4/OPERATING_RESULT.md": "e6335e3edb27d3e988519e50210fa2dc2c1d42f5"
+    }
+  },
+  "other_PR_439_source_blobs": {
+    "research/r318_mixed_lab/integrated_economic_registry_lab.py": "f0a188da10685f560621f4a4f242268b212c2033",
+    "research/r318_mixed_lab/integrated_economic_registry_peer_v2.py": "815c8592459c4f4bd0b71cb8380bb0df4a75e08e",
+    "research/r318_mixed_lab/verify_integrated_economic_registry_peer_v2.py": "602555e45f8e997d9ea64ba018c3d39fd819bec5"
+  }
+}

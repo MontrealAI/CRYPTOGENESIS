@@ -1,0 +1,332 @@
+{
+  "node": "v24.24.0",
+  "v8": "13.6.233.17-node.66",
+  "arch": "x64",
+  "platform": "linux",
+  "calls": 32768,
+  "checksum": 25217658.950196665,
+  "median_ns_per_point": {
+    "equation7": 153.08489990234375,
+    "hunt9": 329.56390380859375,
+    "FentonMcKee": 205.47787475585938,
+    "Guo": 263.8121032714844,
+    "eq7N1": 159.57540893554688,
+    "eq7N2": 279.22906494140625,
+    "huntN1": 628.7168884277344,
+    "adaptive": 755.7813415527344,
+    "newton40": 7232.910369873047,
+    "cubic": 115.66815185546875
+  },
+  "median_build_ns": 92956660,
+  "median_restore_ns": 64688,
+  "rounds": [
+    {
+      "build_ns": 295540126,
+      "restore_ns": 2123067,
+      "order": [
+        "adaptive",
+        "hunt9",
+        "cubic",
+        "huntN1",
+        "equation7",
+        "eq7N2",
+        "newton40",
+        "FentonMcKee",
+        "eq7N1",
+        "Guo"
+      ],
+      "draws": {
+        "adaptive": 28327011,
+        "hunt9": 13489784,
+        "cubic": 17873765,
+        "huntN1": 67354244,
+        "equation7": 11468921,
+        "eq7N2": 21785754,
+        "newton40": 165452047,
+        "FentonMcKee": 4537853,
+        "eq7N1": 2208706,
+        "Guo": 4711375
+      }
+    },
+    {
+      "build_ns": 32572633,
+      "restore_ns": 59870,
+      "order": [
+        "hunt9",
+        "equation7",
+        "Guo",
+        "newton40",
+        "cubic",
+        "eq7N2",
+        "huntN1",
+        "adaptive",
+        "eq7N1",
+        "FentonMcKee"
+      ],
+      "draws": {
+        "hunt9": 2143357,
+        "equation7": 1430771,
+        "Guo": 7650475,
+        "newton40": 114432319,
+        "cubic": 1333194,
+        "eq7N2": 5614810,
+        "huntN1": 9543334,
+        "adaptive": 4959531,
+        "eq7N1": 3604444,
+        "FentonMcKee": 6733099
+      }
+    },
+    {
+      "build_ns": 41490201,
+      "restore_ns": 64508,
+      "order": [
+        "equation7",
+        "FentonMcKee",
+        "hunt9",
+        "eq7N2",
+        "Guo",
+        "huntN1",
+        "adaptive",
+        "eq7N1",
+        "cubic",
+        "newton40"
+      ],
+      "draws": {
+        "equation7": 1094183,
+        "FentonMcKee": 5532054,
+        "hunt9": 3853370,
+        "eq7N2": 4735423,
+        "Guo": 40609512,
+        "huntN1": 10810668,
+        "adaptive": 9190890,
+        "eq7N1": 12408080,
+        "cubic": 5344216,
+        "newton40": 216738474
+      }
+    },
+    {
+      "build_ns": 126721729,
+      "restore_ns": 64688,
+      "order": [
+        "newton40",
+        "FentonMcKee",
+        "Guo",
+        "huntN1",
+        "eq7N1",
+        "equation7",
+        "cubic",
+        "adaptive",
+        "hunt9",
+        "eq7N2"
+      ],
+      "draws": {
+        "newton40": 238289803,
+        "FentonMcKee": 41303164,
+        "Guo": 42263430,
+        "huntN1": 34675090,
+        "eq7N1": 22900265,
+        "equation7": 37109024,
+        "cubic": 20012885,
+        "adaptive": 24765443,
+        "hunt9": 24907006,
+        "eq7N2": 9537444
+      }
+    },
+    {
+      "build_ns": 92956660,
+      "restore_ns": 77047,
+      "order": [
+        "newton40",
+        "Guo",
+        "eq7N2",
+        "huntN1",
+        "eq7N1",
+        "hunt9",
+        "cubic",
+        "FentonMcKee",
+        "adaptive",
+        "equation7"
+      ],
+      "draws": {
+        "newton40": 344120735,
+        "Guo": 3873319,
+        "eq7N2": 4717174,
+        "huntN1": 4497663,
+        "eq7N1": 2650483,
+        "hunt9": 2321236,
+        "cubic": 1451613,
+        "FentonMcKee": 5509190,
+        "adaptive": 4688771,
+        "equation7": 1313323
+      }
+    },
+    {
+      "build_ns": 93489095,
+      "restore_ns": 63656,
+      "order": [
+        "cubic",
+        "eq7N1",
+        "adaptive",
+        "Guo",
+        "eq7N2",
+        "FentonMcKee",
+        "huntN1",
+        "equation7",
+        "hunt9",
+        "newton40"
+      ],
+      "draws": {
+        "cubic": 13754464,
+        "eq7N1": 46502391,
+        "adaptive": 55485357,
+        "Guo": 35436209,
+        "eq7N2": 56035549,
+        "FentonMcKee": 23576868,
+        "huntN1": 49299185,
+        "equation7": 15622044,
+        "hunt9": 10854653,
+        "newton40": 195402260
+      }
+    },
+    {
+      "build_ns": 59400702,
+      "restore_ns": 160212,
+      "order": [
+        "eq7N1",
+        "cubic",
+        "newton40",
+        "hunt9",
+        "adaptive",
+        "Guo",
+        "equation7",
+        "FentonMcKee",
+        "huntN1",
+        "eq7N2"
+      ],
+      "draws": {
+        "eq7N1": 3832749,
+        "cubic": 1007822,
+        "newton40": 237008007,
+        "hunt9": 2173643,
+        "adaptive": 13515181,
+        "Guo": 6568210,
+        "equation7": 1065109,
+        "FentonMcKee": 9684957,
+        "huntN1": 6887071,
+        "eq7N2": 36752497
+      }
+    },
+    {
+      "build_ns": 75128314,
+      "restore_ns": 42504,
+      "order": [
+        "huntN1",
+        "cubic",
+        "eq7N2",
+        "adaptive",
+        "equation7",
+        "hunt9",
+        "eq7N1",
+        "Guo",
+        "newton40",
+        "FentonMcKee"
+      ],
+      "draws": {
+        "huntN1": 8063709,
+        "cubic": 3758907,
+        "eq7N2": 3279132,
+        "adaptive": 3607959,
+        "equation7": 607027,
+        "hunt9": 1292372,
+        "eq7N1": 2223158,
+        "Guo": 7160665,
+        "newton40": 71300343,
+        "FentonMcKee": 2560207
+      }
+    },
+    {
+      "build_ns": 37893360,
+      "restore_ns": 1959950,
+      "order": [
+        "eq7N2",
+        "FentonMcKee",
+        "cubic",
+        "adaptive",
+        "equation7",
+        "newton40",
+        "eq7N1",
+        "huntN1",
+        "hunt9",
+        "Guo"
+      ],
+      "draws": {
+        "eq7N2": 6283239,
+        "FentonMcKee": 5800770,
+        "cubic": 3790214,
+        "adaptive": 115703309,
+        "equation7": 29701708,
+        "newton40": 432754118,
+        "eq7N1": 14956618,
+        "huntN1": 20601795,
+        "hunt9": 10799150,
+        "Guo": 8644595
+      }
+    },
+    {
+      "build_ns": 185939370,
+      "restore_ns": 63566,
+      "order": [
+        "cubic",
+        "hunt9",
+        "equation7",
+        "adaptive",
+        "huntN1",
+        "FentonMcKee",
+        "eq7N2",
+        "Guo",
+        "newton40",
+        "eq7N1"
+      ],
+      "draws": {
+        "cubic": 4416119,
+        "hunt9": 63688577,
+        "equation7": 49917480,
+        "adaptive": 194642924,
+        "huntN1": 104713925,
+        "FentonMcKee": 119874344,
+        "eq7N2": 23439931,
+        "Guo": 22805593,
+        "newton40": 1637348445,
+        "eq7N1": 63044780
+      }
+    },
+    {
+      "build_ns": 626970270,
+      "restore_ns": 69304,
+      "order": [
+        "huntN1",
+        "hunt9",
+        "Guo",
+        "FentonMcKee",
+        "adaptive",
+        "newton40",
+        "eq7N2",
+        "equation7",
+        "cubic",
+        "eq7N1"
+      ],
+      "draws": {
+        "huntN1": 31672403,
+        "hunt9": 12458256,
+        "Guo": 24040777,
+        "FentonMcKee": 23651360,
+        "adaptive": 26044004,
+        "newton40": 317413143,
+        "eq7N2": 9149778,
+        "equation7": 5016286,
+        "cubic": 1553226,
+        "eq7N1": 5228967
+      }
+    }
+  ]
+}

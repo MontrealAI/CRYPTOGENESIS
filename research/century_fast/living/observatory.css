@@ -1,0 +1,16 @@
+#oTitle,#aTitle{margin:10px 0 22px}
+#oCaption,#oCaption+p,#decision,#safeRead{max-width:77ch}
+#policy{flex:2}.difference{border:1px solid #796094;border-left:4px solid var(--gold);padding:clamp(19px,3vw,36px);border-radius:0 13px 13px 0;background:radial-gradient(ellipse at top right,#433254,#21192c 65%)}
+#tag{color:var(--gold);letter-spacing:.09em;font-size:13px;font-weight:650}
+#verdict{font-size:clamp(28px,3vw,42px);letter-spacing:-.02em}
+#why{max-width:81ch;color:#f2eaf7}.difference p:last-child{margin-bottom:0}
+#running{color:#ffd180}.folio{display:grid;grid-template-columns:1fr 1fr;gap:4px 35px}
+.folio article{padding:23px 0}.folio p{margin:8px 0}.folio .meta{font:13px/1.6 system-ui;color:var(--violet)}.folio a{overflow-wrap:anywhere}
+#lenses{margin:30px 0 15px;justify-content:flex-start}#lenses button{flex:1}
+#watchItems{overflow:auto;max-height:25rem}.entry{padding:8px 0;border-top:1px solid var(--rule);font-variant-numeric:tabular-nums}
+#liveSources .tabs,#liveSources button{font-size:16px}#histText h3{color:var(--gold)}
+#observatory .controls label:first-child{flex:1.55}
+#running:empty{display:none}html{scroll-padding-top:15px}label{max-width:100%}
+@media(max-width:760px){.folio{grid-template-columns:1fr}.controls label{min-width:132px}#observatory .controls label:first-child{min-width:100%}.sign{font-size:12px}#lenses button{flex:1 1 42%}#observatory .stats .numeric{font-size:22px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{.difference{background:white}#why,#tag{color:black}.folio article,.difference{break-inside:avoid}}
