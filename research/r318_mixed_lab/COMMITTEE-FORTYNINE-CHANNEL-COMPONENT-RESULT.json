@@ -1,0 +1,11 @@
+{
+  "scope": "real HTTP exact genuine H49 packet reconstruction; synthetic larger envelope only",
+  "authentic_packets": 89,
+  "authentic_channels": 5,
+  "unchanged_manifest_only_bytes": 8845,
+  "synthetic_packets": 147,
+  "synthetic_channels": 3,
+  "legacy_snapshot_refused": true,
+  "max_synthetic_channel_packets": 49,
+  "malformed_channel_refusals": 4
+}

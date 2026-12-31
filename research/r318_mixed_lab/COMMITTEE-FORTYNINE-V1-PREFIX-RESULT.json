@@ -1,0 +1,27 @@
+{
+  "scope": "detached native dual-PQ group-index selection TEST, exact roots and rank proofs, synthetic common administration; no field independence or production claim",
+  "height": 64,
+  "tip": "5c8f7c4d586b6f8549b2c20348a5fd64996a37b1833f8086209456f19f474951b8d7a99f64ef68bcc609afa00107387c:f9decd193e80505bf8ae22a648d1e0341ca94e0fa842d04570cb774cb79025cc6c9a3ad65a9b4741fb6723a4c7e751cb",
+  "origin": "e35604b050602590dbfa52b7b6afc9da10a02e413bb761d5a43396cc3ada0bd174f73b48b7b62454b804360a7a2f8086:4a057e8dfdf0e24b88be1f166546a642fa6da62ec1c75d06e7fde75fd8ad1b8f7a519fa11f52bccb6ab58d049ec9a01e",
+  "eligible": 52,
+  "operator_labels": 49,
+  "transitions": [
+    {
+      "height": 60,
+      "prev_count": 4,
+      "next_count": 7,
+      "prior_q": 3,
+      "next_q": 5,
+      "eligible": 52,
+      "distinct_operator_labels": 7,
+      "incoming": 6,
+      "wire_bytes": 486066,
+      "payment_certificate_bytes": 136210
+    }
+  ],
+  "signatures_verified": 1430,
+  "one_bit_mutations_refused": 1430,
+  "extra_tampered_transitions_refused": 4,
+  "independent_balance_checks": 64,
+  "supply_atoms": 1000000000000000000
+}
