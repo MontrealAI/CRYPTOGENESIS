@@ -1,0 +1,75 @@
+{
+  "scope": "same-origin persistent-workspace disposable local 20-peer first-proposer-loss fixture, no field independence",
+  "native": {
+    "scope": "detached native dual-PQ group-index selection TEST, exact roots and rank proofs, synthetic common administration; no field independence or production claim",
+    "height": 37,
+    "tip": "e21fcbf6741cce6b35b3ab6abb995e23d2f65ffe5e7851049c370ead6d1e4cdbedcaebacbb7b2ae8d29f705cf7bc3658:6f0360690d8a045f5b46f85f096858c9772825f3b82fd2f80fce6f6caf908addb6fa3038c1cb5d52d972681d6860925a",
+    "origin": "9e8eefdcf1fd9ee5c143910364a3c08654eff8e4604544f60dd1d2ed61975debbb8ceb4bd11e76fefb4191a42fabf2c9:54bf671626202cc14a7fdd9aed774e56558fc7dbc16a057bbe765f5e8c3f09fd37d0fe80cfbbcb3f16039f73b67ae366",
+    "eligible": 23,
+    "operator_labels": 20,
+    "transitions": [
+      {
+        "height": 31,
+        "prev_count": 4,
+        "next_count": 7,
+        "prior_q": 3,
+        "next_q": 5,
+        "eligible": 23,
+        "distinct_operator_labels": 7,
+        "incoming": 5,
+        "wire_bytes": 457128,
+        "payment_certificate_bytes": 136210
+      },
+      {
+        "height": 36,
+        "prev_count": 7,
+        "next_count": 20,
+        "prior_q": 5,
+        "next_q": 14,
+        "eligible": 23,
+        "distinct_operator_labels": 20,
+        "incoming": 13,
+        "wire_bytes": 792398,
+        "payment_certificate_bytes": 381384
+      }
+    ],
+    "signatures_verified": 816,
+    "one_bit_mutations_refused": 816,
+    "extra_tampered_transitions_refused": 8,
+    "independent_balance_checks": 37,
+    "supply_atoms": 1000000000000000000
+  },
+  "actual_bootstrap_runs": [
+    {
+      "run": 1,
+      "bootstrap_only": false,
+      "milliseconds": 104479,
+      "boot_heights": [
+        36
+      ],
+      "distinct_pids": 20
+    }
+  ],
+  "final_actual_peer_seals": 14,
+  "final_active_peers": 14,
+  "native_quorum": 14,
+  "round": 1,
+  "initial_proposer": "v4",
+  "successor_proposer": "v7",
+  "stopped_processes": [
+    "v4",
+    "v10",
+    "v11",
+    "v12",
+    "v13",
+    "v14"
+  ],
+  "timeout_signature_pairs": 14,
+  "seal_bytes": 1583448,
+  "round_signature_components_verified": 86,
+  "total_authentic_signatures": 902,
+  "total_one_bit_mutations_refused": 902,
+  "extra_rejections": 7,
+  "signed_command_sha256": "40924dedb4a88bcdc9a0ed751730a4fe119c6b09ad714e144bbc12061de7ddce",
+  "supply_atoms": 1000000000000000000
+}
