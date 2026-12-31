@@ -1,0 +1,26 @@
+{
+  "scope": "local common-admin encrypted transfer fixture, not PVSS, independent custody, production or deployment; no claim of universal cryptographic security",
+  "epochs": 3,
+  "dealers": 3,
+  "valid_authenticated_share_envelopes": 27,
+  "original_recovery_pairs": 27,
+  "native_key_enrollment_signatures": 6,
+  "mutations_refused": 300,
+  "refusal_classes": {
+    "unapproved KEM identity substitution": 3,
+    "replayed exact committed share": 27,
+    "wrong receiver private key": 27,
+    "stale epoch": 27,
+    "network altered nonce": 27,
+    "authorized malformed nonce": 27,
+    "network altered ciphertext": 27,
+    "authorized malformed ciphertext": 27,
+    "authorized malformed KEM ciphertext": 27,
+    "one-bit native signature mutation": 54,
+    "authenticated but wrong precommitted share": 27
+  },
+  "wire_bytes_min": 29284,
+  "wire_bytes_max": 29284,
+  "inconsistent_share_pairs": 2,
+  "no_signing_or_encryption_key_retained": true
+}
