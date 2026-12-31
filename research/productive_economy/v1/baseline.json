@@ -1,0 +1,375 @@
+{
+  "as_of": "2026-12-31",
+  "purpose": "Standalone internal dissemination study. No joining or transfer of any prior balance, licence, office or payment authority.",
+  "main": [
+    {
+      "repo": "MontrealAI/CRYPTOGENESIS",
+      "sha": "e182f87cda44834c68e74d972fd1a9135703f575",
+      "push_workflows": [
+        [
+          "SOVEREIGN Ω Assets qualification",
+          "completed",
+          "success",
+          null
+        ],
+        [
+          "SOVEREIGN wallet on macOS",
+          "completed",
+          "success",
+          null
+        ],
+        [
+          "Public testnet productive and commercial qualification",
+          "completed",
+          "success",
+          null
+        ],
+        [
+          "SOVEREIGN Ω valueless integration",
+          "completed",
+          "success",
+          null
+        ],
+        [
+          "Ordinary Job terminal-page research",
+          "completed",
+          "success",
+          null
+        ],
+        [
+          "SOVEREIGN Ω isolated Compute qualification",
+          "completed",
+          "success",
+          null
+        ],
+        [
+          "SOVEREIGN native Compute qualification",
+          "completed",
+          "success",
+          null
+        ],
+        [
+          "TEST RC9 clean installation on a second runner",
+          "completed",
+          "success",
+          null
+        ],
+        [
+          "Public libsodium compatibility replay",
+          "completed",
+          "success",
+          null
+        ],
+        [
+          "STELLAR GENESIS bounded settlement",
+          "completed",
+          "success",
+          null
+        ],
+        [
+          "Assurance dependency routing",
+          "completed",
+          "success",
+          null
+        ],
+        [
+          "CIVILIZATION GENESIS public evidence",
+          "completed",
+          "success",
+          null
+        ],
+        [
+          "CIVILIZATION population atlas",
+          "completed",
+          "success",
+          null
+        ],
+        [
+          "SOVEREIGN matched research qualification",
+          "completed",
+          "success",
+          null
+        ],
+        [
+          "STELLAR funded state expansion",
+          "completed",
+          "success",
+          null
+        ],
+        [
+          "Portable institutional evidence assessment",
+          "completed",
+          "success",
+          null
+        ],
+        [
+          "SOVEREIGN Proof of Frontier Capture",
+          "completed",
+          "success",
+          null
+        ],
+        [
+          "Native Arm64 reserve qualification",
+          "completed",
+          "success",
+          null
+        ],
+        [
+          "SOVEREIGN Ω Explorer",
+          "completed",
+          "success",
+          null
+        ],
+        [
+          "SOVEREIGN wallet on Windows",
+          "completed",
+          "success",
+          null
+        ],
+        [
+          "SOVEREIGN COMPUTE detached qualification",
+          "completed",
+          "success",
+          null
+        ],
+        [
+          "SOVEREIGN cross-host ceremony",
+          "completed",
+          "success",
+          null
+        ],
+        [
+          "SOVEREIGN universal programmability",
+          "completed",
+          "success",
+          null
+        ],
+        [
+          "SOVEREIGN qualification",
+          "completed",
+          "success",
+          null
+        ],
+        [
+          "SOVEREIGN wallet on Intel Macs",
+          "completed",
+          "success",
+          null
+        ],
+        [
+          "STELLAR SCALE successor campaigns",
+          "completed",
+          "success",
+          null
+        ],
+        [
+          "Sponsor-bound Frontier Capture release qualification",
+          "completed",
+          "success",
+          null
+        ]
+      ]
+    },
+    {
+      "repo": "MontrealAI/AGI-Alpha-Invention-Flywheel-Lab",
+      "sha": "ee2d08580578eef0b6042d8393e8376df99952f6",
+      "push_workflows": [
+        [
+          "Bounded campaign qualification",
+          "completed",
+          "success",
+          null
+        ],
+        [
+          "Adaptive 012 operating and account qualification",
+          "completed",
+          "success",
+          null
+        ],
+        [
+          "Omega cart-aware economy qualification",
+          "completed",
+          "success",
+          null
+        ],
+        [
+          "Five-route computational portfolio qualification",
+          "completed",
+          "success",
+          null
+        ],
+        [
+          "Blue Sky frontier and historical operating controls",
+          "completed",
+          "success",
+          null
+        ],
+        [
+          "Genesis offline execution bridge",
+          "completed",
+          "success",
+          null
+        ],
+        [
+          "Paired acquisition numerical qualification",
+          "completed",
+          "success",
+          null
+        ],
+        [
+          "Genesis bridge standalone package qualification",
+          "completed",
+          "success",
+          null
+        ],
+        [
+          "Industrial engineering 060 and 061",
+          "completed",
+          "success",
+          null
+        ],
+        [
+          "Consequential campaign 007 reproduction",
+          "completed",
+          "success",
+          null
+        ],
+        [
+          "Current commerce compatibility and frozen commercial 010 qualification",
+          "completed",
+          "success",
+          null
+        ],
+        [
+          "Connected 014 immutable release and downloaded operation",
+          "completed",
+          "success",
+          null
+        ],
+        [
+          "Consequential campaign 009 construction and downloaded package",
+          "completed",
+          "success",
+          null
+        ]
+      ]
+    }
+  ],
+  "immutable_release_metadata_only": {
+    "tag": "sovereign-v1.0.0",
+    "target": "9ace5995a423c160bb2f865d4da60416dd1628dc",
+    "assets": [
+      [
+        "CRYPTOGENESIS-SOVEREIGN-9ace5995a423.bom.json",
+        "sha256:5dc53e059ed4e4dbc62feb85d157fe0884a95ba8f4f91cd602a39018974de339"
+      ],
+      [
+        "CRYPTOGENESIS-SOVEREIGN-9ace5995a423.runtime-lock.json",
+        "sha256:1e9c8285f340f3d0feb858ad006d63b6fae276f52e8af064dbadb49f9b8ada77"
+      ],
+      [
+        "CRYPTOGENESIS-SOVEREIGN-9ace5995a423.tar.gz",
+        "sha256:87c5c5e0860809cf90048871bcece9e48ce7e9652c5c89eb239ddf6b8d7ac1f2"
+      ],
+      [
+        "cryptogenesis_omega-0.1.0-py3-none-any.whl",
+        "sha256:625d71c878d0c9306b0c27aa699c972d466e0321cb5ccdaa2daef3a515a4677f"
+      ],
+      [
+        "qualified-main-runs.json",
+        "sha256:7b134d19e7f78fb78ece7bf74d46d09b2748c976997eaa3f36d3be5b75148598"
+      ],
+      [
+        "repository-producer-evidence.json",
+        "sha256:38478f1b86a54329ce7d482a56036670cb1ee8474599060b050066f982339dcf"
+      ],
+      [
+        "repository-software-manifest.json",
+        "sha256:86bfe76d71b0ac5cbede1b738de5f16015a8ab2d8e35203192923ef41fba1e51"
+      ],
+      [
+        "SHA256SUMS",
+        "sha256:a851a67ab510f706c60d6feaecedd69a5238169cebe4c0aaa1c8392a833f94ab"
+      ],
+      [
+        "SHA256SUMS.sigstore.json",
+        "sha256:25fa57476712a854e2448f91f1cb6d2aadcfd5b8c0ad10e7aa8d11f5834c9e0b"
+      ],
+      [
+        "SOVEREIGN-GENESIS-VERIFIER-9ace5995a423.zip",
+        "sha256:75cabdfdadd5946206f76c4ceff5d26e3a93af23e7d46f51013cbae2bb982add"
+      ],
+      [
+        "sovereign-validator-linux-amd64",
+        "sha256:ae4ccd35917d8a48216a1d71709f4a14954cdf390b50a22ebf9665dbdecc5bf1"
+      ],
+      [
+        "SOVEREIGN-WALLET-9ace5995a423-browser-relay.html",
+        "sha256:02ad333ca02241ecaaad790ce78433c55a4ffd54eb5f92cc1608325a108727e2"
+      ],
+      [
+        "SOVEREIGN-WALLET-9ace5995a423-browser.html",
+        "sha256:bdbc4036c3fcdfe0bcdd65b8aebef87a39a48483dc5a57f16fc1dfeda4e32abf"
+      ],
+      [
+        "SOVEREIGN-WALLET-9ace5995a423-macos.zip",
+        "sha256:d0349ce7a4725188d16fd71323bc2534cf1d53030eaaecbceb82a1fca66a4029"
+      ],
+      [
+        "SOVEREIGN-WALLET-9ace5995a423-windows-x64.zip",
+        "sha256:0305c4d93e121cca6e59eae52f6585e9191d7b25359385b45e152bf57356d3c4"
+      ],
+      [
+        "SOVEREIGN-WALLET-9ace5995a423.tar.gz",
+        "sha256:e3b30483395511373fd9548cf2ae7e30788aa1c949a5b2f2c3fb286485c92a0c"
+      ]
+    ]
+  },
+  "r318_review_metadata_only": {
+    "revision": "f36645fb058d0e0ef8cee5a93a5dda06b09229d6",
+    "assets": [
+      [
+        "AURARCHY-Omega-R3.18.pdf",
+        "sha256:7b0748d04ca95ddb3c74ab03271de2d1ad195b78ca32855346dbb86cc7b11978"
+      ],
+      [
+        "Constitution-Omega-R3.18-Reader.html",
+        "sha256:ed882792f45e728f96b01c9829a1f6bba0d8b80f7751e41899fe1dfa356e02c4"
+      ],
+      [
+        "Constitution-Omega-v8.8.8-R3.18-Illustrated.pdf",
+        "sha256:923d95383381d3eb755a6340e391494b16f38e62f87abfa83f4f5f7b9f931c3b"
+      ],
+      [
+        "SHA256SUMS",
+        "sha256:bcf36cbe8ae551b4773400a2d621ad13ee2ba96692f70c5c81822bcbb0e76cd9"
+      ]
+    ],
+    "clauses": 210,
+    "schedules": 34,
+    "operational_HOLD": 163
+  },
+  "reference_supply_sov": 1000000000,
+  "decimals": 9,
+  "reference_allocations": {
+    "frontier": 500000000,
+    "network_security": 200000000,
+    "ecosystem": 150000000,
+    "treasury": 97800000,
+    "founder": 52200000
+  },
+  "original_research": {
+    "439": "773610fd190765da81d03cad25b6ef96e398db68",
+    "449": "ad3d11c4138182a0e8a56f9d31ce876d1a53f449"
+  },
+  "mandate": [
+    "https://github.com/MontrealAI/CRYPTOGENESIS/issues/87",
+    "https://github.com/MontrealAI/CRYPTOGENESIS/issues/184",
+    "https://github.com/MontrealAI/CRYPTOGENESIS/issues/188"
+  ],
+  "notes": [
+    "R3.18 frozen. Study-only opt-in features cannot be represented as production parity.",
+    "No authority to modify, top up or resume the H37 cohort. The recorded shortfalls of 26 payer and 10 reviewer TEST are unchanged.",
+    "#439 transport, mix and recovery experiments have separate histories. No head here claims continuity with any of them."
+  ]
+}

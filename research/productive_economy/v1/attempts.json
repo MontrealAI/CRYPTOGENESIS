@@ -1,0 +1,55 @@
+{
+  "discarded_origins": [
+    {
+      "origin": "124f0729baf1a934071e99641b94f8d62af45cc556d587bf937c585fafbd2872",
+      "prefix": {
+        "00000001.json": "4ca171b27be53b0b3bd63bb5e9dda4b856af2554222d8e5e5de2eeec67f713b9",
+        "00000002.json": "07af6029d590000aaf5c5886e3c639474c6770ec789981caa173c12e7b6950e7",
+        "00000003.json": "1572eb6f2aee3574c30d5e2532ade01e939ca364e19174f829767326bb6ff370",
+        "00000004.json": "eb3685cdfa25c2f5677bc916aa689c0cb11c5b3a880e365d724b589687213132",
+        "00000005.json": "dc10097ab3db9f1cb2eec51744a4fce2507cf4e998571a0f5c85f2c7e2b2d8d8",
+        "00000006.json": "8b576031a6e506190369672a83aef2c6a3249eb7cc3a1659cf766401f7ba27e3",
+        "00000007.json": "cb3951a5b3d26f8082b5b415dbc2cc2a5c6ac4c3b5e2f4b6e9af0847f80cddd9",
+        "00000008.json": "4519daa442784b70971c6e114e8c1eb245e42d51dfb541f8239b1aa1836f2bc2",
+        "00000009.json": "e725ba6b86c0390b15f02c5cf9e692624c6ee97a415f3ac8d6854dee5542fd58",
+        "00000010.json": "7fe9204b0573902a07799cba1e7f8779ce1c8aed483cc459ad94da1f784c211a"
+      },
+      "reason": "Production materials changed while assembling the run. Binding refused. Discarded.",
+      "trace_sha256": "0af6168cb322ed3a5acbf8788be625adbb6b6d0b463a433d62992597ff68fcbb"
+    },
+    {
+      "origin": "a354a526bd18daf01f0a2f4ed3b89086e0a099f2ba97dd29c0bbbfa22544448b",
+      "prefix": {
+        "00000001.json": "85a49ebc75a88b4a070f07d3b3922e2ad6f27952debd60782e89276872a38f0b",
+        "00000002.json": "dfdd1e14adb23ffd7a6fbc9989e56501a9d8c5c57ac71491b8b0179978f3728f",
+        "00000003.json": "06af1070ab1343a70da5c6c3553c02306915746879febbc0246c911da9111474",
+        "00000004.json": "74715f22a38f53dcb2ee5a32c7ecdfa6ac0af0a61b0c88727dd086a09eed1520",
+        "00000005.json": "82b9159a456ef4d5bb9e0b946af53d0b4ef380603e60d36706c8fd36b313ec1a"
+      },
+      "reason": "Isolated VM startup timeout. Stopped without continuing or transferring funds.",
+      "trace_sha256": "f8588508215245f962d38e458399b30e015627a755fee44b047004bad3df3790"
+    }
+  ],
+  "keyless_replay": [
+    "H6 worker timeout on attempt 1, repeating keyless verification",
+    "H6 worker timeout on attempt 2, repeating keyless verification",
+    "{\"checkpoint\": \"6a33879eeb190b6b80e3ce59b5d631a5fb2a36619271b4f311796c5ef5e9e8b2\", \"stage\": \"audit.py\", \"status\": \"PASS\"}",
+    "H42 worker timeout on attempt 1, repeating keyless verification",
+    "{\"checkpoint\": \"6a33879eeb190b6b80e3ce59b5d631a5fb2a36619271b4f311796c5ef5e9e8b2\", \"stage\": \"verify.py\", \"status\": \"PASS\"}",
+    "{\"stage\": \"study.py\", \"verified\": true}",
+    "{\"stage\": \"scenarios.py\", \"verified\": true}",
+    "{\"stage\": \"verify.py\", \"verified\": true}",
+    "{\"stage\": \"incentives.py\", \"verified\": true}",
+    "{\"stage\": \"scaling.py\", \"verified\": true}",
+    "{\"stage\": \"check_scale.py\", \"verified\": true}"
+  ],
+  "offline_browser": [
+    "1360 en The first productive economy · α × Ω 1360",
+    "390 fr La première économie productive · α × Ω 390",
+    "320 fr La première économie productive · α × Ω 320",
+    "1360 fr La première économie productive · α × Ω 1360",
+    "390 en The first productive economy · α × Ω 390",
+    "PASS 110 []"
+  ],
+  "scope": "No aggregation or claimed payments. Disposable TEST origins. The successful run is identified in handoff.json."
+}

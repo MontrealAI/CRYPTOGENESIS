@@ -1,0 +1,49 @@
+{
+  "active_research_licences": 2,
+  "head": {
+    "chain_id": "7e9dcd8b972f52b42300fcaf09d40e5c070dea63b8ec161a0343786466ce32cc4b05923f7cf9bf625d20df02cd1bc7be:7423fcfa3bcf7126b707ccfd8c654788a7f05cc3170236e6b475ad8c49660adbe6cf0867bc44ca878a39dafad3d7aaed",
+    "height": 42,
+    "root": "0e12acebc2c9039f34088d6c90f6996afd1afef172afe8b9dd33761bd03905df5ec99688fbfebcedcb5e0edddb031c50:df348a48d140eef28a69d34a319a74c4f8a45d1699c4b40fde4d432784aba8e0e116f49d477d422254016e3baba7133f",
+    "tip": "3a890bd10bd179606a23f79a288592f31290859df17ef6e7536a8d398283876367142af34249ea8400f1ba0416423e19:d6ef758a1e9a874245d1829e1a5858fb81f0f6131a0419e2d547c60441c07c8cae3d818c066bb8949a6e82951ada1b30"
+  },
+  "owner_version": 2,
+  "paid": {
+    "H05": {
+      "amount": 2000,
+      "archive": "2d344142e923839bd8f2fb86338bc979c7681bd5599500ebdfc78e3bd052c505",
+      "height": 5,
+      "payment": "728e8ca76913a15da450848b166f10a9319ff11fa5bdfc7132c5c6764e539b48",
+      "qualified": true,
+      "shard": "9d45ca118429ae700f64d9bbf9394385c32a2b2d0374abf2f2aadd69407abc53"
+    },
+    "H10": {
+      "amount": 3500,
+      "archive": "0fd3ca29510344b7c31f791004c95d34e0629c84a45619c454bdad772b2146fd",
+      "height": 16,
+      "payment": "10689914c13bd6f36c405228b97ff445a111922f0c9276efe461830284809531",
+      "qualified": true,
+      "shard": "05988f1abf311160b2efd3fde2ddccf0e8b41de005ebd642837f5f6cd3b7ebf7"
+    },
+    "H15": {
+      "amount": 3500,
+      "archive": "480995b75cb909374a722429c3064edfb4eb1ed4ace21f21175c249c2d757d97",
+      "height": 29,
+      "payment": "4c489cf37ff198951b053bdc38e003ecfaa7d2c4adf3e7519b08acd626e681b9",
+      "qualified": true,
+      "shard": "a1c90c65f900a32c720b19f96f382d750559814e6a47bf4b4c294241ea975c77"
+    }
+  },
+  "scope": "TEST only. Technical acceptance, account-level authority and ordered receipts.",
+  "source": {
+    "acceptance.md": "5e779709c5222588fa2ca8b2792ad89279dfd7a3cdef6d41ea0b9c750abd33ef",
+    "cycle.py": "37dd533f814e5ac919e75cdaf2fa813b1213269b16ebb17a5166639685f171d0",
+    "pack.py": "5252437c5b9707d8d4b38dfee0d1f102d3650f91bac3071030ce09cc5cdff5cf",
+    "repair-policy.md": "3375217bd178309c66e86ea391da9d6d70c0a64318b3333f83e6ed18eb6b8534",
+    "repair_review.py": "1d49bb81c571c3d6eb990a1fbd559d6aaa5a43c3405287396189b8ea1024adc7",
+    "review.py": "ba91faadb076b2d27cffdcd09616e99e7f5e7a2d1b22ffecca9e7bfa7eade2b2",
+    "source-lock.json": "b776950df47807b71bcc4383459cf1e886d8dc523733824b2128bb9a87b97ccd",
+    "terms.json": "fb603bfb9e42740c5031807cc7a10199ea04410db32d807964ea339ec4f5332d",
+    "work.json": "4941082d0f9dd118fda81a9e14f6bf72f40b2d2ba1b006a063aed9243ece5c3e"
+  },
+  "status": "PASS"
+}

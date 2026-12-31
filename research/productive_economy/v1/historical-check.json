@@ -1,0 +1,52 @@
+{
+  "altered_refused": 180,
+  "chain": "8099f288fd93ee4bf1c273f10d392b4bd15a78f035855d11383dfc39577a4ecad8dee0939150c525df9725e4cc4843af:f4b32d24b46f7a3ac572b2a1d83bbc140e3a2e2138f78d31b92459bb43ec5d2223d8417df37783cf2cbaf604d7871b9a",
+  "height": 15,
+  "scope": "TEST-Y signatures, commitments and visitor transfers only. No VM replay or freshness claim.",
+  "signatures_verified": 180,
+  "tip": "3f3db8cdf1eff90b9788bb7a2880a58fd451f6bda16b250bf9f092113eacd35e5e105c547c2a3cbb253201eb532bb480:40a10af2bbfa35641dfbfae666c00ab01cb3228e49cf7f4f4dbb71074de9f48d240c68daaa49de609126d103fd4cb9a8",
+  "transfers": [
+    {
+      "actor": "founder",
+      "amount": 1000000,
+      "fee": 9,
+      "height": 2,
+      "id": "a593726bb81ba59b8c483be6a0968fc066f505aab25b9fd4ba2d23a205e67715",
+      "to": "builder"
+    },
+    {
+      "actor": "builder",
+      "amount": 10000,
+      "fee": 9,
+      "height": 3,
+      "id": "a14ed1685809cf46eeed96d33c9c634f2213bd6c6eb0f2f0f0073f89594876f8",
+      "to": "visitor"
+    },
+    {
+      "actor": "visitor",
+      "amount": 250,
+      "fee": 9,
+      "height": 13,
+      "id": "352e91686ddb0ad244e843b8bdd6f6845e6d88862f69e4b0cd750287987f31a0",
+      "to": "builder"
+    },
+    {
+      "actor": "visitor",
+      "amount": 700,
+      "fee": 9,
+      "height": 14,
+      "id": "58ddcb6fb51760d8479ff2a3f1d4da4a0ea10f622fa74e0c48306a6727c360ed",
+      "to": "builder"
+    },
+    {
+      "actor": "visitor",
+      "amount": 888,
+      "fee": 9,
+      "height": 15,
+      "id": "d43b97d82079469e4434f9414f0add0323fc5a53cf5c617be0abbbccb265899a",
+      "to": "builder"
+    }
+  ],
+  "visitor_atoms": 8135,
+  "work_commit": "e182f87cda44834c68e74d972fd1a9135703f575"
+}

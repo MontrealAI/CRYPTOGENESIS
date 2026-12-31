@@ -1,0 +1,38 @@
+{
+ "replay": "Read-only financial comparison is separate. Run canonical audit on a fresh extraction of downloaded-operation-keyfree.zip after authenticating the archive and contents with replay_flywheel.py. The bundled program refreshes the package audit on the disposable extraction. Keep original evidence unchanged.",
+ "command": "From extracted source, run python3 -B -m connected_enterprise audit --output /absolute/path/to/extracted-package",
+ "reports": {
+  "661": {
+   "operated_archive_sha256": "3ddca61a3515cbe5f14540238fb0603a914d8cec718e2c432c592b0ec94cfdce",
+   "audit_stdout_sha256": "40256b928fa8333ffa4d9a6f817b868bfcd266cbed4604087241280e2bf30f23",
+   "result": {
+    "accepted": true,
+    "resource_cpu_metadata": "Command resource observations retained, not independently reproduced timing measurements",
+    "schema": "agi-alpha/connected014-package-audit/v1",
+    "scope": "NATIVE_FINANCE_AND_OPERATING_SEMANTICS_WITH_ARTIFACT_REEXECUTION_AND_REPORT_REDERIVATION",
+    "service_cohort": {
+     "registered_jobs_rederived": 104
+    },
+    "simulation_keys_required": false,
+    "source_sha256": "c93de4933fd3365aeb25a7ab71dafac5388a16287986cbf36b0ca987c52b02be",
+    "worlds": 8
+   }
+  },
+  "659": {
+   "operated_archive_sha256": "ed9129ff2bf509fc3cdaea363f655ea24eb39ef97cb1909d0bbdedba1c6947d0",
+   "audit_stdout_sha256": "296421b81330cfc8736a2bb59f20f109b9a0142d217febd22f4f2662c3388924",
+   "result": {
+    "accepted": true,
+    "resource_cpu_metadata": "Command resource observations retained, not independently reproduced timing measurements",
+    "schema": "agi-alpha/connected014-package-audit/v1",
+    "scope": "NATIVE_FINANCE_AND_OPERATING_SEMANTICS_WITH_ARTIFACT_REEXECUTION_AND_REPORT_REDERIVATION",
+    "service_cohort": {
+     "registered_jobs_rederived": 104
+    },
+    "simulation_keys_required": false,
+    "source_sha256": "ee79ab8594d88ddf3ad4736c815d6130daba0ccd537c32503026757e607d2a9f",
+    "worlds": 8
+   }
+  }
+ }
+}

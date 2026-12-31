@@ -1,0 +1,256 @@
+{
+  "cash_grid": {
+    "grid": {
+      "considered": 3773,
+      "first_affordable": 2335,
+      "first_affordable_resource": 299024,
+      "first_affordable_spend": 1185779,
+      "first_only": 2306,
+      "minimum": 2335,
+      "minimum_resource": 303836,
+      "minimum_spend": 1183576
+    },
+    "witness": {
+      "cash": 510,
+      "cost_ex_wages": 140,
+      "fallback": {
+        "floor": 177,
+        "gross": 352,
+        "ids": [
+          0,
+          2,
+          3,
+          4
+        ],
+        "pay": [
+          86,
+          90,
+          87,
+          89
+        ],
+        "resource": 125
+      },
+      "first": {
+        "floor": 166,
+        "gross": 356,
+        "ids": [
+          0,
+          1,
+          2,
+          4
+        ],
+        "pay": [
+          85,
+          91,
+          90,
+          90
+        ],
+        "resource": 115
+      },
+      "held_for_retry": 18,
+      "inquiry": 0,
+      "seed": "82af1dcbdda2132e18fce5a20ad62b4aba0cacb8a0b7153b8e1a92e5597245f4",
+      "t": 7
+    }
+  },
+  "challenge": [
+    {
+      "audit_pct": 90,
+      "false_gain": -420,
+      "truthful_gain": 220
+    },
+    {
+      "audit_pct": 30,
+      "false_gain": 60,
+      "truthful_gain": -260
+    }
+  ],
+  "critical": {
+    "1": {
+      "best_gain": 0,
+      "profiles": 1152,
+      "profitable": 0,
+      "test_cases": 192,
+      "witness": null
+    },
+    "2": {
+      "best_gain": 9,
+      "profiles": 6912,
+      "profitable": 42,
+      "test_cases": 192,
+      "witness": {
+        "bids": [
+          2,
+          11,
+          11
+        ],
+        "coalition": [
+          0,
+          1
+        ],
+        "costs": [
+          2,
+          2,
+          11
+        ],
+        "new": [
+          9,
+          0,
+          0
+        ],
+        "truth": [
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  },
+  "diversion": {
+    "circular_round_trip": -120,
+    "delay_cost_1_round": 2,
+    "duplicate_claim_with_per_use_key": 0,
+    "hold_up_locked": 0,
+    "hold_up_sole_buyer": 500,
+    "hold_up_unsecured": 500,
+    "sybil_duplicate_if_controller_hidden_and_subsidy_100": 40
+  },
+  "mispriced_order": {
+    "capture": {
+      "actual_detection_percent": 30,
+      "extra_avoidable_cost": 0,
+      "gain_hundredths": 2880,
+      "wage": 94,
+      "worker": {
+        "capital": 85,
+        "controller": 2,
+        "cost": 40,
+        "id": 2,
+        "online": true,
+        "outside": 11,
+        "zone": 2
+      }
+    },
+    "hidden_cost": {
+      "actual_detection_percent": 90,
+      "extra_avoidable_cost": 60,
+      "gain_hundredths": 3370,
+      "wage": 87,
+      "worker": {
+        "capital": 74,
+        "controller": 0,
+        "cost": 40,
+        "id": 0,
+        "online": true,
+        "outside": 6,
+        "zone": 0
+      }
+    },
+    "unpriced_fee": {
+      "actual_detection_percent": 90,
+      "extra_avoidable_cost": 45,
+      "gain_hundredths": 1870,
+      "wage": 87,
+      "worker": {
+        "capital": 74,
+        "controller": 0,
+        "cost": 40,
+        "id": 0,
+        "online": true,
+        "outside": 6,
+        "zone": 0
+      }
+    }
+  },
+  "pay_bid": {
+    "1": {
+      "best_gain": 9,
+      "profiles": 1152,
+      "profitable": 27,
+      "test_cases": 192,
+      "witness": {
+        "bids": [
+          11,
+          11,
+          11
+        ],
+        "coalition": [
+          0
+        ],
+        "costs": [
+          2,
+          11,
+          11
+        ],
+        "new": [
+          9,
+          0,
+          0
+        ],
+        "truth": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "2": {
+      "best_gain": 9,
+      "profiles": 6912,
+      "profitable": 81,
+      "test_cases": 192,
+      "witness": {
+        "bids": [
+          11,
+          11,
+          11
+        ],
+        "coalition": [
+          0,
+          1
+        ],
+        "costs": [
+          2,
+          2,
+          11
+        ],
+        "new": [
+          9,
+          0,
+          0
+        ],
+        "truth": [
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  },
+  "review": [
+    {
+      "audit_pct": 90,
+      "honest": 400,
+      "omission_gain_hundredths": -220,
+      "side_payment": 0
+    },
+    {
+      "audit_pct": 90,
+      "honest": 400,
+      "omission_gain_hundredths": 380,
+      "side_payment": 6
+    },
+    {
+      "audit_pct": 30,
+      "honest": 400,
+      "omission_gain_hundredths": 860,
+      "side_payment": 0
+    },
+    {
+      "audit_pct": 30,
+      "honest": 400,
+      "omission_gain_hundredths": 1460,
+      "side_payment": 6
+    }
+  ]
+}

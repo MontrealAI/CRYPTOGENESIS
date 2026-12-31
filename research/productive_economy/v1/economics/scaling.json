@@ -1,0 +1,1373 @@
+{
+  "annual_ASI_reference": 128000000000000000000,
+  "annual_earth_reference": 128000000000000,
+  "cases": [
+    {
+      "AGI": 2027,
+      "ASI": 2029,
+      "case": "FAST",
+      "window_profit_to_AGI_reference": {
+        "approx": "9.2933333e-13",
+        "denominator": 15000000000000000,
+        "numerator": 13940
+      },
+      "years": [
+        {
+          "accepted": 163,
+          "annual_profit_to_ASI_reference": null,
+          "attempts": 172,
+          "cap": [
+            "liquidity"
+          ],
+          "closing_cash": 55580,
+          "complete_cost": 49840,
+          "kwh": 3440,
+          "limits": {
+            "demand": 1200,
+            "energy": 800,
+            "liquidity": 172,
+            "physical": 720,
+            "review": 900,
+            "rights": 800,
+            "settlement": 900
+          },
+          "operations": 1032,
+          "phase": "AGI",
+          "price": 340,
+          "profit": 5580,
+          "returned": 3060,
+          "sales_collected": 55420,
+          "security_service_in_cost": 860,
+          "unconstrained_attempts_for_3B": 29126332,
+          "unit_cost": 220,
+          "year": 2027
+        },
+        {
+          "accepted": 188,
+          "annual_profit_to_ASI_reference": null,
+          "attempts": 198,
+          "cap": [
+            "liquidity"
+          ],
+          "closing_cash": 63940,
+          "complete_cost": 55560,
+          "kwh": 3960,
+          "limits": {
+            "demand": 1200,
+            "energy": 800,
+            "liquidity": 198,
+            "physical": 720,
+            "review": 900,
+            "rights": 800,
+            "settlement": 900
+          },
+          "operations": 1188,
+          "phase": "AGI",
+          "price": 340,
+          "profit": 8360,
+          "returned": 3400,
+          "sales_collected": 63920,
+          "security_service_in_cost": 990,
+          "unconstrained_attempts_for_3B": 29126332,
+          "unit_cost": 220,
+          "year": 2028
+        },
+        {
+          "accepted": 273,
+          "annual_profit_to_ASI_reference": {
+            "approx": "7.7109375e-17",
+            "denominator": 128000000000000000000,
+            "numerator": 9870
+          },
+          "attempts": 288,
+          "cap": [
+            "liquidity"
+          ],
+          "closing_cash": 73810,
+          "complete_cost": 63840,
+          "kwh": 2880,
+          "limits": {
+            "demand": 12000,
+            "energy": 1600,
+            "liquidity": 288,
+            "physical": 1800,
+            "review": 900,
+            "rights": 2000,
+            "settlement": 900
+          },
+          "operations": 1728,
+          "phase": "ASI",
+          "price": 270,
+          "profit": 9870,
+          "returned": 4050,
+          "sales_collected": 73710,
+          "security_service_in_cost": 1440,
+          "unconstrained_attempts_for_3B": 39215846,
+          "unit_cost": 180,
+          "year": 2029
+        },
+        {
+          "accepted": 323,
+          "annual_profit_to_ASI_reference": {
+            "approx": "1.0945313e-16",
+            "denominator": 128000000000000000000,
+            "numerator": 14010
+          },
+          "attempts": 340,
+          "cap": [
+            "liquidity"
+          ],
+          "closing_cash": 87820,
+          "complete_cost": 73200,
+          "kwh": 3400,
+          "limits": {
+            "demand": 12000,
+            "energy": 1600,
+            "liquidity": 343,
+            "physical": 1800,
+            "review": 900,
+            "rights": 2000,
+            "settlement": 900
+          },
+          "operations": 2040,
+          "phase": "ASI",
+          "price": 270,
+          "profit": 14010,
+          "returned": 4590,
+          "sales_collected": 87210,
+          "security_service_in_cost": 1700,
+          "unconstrained_attempts_for_3B": 39215846,
+          "unit_cost": 180,
+          "year": 2030
+        },
+        {
+          "accepted": 399,
+          "annual_profit_to_ASI_reference": {
+            "approx": "1.5726562e-16",
+            "denominator": 128000000000000000000,
+            "numerator": 20130
+          },
+          "attempts": 420,
+          "cap": [
+            "liquidity"
+          ],
+          "closing_cash": 107950,
+          "complete_cost": 87600,
+          "kwh": 4200,
+          "limits": {
+            "demand": 12000,
+            "energy": 1600,
+            "liquidity": 421,
+            "physical": 1800,
+            "review": 900,
+            "rights": 2000,
+            "settlement": 900
+          },
+          "operations": 2520,
+          "phase": "ASI",
+          "price": 270,
+          "profit": 20130,
+          "returned": 5670,
+          "sales_collected": 107730,
+          "security_service_in_cost": 2100,
+          "unconstrained_attempts_for_3B": 39215846,
+          "unit_cost": 180,
+          "year": 2031
+        },
+        {
+          "accepted": 506,
+          "annual_profit_to_ASI_reference": {
+            "approx": "2.2406250e-16",
+            "denominator": 128000000000000000000,
+            "numerator": 28680
+          },
+          "attempts": 533,
+          "cap": [
+            "liquidity"
+          ],
+          "closing_cash": 136630,
+          "complete_cost": 107940,
+          "kwh": 5330,
+          "limits": {
+            "demand": 12000,
+            "energy": 1600,
+            "liquidity": 533,
+            "physical": 1800,
+            "review": 900,
+            "rights": 2000,
+            "settlement": 900
+          },
+          "operations": 3198,
+          "phase": "ASI",
+          "price": 270,
+          "profit": 28680,
+          "returned": 7290,
+          "sales_collected": 136620,
+          "security_service_in_cost": 2665,
+          "unconstrained_attempts_for_3B": 39215846,
+          "unit_cost": 180,
+          "year": 2032
+        },
+        {
+          "accepted": 657,
+          "annual_profit_to_ASI_reference": {
+            "approx": "3.1898438e-16",
+            "denominator": 128000000000000000000,
+            "numerator": 40830
+          },
+          "attempts": 692,
+          "cap": [
+            "liquidity"
+          ],
+          "closing_cash": 177460,
+          "complete_cost": 136560,
+          "kwh": 6920,
+          "limits": {
+            "demand": 12000,
+            "energy": 1600,
+            "liquidity": 692,
+            "physical": 1800,
+            "review": 900,
+            "rights": 2000,
+            "settlement": 900
+          },
+          "operations": 4152,
+          "phase": "ASI",
+          "price": 270,
+          "profit": 40830,
+          "returned": 9450,
+          "sales_collected": 177390,
+          "security_service_in_cost": 3460,
+          "unconstrained_attempts_for_3B": 39215846,
+          "unit_cost": 180,
+          "year": 2033
+        },
+        {
+          "accepted": 855,
+          "annual_profit_to_ASI_reference": {
+            "approx": "4.4414063e-16",
+            "denominator": 128000000000000000000,
+            "numerator": 56850
+          },
+          "attempts": 900,
+          "cap": [
+            "review",
+            "settlement"
+          ],
+          "closing_cash": 234310,
+          "complete_cost": 174000,
+          "kwh": 9000,
+          "limits": {
+            "demand": 12000,
+            "energy": 1600,
+            "liquidity": 919,
+            "physical": 1800,
+            "review": 900,
+            "rights": 2000,
+            "settlement": 900
+          },
+          "operations": 5400,
+          "phase": "ASI",
+          "price": 270,
+          "profit": 56850,
+          "returned": 12150,
+          "sales_collected": 230850,
+          "security_service_in_cost": 4500,
+          "unconstrained_attempts_for_3B": 39215846,
+          "unit_cost": 180,
+          "year": 2034
+        }
+      ]
+    },
+    {
+      "AGI": 2030,
+      "ASI": 2034,
+      "case": "DELAY",
+      "window_profit_to_AGI_reference": {
+        "approx": "1.2373333e-12",
+        "denominator": 15000000000000000,
+        "numerator": 18560
+      },
+      "years": [
+        {
+          "accepted": 114,
+          "annual_profit_to_ASI_reference": null,
+          "attempts": 120,
+          "cap": [
+            "demand"
+          ],
+          "closing_cash": 47720,
+          "complete_cost": 45600,
+          "kwh": 3600,
+          "limits": {
+            "demand": 120,
+            "energy": 533,
+            "liquidity": 135,
+            "physical": 240,
+            "review": 900,
+            "rights": 160,
+            "settlement": 900
+          },
+          "operations": 720,
+          "phase": "pre",
+          "price": 380,
+          "profit": -2280,
+          "returned": 2280,
+          "sales_collected": 43320,
+          "security_service_in_cost": 600,
+          "unconstrained_attempts_for_3B": 37037188,
+          "unit_cost": 280,
+          "year": 2027
+        },
+        {
+          "accepted": 114,
+          "annual_profit_to_ASI_reference": null,
+          "attempts": 120,
+          "cap": [
+            "demand"
+          ],
+          "closing_cash": 45440,
+          "complete_cost": 45600,
+          "kwh": 3600,
+          "limits": {
+            "demand": 120,
+            "energy": 533,
+            "liquidity": 127,
+            "physical": 240,
+            "review": 900,
+            "rights": 160,
+            "settlement": 900
+          },
+          "operations": 720,
+          "phase": "pre",
+          "price": 380,
+          "profit": -2280,
+          "returned": 2280,
+          "sales_collected": 43320,
+          "security_service_in_cost": 600,
+          "unconstrained_attempts_for_3B": 37037188,
+          "unit_cost": 280,
+          "year": 2028
+        },
+        {
+          "accepted": 113,
+          "annual_profit_to_ASI_reference": null,
+          "attempts": 119,
+          "cap": [
+            "liquidity"
+          ],
+          "closing_cash": 43060,
+          "complete_cost": 45320,
+          "kwh": 3570,
+          "limits": {
+            "demand": 120,
+            "energy": 533,
+            "liquidity": 119,
+            "physical": 240,
+            "review": 900,
+            "rights": 160,
+            "settlement": 900
+          },
+          "operations": 714,
+          "phase": "pre",
+          "price": 380,
+          "profit": -2380,
+          "returned": 2280,
+          "sales_collected": 42940,
+          "security_service_in_cost": 595,
+          "unconstrained_attempts_for_3B": 37037188,
+          "unit_cost": 280,
+          "year": 2029
+        },
+        {
+          "accepted": 133,
+          "annual_profit_to_ASI_reference": null,
+          "attempts": 140,
+          "cap": [
+            "liquidity"
+          ],
+          "closing_cash": 45480,
+          "complete_cost": 42800,
+          "kwh": 2800,
+          "limits": {
+            "demand": 1200,
+            "energy": 800,
+            "liquidity": 141,
+            "physical": 720,
+            "review": 900,
+            "rights": 800,
+            "settlement": 900
+          },
+          "operations": 840,
+          "phase": "AGI",
+          "price": 340,
+          "profit": 2420,
+          "returned": 2380,
+          "sales_collected": 45220,
+          "security_service_in_cost": 700,
+          "unconstrained_attempts_for_3B": 29126332,
+          "unit_cost": 220,
+          "year": 2030
+        },
+        {
+          "accepted": 144,
+          "annual_profit_to_ASI_reference": null,
+          "attempts": 152,
+          "cap": [
+            "liquidity"
+          ],
+          "closing_cash": 49000,
+          "complete_cost": 45440,
+          "kwh": 3040,
+          "limits": {
+            "demand": 1200,
+            "energy": 800,
+            "liquidity": 152,
+            "physical": 720,
+            "review": 900,
+            "rights": 800,
+            "settlement": 900
+          },
+          "operations": 912,
+          "phase": "AGI",
+          "price": 340,
+          "profit": 3520,
+          "returned": 2720,
+          "sales_collected": 48960,
+          "security_service_in_cost": 760,
+          "unconstrained_attempts_for_3B": 29126332,
+          "unit_cost": 220,
+          "year": 2031
+        },
+        {
+          "accepted": 159,
+          "annual_profit_to_ASI_reference": null,
+          "attempts": 168,
+          "cap": [
+            "liquidity"
+          ],
+          "closing_cash": 54100,
+          "complete_cost": 48960,
+          "kwh": 3360,
+          "limits": {
+            "demand": 1200,
+            "energy": 800,
+            "liquidity": 168,
+            "physical": 720,
+            "review": 900,
+            "rights": 800,
+            "settlement": 900
+          },
+          "operations": 1008,
+          "phase": "AGI",
+          "price": 340,
+          "profit": 5100,
+          "returned": 3060,
+          "sales_collected": 54060,
+          "security_service_in_cost": 840,
+          "unconstrained_attempts_for_3B": 29126332,
+          "unit_cost": 220,
+          "year": 2032
+        },
+        {
+          "accepted": 181,
+          "annual_profit_to_ASI_reference": null,
+          "attempts": 191,
+          "cap": [
+            "liquidity"
+          ],
+          "closing_cash": 61620,
+          "complete_cost": 54020,
+          "kwh": 3820,
+          "limits": {
+            "demand": 1200,
+            "energy": 800,
+            "liquidity": 191,
+            "physical": 720,
+            "review": 900,
+            "rights": 800,
+            "settlement": 900
+          },
+          "operations": 1146,
+          "phase": "AGI",
+          "price": 340,
+          "profit": 7520,
+          "returned": 3400,
+          "sales_collected": 61540,
+          "security_service_in_cost": 955,
+          "unconstrained_attempts_for_3B": 29126332,
+          "unit_cost": 220,
+          "year": 2033
+        },
+        {
+          "accepted": 261,
+          "annual_profit_to_ASI_reference": {
+            "approx": "7.0078125e-17",
+            "denominator": 128000000000000000000,
+            "numerator": 8970
+          },
+          "attempts": 275,
+          "cap": [
+            "liquidity"
+          ],
+          "closing_cash": 70590,
+          "complete_cost": 61500,
+          "kwh": 2750,
+          "limits": {
+            "demand": 12000,
+            "energy": 1600,
+            "liquidity": 275,
+            "physical": 1800,
+            "review": 900,
+            "rights": 2000,
+            "settlement": 900
+          },
+          "operations": 1650,
+          "phase": "ASI",
+          "price": 270,
+          "profit": 8970,
+          "returned": 3780,
+          "sales_collected": 70470,
+          "security_service_in_cost": 1375,
+          "unconstrained_attempts_for_3B": 39215846,
+          "unit_cost": 180,
+          "year": 2034
+        }
+      ]
+    },
+    {
+      "AGI": 2033,
+      "ASI": 2045,
+      "case": "SLOW",
+      "window_profit_to_AGI_reference": {
+        "approx": "-6.1200000e-13",
+        "denominator": 15000000000000000,
+        "numerator": -9180
+      },
+      "years": [
+        {
+          "accepted": 114,
+          "annual_profit_to_ASI_reference": null,
+          "attempts": 120,
+          "cap": [
+            "demand"
+          ],
+          "closing_cash": 47720,
+          "complete_cost": 45600,
+          "kwh": 3600,
+          "limits": {
+            "demand": 120,
+            "energy": 533,
+            "liquidity": 135,
+            "physical": 240,
+            "review": 900,
+            "rights": 160,
+            "settlement": 900
+          },
+          "operations": 720,
+          "phase": "pre",
+          "price": 380,
+          "profit": -2280,
+          "returned": 2280,
+          "sales_collected": 43320,
+          "security_service_in_cost": 600,
+          "unconstrained_attempts_for_3B": 37037188,
+          "unit_cost": 280,
+          "year": 2027
+        },
+        {
+          "accepted": 114,
+          "annual_profit_to_ASI_reference": null,
+          "attempts": 120,
+          "cap": [
+            "demand"
+          ],
+          "closing_cash": 45440,
+          "complete_cost": 45600,
+          "kwh": 3600,
+          "limits": {
+            "demand": 120,
+            "energy": 533,
+            "liquidity": 127,
+            "physical": 240,
+            "review": 900,
+            "rights": 160,
+            "settlement": 900
+          },
+          "operations": 720,
+          "phase": "pre",
+          "price": 380,
+          "profit": -2280,
+          "returned": 2280,
+          "sales_collected": 43320,
+          "security_service_in_cost": 600,
+          "unconstrained_attempts_for_3B": 37037188,
+          "unit_cost": 280,
+          "year": 2028
+        },
+        {
+          "accepted": 113,
+          "annual_profit_to_ASI_reference": null,
+          "attempts": 119,
+          "cap": [
+            "liquidity"
+          ],
+          "closing_cash": 43060,
+          "complete_cost": 45320,
+          "kwh": 3570,
+          "limits": {
+            "demand": 120,
+            "energy": 533,
+            "liquidity": 119,
+            "physical": 240,
+            "review": 900,
+            "rights": 160,
+            "settlement": 900
+          },
+          "operations": 714,
+          "phase": "pre",
+          "price": 380,
+          "profit": -2380,
+          "returned": 2280,
+          "sales_collected": 42940,
+          "security_service_in_cost": 595,
+          "unconstrained_attempts_for_3B": 37037188,
+          "unit_cost": 280,
+          "year": 2029
+        },
+        {
+          "accepted": 104,
+          "annual_profit_to_ASI_reference": null,
+          "attempts": 110,
+          "cap": [
+            "liquidity"
+          ],
+          "closing_cash": 39780,
+          "complete_cost": 42800,
+          "kwh": 3300,
+          "limits": {
+            "demand": 120,
+            "energy": 533,
+            "liquidity": 110,
+            "physical": 240,
+            "review": 900,
+            "rights": 160,
+            "settlement": 900
+          },
+          "operations": 660,
+          "phase": "pre",
+          "price": 380,
+          "profit": -3280,
+          "returned": 2280,
+          "sales_collected": 39520,
+          "security_service_in_cost": 550,
+          "unconstrained_attempts_for_3B": 37037188,
+          "unit_cost": 280,
+          "year": 2030
+        },
+        {
+          "accepted": 94,
+          "annual_profit_to_ASI_reference": null,
+          "attempts": 99,
+          "cap": [
+            "liquidity"
+          ],
+          "closing_cash": 35780,
+          "complete_cost": 39720,
+          "kwh": 2970,
+          "limits": {
+            "demand": 120,
+            "energy": 533,
+            "liquidity": 99,
+            "physical": 240,
+            "review": 900,
+            "rights": 160,
+            "settlement": 900
+          },
+          "operations": 594,
+          "phase": "pre",
+          "price": 380,
+          "profit": -4000,
+          "returned": 1900,
+          "sales_collected": 35720,
+          "security_service_in_cost": 495,
+          "unconstrained_attempts_for_3B": 37037188,
+          "unit_cost": 280,
+          "year": 2031
+        },
+        {
+          "accepted": 79,
+          "annual_profit_to_ASI_reference": null,
+          "attempts": 84,
+          "cap": [
+            "liquidity"
+          ],
+          "closing_cash": 30280,
+          "complete_cost": 35520,
+          "kwh": 2520,
+          "limits": {
+            "demand": 120,
+            "energy": 533,
+            "liquidity": 84,
+            "physical": 240,
+            "review": 900,
+            "rights": 160,
+            "settlement": 900
+          },
+          "operations": 504,
+          "phase": "pre",
+          "price": 380,
+          "profit": -5500,
+          "returned": 1900,
+          "sales_collected": 30020,
+          "security_service_in_cost": 420,
+          "unconstrained_attempts_for_3B": 37037188,
+          "unit_cost": 280,
+          "year": 2032
+        },
+        {
+          "accepted": 78,
+          "annual_profit_to_ASI_reference": null,
+          "attempts": 83,
+          "cap": [
+            "liquidity"
+          ],
+          "closing_cash": 26540,
+          "complete_cost": 30260,
+          "kwh": 1660,
+          "limits": {
+            "demand": 1200,
+            "energy": 800,
+            "liquidity": 83,
+            "physical": 720,
+            "review": 900,
+            "rights": 800,
+            "settlement": 900
+          },
+          "operations": 498,
+          "phase": "AGI",
+          "price": 340,
+          "profit": -3740,
+          "returned": 1700,
+          "sales_collected": 26520,
+          "security_service_in_cost": 415,
+          "unconstrained_attempts_for_3B": 29126332,
+          "unit_cost": 220,
+          "year": 2033
+        },
+        {
+          "accepted": 62,
+          "annual_profit_to_ASI_reference": null,
+          "attempts": 66,
+          "cap": [
+            "liquidity"
+          ],
+          "closing_cash": 21100,
+          "complete_cost": 26520,
+          "kwh": 1320,
+          "limits": {
+            "demand": 1200,
+            "energy": 800,
+            "liquidity": 66,
+            "physical": 720,
+            "review": 900,
+            "rights": 800,
+            "settlement": 900
+          },
+          "operations": 396,
+          "phase": "AGI",
+          "price": 340,
+          "profit": -5440,
+          "returned": 1360,
+          "sales_collected": 21080,
+          "security_service_in_cost": 330,
+          "unconstrained_attempts_for_3B": 29126332,
+          "unit_cost": 220,
+          "year": 2034
+        }
+      ]
+    },
+    {
+      "AGI": 2027,
+      "ASI": 2029,
+      "case": "ADVERSE",
+      "window_profit_to_AGI_reference": {
+        "approx": "-1.6000000e-12",
+        "denominator": 15000000000000000,
+        "numerator": -24000
+      },
+      "years": [
+        {
+          "accepted": 0,
+          "annual_profit_to_ASI_reference": null,
+          "attempts": 0,
+          "cap": [
+            "review"
+          ],
+          "closing_cash": 38000,
+          "complete_cost": 12000,
+          "kwh": 0,
+          "limits": {
+            "demand": 1200,
+            "energy": 800,
+            "liquidity": 172,
+            "physical": 720,
+            "review": 160,
+            "rights": 800,
+            "settlement": 900
+          },
+          "operations": 0,
+          "phase": "AGI",
+          "price": 210,
+          "profit": -12000,
+          "returned": 0,
+          "sales_collected": 0,
+          "security_service_in_cost": 0,
+          "unconstrained_attempts_for_3B": null,
+          "unit_cost": 220,
+          "year": 2027
+        },
+        {
+          "accepted": 0,
+          "annual_profit_to_ASI_reference": null,
+          "attempts": 0,
+          "cap": [
+            "liquidity"
+          ],
+          "closing_cash": 26000,
+          "complete_cost": 12000,
+          "kwh": 0,
+          "limits": {
+            "demand": 1200,
+            "energy": 800,
+            "liquidity": 118,
+            "physical": 720,
+            "review": 160,
+            "rights": 800,
+            "settlement": 900
+          },
+          "operations": 0,
+          "phase": "AGI",
+          "price": 210,
+          "profit": -12000,
+          "returned": 0,
+          "sales_collected": 0,
+          "security_service_in_cost": 0,
+          "unconstrained_attempts_for_3B": null,
+          "unit_cost": 220,
+          "year": 2028
+        },
+        {
+          "accepted": 0,
+          "annual_profit_to_ASI_reference": {
+            "approx": "-9.3750000e-17",
+            "denominator": 128000000000000000000,
+            "numerator": -12000
+          },
+          "attempts": 0,
+          "cap": [
+            "liquidity"
+          ],
+          "closing_cash": 14000,
+          "complete_cost": 12000,
+          "kwh": 0,
+          "limits": {
+            "demand": 12000,
+            "energy": 1600,
+            "liquidity": 77,
+            "physical": 1800,
+            "review": 160,
+            "rights": 2000,
+            "settlement": 900
+          },
+          "operations": 0,
+          "phase": "ASI",
+          "price": 140,
+          "profit": -12000,
+          "returned": 0,
+          "sales_collected": 0,
+          "security_service_in_cost": 0,
+          "unconstrained_attempts_for_3B": null,
+          "unit_cost": 180,
+          "year": 2029
+        },
+        {
+          "accepted": 0,
+          "annual_profit_to_ASI_reference": {
+            "approx": "-9.3750000e-17",
+            "denominator": 128000000000000000000,
+            "numerator": -12000
+          },
+          "attempts": 0,
+          "cap": [
+            "liquidity"
+          ],
+          "closing_cash": 2000,
+          "complete_cost": 12000,
+          "kwh": 0,
+          "limits": {
+            "demand": 12000,
+            "energy": 1600,
+            "liquidity": 11,
+            "physical": 1800,
+            "review": 160,
+            "rights": 2000,
+            "settlement": 900
+          },
+          "operations": 0,
+          "phase": "ASI",
+          "price": 140,
+          "profit": -12000,
+          "returned": 0,
+          "sales_collected": 0,
+          "security_service_in_cost": 0,
+          "unconstrained_attempts_for_3B": null,
+          "unit_cost": 180,
+          "year": 2030
+        },
+        {
+          "accepted": 0,
+          "annual_profit_to_ASI_reference": {
+            "approx": "0.0000000e+00",
+            "denominator": 128000000000000000000,
+            "numerator": 0
+          },
+          "attempts": 0,
+          "cap": [
+            "liquidity"
+          ],
+          "closing_cash": 2000,
+          "complete_cost": 0,
+          "kwh": 0,
+          "limits": {
+            "demand": 12000,
+            "energy": 1600,
+            "liquidity": 11,
+            "physical": 1800,
+            "review": 160,
+            "rights": 2000,
+            "settlement": 900
+          },
+          "operations": 0,
+          "phase": "ASI",
+          "price": 140,
+          "profit": 0,
+          "returned": 0,
+          "sales_collected": 0,
+          "security_service_in_cost": 0,
+          "unconstrained_attempts_for_3B": null,
+          "unit_cost": 180,
+          "year": 2031
+        },
+        {
+          "accepted": 0,
+          "annual_profit_to_ASI_reference": {
+            "approx": "0.0000000e+00",
+            "denominator": 128000000000000000000,
+            "numerator": 0
+          },
+          "attempts": 0,
+          "cap": [
+            "liquidity"
+          ],
+          "closing_cash": 2000,
+          "complete_cost": 0,
+          "kwh": 0,
+          "limits": {
+            "demand": 12000,
+            "energy": 1600,
+            "liquidity": 11,
+            "physical": 1800,
+            "review": 160,
+            "rights": 2000,
+            "settlement": 900
+          },
+          "operations": 0,
+          "phase": "ASI",
+          "price": 140,
+          "profit": 0,
+          "returned": 0,
+          "sales_collected": 0,
+          "security_service_in_cost": 0,
+          "unconstrained_attempts_for_3B": null,
+          "unit_cost": 180,
+          "year": 2032
+        },
+        {
+          "accepted": 0,
+          "annual_profit_to_ASI_reference": {
+            "approx": "0.0000000e+00",
+            "denominator": 128000000000000000000,
+            "numerator": 0
+          },
+          "attempts": 0,
+          "cap": [
+            "liquidity"
+          ],
+          "closing_cash": 2000,
+          "complete_cost": 0,
+          "kwh": 0,
+          "limits": {
+            "demand": 12000,
+            "energy": 1600,
+            "liquidity": 11,
+            "physical": 1800,
+            "review": 160,
+            "rights": 2000,
+            "settlement": 900
+          },
+          "operations": 0,
+          "phase": "ASI",
+          "price": 140,
+          "profit": 0,
+          "returned": 0,
+          "sales_collected": 0,
+          "security_service_in_cost": 0,
+          "unconstrained_attempts_for_3B": null,
+          "unit_cost": 180,
+          "year": 2033
+        },
+        {
+          "accepted": 0,
+          "annual_profit_to_ASI_reference": {
+            "approx": "0.0000000e+00",
+            "denominator": 128000000000000000000,
+            "numerator": 0
+          },
+          "attempts": 0,
+          "cap": [
+            "liquidity"
+          ],
+          "closing_cash": 2000,
+          "complete_cost": 0,
+          "kwh": 0,
+          "limits": {
+            "demand": 12000,
+            "energy": 1600,
+            "liquidity": 11,
+            "physical": 1800,
+            "review": 160,
+            "rights": 2000,
+            "settlement": 900
+          },
+          "operations": 0,
+          "phase": "ASI",
+          "price": 140,
+          "profit": 0,
+          "returned": 0,
+          "sales_collected": 0,
+          "security_service_in_cost": 0,
+          "unconstrained_attempts_for_3B": null,
+          "unit_cost": 180,
+          "year": 2034
+        }
+      ]
+    },
+    {
+      "AGI": null,
+      "ASI": null,
+      "case": "STALL",
+      "window_profit_to_AGI_reference": null,
+      "years": [
+        {
+          "accepted": 114,
+          "annual_profit_to_ASI_reference": null,
+          "attempts": 120,
+          "cap": [
+            "demand"
+          ],
+          "closing_cash": 47720,
+          "complete_cost": 45600,
+          "kwh": 3600,
+          "limits": {
+            "demand": 120,
+            "energy": 533,
+            "liquidity": 135,
+            "physical": 240,
+            "review": 900,
+            "rights": 160,
+            "settlement": 900
+          },
+          "operations": 720,
+          "phase": "pre",
+          "price": 380,
+          "profit": -2280,
+          "returned": 2280,
+          "sales_collected": 43320,
+          "security_service_in_cost": 600,
+          "unconstrained_attempts_for_3B": 37037188,
+          "unit_cost": 280,
+          "year": 2027
+        },
+        {
+          "accepted": 114,
+          "annual_profit_to_ASI_reference": null,
+          "attempts": 120,
+          "cap": [
+            "demand"
+          ],
+          "closing_cash": 45440,
+          "complete_cost": 45600,
+          "kwh": 3600,
+          "limits": {
+            "demand": 120,
+            "energy": 533,
+            "liquidity": 127,
+            "physical": 240,
+            "review": 900,
+            "rights": 160,
+            "settlement": 900
+          },
+          "operations": 720,
+          "phase": "pre",
+          "price": 380,
+          "profit": -2280,
+          "returned": 2280,
+          "sales_collected": 43320,
+          "security_service_in_cost": 600,
+          "unconstrained_attempts_for_3B": 37037188,
+          "unit_cost": 280,
+          "year": 2028
+        },
+        {
+          "accepted": 113,
+          "annual_profit_to_ASI_reference": null,
+          "attempts": 119,
+          "cap": [
+            "liquidity"
+          ],
+          "closing_cash": 43060,
+          "complete_cost": 45320,
+          "kwh": 3570,
+          "limits": {
+            "demand": 120,
+            "energy": 533,
+            "liquidity": 119,
+            "physical": 240,
+            "review": 900,
+            "rights": 160,
+            "settlement": 900
+          },
+          "operations": 714,
+          "phase": "pre",
+          "price": 380,
+          "profit": -2380,
+          "returned": 2280,
+          "sales_collected": 42940,
+          "security_service_in_cost": 595,
+          "unconstrained_attempts_for_3B": 37037188,
+          "unit_cost": 280,
+          "year": 2029
+        },
+        {
+          "accepted": 104,
+          "annual_profit_to_ASI_reference": null,
+          "attempts": 110,
+          "cap": [
+            "liquidity"
+          ],
+          "closing_cash": 39780,
+          "complete_cost": 42800,
+          "kwh": 3300,
+          "limits": {
+            "demand": 120,
+            "energy": 533,
+            "liquidity": 110,
+            "physical": 240,
+            "review": 900,
+            "rights": 160,
+            "settlement": 900
+          },
+          "operations": 660,
+          "phase": "pre",
+          "price": 380,
+          "profit": -3280,
+          "returned": 2280,
+          "sales_collected": 39520,
+          "security_service_in_cost": 550,
+          "unconstrained_attempts_for_3B": 37037188,
+          "unit_cost": 280,
+          "year": 2030
+        },
+        {
+          "accepted": 94,
+          "annual_profit_to_ASI_reference": null,
+          "attempts": 99,
+          "cap": [
+            "liquidity"
+          ],
+          "closing_cash": 35780,
+          "complete_cost": 39720,
+          "kwh": 2970,
+          "limits": {
+            "demand": 120,
+            "energy": 533,
+            "liquidity": 99,
+            "physical": 240,
+            "review": 900,
+            "rights": 160,
+            "settlement": 900
+          },
+          "operations": 594,
+          "phase": "pre",
+          "price": 380,
+          "profit": -4000,
+          "returned": 1900,
+          "sales_collected": 35720,
+          "security_service_in_cost": 495,
+          "unconstrained_attempts_for_3B": 37037188,
+          "unit_cost": 280,
+          "year": 2031
+        },
+        {
+          "accepted": 79,
+          "annual_profit_to_ASI_reference": null,
+          "attempts": 84,
+          "cap": [
+            "liquidity"
+          ],
+          "closing_cash": 30280,
+          "complete_cost": 35520,
+          "kwh": 2520,
+          "limits": {
+            "demand": 120,
+            "energy": 533,
+            "liquidity": 84,
+            "physical": 240,
+            "review": 900,
+            "rights": 160,
+            "settlement": 900
+          },
+          "operations": 504,
+          "phase": "pre",
+          "price": 380,
+          "profit": -5500,
+          "returned": 1900,
+          "sales_collected": 30020,
+          "security_service_in_cost": 420,
+          "unconstrained_attempts_for_3B": 37037188,
+          "unit_cost": 280,
+          "year": 2032
+        },
+        {
+          "accepted": 61,
+          "annual_profit_to_ASI_reference": null,
+          "attempts": 65,
+          "cap": [
+            "liquidity"
+          ],
+          "closing_cash": 23260,
+          "complete_cost": 30200,
+          "kwh": 1950,
+          "limits": {
+            "demand": 120,
+            "energy": 533,
+            "liquidity": 65,
+            "physical": 240,
+            "review": 900,
+            "rights": 160,
+            "settlement": 900
+          },
+          "operations": 390,
+          "phase": "pre",
+          "price": 380,
+          "profit": -7020,
+          "returned": 1520,
+          "sales_collected": 23180,
+          "security_service_in_cost": 325,
+          "unconstrained_attempts_for_3B": 37037188,
+          "unit_cost": 280,
+          "year": 2033
+        },
+        {
+          "accepted": 38,
+          "annual_profit_to_ASI_reference": null,
+          "attempts": 40,
+          "cap": [
+            "liquidity"
+          ],
+          "closing_cash": 14500,
+          "complete_cost": 23200,
+          "kwh": 1200,
+          "limits": {
+            "demand": 120,
+            "energy": 533,
+            "liquidity": 40,
+            "physical": 240,
+            "review": 900,
+            "rights": 160,
+            "settlement": 900
+          },
+          "operations": 240,
+          "phase": "pre",
+          "price": 380,
+          "profit": -8760,
+          "returned": 760,
+          "sales_collected": 14440,
+          "security_service_in_cost": 200,
+          "unconstrained_attempts_for_3B": 37037188,
+          "unit_cost": 280,
+          "year": 2034
+        }
+      ]
+    }
+  ],
+  "cumulative_AGI_reference": 15000000000000000,
+  "parameters": {
+    "accepted_percent": 95,
+    "acquisition_onboarding": 25,
+    "adverse_price_drop": 130,
+    "adverse_review_limit": 160,
+    "adverse_success_percent": 75,
+    "annual_kwh": 16000,
+    "annual_settlement_operations": 5400,
+    "authorized_uses": [
+      160,
+      800,
+      2000
+    ],
+    "capital": 10,
+    "development_inference_compute": [
+      155,
+      95,
+      55
+    ],
+    "energy": 5,
+    "fixed_annual_usd": 12000,
+    "human_support": 20,
+    "initial_free_usd": 50000,
+    "kwh_attempt": [
+      30,
+      20,
+      10
+    ],
+    "maintenance": 10,
+    "network_service": 5,
+    "operations_attempt": 6,
+    "physical": [
+      240,
+      720,
+      1800
+    ],
+    "posted_price": [
+      380,
+      340,
+      270
+    ],
+    "reachable": [
+      120,
+      1200,
+      12000
+    ],
+    "retries_refunds": 15,
+    "review": 35,
+    "reviews_year": 900
+  },
+  "scope": "Conditional USD, 2027\u20132034. Single hypothetical enterprise evidence service. No calibration to MU, native receipts or clients.",
+  "sources": [
+    "https://ai-2027.com/",
+    "https://situational-awareness.ai/from-gpt-4-to-agi/",
+    "https://github.com/MontrealAI/CRYPTOGENESIS/blob/ad3d11c4138182a0e8a56f9d31ce876d1a53f449/research/tokenogenesis_omega/frontier.md"
+  ],
+  "trailing_year_profit_benchmark": 3000000000
+}

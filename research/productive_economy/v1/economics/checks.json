@@ -1,0 +1,18 @@
+{
+  "checks": {
+    "distinct_quotes": 4984,
+    "orders": 4475,
+    "paths": 2800,
+    "periods": 22400,
+    "quote_rows": 12496,
+    "refunded": 352
+  },
+  "deviations": 6454280,
+  "maximum_gain_hundredths_by_number_deviating": [
+    -100,
+    -200,
+    -100,
+    -200
+  ],
+  "minimum_honest_worker_surplus_hundredths": 3500
+}

@@ -1,0 +1,141 @@
+{
+  "mixed_lab": {
+    "commit": "a8fa509cda1db7a8cfad606dd8ddb9fe7c7aa367",
+    "integrated_registry": {
+      "height": 39,
+      "job_paid_atoms": 1000,
+      "job_payment_height": 19,
+      "method": "Result readback, original Git blob authenticated. No new replay of the H39 history.",
+      "sha256": "fff1f72b854983a6a573d6f23975385df9af0d927a95652d0d614ac6a82d167a",
+      "signatures_verified": 766,
+      "supply_atoms": 1000000000000000000
+    },
+    "policy_arithmetic": {
+      "comparisons": 270,
+      "matches_v2_core_72_months": true,
+      "method": "audit_policy_results.py reproduced the published FAST TAKEOFF v3 audit byte for byte. Model only.",
+      "sha256": "23e5f436e6c439e37178690ea1ebe9c3c037d7729db322c915af929f6defff59"
+    },
+    "pr": 439
+  },
+  "repository": "https://github.com/MontrealAI/CRYPTOGENESIS",
+  "schema": "alpha.omega.predecessors.v1",
+  "scope": "Historical evidence only. Six disjoint TEST histories, no transferred rights or funds. No signing, commissioning, or financial authority.",
+  "source": "e182f87cda44834c68e74d972fd1a9135703f575",
+  "tokenogenesis": {
+    "certified_blocks": 123,
+    "commit": "ad3d11c4138182a0e8a56f9d31ce876d1a53f449",
+    "fee_cases": 4864,
+    "inventory": {
+      "SHA256SUMS": {
+        "entries": 1959,
+        "sha256": "b6654722e4e9d2c986f253a4ebea1f6708f1b705178e65c6df045f2df9c3c041"
+      },
+      "archive_sha256": "613cb4e2f967deea8e3fdf377190a620db08d548deafa9ec2ce902e8df50fbdd",
+      "draft439_git_blobs": 310,
+      "lab_SHA256SUMS": {
+        "entries": 53,
+        "sha256": "c28a0a2aa520a9946971c0032be061ae8652e4fe21dca764b1a3d7b3875310d2"
+      },
+      "lab_git_blobs": 54,
+      "native-history.sha256": {
+        "entries": 137,
+        "sha256": "7ff7828797bcae6a3a51792c99237110ec770a3de608cd8958fe377c6983dae5"
+      },
+      "source_git_blobs": 1436
+    },
+    "method": "Authenticated Git blobs from source subset. Called keyless verify for five ordinary histories, summarize_r6 including native restore and financial review, and exhaustive fee enumeration. Compared the serialized result byte for byte with native.json.",
+    "native_sha256": "63986a8a044ef244ae421841552ced7e4d9e3962ee13df71f0e6a1a3d46efd84",
+    "ordinary": [
+      {
+        "case": "self",
+        "escrow": 0,
+        "fees": 60,
+        "gross": 207,
+        "height": 20,
+        "helper_signatures": 0,
+        "keyless": true,
+        "pin_sha256": "1dfa140feae784d2eaa4575840718f847209df90e1fd2e4a21e179048a6c35d0",
+        "settled": 4,
+        "supply": 294
+      },
+      {
+        "case": "advance",
+        "escrow": 0,
+        "fees": 63,
+        "gross": 207,
+        "height": 21,
+        "helper_signatures": 1,
+        "keyless": true,
+        "pin_sha256": "a7c25357544936a0fca569f78d07676b08d30663f11b16641b5e5e1475a950ce",
+        "settled": 4,
+        "supply": 285
+      },
+      {
+        "case": "cosign12",
+        "escrow": 0,
+        "fees": 60,
+        "gross": 207,
+        "height": 20,
+        "helper_signatures": 4,
+        "keyless": true,
+        "pin_sha256": "72a00c985d4496c7cf375b49d024015e12121990e03cdd353e924296f5895aa1",
+        "settled": 4,
+        "supply": 284
+      },
+      {
+        "case": "cosign13",
+        "escrow": 0,
+        "fees": 60,
+        "gross": 207,
+        "height": 20,
+        "helper_signatures": 4,
+        "keyless": true,
+        "pin_sha256": "da1a49c2f5667bfdd27b926561a40240e7bf075a277aaf86d84cfcf2609fa8e0",
+        "settled": 4,
+        "supply": 285
+      },
+      {
+        "case": "withhold",
+        "escrow": 207,
+        "fees": 15,
+        "gross": 0,
+        "height": 5,
+        "helper_signatures": 0,
+        "keyless": true,
+        "pin_sha256": "184c2b1deb527a71046a8fe56a7478316c7495350de72033c807e4f1a1e021c2",
+        "settled": 0,
+        "supply": 284
+      }
+    ],
+    "r6": {
+      "escrow": 0,
+      "expired_refund": 25,
+      "height": 37,
+      "keyless": true,
+      "legacy_paid": 55,
+      "pin_sha256": "3ec96ff53ed4ea659784d26c6b0bf0175689c5a5be5eaf8c171158310bc7a8ea",
+      "recovery_paid": 65,
+      "renewal": {
+        "available": {
+          "service-payer": 205,
+          "service-reviewer": 2
+        },
+        "decision": "HOLD",
+        "deficits": {
+          "service-payer": 26,
+          "service-reviewer": 10
+        }
+      },
+      "service_H18_H37": {
+        "fees": 60,
+        "gross": 207,
+        "worker_net": 183
+      },
+      "supply": 700
+    },
+    "reference": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/449",
+    "replay": "PASS",
+    "root_tree": "518dfc22cb20363836358b4f0b7b6aa0b3463cb2"
+  }
+}

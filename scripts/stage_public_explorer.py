@@ -63,6 +63,8 @@ SECTIONS = {'test-y': test_y_portal.FILES, 'developers': DEVELOPERS, 'stellar': 
 STATIC_PUBLIC_FILES = ROOT_FILES | {f'{section}/{name}' for section, names in SECTIONS.items() for name in names}
 SECTIONS['continuity'] = (*CONTINUITY, *CONTINUITY_HOME, NODE_R2, NODE_R7, portable_test.PROOF, mirror.CAR)
 STATIC_PUBLIC_FILES.update('continuity/' + name for name in SECTIONS['continuity'])
+SECTIONS['productive-economy'] = ('index.html', 'fr.html', 'Productive-Economy-EN.pdf', 'Productive-Economy-FR.pdf', 'Evidence.zip', 'SHA256SUMS')
+STATIC_PUBLIC_FILES.update('productive-economy/' + name for name in SECTIONS['productive-economy'])
 R1_ARTIFACT = 'https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47607369882/artifacts/15969514390'
 R2_ARTIFACT = 'https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47609577847/artifacts/15969869207'
 ECONOMIC_COPY = {
@@ -589,6 +591,8 @@ def expected(root=ROOT):
                  f'<a href="governance/{governance_companion.route(lang)}">{governance_companion.label(lang)}</a> '
                  f'<a href="governance/{millennium_milestone.route(lang)}">MILLENNIUM Ω</a> '
                  f'<a href="governance/{committee_milestone.route(lang)}">COMMITTEE Ω</a>')
+        economy = 'Productive economy' if lang == 'en' else 'Économie productive'
+        links += f' <a href="productive-economy/{lab["home"]}">{economy}</a>'
         page = insert_nav(files[name].decode(), links)
         edition_link = public_gateway.link(f'ecosystem/{routes["library"]}#edition', edition['title'][lang])
         if name in (lab['home'], 'docs.html', 'docs-fr.html'):
@@ -728,6 +732,13 @@ def expected(root=ROOT):
     files.update({'discovery/' + name: read_file(root, DISCOVERY_SOURCE + name) for name in DISCOVERY})
     files.update({'genesis/' + name: read_file(root, GENESIS_SOURCE + name) for name in GENESIS})
     files.update(continuity_pages(root))
+    for name in SECTIONS['productive-economy']:
+        files['productive-economy/' + name] = read_file(root, 'docs/productive-economy/' + name)
+    manifest = files['productive-economy/SHA256SUMS']
+    check(sha256(manifest).hexdigest() == 'eb5748ae924285891f65d2560f1f91f036eae08920e983d7cb6364cdf869ab5f', 'changed productive economy inventory')
+    for entry in manifest.decode('ascii').splitlines():
+        digest, name = entry.split('  ')
+        check(sha256(files['productive-economy/' + name]).hexdigest() == digest, f'changed productive economy file {name}')
     for lang, words in public_gateway.COPY.items():
         name = f'genesis/{words["home"]}'
         routes = public_gateway.ROUTES[lang]
@@ -876,7 +887,7 @@ def stage(output, files):
 
 
 def current_inputs(root, previous, candidate):
-    paths = [test_y_portal.SOURCE, 'scripts/test_y_portal.py', 'scripts/test_y_pages.py', 'scripts/test_y_wallet.py',
+    paths = ['docs/productive-economy', test_y_portal.SOURCE, 'scripts/test_y_portal.py', 'scripts/test_y_pages.py', 'scripts/test_y_wallet.py',
              'explorer', 'docs/developer', constitution_editions.SOURCE, constitution_editions.CURRENT_SOURCE, 'scripts/constitution_editions.py', encyclopedia_editions.SOURCE, 'scripts/encyclopedia_editions.py', encyclopedia_reconstruction.SOURCE, 'scripts/encyclopedia_reconstruction.py', film_editions.SOURCE, 'scripts/film_editions.py', governance_companion.SOURCE, 'scripts/governance_companion.py', 'scripts/millennium_milestone.py', 'scripts/committee_milestone.py', CONTINUITY_SOURCE, 'scripts/portable_test.py', 'scripts/stage_public_explorer.py', 'scripts/verify_explorer_snapshot.py',
              'qualification/tokenogenesis', 'docs/evidence/tokenogenesis', VALIDATION_SOURCE, DISCOVERY_SOURCE, GENESIS_SOURCE,
              *public_gateway.INPUTS, public_gateway.READBACK, *sorted(set(MODELS.values()))]

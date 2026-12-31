@@ -1,0 +1,587 @@
+{
+ "schema": "alpha.productive-economy.connected014.v1",
+ "repository": "MontrealAI/AGI-Alpha-Invention-Flywheel-Lab",
+ "as_of": "2026-12-31",
+ "baseline_commit": "ee2d08580578eef0b6042d8393e8376df99952f6",
+ "scope": "Historical conditional simulations only. No resumed authority, external customers, pooled balances, SOV or TEST movement. Two versions of the same replay cases are not two independent trials.",
+ "history": [
+  {
+   "pr": 661,
+   "head": "a41535d3b34840b732b89d10076b2600a05ecb01",
+   "merge": "ee2d08580578eef0b6042d8393e8376df99952f6",
+   "tag": "connected014-ee2d08580578eef0b6042d8393e8376df99952f6",
+   "tag_commit": "ee2d08580578eef0b6042d8393e8376df99952f6",
+   "release": "https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab/releases/tag/connected014-ee2d08580578eef0b6042d8393e8376df99952f6",
+   "release_id": 501838548,
+   "assets": {
+    "COMPOSED_PUBLICATION.json": "7c52edeab224dcf57cfe9493f3f4b3874a4fdb2fbc892c64f7e2a6d00fefcfac",
+    "connected014-keyfree.zip": "2623f61dded75ee296e2f5f3865b94ef49511816259e3ab824a73d5db330be48",
+    "connected014-source.zip": "a8975e539ea33774a81c755dda0bc64922d6949b241cc296103dd0f8769d7a4b",
+    "GENESIS_QUALIFICATION.json": "6723f8dd62d338161172a9c15c28b6b200a1be97790434c45faabe9852351db2",
+    "index.html": "666f57c3dd7956b0d2278a456c774a814e35184cda1c12171529a997d2a1e509",
+    "OMEGA_V4_QUALIFICATION.json": "bac82223e63f95237d027e540f9d66f4888ffab9ce6deda1efb53a5c1a8882a1",
+    "PAPER.pdf": "c3726ba198621ba1f7b69e6fe87df9e70e0d1e39e1192f65fe60fb71f006bf13",
+    "PAPER.tex": "f0a211b90150302a3ec160fb6b4d63b2ecc2552c4bd41e751f4c80d9eac5d898",
+    "PDF_QA.json": "280222804fa4f1a543e0ea67cc284e5c9880c8111fe35cbc857d9e9367446bc0",
+    "PUBLICATION.json": "cad3eeeb678a7c76a280cfb6a94f095e3eadb2612d0defdd0d9b31fed2c57384",
+    "QUALIFICATION.json": "1f2c5f399456fd4ef158a1ae0195c030a6c25c69b1b3c539488e3e789d81dbee",
+    "RELEASE_GATE.json": "e8877808fea4c9beb768b416c1f2c93cd345aea914bbcebcd160b27f5bd62ee4",
+    "RELEASE_MANIFEST.json": "a0aac8d8c327ef0a27a51ff3ef16f97370e0f004f1cdab3a30c69dc5e536f6f6",
+    "RELEASE_NOTES.md": "83c0b004f7cb7690d9dcf6c04226de31d31259cc3496146fa94220c6ee0eda29",
+    "REPORT.md": "31b4df2007a82c18bd111ef36b39de041bd5e7743a9c7929522d78c70bf14e35",
+    "SHA256SUMS.txt": "5aa3a21a0d83567dd49aa67aeff76bfa98f6660f2cf4b34427742dd36ddba98f"
+   },
+   "artifact_pins": {
+    "operation": {
+     "id": 18114865388,
+     "sha256": "f175ae0e0c6d420f5ea04d28b6c3885637ea5490bfd70b9d7a8cbd64d1edf241"
+    },
+    "gate": {
+     "id": 18112836913,
+     "sha256": "6360818da133495348a951523333d8be1888eaafa6fabfd7d301847327b38bbf"
+    }
+   },
+   "workflow": 52440041408,
+   "head_checks": [
+    [
+     52053084175,
+     "P0 pinned owner/main branch-pair witness114 (read-only)",
+     "success"
+    ],
+    [
+     52053084180,
+     "Genesis offline execution bridge",
+     "success"
+    ],
+    [
+     52053084222,
+     "Consequential campaign 009 construction and downloaded package",
+     "success"
+    ],
+    [
+     52053084447,
+     "Consequential campaign 007 reproduction",
+     "success"
+    ],
+    [
+     52053084131,
+     "Industrial engineering 060 and 061",
+     "success"
+    ],
+    [
+     52053084143,
+     "Paired acquisition numerical qualification",
+     "success"
+    ],
+    [
+     52053084406,
+     "Current commerce compatibility and frozen commercial 010 qualification",
+     "success"
+    ],
+    [
+     52053084167,
+     "Genesis bridge standalone package qualification",
+     "success"
+    ],
+    [
+     52053084467,
+     "Adaptive 012 operating and account qualification",
+     "success"
+    ],
+    [
+     52053084408,
+     "Connected 014 immutable release and downloaded operation",
+     "success"
+    ],
+    [
+     52053084207,
+     "Bounded campaign qualification",
+     "success"
+    ],
+    [
+     52053084444,
+     "Five-route computational portfolio qualification",
+     "success"
+    ],
+    [
+     52053084440,
+     "Blue Sky frontier and historical operating controls",
+     "success"
+    ],
+    [
+     52053084169,
+     "P0 live financial manifest closure111 (key-free dynamic qualification)",
+     "success"
+    ],
+    [
+     52053084179,
+     "Connected 014 live enterprise qualification",
+     "success"
+    ]
+   ],
+   "push_checks": [
+    [
+     52440041420,
+     "Bounded campaign qualification",
+     "success"
+    ],
+    [
+     52440041444,
+     "Adaptive 012 operating and account qualification",
+     "success"
+    ],
+    [
+     52440041406,
+     "Omega cart-aware economy qualification",
+     "success"
+    ],
+    [
+     52440041422,
+     "Five-route computational portfolio qualification",
+     "success"
+    ],
+    [
+     52440041374,
+     "Blue Sky frontier and historical operating controls",
+     "success"
+    ],
+    [
+     52440041397,
+     "Genesis offline execution bridge",
+     "success"
+    ],
+    [
+     52440041421,
+     "Paired acquisition numerical qualification",
+     "success"
+    ],
+    [
+     52440041378,
+     "Genesis bridge standalone package qualification",
+     "success"
+    ],
+    [
+     52440041414,
+     "Industrial engineering 060 and 061",
+     "success"
+    ],
+    [
+     52440041529,
+     "Consequential campaign 007 reproduction",
+     "success"
+    ],
+    [
+     52440041368,
+     "Current commerce compatibility and frozen commercial 010 qualification",
+     "success"
+    ],
+    [
+     52440041408,
+     "Connected 014 immutable release and downloaded operation",
+     "success"
+    ],
+    [
+     52440041357,
+     "Consequential campaign 009 construction and downloaded package",
+     "success"
+    ]
+   ],
+   "github_signature_verified": true,
+   "parents": [
+    "54d2246dff3937cade165ad72dcd10816ed7db7d",
+    "a41535d3b34840b732b89d10076b2600a05ecb01"
+   ],
+   "tree": "a3f7c69dded7c751ad28003bba30df64ff88cf0b"
+  },
+  {
+   "pr": 659,
+   "head": "1cd730e54da2acbab94d76287877fb3940107fab",
+   "merge": "54d2246dff3937cade165ad72dcd10816ed7db7d",
+   "tag": "connected014-54d2246dff3937cade165ad72dcd10816ed7db7d",
+   "tag_commit": "54d2246dff3937cade165ad72dcd10816ed7db7d",
+   "release": "https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab/releases/tag/connected014-54d2246dff3937cade165ad72dcd10816ed7db7d",
+   "release_id": 492267684,
+   "assets": {
+    "COMPOSED_PUBLICATION.json": "5cc5b54df6a4880c5a37df78e923f6ff64711f968c5d5206f7ecfc3da6a7976c",
+    "connected014-keyfree.zip": "1689083eb5b27cdf22dfdbbcdaee59b06d28cb2204e701e46579950c42110969",
+    "connected014-source.zip": "ce8a61f01cb57ef46ac6ad1e347dd5bfb538f330a03183696d2cb7be8b6edb98",
+    "GENESIS_QUALIFICATION.json": "a11db9b233ecf4c8bed73b1d187bc6de38229c4b446323e0ca5c1ecf79c80b36",
+    "index.html": "666f57c3dd7956b0d2278a456c774a814e35184cda1c12171529a997d2a1e509",
+    "OMEGA_V4_QUALIFICATION.json": "491c2e7a41bdefc0c202348b959fd2441ccce072c9f188d3e6033784317dbaf8",
+    "PAPER.pdf": "c3726ba198621ba1f7b69e6fe87df9e70e0d1e39e1192f65fe60fb71f006bf13",
+    "PAPER.tex": "f0a211b90150302a3ec160fb6b4d63b2ecc2552c4bd41e751f4c80d9eac5d898",
+    "PDF_QA.json": "280222804fa4f1a543e0ea67cc284e5c9880c8111fe35cbc857d9e9367446bc0",
+    "PUBLICATION.json": "cad3eeeb678a7c76a280cfb6a94f095e3eadb2612d0defdd0d9b31fed2c57384",
+    "QUALIFICATION.json": "3667ca203aec8a307455718231e61cc91829f55af0e48d588bd50fe0125f6bca",
+    "RELEASE_GATE.json": "3c1ff64a1725ab034503b93fb8ee52e7999f1a98ad16cbf12e8eb6d644e894ec",
+    "RELEASE_MANIFEST.json": "c3b4bc62969cf8271036e945d138968da6e75b0fc2075e1a8fe37c1f6a3d0024",
+    "RELEASE_NOTES.md": "1d890ce8dc6dcf2a897e8ddba15e98ff86a862bf2a3e0ecc64ba9e6f75714adb",
+    "REPORT.md": "31b4df2007a82c18bd111ef36b39de041bd5e7743a9c7929522d78c70bf14e35",
+    "SHA256SUMS.txt": "3e406d82d9436f5f13953e75abaad8dc094cb682d171795b20be49189e1cc554"
+   },
+   "artifact_pins": {
+    "operation": {
+     "id": 17513717231,
+     "sha256": "b8c9b9ef8e13968528d4fd5447a3e15a28d63b78cfd00fa58aec325589c5aac4"
+    },
+    "gate": {
+     "id": 17512875061,
+     "sha256": "707fd1ba6cd300c149ed544b6950fec31f5f4f031cdcb146d367c85e99944229"
+    }
+   },
+   "workflow": 50967530364,
+   "head_checks": [
+    [
+     50719562680,
+     "P0 pinned owner/main branch-pair witness114 (read-only)",
+     "success"
+    ],
+    [
+     50719562729,
+     "Transformational Intelligence — six-ring wheel and economic coupling qualification",
+     "success"
+    ],
+    [
+     50719562783,
+     "Genesis offline execution bridge",
+     "success"
+    ],
+    [
+     50719562792,
+     "Public-quote policy and native funding boundary",
+     "success"
+    ],
+    [
+     50719562758,
+     "Native funded discovery 031",
+     "success"
+    ],
+    [
+     50719562840,
+     "Native funded CSV adapter 028",
+     "success"
+    ],
+    [
+     50719562865,
+     "P0 live financial manifest closure111 (key-free dynamic qualification)",
+     "success"
+    ],
+    [
+     50719562685,
+     "Consequential campaign 007 reproduction",
+     "success"
+    ],
+    [
+     50719562860,
+     "Paired acquisition numerical qualification",
+     "success"
+    ],
+    [
+     50719562748,
+     "Genesis bridge standalone package qualification",
+     "success"
+    ],
+    [
+     50719562895,
+     "Omega cost-aware discovery and expense completeness",
+     "success"
+    ],
+    [
+     50719562854,
+     "Canonical CSV backend operating qualification 029",
+     "success"
+    ],
+    [
+     50719562734,
+     "Current commerce compatibility and frozen commercial 010 qualification",
+     "success"
+    ],
+    [
+     50719562750,
+     "GENESIS capacity-backed simulated operating turn",
+     "success"
+    ],
+    [
+     50719562666,
+     "Industrial engineering 060 and 061",
+     "success"
+    ],
+    [
+     50719562894,
+     "🌌♾️ AGI ALPHA Flywheel Harness: isolated continuation proof",
+     "success"
+    ],
+    [
+     50719562803,
+     "Consequential campaign 009 construction and downloaded package",
+     "success"
+    ],
+    [
+     50719562839,
+     "Omega private-information mechanism qualification",
+     "success"
+    ],
+    [
+     50719562953,
+     "Connected 014 immutable release and downloaded operation",
+     "success"
+    ],
+    [
+     50719562735,
+     "Five-route computational portfolio qualification",
+     "success"
+    ],
+    [
+     50719562882,
+     "Connected 014 live enterprise qualification",
+     "success"
+    ],
+    [
+     50719562809,
+     "Blue Sky frontier and historical operating controls",
+     "success"
+    ],
+    [
+     50719562727,
+     "Adaptive 012 operating and account qualification",
+     "success"
+    ],
+    [
+     50719562726,
+     "Bounded campaign qualification",
+     "success"
+    ]
+   ],
+   "push_checks": [
+    [
+     50967530186,
+     "Adaptive 012 operating and account qualification",
+     "success"
+    ],
+    [
+     50967530146,
+     "Five-route computational portfolio qualification",
+     "success"
+    ],
+    [
+     50967530280,
+     "Genesis bridge standalone package qualification",
+     "success"
+    ],
+    [
+     50967530327,
+     "Blue Sky frontier and historical operating controls",
+     "success"
+    ],
+    [
+     50967530159,
+     "Current commerce compatibility and frozen commercial 010 qualification",
+     "success"
+    ],
+    [
+     50967530203,
+     "Genesis offline execution bridge",
+     "success"
+    ],
+    [
+     50967530192,
+     "Public-quote policy and native funding boundary",
+     "success"
+    ],
+    [
+     50967530406,
+     "Consequential campaign 009 construction and downloaded package",
+     "success"
+    ],
+    [
+     50967530364,
+     "Connected 014 immutable release and downloaded operation",
+     "success"
+    ],
+    [
+     50967530255,
+     "Industrial engineering 060 and 061",
+     "success"
+    ],
+    [
+     50967530182,
+     "GENESIS capacity-backed simulated operating turn",
+     "success"
+    ],
+    [
+     50967530455,
+     "Paired acquisition numerical qualification",
+     "success"
+    ],
+    [
+     50967530170,
+     "Consequential campaign 007 reproduction",
+     "success"
+    ],
+    [
+     50967530271,
+     "Omega cart-aware economy qualification",
+     "success"
+    ],
+    [
+     50967530171,
+     "Bounded campaign qualification",
+     "success"
+    ]
+   ],
+   "github_signature_verified": true,
+   "parents": [
+    "e76ee7013281a051c0eca069284edcd4d36782ee",
+    "1cd730e54da2acbab94d76287877fb3940107fab"
+   ],
+   "tree": "ba3b6981f67de25b9b43bbae0b467dff6265e60e"
+  }
+ ],
+ "predecessors": [
+  {
+   "pr": 660,
+   "title": "FRONTIER Ω IGNITION: register and inspect the EIT contrast passport",
+   "head": "0230c77124cfda98cb8ea421bafd742e7b710d32",
+   "merged": null
+  },
+  {
+   "pr": 658,
+   "title": "Verify TEST payments across histories with one unchanged offline reader",
+   "head": "8e75457b61530b13de8e60e2d974de24484f5280",
+   "merged": null
+  },
+  {
+   "pr": 657,
+   "title": "IGNITION FAIL: contingency passport refused; flagship withheld",
+   "head": "b24cdced6b771b88a4d474f144398a61aba627f1",
+   "merged": null
+  },
+  {
+   "pr": 656,
+   "title": "Qualify five-application TEST jobs against the released SOVEREIGN RC.13 foundation",
+   "head": "b62f4ca315cc113096a23fcdb4e8a8ac2dad6392",
+   "merged": "e76ee7013281a051c0eca069284edcd4d36782ee"
+  },
+  {
+   "pr": 655,
+   "title": "Qualify sponsor-bound HARNESS and licence-funded SOVEREIGN Jobs",
+   "head": "dd21014cd2c74a4cded15452aa53b8e09c7baebb",
+   "merged": "48fe892346f933b6c86695ac05f2d694c92fa09d"
+  }
+ ],
+ "asset_boundary": "Apache-2.0 HARNESS component (products/alpha-genesis-harness/LICENSE) does not by itself establish licence or ownership of other material, data, beneficiary rights or the transfer of any real asset.",
+ "references": {
+  "docs/connected014/PUBLICATION.json": "c6a822648de77c4b3897db2b588adf027ee5d9c1",
+  "docs/connected014/REPORT.md": "19b376f5117e84cb2d072f610e78ff8864c3a7eb",
+  "evidence/connected014/INDEPENDENT_RESULT_ARITHMETIC_002.json": "b82299dccdc1a7f3dd14e3d70d9c045ddba301c4",
+  "evidence/connected014/INDEPENDENT_EXPANSION_ARITHMETIC.json": "de749637c497d70e4ece4644a754d3280a3e81a2",
+  "evidence/connected014/CLOSEOUT.json": "73ee227f9288e022d00caf241a9f91adeec930eb",
+  "campaign/transformational-063/native/REPORT.json": "98760a49486239ef3d9a8cc0087f59f029606a42",
+  "campaign/transformational-063/native/AUDIT.json": "07eb864190ff4a69a86d2a51ec0613fe8a6b7718",
+  "campaign/blue-sky-064/CANDIDATES.md": "926efa69a03d1c9bbe4ffc3cb8405bee46ebc931",
+  "campaign/frontier-economic-capture-20261129/OPPORTUNITY-MVP.md": "68b4e9317a1883d5fb39412af88a35a2e641bb83",
+  "products/alpha-genesis-harness/scripts/qualify_sovereign_ecosystem.py": "7eacaeb203faba8192a82229932796309d248c0e",
+  "products/alpha-genesis-harness/LICENSE": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+  "docs/harness/OUT_PAPERS.md": "4bae26369c7c9b05019bdbacdb814eea41ba68f5"
+ },
+ "checkpoint_335": {
+  "source": "https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab/pull/661#issuecomment-8243501254",
+  "scope": "Reported development evidence after publication. No release successor. Independently checked accounting identities only, without recreating the original accounts or assuming authority.",
+  "unit": "simulated-microUSD",
+  "seed": 20261230335,
+  "arms": [
+   "baseline",
+   "growth"
+  ],
+  "same_per_arm": [
+   {
+    "protocol": "13caaf5bdba59d0ff6faabf4820bce2317e00cfde33edd0ed5ecfc66439269f7",
+    "kind": "authored 50 percent nonpayment, no defaults realized",
+    "opening": 500000000,
+    "paid": 2,
+    "refund": 0,
+    "revenue": 64417000,
+    "cost": 84868093,
+    "profit": -20451093,
+    "cash": 479548907,
+    "available": 378548907,
+    "tail": 1000000,
+    "working": 100000000,
+    "free_earned": 0
+   },
+   {
+    "protocol": "33c4cd7fa8813dfe9f767e6746f497e030c22a10010d122eed2c0acbcb1f8854",
+    "kind": "forced default",
+    "opening": 500000000,
+    "paid": 0,
+    "refund": 2,
+    "revenue": 0,
+    "cost": 84718093,
+    "profit": -84718093,
+    "cash": 415281907,
+    "available": 315281907,
+    "tail": 0,
+    "working": 100000000,
+    "free_earned": 0
+   }
+  ],
+  "authority": "No account transfer. The open PR 40 remains unmerged. PR 35 is closed unmerged at readback. The interrupted checkpoint 328 did not become complete by replaying other evidence.",
+  "interruption": "https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab/pull/659#issuecomment-8054972954"
+ },
+ "earlier": [
+  {
+   "pr": 33,
+   "head": "da05a65b130b7fd7e1c8fef625a19af7979edebe",
+   "merge": "84c8b5322d0ef6c7ac9acacbe3f82762518f8ab0",
+   "state": "closed",
+   "run": 41163518318,
+   "jobs": [
+    [
+     124426041620,
+     "success"
+    ],
+    [
+     124427590668,
+     "success"
+    ],
+    [
+     124430294817,
+     "success"
+    ]
+   ]
+  },
+  {
+   "pr": 34,
+   "head": "bba5a5712142106c26c1ad63cd4e0b9abe9f2bfe",
+   "merge": "8abfb96d4ef859e30ca344d7933ec2a2f49012c1",
+   "state": "closed",
+   "run": 41167848092,
+   "jobs": [
+    [
+     124439179383,
+     "success"
+    ],
+    [
+     124440059832,
+     "success"
+    ],
+    [
+     124443464620,
+     "success"
+    ]
+   ]
+  },
+  {
+   "pr": 35,
+   "head": "7d75766401adede49afd2427be82eb0302934b80",
+   "merge": null,
+   "state": "closed"
+  },
+  {
+   "pr": 40,
+   "head": "ced6c1cb004887dcdafaea59a2976020be649f8e",
+   "merge": null,
+   "state": "open"
+  }
+ ]
+}
