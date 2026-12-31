@@ -220,6 +220,44 @@ class StellarExplorerTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Encyclopedia bytes differ"):
             edition.publish(ROOT, changed)
 
+    def test_committee_public_milestone_is_exact_bilingual_and_bounded(self):
+        m = publication.committee_milestone
+        d = loads(self.files['governance/committee-evidence.json'])
+        self.assertEqual(d, m.AGGREGATE)
+        self.assertEqual(d['synthetic_registry']['records'], 1000000)
+        self.assertEqual(d['synthetic_registry']['operator_labels'], 100000)
+        self.assertFalse(d['synthetic_registry']['real_enrolled_population'])
+        self.assertEqual(d['proof_encoding']['dictionary_bytes'], [123987,362496,703007])
+        self.assertEqual(d['peer_fixture']['local_processes'], 20)
+        self.assertEqual(d['peer_fixture']['quorum'], 14)
+        self.assertEqual(d['peer_fixture']['stopped_processes'], 6)
+        self.assertEqual(d['threshold_fixture']['temporarily_responsive'], 13)
+        self.assertEqual(d['threshold_fixture']['restored_responsive'], 14)
+        self.assertTrue(d['threshold_fixture']['same_process_resumed'])
+        self.assertTrue(d['threshold_fixture']['original_payment_settled_exactly_once'])
+        self.assertEqual(d['threshold_fixture']['all_signature_components_checked'], 990)
+        self.assertEqual(d['threshold_fixture']['altered_signatures_refused'], 990)
+        self.assertEqual(d['full_operational_cases_hold'], 163)
+        for field in ('independent_field_custody','live_network','real_SOV','production_qualified'):
+            self.assertFalse(d[field])
+        for lang,home,other in [('en','index.html','fr'),('fr','fr.html','en')]:
+            route=m.route(lang)
+            page=self.files['governance/'+route].decode()
+            for evidence in (m.REGISTRY,m.PROOFS,m.PEERS,m.EVIDENCE):
+                self.assertIn(evidence,page)
+            self.assertIn('COMMITTEE Ω',page)
+            self.assertIn('13 / 20',page)
+            self.assertIn('14 / 20',page)
+            self.assertIn(f'href="{m.route(other)}"',page)
+            self.assertIn(f'lang="{lang}"',page)
+            self.assertNotIn('<script',page)
+            self.assertNotIn('<form',page)
+            self.assertIn(f'href="{route}"'.encode(), self.files['governance/'+home])
+            self.assertIn(f'governance/{route}'.encode(), self.files[home])
+            self.assertIn(f'../governance/{route}'.encode(), self.files['constitution/'+home])
+            library=publication.public_gateway.ROUTES[lang]['library']
+            self.assertIn(f'../governance/{route}'.encode(), self.files['ecosystem/'+library])
+
     def test_millennium_public_milestone_is_exact_bilingual_and_bounded(self):
         m = publication.millennium_milestone
         d = loads(self.files['governance/millennium-evidence.json'])
