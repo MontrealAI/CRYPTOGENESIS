@@ -1,0 +1,1458 @@
+{
+  "status": "PASS",
+  "source": "b5eaaa73ae66d8a4be88556f67571d004bcdb1aa",
+  "profiles": 36,
+  "matchedAnnualRows": 36000,
+  "matchedMonths": 432000,
+  "firstCenturyFields": 119,
+  "firstCenturyMonths": 1200,
+  "priorConstraintFiles": 30,
+  "bridges": {
+    "F2": {
+      "matchedPath": "monthly",
+      "commonPrefixSha256": "cd7665db1d7759e7c90f4b217daffc79d9681aac88f814d38433f951f3e8de67",
+      "extensionSha256": "d2c89bbf62723ff4a3d76939b8a7a089813d29ad02c18b87441d680835d7a7b7",
+      "january2127": {
+        "cash": 2493664535128,
+        "refund": 0
+      },
+      "firstDifferences": {
+        "event": {
+          "date": "2127-01",
+          "centuryContinuation": "",
+          "millenniumExtension": "rollover"
+        },
+        "opportunity": {
+          "date": "2127-01",
+          "centuryContinuation": "28517717",
+          "millenniumExtension": "28515325"
+        },
+        "rival": {
+          "date": "2127-01",
+          "centuryContinuation": "34036",
+          "millenniumExtension": "34037"
+        },
+        "price": {
+          "date": "2127-01",
+          "centuryContinuation": "33036",
+          "millenniumExtension": "33037"
+        },
+        "cost": {
+          "date": "2127-01",
+          "centuryContinuation": "19240",
+          "millenniumExtension": "19840"
+        },
+        "budget": {
+          "date": "2127-01",
+          "centuryContinuation": "2138828775000",
+          "millenniumExtension": "1248661050309"
+        },
+        "willing": {
+          "date": "2127-01",
+          "centuryContinuation": "11407086",
+          "millenniumExtension": "11406129"
+        },
+        "accepted": {
+          "date": "2130-09",
+          "centuryContinuation": "11281644",
+          "millenniumExtension": "10170286"
+        },
+        "onchain": {
+          "date": "2130-09",
+          "centuryContinuation": "9025315",
+          "millenniumExtension": "8136229"
+        },
+        "securityUSD": {
+          "date": "2130-09",
+          "centuryContinuation": "1404441",
+          "millenniumExtension": "1362441"
+        },
+        "verified": {
+          "date": "2135-10",
+          "centuryContinuation": "0",
+          "millenniumExtension": "1"
+        },
+        "capex": {
+          "date": "2130-09",
+          "centuryContinuation": "1175140800",
+          "millenniumExtension": "8920617200"
+        },
+        "net": {
+          "date": "2130-09",
+          "centuryContinuation": "151494049267",
+          "millenniumExtension": "118732128045"
+        },
+        "alphaNet": {
+          "date": "2130-09",
+          "centuryContinuation": "128593670758",
+          "millenniumExtension": "99584216259"
+        },
+        "cash": {
+          "date": "2130-09",
+          "centuryContinuation": "2622258205886",
+          "millenniumExtension": "2593248751387"
+        },
+        "buyers": {
+          "date": "2130-09",
+          "centuryContinuation": "5993197362708686",
+          "millenniumExtension": "5993247551184541"
+        },
+        "q": {
+          "date": "2135-10",
+          "centuryContinuation": "77",
+          "millenniumExtension": "75"
+        },
+        "n": {
+          "date": "2135-10",
+          "centuryContinuation": "115",
+          "millenniumExtension": "112"
+        }
+      },
+      "differentMonthsByColumn": {
+        "t": 0,
+        "date": 0,
+        "phase": 0,
+        "event": 28,
+        "reason": 2081,
+        "frontier": 0,
+        "knowledge": 10526,
+        "intelligence": 10526,
+        "plants": 10788,
+        "compute": 10788,
+        "energy": 10788,
+        "materials": 10788,
+        "rights": 10788,
+        "review": 10788,
+        "lanes": 10788,
+        "opportunity": 10800,
+        "addressable": 10800,
+        "rival": 10800,
+        "price": 10800,
+        "cost": 10800,
+        "quality": 10526,
+        "trust": 2060,
+        "budget": 10800,
+        "human": 10800,
+        "ai": 10800,
+        "enterprise": 10800,
+        "willing": 10800,
+        "offered": 2060,
+        "want": 2060,
+        "admitted": 2060,
+        "outside": 2060,
+        "attempts": 2060,
+        "accepted": 2060,
+        "onchain": 2060,
+        "offchain": 2060,
+        "disputed": 2060,
+        "first": 10755,
+        "last": 10756,
+        "refund": 2060,
+        "escrow": 2060,
+        "buyers": 10756,
+        "collections": 2060,
+        "variable": 2060,
+        "securityNeed": 10787,
+        "securityUSD": 2088,
+        "restoreUSD": 1,
+        "opex": 2089,
+        "margin": 2089,
+        "ecosystem": 2060,
+        "participants": 2060,
+        "alphaOperating": 2089,
+        "allowance": 2060,
+        "capex": 1848,
+        "matured": 1405,
+        "wip": 10589,
+        "capbook": 10751,
+        "technology": 9,
+        "order_plants": 1848,
+        "order_compute": 1848,
+        "order_energy": 1848,
+        "order_materials": 1848,
+        "order_rights": 1848,
+        "order_review": 1848,
+        "order_lanes": 3,
+        "order_knowledge": 9,
+        "opening": 10755,
+        "cash": 10756,
+        "net": 2089,
+        "alphaNet": 2089,
+        "chainNet": 2089,
+        "outsideNet": 2060,
+        "cum": 10756,
+        "agiNet": 0,
+        "agiRatio": 0,
+        "annual": 7948,
+        "ttm": 10100,
+        "asiRatio": 10100,
+        "asiWB": 10100,
+        "asiCalendar": 841,
+        "unitAtoms": 0,
+        "feeAtoms": 0,
+        "award": 2063,
+        "frontierAtoms": 0,
+        "securityAtoms": 10517,
+        "ecosystemAtoms": 0,
+        "treasuryAtoms": 0,
+        "founderAtoms": 0,
+        "buyerAtoms": 10756,
+        "sellerAtoms": 10756,
+        "feesAtoms": 10756,
+        "dutyAtoms": 10517,
+        "submitted": 2060,
+        "instructions": 2060,
+        "operations": 2060,
+        "transactions": 2060,
+        "blocks": 2060,
+        "rejected": 0,
+        "carryIn": 0,
+        "priorityServed": 0,
+        "backlog": 0,
+        "txCap": 2088,
+        "stored": 2060,
+        "stores": 10756,
+        "traffic": 2060,
+        "verifications": 2060,
+        "latency": 2060,
+        "registered": 10755,
+        "eligible": 10755,
+        "owners": 10755,
+        "n": 2098,
+        "q": 2098,
+        "signers": 2035,
+        "risk": 10755,
+        "safe": 3,
+        "verified": 2063,
+        "gov": 0,
+        "available": 0,
+        "edition": 10526,
+        "control": 0
+      },
+      "postCentury": {
+        "net": {
+          "centuryContinuation": 23781950806603,
+          "millenniumExtension": 2728213513746,
+          "extensionMinusContinuation": -21053737292857
+        },
+        "alphaNet": {
+          "centuryContinuation": 20211926973498,
+          "millenniumExtension": 2276100892367,
+          "extensionMinusContinuation": -17935826081131
+        },
+        "onchain": {
+          "centuryContinuation": 1574077994,
+          "millenniumExtension": 417931902,
+          "extensionMinusContinuation": -1156146092
+        },
+        "accepted": {
+          "centuryContinuation": 1967597520,
+          "millenniumExtension": 522415068,
+          "extensionMinusContinuation": -1445182452
+        },
+        "verified": {
+          "centuryContinuation": 168,
+          "millenniumExtension": 1945,
+          "extensionMinusContinuation": 1777
+        },
+        "capex": {
+          "centuryContinuation": 18208081800,
+          "millenniumExtension": 285831930740,
+          "extensionMinusContinuation": 267623848940
+        },
+        "securityUSD": {
+          "centuryContinuation": 242652019,
+          "millenniumExtension": 2352574179,
+          "extensionMinusContinuation": 2109922160
+        }
+      }
+    },
+    "F0": {
+      "matchedPath": "fast",
+      "commonPrefixSha256": "cd4dce7ea32d4b851cf07127d1f68946b98b7d0b26cf7a405c3f1e9dbf335b8f",
+      "extensionSha256": "aa11af1d9183ee23d7787836e5db3dce0554fc282f28c186573f19aab6ec39ef",
+      "january2127": {
+        "cash": 491663249204282,
+        "refund": 9324098584
+      },
+      "firstDifferences": {
+        "event": {
+          "date": "2127-01",
+          "centuryContinuation": "",
+          "millenniumExtension": "rollover"
+        },
+        "opportunity": {
+          "date": "2127-01",
+          "centuryContinuation": "28517717",
+          "millenniumExtension": "28515325"
+        },
+        "rival": {
+          "date": "2127-01",
+          "centuryContinuation": "34036",
+          "millenniumExtension": "34037"
+        },
+        "price": {
+          "date": "2127-01",
+          "centuryContinuation": "33036",
+          "millenniumExtension": "33037"
+        },
+        "cost": {
+          "date": "2127-01",
+          "centuryContinuation": "19240",
+          "millenniumExtension": "19840"
+        },
+        "budget": {
+          "date": "2127-01",
+          "centuryContinuation": "2138828775000",
+          "millenniumExtension": "1025286788585"
+        },
+        "willing": {
+          "date": "2127-01",
+          "centuryContinuation": "28232537",
+          "millenniumExtension": "28230171"
+        },
+        "accepted": {
+          "date": "2127-01",
+          "centuryContinuation": "27940832",
+          "millenniumExtension": "27884950"
+        },
+        "onchain": {
+          "date": "2127-01",
+          "centuryContinuation": "22352666",
+          "millenniumExtension": "22307960"
+        },
+        "securityUSD": {
+          "date": "2127-02",
+          "centuryContinuation": "6757756",
+          "millenniumExtension": "6757294"
+        },
+        "verified": {
+          "date": "2187-01",
+          "centuryContinuation": "1",
+          "millenniumExtension": "0"
+        },
+        "capex": {
+          "date": "2127-01",
+          "centuryContinuation": "332321400",
+          "millenniumExtension": "249396600"
+        },
+        "net": {
+          "date": "2127-01",
+          "centuryContinuation": "379702495595",
+          "millenniumExtension": "362153257673"
+        },
+        "alphaNet": {
+          "date": "2127-01",
+          "centuryContinuation": "322697273047",
+          "millenniumExtension": "307792859533"
+        },
+        "cash": {
+          "date": "2127-01",
+          "centuryContinuation": "491985946477329",
+          "millenniumExtension": "491971042063815"
+        },
+        "buyers": {
+          "date": "2127-01",
+          "centuryContinuation": "4920444208067839",
+          "millenniumExtension": "4920446044684314"
+        },
+        "q": {
+          "date": "2187-01",
+          "centuryContinuation": "77",
+          "millenniumExtension": "0"
+        },
+        "n": {
+          "date": "2187-01",
+          "centuryContinuation": "115",
+          "millenniumExtension": "0"
+        }
+      },
+      "differentMonthsByColumn": {
+        "t": 0,
+        "date": 0,
+        "phase": 0,
+        "event": 58,
+        "reason": 8295,
+        "frontier": 0,
+        "knowledge": 10601,
+        "intelligence": 10601,
+        "plants": 10795,
+        "compute": 10795,
+        "energy": 10795,
+        "materials": 10795,
+        "rights": 10795,
+        "review": 10795,
+        "lanes": 10749,
+        "opportunity": 10800,
+        "addressable": 10800,
+        "rival": 10800,
+        "price": 10800,
+        "cost": 10800,
+        "quality": 10601,
+        "trust": 261,
+        "budget": 10800,
+        "human": 10800,
+        "ai": 10800,
+        "enterprise": 10800,
+        "willing": 10800,
+        "offered": 10800,
+        "want": 10800,
+        "admitted": 10800,
+        "outside": 10800,
+        "attempts": 10800,
+        "accepted": 10776,
+        "onchain": 10776,
+        "offchain": 10776,
+        "disputed": 10799,
+        "first": 10799,
+        "last": 10800,
+        "refund": 10799,
+        "escrow": 10800,
+        "buyers": 10800,
+        "collections": 10776,
+        "variable": 10800,
+        "securityNeed": 10799,
+        "securityUSD": 10799,
+        "restoreUSD": 1,
+        "opex": 10800,
+        "margin": 10800,
+        "ecosystem": 10776,
+        "participants": 10776,
+        "alphaOperating": 10800,
+        "allowance": 10776,
+        "capex": 5004,
+        "matured": 5363,
+        "wip": 9202,
+        "capbook": 10795,
+        "technology": 36,
+        "order_plants": 4329,
+        "order_compute": 4316,
+        "order_energy": 2971,
+        "order_materials": 4330,
+        "order_rights": 4330,
+        "order_review": 4330,
+        "order_lanes": 2366,
+        "order_knowledge": 36,
+        "opening": 10799,
+        "cash": 10800,
+        "net": 10800,
+        "alphaNet": 10800,
+        "chainNet": 10800,
+        "outsideNet": 10800,
+        "cum": 10800,
+        "agiNet": 0,
+        "agiRatio": 0,
+        "annual": 10800,
+        "ttm": 10800,
+        "asiRatio": 10800,
+        "asiWB": 10800,
+        "asiCalendar": 900,
+        "unitAtoms": 0,
+        "feeAtoms": 0,
+        "award": 5366,
+        "frontierAtoms": 0,
+        "securityAtoms": 10080,
+        "ecosystemAtoms": 0,
+        "treasuryAtoms": 0,
+        "founderAtoms": 0,
+        "buyerAtoms": 10800,
+        "sellerAtoms": 10800,
+        "feesAtoms": 10800,
+        "dutyAtoms": 10080,
+        "submitted": 10799,
+        "instructions": 10776,
+        "operations": 10776,
+        "transactions": 10775,
+        "blocks": 10775,
+        "rejected": 4,
+        "carryIn": 4,
+        "priorityServed": 4,
+        "backlog": 4,
+        "txCap": 10781,
+        "stored": 10776,
+        "stores": 10800,
+        "traffic": 10776,
+        "verifications": 10776,
+        "latency": 9460,
+        "registered": 10799,
+        "eligible": 10799,
+        "owners": 10799,
+        "n": 5360,
+        "q": 5360,
+        "signers": 5459,
+        "risk": 10799,
+        "safe": 3,
+        "verified": 9,
+        "gov": 1,
+        "available": 2,
+        "edition": 10601,
+        "control": 2400
+      },
+      "postCentury": {
+        "net": {
+          "centuryContinuation": 1912415706951912,
+          "millenniumExtension": 2624048533338448,
+          "extensionMinusContinuation": 711632826386536
+        },
+        "alphaNet": {
+          "centuryContinuation": 1625544649987182,
+          "millenniumExtension": 2224372351895701,
+          "extensionMinusContinuation": 598827701908519
+        },
+        "onchain": {
+          "centuryContinuation": 123857631499,
+          "millenniumExtension": 326680318569,
+          "extensionMinusContinuation": 202822687070
+        },
+        "accepted": {
+          "centuryContinuation": 154822040198,
+          "millenniumExtension": 408350421666,
+          "extensionMinusContinuation": 253528381468
+        },
+        "verified": {
+          "centuryContinuation": 10800,
+          "millenniumExtension": 10791,
+          "extensionMinusContinuation": -9
+        },
+        "capex": {
+          "centuryContinuation": 40828155800,
+          "millenniumExtension": 40458989187345,
+          "extensionMinusContinuation": 40418161031545
+        },
+        "securityUSD": {
+          "centuryContinuation": 55037178037,
+          "millenniumExtension": 104877393734,
+          "extensionMinusContinuation": 49840215697
+        }
+      }
+    },
+    "F1": {
+      "matchedPath": "fast",
+      "commonPrefixSha256": "cd4dce7ea32d4b851cf07127d1f68946b98b7d0b26cf7a405c3f1e9dbf335b8f",
+      "extensionSha256": "aa11af1d9183ee23d7787836e5db3dce0554fc282f28c186573f19aab6ec39ef",
+      "january2127": {
+        "cash": 491663249204282,
+        "refund": 9324098584
+      },
+      "firstDifferences": {
+        "event": {
+          "date": "2127-01",
+          "centuryContinuation": "",
+          "millenniumExtension": "rollover"
+        },
+        "opportunity": {
+          "date": "2127-01",
+          "centuryContinuation": "28517717",
+          "millenniumExtension": "28515325"
+        },
+        "rival": {
+          "date": "2127-01",
+          "centuryContinuation": "34036",
+          "millenniumExtension": "34037"
+        },
+        "price": {
+          "date": "2127-01",
+          "centuryContinuation": "33036",
+          "millenniumExtension": "33037"
+        },
+        "cost": {
+          "date": "2127-01",
+          "centuryContinuation": "19240",
+          "millenniumExtension": "19840"
+        },
+        "budget": {
+          "date": "2127-01",
+          "centuryContinuation": "2138828775000",
+          "millenniumExtension": "1025286788585"
+        },
+        "willing": {
+          "date": "2127-01",
+          "centuryContinuation": "28232537",
+          "millenniumExtension": "28230171"
+        },
+        "accepted": {
+          "date": "2127-01",
+          "centuryContinuation": "27940832",
+          "millenniumExtension": "27884950"
+        },
+        "onchain": {
+          "date": "2127-01",
+          "centuryContinuation": "22352666",
+          "millenniumExtension": "22307960"
+        },
+        "securityUSD": {
+          "date": "2127-02",
+          "centuryContinuation": "6757756",
+          "millenniumExtension": "6757294"
+        },
+        "verified": {
+          "date": "2187-01",
+          "centuryContinuation": "1",
+          "millenniumExtension": "0"
+        },
+        "capex": {
+          "date": "2127-01",
+          "centuryContinuation": "332321400",
+          "millenniumExtension": "249396600"
+        },
+        "net": {
+          "date": "2127-01",
+          "centuryContinuation": "379702495595",
+          "millenniumExtension": "362153257673"
+        },
+        "alphaNet": {
+          "date": "2127-01",
+          "centuryContinuation": "322697273047",
+          "millenniumExtension": "307792859533"
+        },
+        "cash": {
+          "date": "2127-01",
+          "centuryContinuation": "491985946477329",
+          "millenniumExtension": "491971042063815"
+        },
+        "buyers": {
+          "date": "2127-01",
+          "centuryContinuation": "4920444208067839",
+          "millenniumExtension": "4920446044684314"
+        },
+        "q": {
+          "date": "2187-01",
+          "centuryContinuation": "77",
+          "millenniumExtension": "0"
+        },
+        "n": {
+          "date": "2187-01",
+          "centuryContinuation": "115",
+          "millenniumExtension": "0"
+        }
+      },
+      "differentMonthsByColumn": {
+        "t": 0,
+        "date": 0,
+        "phase": 0,
+        "event": 58,
+        "reason": 8295,
+        "frontier": 0,
+        "knowledge": 10601,
+        "intelligence": 10601,
+        "plants": 10795,
+        "compute": 10795,
+        "energy": 10795,
+        "materials": 10795,
+        "rights": 10795,
+        "review": 10795,
+        "lanes": 10749,
+        "opportunity": 10800,
+        "addressable": 10800,
+        "rival": 10800,
+        "price": 10800,
+        "cost": 10800,
+        "quality": 10601,
+        "trust": 261,
+        "budget": 10800,
+        "human": 10800,
+        "ai": 10800,
+        "enterprise": 10800,
+        "willing": 10800,
+        "offered": 10800,
+        "want": 10800,
+        "admitted": 10800,
+        "outside": 10800,
+        "attempts": 10800,
+        "accepted": 10776,
+        "onchain": 10776,
+        "offchain": 10776,
+        "disputed": 10799,
+        "first": 10799,
+        "last": 10800,
+        "refund": 10799,
+        "escrow": 10800,
+        "buyers": 10800,
+        "collections": 10776,
+        "variable": 10800,
+        "securityNeed": 10799,
+        "securityUSD": 10799,
+        "restoreUSD": 1,
+        "opex": 10800,
+        "margin": 10800,
+        "ecosystem": 10776,
+        "participants": 10776,
+        "alphaOperating": 10800,
+        "allowance": 10776,
+        "capex": 5004,
+        "matured": 5363,
+        "wip": 9202,
+        "capbook": 10795,
+        "technology": 36,
+        "order_plants": 4329,
+        "order_compute": 4316,
+        "order_energy": 2971,
+        "order_materials": 4330,
+        "order_rights": 4330,
+        "order_review": 4330,
+        "order_lanes": 2366,
+        "order_knowledge": 36,
+        "opening": 10799,
+        "cash": 10800,
+        "net": 10800,
+        "alphaNet": 10800,
+        "chainNet": 10800,
+        "outsideNet": 10800,
+        "cum": 10800,
+        "agiNet": 0,
+        "agiRatio": 0,
+        "annual": 10800,
+        "ttm": 10800,
+        "asiRatio": 10800,
+        "asiWB": 10800,
+        "asiCalendar": 900,
+        "unitAtoms": 0,
+        "feeAtoms": 0,
+        "award": 5366,
+        "frontierAtoms": 0,
+        "securityAtoms": 10080,
+        "ecosystemAtoms": 0,
+        "treasuryAtoms": 0,
+        "founderAtoms": 0,
+        "buyerAtoms": 10800,
+        "sellerAtoms": 10800,
+        "feesAtoms": 10800,
+        "dutyAtoms": 10080,
+        "submitted": 10799,
+        "instructions": 10776,
+        "operations": 10776,
+        "transactions": 10775,
+        "blocks": 10775,
+        "rejected": 4,
+        "carryIn": 4,
+        "priorityServed": 4,
+        "backlog": 4,
+        "txCap": 10781,
+        "stored": 10776,
+        "stores": 10800,
+        "traffic": 10776,
+        "verifications": 10776,
+        "latency": 9460,
+        "registered": 10799,
+        "eligible": 10799,
+        "owners": 10799,
+        "n": 5360,
+        "q": 5360,
+        "signers": 5459,
+        "risk": 10799,
+        "safe": 3,
+        "verified": 9,
+        "gov": 1,
+        "available": 2,
+        "edition": 10601,
+        "control": 2400
+      },
+      "postCentury": {
+        "net": {
+          "centuryContinuation": 1912415706951912,
+          "millenniumExtension": 2624048533338448,
+          "extensionMinusContinuation": 711632826386536
+        },
+        "alphaNet": {
+          "centuryContinuation": 1625544649987182,
+          "millenniumExtension": 2224372351895701,
+          "extensionMinusContinuation": 598827701908519
+        },
+        "onchain": {
+          "centuryContinuation": 123857631499,
+          "millenniumExtension": 326680318569,
+          "extensionMinusContinuation": 202822687070
+        },
+        "accepted": {
+          "centuryContinuation": 154822040198,
+          "millenniumExtension": 408350421666,
+          "extensionMinusContinuation": 253528381468
+        },
+        "verified": {
+          "centuryContinuation": 10800,
+          "millenniumExtension": 10791,
+          "extensionMinusContinuation": -9
+        },
+        "capex": {
+          "centuryContinuation": 40828155800,
+          "millenniumExtension": 40458989187345,
+          "extensionMinusContinuation": 40418161031545
+        },
+        "securityUSD": {
+          "centuryContinuation": 55037178037,
+          "millenniumExtension": 104877393734,
+          "extensionMinusContinuation": 49840215697
+        }
+      }
+    },
+    "H4": {
+      "matchedPath": "persistent",
+      "commonPrefixSha256": "25104698ec321a9e721a6d4338ed99348d7ca68e13696861e08abfdbd2b69310",
+      "extensionSha256": "b3794234fde6115c5945f20663b7f95781d8d2d275109064b4f6db330d1cd632",
+      "january2127": {
+        "cash": 112405105105,
+        "refund": 0
+      },
+      "firstDifferences": {
+        "event": {
+          "date": "2127-01",
+          "centuryContinuation": "",
+          "millenniumExtension": "rollover"
+        },
+        "opportunity": {
+          "date": "2127-01",
+          "centuryContinuation": "28517717",
+          "millenniumExtension": "28515325"
+        },
+        "rival": {
+          "date": "2127-01",
+          "centuryContinuation": "34036",
+          "millenniumExtension": "34037"
+        },
+        "price": {
+          "date": "2127-01",
+          "centuryContinuation": "33036",
+          "millenniumExtension": "33037"
+        },
+        "cost": {
+          "date": "2127-01",
+          "centuryContinuation": "20132",
+          "millenniumExtension": "20732"
+        },
+        "budget": {
+          "date": "2127-01",
+          "centuryContinuation": "2138828775000",
+          "millenniumExtension": "1249956976530"
+        },
+        "willing": {
+          "date": "2127-01",
+          "centuryContinuation": "11407086",
+          "millenniumExtension": "11406129"
+        },
+        "accepted": null,
+        "onchain": null,
+        "securityUSD": null,
+        "verified": null,
+        "capex": null,
+        "net": {
+          "date": "2287-01",
+          "centuryContinuation": "0",
+          "millenniumExtension": "-2000000"
+        },
+        "alphaNet": {
+          "date": "2287-01",
+          "centuryContinuation": "0",
+          "millenniumExtension": "-2000000"
+        },
+        "cash": {
+          "date": "2287-01",
+          "centuryContinuation": "112405105105",
+          "millenniumExtension": "112403105105"
+        },
+        "buyers": null,
+        "q": {
+          "date": "2187-01",
+          "centuryContinuation": "5",
+          "millenniumExtension": "0"
+        },
+        "n": {
+          "date": "2187-01",
+          "centuryContinuation": "7",
+          "millenniumExtension": "0"
+        }
+      },
+      "differentMonthsByColumn": {
+        "t": 0,
+        "date": 0,
+        "phase": 0,
+        "event": 10,
+        "reason": 9,
+        "frontier": 0,
+        "knowledge": 0,
+        "intelligence": 0,
+        "plants": 10788,
+        "compute": 10788,
+        "energy": 10788,
+        "materials": 10788,
+        "rights": 10788,
+        "review": 10788,
+        "lanes": 0,
+        "opportunity": 10800,
+        "addressable": 10800,
+        "rival": 10800,
+        "price": 10800,
+        "cost": 10800,
+        "quality": 0,
+        "trust": 0,
+        "budget": 10800,
+        "human": 10800,
+        "ai": 10800,
+        "enterprise": 10800,
+        "willing": 10800,
+        "offered": 0,
+        "want": 0,
+        "admitted": 0,
+        "outside": 0,
+        "attempts": 0,
+        "accepted": 0,
+        "onchain": 0,
+        "offchain": 0,
+        "disputed": 0,
+        "first": 0,
+        "last": 0,
+        "refund": 0,
+        "escrow": 0,
+        "buyers": 0,
+        "collections": 0,
+        "variable": 0,
+        "securityNeed": 9636,
+        "securityUSD": 0,
+        "restoreUSD": 1,
+        "opex": 1,
+        "margin": 1,
+        "ecosystem": 0,
+        "participants": 0,
+        "alphaOperating": 1,
+        "allowance": 0,
+        "capex": 0,
+        "matured": 0,
+        "wip": 0,
+        "capbook": 0,
+        "technology": 0,
+        "order_plants": 0,
+        "order_compute": 0,
+        "order_energy": 0,
+        "order_materials": 0,
+        "order_rights": 0,
+        "order_review": 0,
+        "order_lanes": 0,
+        "order_knowledge": 0,
+        "opening": 8879,
+        "cash": 8880,
+        "net": 1,
+        "alphaNet": 1,
+        "chainNet": 1,
+        "outsideNet": 0,
+        "cum": 8880,
+        "agiNet": 0,
+        "agiRatio": 0,
+        "annual": 12,
+        "ttm": 12,
+        "asiRatio": 12,
+        "asiWB": 12,
+        "asiCalendar": 1,
+        "unitAtoms": 0,
+        "feeAtoms": 0,
+        "award": 0,
+        "frontierAtoms": 0,
+        "securityAtoms": 0,
+        "ecosystemAtoms": 0,
+        "treasuryAtoms": 0,
+        "founderAtoms": 0,
+        "buyerAtoms": 0,
+        "sellerAtoms": 0,
+        "feesAtoms": 0,
+        "dutyAtoms": 0,
+        "submitted": 0,
+        "instructions": 0,
+        "operations": 0,
+        "transactions": 0,
+        "blocks": 0,
+        "rejected": 0,
+        "carryIn": 0,
+        "priorityServed": 0,
+        "backlog": 0,
+        "txCap": 0,
+        "stored": 0,
+        "stores": 0,
+        "traffic": 0,
+        "verifications": 0,
+        "latency": 0,
+        "registered": 0,
+        "eligible": 0,
+        "owners": 0,
+        "n": 36,
+        "q": 36,
+        "signers": 0,
+        "risk": 36,
+        "safe": 3,
+        "verified": 0,
+        "gov": 0,
+        "available": 0,
+        "edition": 0,
+        "control": 0
+      },
+      "postCentury": {
+        "net": {
+          "centuryContinuation": 0,
+          "millenniumExtension": -2000000,
+          "extensionMinusContinuation": -2000000
+        },
+        "alphaNet": {
+          "centuryContinuation": 0,
+          "millenniumExtension": -2000000,
+          "extensionMinusContinuation": -2000000
+        },
+        "onchain": {
+          "centuryContinuation": 0,
+          "millenniumExtension": 0,
+          "extensionMinusContinuation": 0
+        },
+        "accepted": {
+          "centuryContinuation": 0,
+          "millenniumExtension": 0,
+          "extensionMinusContinuation": 0
+        },
+        "verified": {
+          "centuryContinuation": 0,
+          "millenniumExtension": 0,
+          "extensionMinusContinuation": 0
+        },
+        "capex": {
+          "centuryContinuation": 0,
+          "millenniumExtension": 0,
+          "extensionMinusContinuation": 0
+        },
+        "securityUSD": {
+          "centuryContinuation": 0,
+          "millenniumExtension": 0,
+          "extensionMinusContinuation": 0
+        }
+      }
+    }
+  },
+  "checks": {
+    "fast-measured": {
+      "first119Sha256": "cd7665db1d7759e7c90f4b217daffc79d9681aac88f814d38433f951f3e8de67",
+      "net100": 3003256306797,
+      "net1000": 26785207113400,
+      "settled100": 124096694,
+      "settled1000": 1698174688,
+      "service100": 138,
+      "service1000": 306,
+      "firstRefusal": "2035-12",
+      "setupAndUsageUSD": 0,
+      "cumulativeAlphaNet": 22704591508626
+    },
+    "fast-v1": {
+      "first119Sha256": "cd4dce7ea32d4b851cf07127d1f68946b98b7d0b26cf7a405c3f1e9dbf335b8f",
+      "net100": 578601109120069,
+      "net1000": 2491016816071981,
+      "settled100": 20541424076,
+      "settled1000": 144399055575,
+      "service100": 1199,
+      "service1000": 11999,
+      "firstRefusal": null,
+      "setupAndUsageUSD": 0,
+      "cumulativeAlphaNet": 2117206899191464
+    },
+    "fast-screen": {
+      "first119Sha256": "cd4dce7ea32d4b851cf07127d1f68946b98b7d0b26cf7a405c3f1e9dbf335b8f",
+      "net100": 578601109120069,
+      "net1000": 2491016816071981,
+      "settled100": 20541424076,
+      "settled1000": 144399055575,
+      "service100": 1199,
+      "service1000": 11999,
+      "firstRefusal": null,
+      "setupAndUsageUSD": 0,
+      "cumulativeAlphaNet": 2117206899191464
+    },
+    "fast-slight": {
+      "first119Sha256": "6f4cbaaf5cd6aec6b53bcee51a19fd86be7e1d09288592bd4e6a90d29cdf5daf",
+      "net100": 3001878155145,
+      "net1000": 26783575265469,
+      "settled100": 124097388,
+      "settled1000": 1698175382,
+      "service100": 139,
+      "service1000": 307,
+      "firstRefusal": "2036-01",
+      "setupAndUsageUSD": 1220000,
+      "cumulativeAlphaNet": 22703207752451
+    },
+    "fast-overlap": {
+      "first119Sha256": "3d1a76fca48acd11b2710696089b235ace6cd366675f986991ebbf5d12d5dcee",
+      "net100": 3021813155946,
+      "net1000": 26843960038835,
+      "settled100": 124699105,
+      "settled1000": 1701415768,
+      "service100": 137,
+      "service1000": 305,
+      "firstRefusal": "2035-12",
+      "setupAndUsageUSD": 1220000,
+      "cumulativeAlphaNet": 22754427015999
+    },
+    "fast-power": {
+      "first119Sha256": "23235463d2e52d54de561047670bcb3a7b88ab813fd156435a97ec61c75173b1",
+      "net100": 2964088635935,
+      "net1000": 26641692982425,
+      "settled100": 124868699,
+      "settled1000": 1692216152,
+      "service100": 153,
+      "service1000": 320,
+      "firstRefusal": "2037-04",
+      "setupAndUsageUSD": 1220000,
+      "cumulativeAlphaNet": 22582499203595
+    },
+    "fast-failure": {
+      "first119Sha256": "25104698ec321a9e721a6d4338ed99348d7ca68e13696861e08abfdbd2b69310",
+      "net100": 132284029909,
+      "net1000": 132284029909,
+      "settled100": 2505639,
+      "settled1000": 2505639,
+      "service100": 107,
+      "service1000": 107,
+      "firstRefusal": "2035-12",
+      "setupAndUsageUSD": 0,
+      "cumulativeAlphaNet": 111405105105
+    },
+    "fast-lab": {
+      "first119Sha256": "5c1a9065c0b38c06e1d63a6c06bfb1a52d5beb6473368cb48555f1c3bd1baf80",
+      "net100": 3003255805073,
+      "net1000": 26785206611676,
+      "settled100": 124096709,
+      "settled1000": 1698174703,
+      "service100": 138,
+      "service1000": 306,
+      "firstRefusal": "2035-12",
+      "setupAndUsageUSD": 1220000,
+      "cumulativeAlphaNet": 22704591082031
+    },
+    "earlier-measured": {
+      "first119Sha256": "5919bd9e2ec1640ec005fd72dd35f8189475573dc324c9b783759556f4abcc55",
+      "net100": 3040405234280,
+      "net1000": 27103743969856,
+      "settled100": 125062065,
+      "settled1000": 1717748297,
+      "service100": 133,
+      "service1000": 301,
+      "firstRefusal": "2035-07",
+      "setupAndUsageUSD": 0,
+      "cumulativeAlphaNet": 22974583492510
+    },
+    "slow-measured": {
+      "first119Sha256": "61b0680e57544cf37a26bae86b9b51ca6090be7eace4a2e4b23bf5631d82eafc",
+      "net100": 3058089963771,
+      "net1000": 26808962104144,
+      "settled100": 113733550,
+      "settled1000": 1686420645,
+      "service100": 234,
+      "service1000": 402,
+      "firstRefusal": "2040-10",
+      "setupAndUsageUSD": 0,
+      "cumulativeAlphaNet": 22724881826347
+    },
+    "interrupted-measured": {
+      "first119Sha256": "6bfa1ef1f81d70c425f9b99d410f618eca2e48d9a5da3fd2d244405a38077699",
+      "net100": 2421027628423,
+      "net1000": 26349713869165,
+      "settled100": 106972960,
+      "settled1000": 1690221801,
+      "service100": 218,
+      "service1000": 387,
+      "firstRefusal": "2042-10",
+      "setupAndUsageUSD": 0,
+      "cumulativeAlphaNet": 22334420041334
+    },
+    "noASI-measured": {
+      "first119Sha256": "c3129562714f936ddcac2d0a2cb0cfbf6ef14750ee8eb54e6f41243544b15a9c",
+      "net100": 3585263525650,
+      "net1000": 33639366382370,
+      "settled100": 90840265,
+      "settled1000": 974893277,
+      "service100": 1021,
+      "service1000": 10185,
+      "firstRefusal": "2035-12",
+      "setupAndUsageUSD": 0,
+      "cumulativeAlphaNet": 28592137760954
+    },
+    "low-measured": {
+      "first119Sha256": "359e3ddf550560c8a55d0988adb5fd274d37c9c7f67829138da8b6943d70cbd9",
+      "net100": 1270127486311,
+      "net1000": 7198722940022,
+      "settled100": 40648675,
+      "settled1000": 432691763,
+      "service100": 175,
+      "service1000": 698,
+      "firstRefusal": "2036-02",
+      "setupAndUsageUSD": 0,
+      "cumulativeAlphaNet": 6113801741922
+    },
+    "empty-measured": {
+      "first119Sha256": "956ef5c4b8ce7a268e75897ee83d0054c11754b8318af8e53f7cb105efe65433",
+      "net100": -38099492,
+      "net1000": -363265892,
+      "settled100": 0,
+      "settled1000": 0,
+      "service100": 1199,
+      "service1000": 11999,
+      "firstRefusal": null,
+      "setupAndUsageUSD": 0,
+      "cumulativeAlphaNet": -363265892
+    },
+    "price-measured": {
+      "first119Sha256": "256d484b01f076358382051f02185106a5d100455e9963a3be2095d4365e2114",
+      "net100": 45592099579,
+      "net1000": 43367396779,
+      "settled100": 23515917,
+      "settled1000": 23515917,
+      "service100": 688,
+      "service1000": 11488,
+      "firstRefusal": "2038-08",
+      "setupAndUsageUSD": 0,
+      "cumulativeAlphaNet": 26337716216
+    },
+    "delay-measured": {
+      "first119Sha256": "2c018ca37e06a028a3277fc71555fbe2de4c44b24149336c058e1479cfc4b24b",
+      "net100": 1052457590847,
+      "net1000": 24839488150945,
+      "settled100": 60063171,
+      "settled1000": 1633983508,
+      "service100": 530,
+      "service1000": 698,
+      "firstRefusal": "2066-01",
+      "setupAndUsageUSD": 0,
+      "cumulativeAlphaNet": 21050729901881
+    },
+    "verifier-measured": {
+      "first119Sha256": "6112e99b1bea14194b787d8cf89ea2d6fba12386e1d932e1d0e62fd828c41c9d",
+      "net100": 2962582144361,
+      "net1000": 26743141376866,
+      "settled100": 124223774,
+      "settled1000": 1698362412,
+      "service100": 149,
+      "service1000": 317,
+      "firstRefusal": "2036-11",
+      "setupAndUsageUSD": 0,
+      "cumulativeAlphaNet": 22668834190417
+    },
+    "security-measured": {
+      "first119Sha256": "08cc2edf914e46c4bb431a4e04e0d3248d477244ea646de189b668ee87ce0b44",
+      "net100": 2962584571483,
+      "net1000": 26743143803988,
+      "settled100": 124223774,
+      "settled1000": 1698362412,
+      "service100": 137,
+      "service1000": 305,
+      "firstRefusal": "2036-11",
+      "setupAndUsageUSD": 0,
+      "cumulativeAlphaNet": 22668836617539
+    },
+    "corruption-measured": {
+      "first119Sha256": "e567b1619e97d4e51c4e8c451e2e3777922e3c1d5652055559826e922c059033",
+      "net100": 2962584571483,
+      "net1000": 26743143803988,
+      "settled100": 124223774,
+      "settled1000": 1698362412,
+      "service100": 137,
+      "service1000": 305,
+      "firstRefusal": "2036-11",
+      "setupAndUsageUSD": 0,
+      "cumulativeAlphaNet": 22668836617539
+    },
+    "blackout-measured": {
+      "first119Sha256": "12f81fd1705cc29e246bcc6d0730f1e13e92d538ce8cdf78fdb4507b059dc03c",
+      "net100": 2962584571483,
+      "net1000": 26743143803988,
+      "settled100": 124223774,
+      "settled1000": 1698362412,
+      "service100": 137,
+      "service1000": 305,
+      "firstRefusal": "2036-11",
+      "setupAndUsageUSD": 0,
+      "cumulativeAlphaNet": 22668836617539
+    },
+    "rights-measured": {
+      "first119Sha256": "7dc5bbbb0731f7eb1d9d7320245a02c83c067c0aff934e6ea078561438af685c",
+      "net100": 2962582144361,
+      "net1000": 26743141376866,
+      "settled100": 124223774,
+      "settled1000": 1698362412,
+      "service100": 149,
+      "service1000": 317,
+      "firstRefusal": "2036-11",
+      "setupAndUsageUSD": 0,
+      "cumulativeAlphaNet": 22668834190417
+    },
+    "depleted-measured": {
+      "first119Sha256": "826ba8332020be094c685d01dc2715b227797a2f639b9e70c867b04321cbc255",
+      "net100": 5963648182519,
+      "net1000": 297452659790715,
+      "settled100": 99108026,
+      "settled1000": 99108026,
+      "service100": 246,
+      "service1000": 11046,
+      "firstRefusal": "2035-12",
+      "setupAndUsageUSD": 0,
+      "cumulativeAlphaNet": 252775342937829
+    },
+    "correlated-measured": {
+      "first119Sha256": "d46bf30034361eb53413b5fc4eda4490a6e98a8256edf6c1358eabbae960c48d",
+      "net100": 117396765384,
+      "net1000": 11312870789656,
+      "settled100": 9038181,
+      "settled1000": 772680918,
+      "service100": 65,
+      "service1000": 150,
+      "firstRefusal": "2030-02",
+      "setupAndUsageUSD": 0,
+      "cumulativeAlphaNet": 9553103811159
+    },
+    "unbatched-measured": {
+      "first119Sha256": "c5de26dab3ffc87929dc23978a8b55c9397810f7e15b33925975a3265dfc02bc",
+      "net100": 3002466445152,
+      "net1000": 26783720221880,
+      "settled100": 124096694,
+      "settled1000": 1698174688,
+      "service100": 138,
+      "service1000": 306,
+      "firstRefusal": "2035-12",
+      "setupAndUsageUSD": 0,
+      "cumulativeAlphaNet": 22703211310845
+    },
+    "net-measured": {
+      "first119Sha256": "7af243f0c316c72b9cc12e48a5bfb0ad6d86383c36d16119282be66d3488df6d",
+      "net100": 3003259275529,
+      "net1000": 26785208699335,
+      "settled100": 124096694,
+      "settled1000": 1698174688,
+      "service100": 138,
+      "service1000": 306,
+      "firstRefusal": "2035-12",
+      "setupAndUsageUSD": 0,
+      "cumulativeAlphaNet": 22704592856662
+    },
+    "fixed49-measured": {
+      "first119Sha256": "2a41fb4335be52da130c5f485cdec12068845547b2f807ad5a22cd4dad421a25",
+      "net100": 58082592565,
+      "net1000": 9610184950267,
+      "settled100": 4612087,
+      "settled1000": 664096272,
+      "service100": 53,
+      "service1000": 130,
+      "firstRefusal": null,
+      "setupAndUsageUSD": 0,
+      "cumulativeAlphaNet": 8105826979390
+    },
+    "all-measured": {
+      "first119Sha256": "4a267ddcf2b27d613a8c9bafcec04bc0e423b28f53be9c020b9097ea568d0780",
+      "net100": 44180864244,
+      "net1000": 8978794986821,
+      "settled100": 3681785,
+      "settled1000": 623482066,
+      "service100": 48,
+      "service1000": 122,
+      "firstRefusal": "2028-11",
+      "setupAndUsageUSD": 0,
+      "cumulativeAlphaNet": 7569143401456
+    },
+    "flat-measured": {
+      "first119Sha256": "609155c1b8d12366c197e5b8d4746b50c64f89187013d940de5f78e39eb58c1a",
+      "net100": 2836278500984,
+      "net1000": 23358791920780,
+      "settled100": 112498023,
+      "settled1000": 1469289204,
+      "service100": 138,
+      "service1000": 317,
+      "firstRefusal": "2035-12",
+      "setupAndUsageUSD": 0,
+      "cumulativeAlphaNet": 19804480072436
+    },
+    "decline-measured": {
+      "first119Sha256": "ccf4c7a1e30d2b457fa1262bcce24629edc3fb2fd7389041490ff3cb0e73bf47",
+      "net100": 2258463994304,
+      "net1000": 10970539554286,
+      "settled100": 82269747,
+      "settled1000": 656983227,
+      "service100": 141,
+      "service1000": 455,
+      "firstRefusal": "2035-12",
+      "setupAndUsageUSD": 0,
+      "cumulativeAlphaNet": 9286157712193
+    },
+    "abundant-measured": {
+      "first119Sha256": "29731f41788246bef419eea85c7b4789f067c8aae897f1539992ccab0915c4c2",
+      "net100": 3177738830688,
+      "net1000": 35114832635596,
+      "settled100": 140236965,
+      "settled1000": 2257243115,
+      "service100": 137,
+      "service1000": 288,
+      "firstRefusal": "2035-12",
+      "setupAndUsageUSD": 0,
+      "cumulativeAlphaNet": 29752686125646
+    },
+    "zeroFee-measured": {
+      "first119Sha256": "6a2d57d230f4f732466f9bba882f54f8d1a610ded59e83480cbe943c2a91f600",
+      "net100": 3003256306797,
+      "net1000": 26785207113400,
+      "settled100": 124096694,
+      "settled1000": 1698174688,
+      "service100": 138,
+      "service1000": 306,
+      "firstRefusal": "2035-12",
+      "setupAndUsageUSD": 0,
+      "cumulativeAlphaNet": 22704591508626
+    },
+    "fixed65-measured": {
+      "first119Sha256": "12cdd61603489f21e9f480a3d322582435307cda48b38e88cca5c8285bdf9f1e",
+      "net100": 3003256306797,
+      "net1000": 26785207113400,
+      "settled100": 124096694,
+      "settled1000": 1698174688,
+      "service100": 138,
+      "service1000": 306,
+      "firstRefusal": "2035-12",
+      "setupAndUsageUSD": 0,
+      "cumulativeAlphaNet": 22704591508626
+    },
+    "noBuild-measured": {
+      "first119Sha256": "3d3e253f9f33533d6cbb948b7d23323c82010762266233c2074411480edfa776",
+      "net100": 19917515358,
+      "net1000": 49683727103,
+      "settled100": 910344,
+      "settled1000": 9139944,
+      "service100": 1199,
+      "service1000": 11999,
+      "firstRefusal": null,
+      "setupAndUsageUSD": 0,
+      "cumulativeAlphaNet": 42230879194
+    },
+    "noResearch-measured": {
+      "first119Sha256": "19c55b6f4d0af3ecd5a2a679c64122b29fd0cbbea567cdd2e803e1dedca0ec32",
+      "net100": 1570942211671,
+      "net1000": 7291147305398,
+      "settled100": 119152813,
+      "settled1000": 1645036527,
+      "service100": 138,
+      "service1000": 308,
+      "firstRefusal": "2036-02",
+      "setupAndUsageUSD": 0,
+      "cumulativeAlphaNet": 6134054165563
+    },
+    "noRecovery-measured": {
+      "first119Sha256": "b3f681b8f16c771208dbe390fbbf27ff61b89e1bf5ca317f61fbe6953481d3fa",
+      "net100": 841025353239,
+      "net1000": 841025353239,
+      "settled100": 24333349,
+      "settled1000": 24333349,
+      "service100": 126,
+      "service1000": 126,
+      "firstRefusal": "2035-12",
+      "setupAndUsageUSD": 0,
+      "cumulativeAlphaNet": 678232840814
+    },
+    "noCrisis-measured": {
+      "first119Sha256": "b1bb02adeba71b781144c351f4d176bb2008ea4801023bd33f48268232a411ea",
+      "net100": 3003258306797,
+      "net1000": 26785209113400,
+      "settled100": 124096694,
+      "settled1000": 1698174688,
+      "service100": 138,
+      "service1000": 306,
+      "firstRefusal": "2035-12",
+      "setupAndUsageUSD": 0,
+      "cumulativeAlphaNet": 22704593508626
+    }
+  }
+}

@@ -1,7 +1,7 @@
 # MILLENNIUM Ω × FAST TAKEOFF Ω
-### 2027 — 3027  ·  Édition 1.0  ·  SOVEREIGN Ω
+### 2027 — 3027  ·  Édition 1.2  ·  SOVEREIGN Ω
 
-![MILLENNIUM Ω · The City of Dawn / La cité de l’aube](art/eclipse.png)
+![MILLENNIUM Ω · One city, one leaf / Une ville, une feuille](frontier/art/keepsake.webp)
 
 [Data catalogue · Catalogue des données](Archive.md) · [English · Atlas](https://montrealai.github.io/CRYPTOGENESIS/millennium-v1/index.html) · [Français · Atlas](https://montrealai.github.io/CRYPTOGENESIS/millennium-v1/fr.html)
 
@@ -11,9 +11,31 @@
 
 *Et si une civilisation pouvait évoluer pendant mille ans sans que personne ne perde sa souveraineté?*
 
-**New finding · 474 bytes.** [Compare the current encoding with the ten original reference paths](frames/Reading.md). The updated offline reader opens the original scenarios and two matched FAST variants. [Monthly results](frames/monthly.csv) · [No redesign](frames/persistent.csv) · [Supplement inventory](frames/inventory.sha256). The earlier reports and archive retain their exact original scope.
+## Living Frontier Observatory · Observatoire vivant des avancées
 
-**Nouveau résultat · 474 octets.** [Comparer la limite d’encodage avec les dix scénarios initiaux](frames/Reading.md). L’atlas mis à jour ajoute deux variantes appariées du scénario rapide. Les deux rapports et l’archive d’origine gardent leur portée exacte.
+[Reproduction and evidence · Reproduction et preuves](frontier/README.md) · [One century, two continuations · Un siècle, deux prolongements](frontier/joint/README.md) · [Inventory · Inventaire](frontier/inventory.sha256)
+
+**Open Millennium-Live.html first.** The 36 shared CENTURY × MILLENNIUM scenarios start with FAST and a monthly check of the signature size. In December 2035 the map exceeds the modeled limit by 474 bytes. Follow one decade on the ginkgo leaf, then compare operating results. Two [further tests](frontier/framing/README.md) explore what grouping transactions would cost if the later five-frame experiment could be repeated. The physical study tests 17 paths under different assumptions after 2126. The three existing watches supplied seven current references. None warranted a parameter change. All figures are conditional. Neither historical TEST run issued SOV or earned commercial revenue.
+
+**Ouvrez d’abord Millennium-Live.html.** Les 36 scénarios communs à CENTURY et à MILLENNIUM s’ouvrent sur un décollage rapide et un contrôle mensuel de la taille des signatures. En décembre 2035, la table dépasse de 474 octets la limite simulée. Suivez une décennie sur la feuille de ginkgo, puis comparez les résultats. Deux [essais supplémentaires](frontier/framing/README.md) évaluent le coût du regroupement si la livraison en cinq trames pouvait se répéter. L’étude physique explore 17 trajectoires selon d’autres hypothèses après 2126. Aucune des sept références issues des trois veilles ne justifiait de modifier les paramètres. Ces résultats sont conditionnels. Les deux essais TEST n’ont donné lieu à aucune émission de SOV ni à aucune recette commerciale.
+
+~~~sh
+cat download/Millennium-Frontier.zip.?? > Millennium-Frontier.zip
+cat download/Living-Frontier-v1.zip.?? > Living-Frontier-v1.zip
+grep '  .*Frontier.*zip$' SHA256SUMS.txt | sha256sum -c -
+unzip -q Millennium-Frontier.zip -d frontier-kit
+unzip -q Living-Frontier-v1.zip -d living-451
+(cd frontier-kit && sha256sum -c SHA256SUMS.txt)
+(cd living-451 && sha256sum -c SHA256SUMS.txt)
+~~~
+
+Use **frontier-kit** as the **frontier** working directory described in the extracted guide. Les commandes du guide extrait se lancent à partir de **frontier-kit**.
+
+## Earlier editions · Éditions antérieures
+
+**Supplement 1 · 474 bytes.** [Compare the current encoding with the ten original reference paths](frames/Reading.md). The updated offline reader opens the original scenarios and two matched FAST variants. [Monthly results](frames/monthly.csv) · [No redesign](frames/persistent.csv) · [Supplement inventory](frames/inventory.sha256). The earlier reports and archive retain their exact original scope.
+
+**Supplément 1 · 474 octets.** [Comparer la limite d’encodage avec les dix scénarios initiaux](frames/Reading.md). L’atlas mis à jour ajoute deux variantes appariées du scénario rapide. Les deux rapports et l’archive d’origine gardent leur portée exacte.
 
 ~~~sh
 cat download/Millennium-Frames.zip.?? > Millennium-Frames.zip

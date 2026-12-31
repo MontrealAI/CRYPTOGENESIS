@@ -10,9 +10,16 @@ PIN = '64fa4e0de13d00d4b95735d1fb6a84163265b6a6b2af8132842ffba0c3a4e421'
 FRAMES = 'Millennium-Frames.zip'
 FRAMES_PIN = 'ab43b41b23e85b74e82c4e193cd3f0b3dbc4492c7197c62c57b9e780388f3294'
 READER = 'Millennium-12.html'
+JOINT = 'Living-Frontier-v1.zip'
+JOINT_PIN = '76507bd2a6eb9644f2256d5fd03cb26381375979a8262878fdf51fe834bbc5b7'
+LIVING = 'Millennium-Frontier.zip'
+LIVING_PIN = '983754fd340a81de10f5ddf00b560983b4e67435963b1c24746817113e53d2d4'
+NEW = ('Millennium-Live.html', 'Millennium-Live-EN.pdf', 'Millennium-Live-FR.pdf',
+       'Frontier-EN.pdf', 'Frontier-FR.pdf')
 MEMBERS = ('Millennium-EN.pdf', 'Millennium-FR.pdf', 'Millennium-Omega.html',
            'Audit-EN-FR.md', 'native/proof.zip', 'research/data/summary.csv')
-STATIC = ('index.html', 'fr.html', BUNDLE, FRAMES, READER, 'SHA256SUMS.txt', *(p.split('/')[-1] for p in MEMBERS))
+STATIC = ('index.html', 'fr.html', BUNDLE, FRAMES, READER, JOINT, LIVING, *NEW,
+          'SHA256SUMS.txt', *(p.split('/')[-1] for p in MEMBERS))
 
 
 def downloads(root, read_file):
@@ -29,9 +36,19 @@ def downloads(root, read_file):
         raise ValueError('MILLENNIUM framing supplement mismatch')
     data[FRAMES] = addon
     with ZipFile(BytesIO(addon)) as z:
-        data[READER] = reader = z.read(READER)
+        data[READER] = z.read(READER)
         if z.read('SHA256SUMS.txt') != read_file(root, SOURCE + 'frames/inventory.sha256'):
             raise ValueError('MILLENNIUM supplement inventory mismatch')
+    for name, count, pin in ((JOINT, 5, JOINT_PIN), (LIVING, 13, LIVING_PIN)):
+        package = b''.join(read_file(root, SOURCE + f'download/{name}.{i:02d}') for i in range(1, count + 1))
+        if sha256(package).hexdigest() != pin:
+            raise ValueError('MILLENNIUM source mismatch ' + name)
+        data[name] = package
+    with ZipFile(BytesIO(data[LIVING])) as z:
+        if z.read('SHA256SUMS.txt') != read_file(root, SOURCE + 'frontier/inventory.sha256'):
+            raise ValueError('MILLENNIUM Observatory inventory mismatch')
+        data.update({k: z.read(k) for k in NEW})
+    reader = data[NEW[0]]
     if reader.count(b'<html lang="en">') != 1:
         raise ValueError('Missing MILLENNIUM language marker')
     data['index.html'] = reader
@@ -45,8 +62,8 @@ def downloads(root, read_file):
 
 def publish(root, read_file, files):
     files.update({ROUTE + '/' + k: v for k, v in downloads(root, read_file).items()})
-    for home, suffix, label in (('index.html', '', 'Compare twelve paths'),
-                                ('fr.html', '-fr', 'Comparer douze scénarios')):
+    for home, suffix, label in (('index.html', '', 'Living Frontier Observatory'),
+                                ('fr.html', '-fr', 'Observatoire vivant des avancées')):
         title = 'MILLENNIUM Ω × FAST TAKEOFF Ω'
         route = f'{ROUTE}/{home}'
         marker = f'<a class="button secondary" href="governance/millennium{suffix}.html">'.encode()
@@ -65,4 +82,7 @@ def publish(root, read_file, files):
             marker = b'</main>' if b'</main>' in files[key] else b'</body>'
             if marker not in files[key]:
                 raise ValueError('Missing research navigation anchor ' + key)
-            files[key] = files[key].replace(marker, link + marker, 1)
+            target = link
+            if key.startswith('century/'):
+                target = link.replace(route.encode(), (route + '#century').encode(), 1)
+            files[key] = files[key].replace(marker, target + marker, 1)

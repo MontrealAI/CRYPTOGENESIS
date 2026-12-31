@@ -1,0 +1,198 @@
+{
+  "status": "PASS",
+  "firstMonth": "2027-01",
+  "lastMonth": "3026-12",
+  "paths": 17,
+  "monthsPerPath": 12000,
+  "months": 204000,
+  "fieldsPerMonth": 42,
+  "displayCells": 8568000,
+  "eventSlotsChecked": 204000,
+  "nonemptyEventMonths": 1050,
+  "individualMarkers": 1125,
+  "observationSeries": 9,
+  "observationRows": 1710,
+  "milestones": 54,
+  "fields": [
+    "phase",
+    "intelligence",
+    "opportunity",
+    "willing",
+    "accepted",
+    "onchain",
+    "transactions",
+    "blocks",
+    "txCap",
+    "collections",
+    "opex",
+    "capex",
+    "net",
+    "cum",
+    "ttm",
+    "annual",
+    "chainNet",
+    "alphaNet",
+    "cash",
+    "escrow",
+    "securityUSD",
+    "securityNeed",
+    "owners",
+    "n",
+    "q",
+    "gov",
+    "verified",
+    "compute",
+    "kWh",
+    "kg",
+    "orbitW",
+    "beneficiaryUSD",
+    "energy",
+    "plants",
+    "edition",
+    "agiNet",
+    "disputed",
+    "rights",
+    "review",
+    "knowledge",
+    "budget",
+    "reason"
+  ],
+  "scenarios": {
+    "fast": {
+      "centurySha256": "cd4dce7ea32d4b851cf07127d1f68946b98b7d0b26cf7a405c3f1e9dbf335b8f",
+      "millenniumSha256": "aa11af1d9183ee23d7787836e5db3dce0554fc282f28c186573f19aab6ec39ef",
+      "months": 12000,
+      "matchedFields": 42,
+      "eventMonths": 77,
+      "individualMarkers": 82
+    },
+    "earlier": {
+      "centurySha256": "f8a495e2440dba94da69f9548926b5a2118fe6d81ed4e3a5a53639be9fd25f49",
+      "millenniumSha256": "8447723c234e2c127f5743d060f7c902073df9dc88c39ba58f37af934325c370",
+      "months": 12000,
+      "matchedFields": 42,
+      "eventMonths": 88,
+      "individualMarkers": 94
+    },
+    "slow": {
+      "centurySha256": "8ee2d4821881bc318f6e60feb9b15463ffd986a1a03039e50c6b8002d0d7ff18",
+      "millenniumSha256": "8ce563523bc6f5cbbd435855bc0c94d70dacf7d4c39deb49d1db103093937e60",
+      "months": 12000,
+      "matchedFields": 42,
+      "eventMonths": 63,
+      "individualMarkers": 70
+    },
+    "noASI": {
+      "centurySha256": "d8aacd54327e43d4ce48ac1255a917256c27738877865ab721c01b099f494821",
+      "millenniumSha256": "26744b8197a4a541e28792dfe2f93865908e959a0e1edcd80ef19943c4ed64c9",
+      "months": 12000,
+      "matchedFields": 42,
+      "eventMonths": 39,
+      "individualMarkers": 44
+    },
+    "interrupted": {
+      "centurySha256": "e8434c2d8a66ef815b8327fde4e4aba3694a4b4f7c5d53749e8c79dba57c1864",
+      "millenniumSha256": "257da3247dee0502368be3d3e35af14075cd2408096d4f6d858a853b6dc5528a",
+      "months": 12000,
+      "matchedFields": 42,
+      "eventMonths": 71,
+      "individualMarkers": 82
+    },
+    "abundant": {
+      "centurySha256": "8e0e185d3f704e014df345c6440104638df708a6055bda0669a6d3c7d5d69db2",
+      "millenniumSha256": "3e405393cf4b51343e66339a5de7f256190d175aa9a6a0474b42cc85b1e6cefb",
+      "months": 12000,
+      "matchedFields": 42,
+      "eventMonths": 100,
+      "individualMarkers": 105
+    },
+    "decline": {
+      "centurySha256": "a6ceaaadef5892c1fd093f3ad919ccb43d34af4544bca1ea012494efc1f321d5",
+      "millenniumSha256": "681741936e3e3bd3c2135709c15990f1276bffd18d8322fab9235c6e86661efc",
+      "months": 12000,
+      "matchedFields": 42,
+      "eventMonths": 48,
+      "individualMarkers": 53
+    },
+    "correlated": {
+      "centurySha256": "8098eeaaccc8e3c4d8cdcc791151bb88c16409e582a470f0da86bbb75a8cb5d9",
+      "millenniumSha256": "fd1f17ab644684a80fcb8aa472ea62192b038491a2daf13a7bb62936cfd5a79e",
+      "months": 12000,
+      "matchedFields": 42,
+      "eventMonths": 77,
+      "individualMarkers": 82
+    },
+    "loss": {
+      "centurySha256": "cd4dce7ea32d4b851cf07127d1f68946b98b7d0b26cf7a405c3f1e9dbf335b8f",
+      "millenniumSha256": "bf73435193f7cd8c617c72539c9d815ed5b185fcb49eac0067db07d1e306c061",
+      "months": 12000,
+      "matchedFields": 42,
+      "eventMonths": 43,
+      "individualMarkers": 43
+    },
+    "empty": {
+      "centurySha256": "956ef5c4b8ce7a268e75897ee83d0054c11754b8318af8e53f7cb105efe65433",
+      "millenniumSha256": "a2649cbebbf3095fd804157949510c5774f4d64a30d1b1470cd6882763dcb0e0",
+      "months": 12000,
+      "matchedFields": 42,
+      "eventMonths": 28,
+      "individualMarkers": 32
+    },
+    "monthly": {
+      "centurySha256": "cd7665db1d7759e7c90f4b217daffc79d9681aac88f814d38433f951f3e8de67",
+      "millenniumSha256": "d2c89bbf62723ff4a3d76939b8a7a089813d29ad02c18b87441d680835d7a7b7",
+      "months": 12000,
+      "matchedFields": 42,
+      "eventMonths": 44,
+      "individualMarkers": 44
+    },
+    "persistent": {
+      "centurySha256": "25104698ec321a9e721a6d4338ed99348d7ca68e13696861e08abfdbd2b69310",
+      "millenniumSha256": "b3794234fde6115c5945f20663b7f95781d8d2d275109064b4f6db330d1cd632",
+      "months": 12000,
+      "matchedFields": 42,
+      "eventMonths": 21,
+      "individualMarkers": 21
+    },
+    "study-xeon-offline-transfer": {
+      "centurySha256": "384e5452b3c14cf044354d2997d71026069b8ffcc07887f199cbcec3ac92e36c",
+      "millenniumSha256": "a501a9e709c4ee7e7761313fda9b9372871dc20c2fd57f1df325bc182e6eec27",
+      "months": 12000,
+      "matchedFields": 42,
+      "eventMonths": 77,
+      "individualMarkers": 82
+    },
+    "study-energy-headwind": {
+      "centurySha256": "f42d0657843224c1827057e1779a21cc3e3acbbe9534378db82d5bc37e12ca77",
+      "millenniumSha256": "7857222c7b0c0fe330413e9737bd1c863713fe2b192895740df33e600cb94a62",
+      "months": 12000,
+      "matchedFields": 42,
+      "eventMonths": 77,
+      "individualMarkers": 82
+    },
+    "study-earlier": {
+      "centurySha256": "f8a495e2440dba94da69f9548926b5a2118fe6d81ed4e3a5a53639be9fd25f49",
+      "millenniumSha256": "3a2c0b5301de000cf52c73cb501854bdeaa5af8d6c4652ba1804a6ecee295f28",
+      "months": 12000,
+      "matchedFields": 42,
+      "eventMonths": 76,
+      "individualMarkers": 82
+    },
+    "study-earlier-monthly": {
+      "centurySha256": "5919bd9e2ec1640ec005fd72dd35f8189475573dc324c9b783759556f4abcc55",
+      "millenniumSha256": "81831ad9cd1fc186d7446968023b8c4916c005c6080d7f27847424cecb6a707f",
+      "months": 12000,
+      "matchedFields": 42,
+      "eventMonths": 44,
+      "individualMarkers": 45
+    },
+    "study-xeon-current-peer": {
+      "centurySha256": "65a1baef2039e0664de83df63306a4c24ee1ee5097bb81c81bfe33231886a9e7",
+      "millenniumSha256": "00a61ec532a829a6e1920fe6bcd60f121208df5c9331b4cd213177d0ff5f8a5b",
+      "months": 12000,
+      "matchedFields": 42,
+      "eventMonths": 77,
+      "individualMarkers": 82
+    }
+  }
+}

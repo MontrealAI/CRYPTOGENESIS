@@ -1,0 +1,34 @@
+{
+  "live": [
+    "FAST · Adopted inputs|Rapide · Paramètres retenus",
+    "The July 2027 and January 2030 hypotheses stand. No watched paper establishes a transferable effect on the whole service. This reference assumes that a future format can support larger certificates.|Les hypothèses de juillet 2027 et de janvier 2030 restent inchangées. Aucun article de la veille ne démontre un effet transférable à l’ensemble du service. On suppose qu’un futur format permettra des certificats plus volumineux."
+  ],
+  "xeon-current-peer": [
+    "Compute · Contemporary peer|Calcul · Concurrent actuel",
+    "Compare Intel with Supermicro in MLPerf 6.1. Suppose one quarter of computation transfers for one year. The service requires 98.93% of its previous compute in 2027. No savings in energy or price are assumed.|Comparons Intel à Supermicro dans MLPerf 6.1. Si le gain se transfère au quart des calculs pendant un an, la prestation exige 98,93 % du calcul initial en 2027. Aucun gain présumé sur l’énergie ou les prix."
+  ],
+  "xeon-offline-transfer": [
+    "Compute · Earlier benchmark|Calcul · Essai antérieur",
+    "Use Intel’s previous result instead. The same one-quarter assumption reduces the compute requirement to 91.04% for 2027. Later differences come from investment and expenditure already made.|Prenons plutôt le résultat antérieur d’Intel. Avec la même hypothèse du quart, le calcul requis passe à 91,04 % en 2027. Les écarts ultérieurs découlent des investissements et dépenses déjà engagés."
+  ],
+  "energy-headwind": [
+    "Energy · Additional demand|Énergie · Besoin accru",
+    "Each service requires 12% more of the energy index through 2039. In this scenario extra investment absorbs the shock. The cumulative net difference vanishes by year 100.|Chaque prestation exige 12 % de plus selon l’indice énergétique jusqu’en 2039. Ici, un investissement additionnel absorbe le choc. L’écart de résultat net cumulé disparaît avant la fin du premier siècle."
+  ],
+  "earlier": [
+    "Takeoff · Dates alone|Décollage · Dates seules",
+    "Advance AGI to February 2027 and ASI to March 2028. Hold the post-century research pace fixed at FAST to isolate the change in dates. Neither date is an empirical finding.|Avançons l’intelligence générale à février 2027 et la superintelligence à mars 2028. Après le premier siècle, conservons le rythme de recherche du scénario rapide pour isoler l’effet des dates. Les deux dates sont hypothétiques."
+  ],
+  "earlier-monthly": [
+    "Earlier · Monthly size check|Hâtif · Contrôle mensuel",
+    "Advance both dates and apply the monthly signature size check. The first refusal moves from December to July 2035. Compare against the same monthly check to isolate timing.|Avançons les deux dates et appliquons le contrôle mensuel de la taille des signatures. Le premier refus passe de décembre à juillet 2035. Comparons les scénarios à contrôle identique pour isoler l’effet des dates."
+  ],
+  "monthly": [
+    "FAST · Monthly size check|Rapide · Contrôle mensuel",
+    "Keep today’s encoding. Both channels require verification. If the quorum signatures alone exceed the object limit, both channels stop for that month. Recovery remains possible.|Conservons l’encodage actuel. Les deux voies exigent la vérification. Si les seules signatures du quorum dépassent la limite de taille, les deux voies s’arrêtent pour ce mois. La reprise demeure possible."
+  ],
+  "persistent": [
+    "FAST · Lasting failure|Rapide · Arrêt durable",
+    "The first oversized certificate interrupts both channels permanently by assumption. This is a stress test of a failure to adapt.|On suppose que le premier certificat trop volumineux interrompt les deux voies de façon permanente. Cet essai mesure le coût d’une incapacité à s’adapter."
+  ]
+}

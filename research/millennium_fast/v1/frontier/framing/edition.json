@@ -1,0 +1,11 @@
+{
+  "id":"2026-12-31.02",
+  "parent":"2026-12-31.01",
+  "parentReaderSHA256":"4157eb9e0b9fd3a122c7b1590a1a79d3f174b7968286caf3f3d2bf6e9ca6d29f",
+  "source":"https://github.com/MontrealAI/CRYPTOGENESIS/tree/2bac0e0f221dd26d85473151534663a4dba4712e/research/r318_mixed_lab/scale115",
+  "observation":{"type":"fixed-roster TEST","seats":115,"quorum":77,"frames":[2097152,2097152,2097152,2097152,66308],"sealBytes":8454916,"signatureComponents":618,"payments":1,"inactive":38,"peer":1,"stores":2,"commonControl":true},
+  "decision":{"scope":"research-only","nativeRepeatedThroughput":null,"financialParity":false,"F2Changed":false,"empiricalRevenueUSD":0,"adoption":false,"calibrationTransfer":"hypotheses only"},
+  "conditions":[{"profile":"framed","label":"H5","batch":"as configured","transactionsPerBlock":64},{"profile":"single","label":"H6","batch":1,"clear":1,"transactionsPerBlock":1}],
+  "scope":"Only at the exact 115/77 threshold. Every 115-seat modeled block reserves the full observed seal plus payload and buyer checks. Repeated operation, scaling, a zero incremental fixed deployment cost and rotation are assumptions.",
+  "portee":"Seulement au seuil exact de 77 sur 115. Chaque bloc simulé à 115 sièges réserve la taille du sceau observé, plus les données et les contrôles des acheteurs. La répétition, le passage à l’échelle, le déploiement sans frais fixes supplémentaires et la rotation sont hypothétiques."
+}

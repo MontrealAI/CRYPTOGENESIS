@@ -85,7 +85,7 @@ def chrome(width):
 
 
 def millennium_exercise(site, lang, width):
-    """Exercise the actual bytes built from the two research archives."""
+    """Exercise the actual bytes built from the four research archives."""
     url = site.removesuffix("test-y/") + "millennium-v1/" + ("index.html" if lang == "en" else "fr.html")
     with chrome(width) as request:
         request("POST", "/url", {"url": url})
@@ -95,6 +95,17 @@ def millennium_exercise(site, lang, width):
             return request("POST", "/execute/sync", {"script": script, "args": []})
 
         wait(lambda: run("return document.getElementById('status').hidden"), "Millennium data")
+        wait(lambda: run("return document.getElementById('j-check').dataset.state==='ok'"),
+             "shared CENTURY calibration")
+        state = run("""
+            const el = id => document.getElementById(id);
+            const init = [el('j-path').length, el('j-path').value, el('j-read').textContent.trim(),
+                          el('f-history').length, el('scenario').value];
+            el('f-test').value = 'xeon-current-peer';
+            el('f-test').onchange();
+            return [...init, el('f-net').dataset.amount];
+        """)
+        require(state == [38, "fast-measured", "0", 7, "fast", "-618751"], "Observatory " + str(state))
         result = run("""
             const el = id => document.getElementById(id);
             const fit = () => document.documentElement.scrollWidth <= document.documentElement.clientWidth;
@@ -107,7 +118,7 @@ def millennium_exercise(site, lang, width):
             el('loss').click();
             return [start, first, after, el('year').value, el('month').value, el('readout').textContent.trim(), fit()];
         """)
-        expected = [[width, lang, True, 12, 40],
+        expected = [[width, lang, True, 17, 40],
                     ["2035", "11", "monthly", "fast", "onchain", "0", True],
                     ["fr-CA" if lang == "en" else "en", "monthly", True],
                     "2287", "6", "0", True]
