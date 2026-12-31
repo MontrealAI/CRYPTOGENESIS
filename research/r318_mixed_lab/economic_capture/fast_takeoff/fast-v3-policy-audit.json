@@ -1,0 +1,251 @@
+{
+  "scope": "bounded modeled comparison, normalized regret within tested scenario ranges, not calibrated forecast or globally optimal strategy",
+  "comparisons": 270,
+  "core_baseline_exact_v2_72months": true,
+  "input_sha256": "9c5f57eaf37e8c23cc0cb5d1ecdb345dbad153561e589d9200aefc0e611a8d08",
+  "ranked_policies": [
+    {
+      "policy": "capacity-aware",
+      "reinvest_bps": 10000,
+      "runway_months": 1,
+      "worst_normalized_regret": "0.1845330198352778190095432079",
+      "worst_scenario": "later",
+      "mean_normalized_regret": "0.02233368774975215582786239481",
+      "scenarios_in_regret": 9
+    },
+    {
+      "policy": "capacity-aware",
+      "reinvest_bps": 10000,
+      "runway_months": 2,
+      "worst_normalized_regret": "0.1845330198352778190095432079",
+      "worst_scenario": "later",
+      "mean_normalized_regret": "0.03632128222491587827866364156",
+      "scenarios_in_regret": 9
+    },
+    {
+      "policy": "fixed",
+      "reinvest_bps": 10000,
+      "runway_months": 0,
+      "worst_normalized_regret": "0.2100286030365340497046049689",
+      "worst_scenario": "later",
+      "mean_normalized_regret": "0.02338164500379759519408781051",
+      "scenarios_in_regret": 9
+    },
+    {
+      "policy": "fixed",
+      "reinvest_bps": 9000,
+      "runway_months": 0,
+      "worst_normalized_regret": "0.2675445706131160974245080187",
+      "worst_scenario": "stalled",
+      "mean_normalized_regret": "0.02977208668600260861770668337",
+      "scenarios_in_regret": 9
+    },
+    {
+      "policy": "capacity-aware",
+      "reinvest_bps": 9000,
+      "runway_months": 1,
+      "worst_normalized_regret": "0.2675445706131160974245080187",
+      "worst_scenario": "stalled",
+      "mean_normalized_regret": "0.05616812801300428078718551167",
+      "scenarios_in_regret": 9
+    },
+    {
+      "policy": "capacity-aware",
+      "reinvest_bps": 9000,
+      "runway_months": 2,
+      "worst_normalized_regret": "0.2928566014419886533855773189",
+      "worst_scenario": "stalled",
+      "mean_normalized_regret": "0.0589805758828790092273043228",
+      "scenarios_in_regret": 9
+    },
+    {
+      "policy": "capacity-aware",
+      "reinvest_bps": 10000,
+      "runway_months": 3,
+      "worst_normalized_regret": "0.3946835168292956020091325269",
+      "worst_scenario": "stalled",
+      "mean_normalized_regret": "0.06726307163991629011737295118",
+      "scenarios_in_regret": 9
+    },
+    {
+      "policy": "capacity-aware",
+      "reinvest_bps": 9000,
+      "runway_months": 3,
+      "worst_normalized_regret": "0.4998407010898727743577493498",
+      "worst_scenario": "stalled",
+      "mean_normalized_regret": "0.08197880917708835600199010401",
+      "scenarios_in_regret": 9
+    },
+    {
+      "policy": "fixed",
+      "reinvest_bps": 7500,
+      "runway_months": 0,
+      "worst_normalized_regret": "0.7263230890071514809607983741",
+      "worst_scenario": "stalled",
+      "mean_normalized_regret": "0.08508938058706050576284724324",
+      "scenarios_in_regret": 9
+    },
+    {
+      "policy": "capacity-aware",
+      "reinvest_bps": 7500,
+      "runway_months": 1,
+      "worst_normalized_regret": "0.7263230890071514809607983741",
+      "worst_scenario": "stalled",
+      "mean_normalized_regret": "0.1081954856102017426521007103",
+      "scenarios_in_regret": 9
+    },
+    {
+      "policy": "capacity-aware",
+      "reinvest_bps": 7500,
+      "runway_months": 2,
+      "worst_normalized_regret": "0.7263230890071514809607983741",
+      "worst_scenario": "stalled",
+      "mean_normalized_regret": "0.1081954856102017426521007103",
+      "scenarios_in_regret": 9
+    },
+    {
+      "policy": "capacity-aware",
+      "reinvest_bps": 7500,
+      "runway_months": 3,
+      "worst_normalized_regret": "0.7263230890071514809607983741",
+      "worst_scenario": "stalled",
+      "mean_normalized_regret": "0.1081954856102017426521007103",
+      "scenarios_in_regret": 9
+    },
+    {
+      "policy": "capacity-aware",
+      "reinvest_bps": 10000,
+      "runway_months": 6,
+      "worst_normalized_regret": "0.8305674895575905834136415070",
+      "worst_scenario": "stalled",
+      "mean_normalized_regret": "0.1256109117038974646893726567",
+      "scenarios_in_regret": 9
+    },
+    {
+      "policy": "capacity-aware",
+      "reinvest_bps": 9000,
+      "runway_months": 6,
+      "worst_normalized_regret": "0.8409435830903680765659173733",
+      "worst_scenario": "stalled",
+      "mean_normalized_regret": "0.1293498315254428583487099768",
+      "scenarios_in_regret": 9
+    },
+    {
+      "policy": "capacity-aware",
+      "reinvest_bps": 7500,
+      "runway_months": 6,
+      "worst_normalized_regret": "0.8644310004865470710332935765",
+      "worst_scenario": "stalled",
+      "mean_normalized_regret": "0.1331396709903692044231354101",
+      "scenarios_in_regret": 9
+    },
+    {
+      "policy": "fixed",
+      "reinvest_bps": 6500,
+      "runway_months": 0,
+      "worst_normalized_regret": "0.8661086142527506040240396024",
+      "worst_scenario": "stalled",
+      "mean_normalized_regret": "0.1047338986885225500443218100",
+      "scenarios_in_regret": 9
+    },
+    {
+      "policy": "capacity-aware",
+      "reinvest_bps": 6500,
+      "runway_months": 3,
+      "worst_normalized_regret": "0.8661086142527506040240396024",
+      "worst_scenario": "stalled",
+      "mean_normalized_regret": "0.1279845889264006452090608249",
+      "scenarios_in_regret": 9
+    },
+    {
+      "policy": "capacity-aware",
+      "reinvest_bps": 6500,
+      "runway_months": 1,
+      "worst_normalized_regret": "0.8661086142527506040240396024",
+      "worst_scenario": "stalled",
+      "mean_normalized_regret": "0.1279849659273620787210635361",
+      "scenarios_in_regret": 9
+    },
+    {
+      "policy": "capacity-aware",
+      "reinvest_bps": 6500,
+      "runway_months": 2,
+      "worst_normalized_regret": "0.8661086142527506040240396024",
+      "worst_scenario": "stalled",
+      "mean_normalized_regret": "0.1279849659273620787210635361",
+      "scenarios_in_regret": 9
+    },
+    {
+      "policy": "capacity-aware",
+      "reinvest_bps": 6500,
+      "runway_months": 6,
+      "worst_normalized_regret": "0.8920701626586161060069497701",
+      "worst_scenario": "stalled",
+      "mean_normalized_regret": "0.1405706150252490963237587923",
+      "scenarios_in_regret": 9
+    },
+    {
+      "policy": "fixed",
+      "reinvest_bps": 5000,
+      "runway_months": 0,
+      "worst_normalized_regret": "0.9526301902270173468528737964",
+      "worst_scenario": "stalled",
+      "mean_normalized_regret": "0.120550931848234801833200642",
+      "scenarios_in_regret": 9
+    },
+    {
+      "policy": "capacity-aware",
+      "reinvest_bps": 5000,
+      "runway_months": 3,
+      "worst_normalized_regret": "0.9526301902270173468528737964",
+      "worst_scenario": "stalled",
+      "mean_normalized_regret": "0.1404328856508636521212820976",
+      "scenarios_in_regret": 9
+    },
+    {
+      "policy": "capacity-aware",
+      "reinvest_bps": 5000,
+      "runway_months": 1,
+      "worst_normalized_regret": "0.9526301902270173468528737964",
+      "worst_scenario": "stalled",
+      "mean_normalized_regret": "0.1439107329966764241878706016",
+      "scenarios_in_regret": 9
+    },
+    {
+      "policy": "capacity-aware",
+      "reinvest_bps": 5000,
+      "runway_months": 2,
+      "worst_normalized_regret": "0.9526301902270173468528737964",
+      "worst_scenario": "stalled",
+      "mean_normalized_regret": "0.1439107329966764241878706016",
+      "scenarios_in_regret": 9
+    },
+    {
+      "policy": "capacity-aware",
+      "reinvest_bps": 5000,
+      "runway_months": 6,
+      "worst_normalized_regret": "0.9526301902270173468528737964",
+      "worst_scenario": "stalled",
+      "mean_normalized_regret": "0.1541790243871501699441890948",
+      "scenarios_in_regret": 9
+    },
+    {
+      "policy": "fixed",
+      "reinvest_bps": 2500,
+      "runway_months": 0,
+      "worst_normalized_regret": "0.9923686518818649976061939814",
+      "worst_scenario": "stalled",
+      "mean_normalized_regret": "0.1374952351167372930125623868",
+      "scenarios_in_regret": 9
+    },
+    {
+      "policy": "fixed",
+      "reinvest_bps": 0,
+      "runway_months": 0,
+      "worst_normalized_regret": "1",
+      "worst_scenario": "core",
+      "mean_normalized_regret": "1",
+      "scenarios_in_regret": 9
+    }
+  ]
+}

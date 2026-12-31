@@ -1,0 +1,23 @@
+{
+  "scope": "distinct source-pinned integrated common-admin local TEST; direct native quorum, not field or market evidence",
+  "height": 39,
+  "tip": "0fe37e2d84a448230bebd74233d8ee1898b3dbc6333677cdf73ab8fffcec6f6f468aa2e48a6d930dff956b9b9cc1366d:cbe0964dfec3303dbb3db94b4a1a2545aa75b0cd1be1a07751ca5b5546affbd81045d9b9038abd85c17d50065c9d5e19",
+  "origin": "482fe4ff782615f9882f281b27c219770f663001c565215fc5273fb2d879fd4f0091f1121d3fa9310cac787e152ef44f:16985b0fe1115187c77a586a170bf06ced0f08caf3008650ef3a6f115c301eac951794d992bebd69fb47eb04ed6a46f5",
+  "signatures_verified": 766,
+  "altered_signatures_refused": 766,
+  "independent_balance_escrow_checks": 39,
+  "relay_without_contributor_signatures": 1,
+  "job_payment_height": 19,
+  "job_paid_atoms": 1000,
+  "queue_bypasses": 1,
+  "reserve_claims_paid": [
+    "later",
+    "earlier",
+    "retained",
+    "new-one",
+    "new-two"
+  ],
+  "reissues": 1,
+  "unused_released_atoms": 109,
+  "supply_atoms": 1000000000000000000
+}
