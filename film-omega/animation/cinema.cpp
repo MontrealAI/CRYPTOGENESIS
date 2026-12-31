@@ -366,13 +366,13 @@ void bridge(){
  for(int j=0;j<4;j++){
  double f=1.034-(x-752)*.00042;
  double a=atan((rail(x+10)-rail(x-10))/20)+.2;
- P on(x,rail(x));P c=j?P(948,730):P(766,772);
+ P on(x,rail(x)+1+17*ease((x-920)/350));P c=j?P(948,730):P(766,772);
  glow(on,114*f,night,.73,.14);
  expose(j?coach:engine,c,on,a,f);
  if(j==0){
  P p=on+rot((P(677,739)-c)*f,a);
  glare(p,.82,sun,89*f);
- for(int k=-7;k<=6;k++) ray(p,p+rot(P(-188.,32.+k*4.)*f,a),.08,sun,4);
+ for(int k=-6;k<=6;k++) ray(p,p+rot(P(-153.+abs(k)*6,32.+k*4.)*f,a),.042,sun,3.8);
  for(int i=0;i<27;i++){
  double g=phase(t*1.53+noise(i));
  P r=on+rot(P(-49+g*153,-75-g*68+7*cos(g*4+.1*i))*f,a);
@@ -465,7 +465,7 @@ void proposal(){
  pic=emptyplate.clone();
  P hub(818,296),foot(817,655);
  double a=-2.19+2.4*s(0,3.45)-.26*s(3.07,4.68)+.042*t;
- double mag=.024+.946*s(.16,3.12);P q=at(foot,hub,s(.06,2.45))+P(0,12*cos(t*2.3));
+ double mag=.024+.946*s(.16,3.12);P q=at(foot,hub,s(.06,2.45))+P(0,12*cos(t*2.3)+23);
  dust(72,391,97,789,552,lilac,13,54);
  for(int j=0;j<2;j++){
  Path arch;
@@ -604,10 +604,173 @@ void home(){
 }
 
 
+void optics(){
+ if(shot==28){
+ double z=blink({1.24,2.09,4.66});
+ glass(D(176,215),36,37,-.41,z,1,.72*cos(t*2));glass(D(241,194),17,31,-.39,z,.88,.6*cos(t*2));
+ double a=.51+.22*cos(3.7*t),q=s(.02,.83)-s(1.05,1.99)+s(2.52,3.38)-s(3.55,4.34);
+ underlight(D(310,132),D(694,302),q*.79,1.56);
+ glare(D(313,136),a,sun,121);
+ for(double x:{.83,3.32})fallout(D(692,303),x,sun,47,.81,126);
+ arcReflection(D(324,135),D(28,62),2.02,3.36,.95);
+ water(907,589,73,161);water(1184,652,15,166);
+ dust(60,557,192,846,464,milk,31,18);
+ }else{
+ P wheel=D(407,250);double a=s(.43,2.03)*1.3-s(2.18,3.11)*.82+s(4.01,5.34)*1.3;
+ expose(oval("turn",wheel,33,52,.17),wheel,wheel,a);
+ P stop=D(326,393);double k=.39+.31*cos(3*t)+.37*beat(4.91,.86);
+ underlight(D(251,233),stop,.65*k,1.06);
+ double z=blink({1.23,3.17,5.25,5.7});
+ glass(D(539,172),35,39,.24,z,-.82,.67+.22*sin(2.42*t));glass(D(644,208),43,38,-.12,z,-.91,.74);
+ for(int j=0;j<3;j++){
+ double q=t*.44-.91*j;P p=D(326+102*sin(q*4),259+104*cos(3*q));
+ Path r;for(int i=0;i<=46;i++){
+ double m=T*i/46.;r.push_back(D(326+104*sin(m+.25*j)*cos(m+j*.53),390-23*cos(m)));}
+ trail(r,q,q-.56,j==1?lilac:sun,3.6,.83);}
+ fallout(stop,4.45,sun,49,.94,156);arcReflection(D(210,181),D(84,45),.41,2.33,.81);
+ dust(51,167,198,519,516,sun,-17,29);
+ }}
+void experiment(){
+ pic=emptyplate.clone();
+ auto& hand=take("pick",{{558,189},{518,159},{487,148},{459,185},{469,213},{492,221},{511,201},{548,220}},1.27);
+ auto& pins=take("tweeze",{{490,187},{494,206},{520,247},{507,216},{526,247},{506,193}},1.2,false);
+ auto& toy=take("toy",{{498,262},{501,252},{506,241},{514,247},{546,245},{549,250},{587,254},{587,273},{522,269},{501,266}},.95,false);
+ P pivot=D(551,203),grip=D(520,246);
+ double theta=.86*(1-s(.45,2.54))+.035*beat(2.64,.12)+.614*s(3.36,4.86)-.18*s(6.7,8.91);
+ double pickup=.86*(1-s(.45,2.54))+.035*beat(2.64,.12);
+ P pos=pivot+rot(grip-pivot,pickup)+D(-65*s(3.72,5.59)+81*s(5.97,7.73),2-3*s(3.72,5.59)+4*s(5.97,7.73));
+ expose(toy,grip,pos,pickup*.11);glare(pos+D(-14,5),.45+.26*cos(3*t),sun,36);
+ expose(pins,pivot,pivot,theta);expose(hand,pivot,pivot,theta);
+ expose(take("rim",{{545,185},{574,170},{606,214},{589,241},{560,224}}),{},{});
+ double z=blink({1.64,3.58,6.84,8.16,9.93});
+ double gaze=-.71+.49*sin(1.54*t)-.46*s(6.81,7.52);
+ glass(D(584,188),25,37,-.29,z,gaze,.82);glass(D(682,207),38,35,0,z,gaze,.72);
+ trail(twice({{594,277},{473,270},{370,261},{314,233},{253,261},{206,234},{152,267},{99,285}}),s(6.46,9.08),s(7.81,10.26),lilac,5.1,.83);
+ glare(D(99,283),.74*beat(9.22,.57),Col(114,86,255),99);
+ wheelface(D(410,128),69,.24*t);dust(81,81,162,1209,518,sun,11,21,2.72);
+}
+void stormlight(){
+ bool success=shot==15;
+ P far=D(736,121),near=D(183,78);
+ if(!success){
+ static Mat lamp=board(15);
+ expose(take("lit",{{685,92},{732,42},{783,76},{780,150},{726,167},{687,147}},8,true,lamp),{},{},0,1,1-s(3.49,4.02));
+ double z=blink({.66,2.07,3.62,4.21});
+ glass(D(264,281),8,17,.28,z,.79,-.72);glass(D(300,298),18,19,-.43,z,.63,-.67);
+ glare(far,(.67+.16*sin(t*12))*(1-s(3.52,3.99)),sun,231);
+ fallout(far,3.63,sun,69,.95,141);
+ }else{
+ static Mat failed=board(14);
+ expose(take("dark",{{684,87},{735,42},{786,79},{779,153},{726,177},{673,149}},11,true,failed),{},{},0,1,1-s(.64,.98));
+ double z=blink({.24,2.66});glass(D(326,273),17,21,-.46,z,.83,-.87);
+ glare(far,.79*beat(.99,.34)+.21*s(.97,1.28),sun,237);
+ }
+ glare(near,.32+.13*sin(t*5.43),sun,238);
+ double at=success?.42:1.14;
+ trail(twice({{185,88},{199,156},{214,288},{214,371},{432,381},{673,326},{736,221},{736,125}}),s(at-.3,at+.9),s(at+.4,at+1.71),sun,4.23,.74);
+ rain(.74,-.21);
+ for(int j=0;j<148;j++){double q=phase(noise(j+711)+t*2.94); P r(1670*noise(j+45),745+183*noise(j+191));glow(r,2+24*q,sky,(1-q)*.29,.11);}
+}
+void inspection(){
+ pic=emptyplate.clone();
+ auto& loco=take("driver",{{414,305},{417,273},{426,257},{426,235},{439,233},{439,256},{459,255},{466,245},{509,248},{515,295},{495,304},{440,309}},1.32,false);
+ auto& cars=take("car",{{506,257},{542,255},{569,257},{656,267},{659,293},{518,301}},1.23,false);
+ double x=329-414*s(.37,3.53);double a=.94-.00048*x;
+ P p(921+x,607-.08*x+.00017*x*x);
+ expose(cars,{1023,598},p+P(99,-9)*a,0,a);
+ expose(loco,{921,607},p,.00023*x,a);
+ glare(p+P(-64,-61)*a,.61+.18*cos(t*3),lilac,49);
+ expose(oval("loupe",D(361,296),104,89,-.63),{},{});
+ arcReflection(D(361,296),D(43,35),2.77,4.31,.99);
+ double z=blink({.54,3.55});glass(D(214,221),44,52,.72,z,.89-s(.7,3.48),.73);glass(D(321,233),31,43,.57,z,.86-s(.73,3.51),.53);
+ for(int i=0;i<39;i++){double q=phase(noise(i)+t*.53);P b(811+216*noise(i+145),413*q);brush(b,b+P(0,-32),2,sky,.22*sin(pi*q));}
+}
+void exchange(){
+ pic=emptyplate.clone();P left(652,469),right(1117,491),peg(865,406);
+ double a=-.278*(1-s(.62,3.04))+.524*s(3.55,5.4)+.038*sin(3*t);
+ double b=-.43*(1-s(1.27,3.49))+.318*s(4.06,5.68)+.033*sin(3.1*t);
+ P hand=right+rot(P(925,464)-right,b);P fingers=left+rot(peg-left,a);
+ P key=at(fingers,hand+P(0,-48),s(3.11,3.73));
+ expose(part("offer",{{633,452},{717,451},{779,414},{819,401},{856,403},{841,434},{797,449},{722,485},{657,491}},true,1.49),left,left,a);
+ P r=(hand-key);expose(part("key",{{858,472},{861,409},{826,385},{846,356},{874,350},{907,379},{872,405},{872,444},{884,462}}),peg,key,.15*sin(4.91*t)-.34*s(3.11,3.89));
+ expose(part("receive",{{1133,504},{1087,517},{1041,532},{975,506},{940,496},{905,490},{890,461},{921,469},{948,468},{914,442},{951,445},{982,466},{1052,480},{1109,470}},true,1.14),right,right,b);
+ glare(key,beat(3.61,.4),sun,68);
+ for(auto q:Path{{436,589},{532,637},{599,665}})wheelface(q,q.x<444?45:q.x<574?21:17,.39*sin(t*1.41+q.y)+.61*s(4.24,5.46));
+ double m=blink({.86,2.33,5.04,6.81}),j=blink({1.82,3.03,4.76,6.44});
+ glass(D(326,176),23,26,-.42,m,.8,.6*cos(t*1.46));glass(D(373,161),9,22,-.24,m,.8,.56*cos(t*1.4));
+ glass(D(515,175),10,24,.12,j,-.81,.72*cos(t*1.41));glass(D(558,191),22,26,.21,j,-.76,.76*cos(t*1.41));
+ rain(.49,-.187);
+}
+void tempest(){
+ pic=emptyplate.clone();
+ // Increasing exposure sizes on the bend. Every car has an axle point on the track.
+ Path track={{648,309},{852,325},{1067,374},{1139,450},{1153,536},{1246,651},{1438,751},{1675,875},{2071,1060}};
+ double pos=.29+.57*pow(u,1.31);
+ auto& loco=part("engine",{{1169,322},{1204,281},{1312,271},{1418,311},{1460,359},{1509,414},{1531,502},{1547,663},{1497,730},{1412,720},{1293,679},{1210,573},{1167,470}},true,2.);
+ auto& car=part("coach",{{1047,277},{1149,268},{1200,298},{1194,549},{1138,456},{1095,395},{1061,362}},false,1.08);
+ auto& side=part("side",{{826,271},{905,269},{910,328},{826,322}},false,1.02);
+ auto& bend=part("back",{{971,270},{1076,270},{1070,377},{972,346}},false,1.26);
+ for(int j=18;j>=1;j--){
+ double q=pos-.145-(j-1)*.064; if(q<.007)continue;P p=curve(track,q);
+ if(q<.225)expose(side,{865,325},p,0,1.29);
+ else if(q<.369)expose(bend,{1029,351},p,.27,1.1+.22*q);
+ else expose(car,{1143,461},p,-.17*clip((q-.52)*6),.81+1.47*(q-.36));
+ }
+ P here=curve(track,pos);
+ double scale=.413+1.23*(pos-.29);P pivot(1408,731);
+ double a=-.134+.33*ease((.77-pos)/.48);
+ expose(loco,pivot,here,a,scale);
+ P lamp=here+rot((P(1436,442)-pivot)*scale,a);
+ glare(lamp,.86,sun,156*scale);
+ for(int j=0;j<16;j++)ray(lamp,lamp+rot(P(274,44+8*j)*scale,a),.088,sun,5.5);
+ glow(here+P(0,20),105*scale,sun,.43,2.11);
+ expose(take("trunk",{{266,65},{290,132},{228,181},{240,207},{377,206},{383,154},{351,144},{370,65}},6),{},{});
+ for(int i=0;i<200;i++){double q=phase(t*1.72+noise(i));P p=here+P(-115-q*(114+187*noise(i+212)),(-55+89*noise(i+78))-286*q+170*q*q)*scale;
+ brush(p,p+P(-12,-6),1.2+q*1.7,milk,.52*sin(pi*q));}
+ rain(1.01,-.28);faintpetals(43,.71,210);glow(D(750,70),781,sky,.42*(beat(1.49,.18)+beat(5.33,.16)));
+}
+void signal(){
+ double x=1-s(.07,.69);
+ P p=D(221,133);glow(p,249,night,.97*x);
+ glare(p,.65*s(.17,.78)+.15*cos(4*t),Col(55,55,255),194);
+ rain(.88);glow(D(725,181),344,night,.57*s(1.14,2.51));
+ for(int i=0;i<42;i++){
+ double v=phase(noise(i)+t*1.45);P p=D(189+343*noise(i+92),337+143*v*v);
+ brush(p,p+P(0,8*v),1.49,milk,.54*abs(sin(pi*v)));}
+}
+void aeon(){
+ if(shot==18){
+ water(513,254,25,151);water(618,288,20,145);
+ for(int k=0;k<7;k++){Path v;
+ for(int j=0;j<48;j++){double z=j/47.;v.push_back(D(418+(26+3*k)*sin(z*13+1.2*k+2.17*t),339-247*z));}
+ double x=phase(t*.66+k*.143);trail(v,x,x-.31,k%2?sun:lilac,3.41,.84);}
+ glare(D(419,334),.39+.17*cos(6*t),sun,144);
+ glow(D(484,96),396,sky,.62*beat(.63,.16));
+ dust(101,439,151,875,579,sun,4,108);
+ }else if(shot==19){
+ double z=blink({.98,2.69,3.91,4.43});glass(D(337,189),35,23,-.42,z,.85,.71);glass(D(414,178),32,16,-.68,z,.56,.87);
+ wheelface(D(247,153),44,1.18*t);
+ P end=D(429+26*cos(t*2.4),305+46*sin(2.86*t));P a=D(204,249),b=D(587,255);
+ ray(a,end,.91,sky,3.4);for(int k=0;k<4;k++)ray(b,end+P(-5*k,k*3),.65,(sun*(1.-k*.33)+lilac*(.33*k)),1.54);
+ glare(end,.63+.17*sin(t*4),milk,69);
+ arcReflection(D(170,211),D(45,65),1.7,4.68,.85);
+ fallout(D(449,323),3.98,sun,54,.89,208);
+ }else{
+ wheelface(D(645,180),67,.45*t);
+ wheelface(D(432,124),46,-.71*t);
+ for(int j=0;j<2;j++){
+ P q=j?D(581,231):D(438,235);double k=j?1.89:.26;Col c=j?lilac:sky;
+ expose(oval("ring"+to_string(j),q,49,49),q,q,(j?1:-1)*s(k,k+1.37)*T);
+ glare(q,beat(k+1.4,.32),c,111);
+ Path path;for(int i=0;i<=48;i++)path.push_back(q+dir(T*i/48.+(j?1:-1)*t*2)*63);
+ trail(path,.98,.17,c,3.6,.78);}
+ dust(71,124,110,1370,668,sun,21,35);}
+}
 
 
 
-void draw(){switch(shot){case 10: light();break;case 3: offer();break;case 20:market();break;case 9:countLights();break;case 17:fall();break;case 6:bridge();break;case 7:passengers();break;case 4:three();break;case 1:assent();break;case 5:refusal();break;case 2:crossingLine();break;case 11:proposal();break;case 41:eight();break;case 12:bearing();break;case 47:delegate();break;case 39:timeglass();break;case 8:loan();break;case 43:chain();break;case 21:home();break;default:break;}}
+
+void draw(){switch(shot){case 10: light();break;case 3: offer();break;case 20:market();break;case 9:countLights();break;case 17:fall();break;case 6:bridge();break;case 7:passengers();break;case 4:three();break;case 1:assent();break;case 5:refusal();break;case 2:crossingLine();break;case 11:proposal();break;case 41:eight();break;case 12:bearing();break;case 47:delegate();break;case 39:timeglass();break;case 8:loan();break;case 43:chain();break;case 21:home();break;case 28:case 13:optics();break;case 36:experiment();break;case 14:case 15:stormlight();break;case 40:inspection();break;case 16:exchange();break;case 35:tempest();break;case 34:signal();break;case 18:case 19:case 48:aeon();break;default:break;}}
 
 struct Shot {int time,id;string title;};
 int main(int argc,char** argv){
