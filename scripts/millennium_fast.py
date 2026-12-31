@@ -13,7 +13,7 @@ READER = 'Millennium-12.html'
 JOINT = 'Living-Frontier-v1.zip'
 JOINT_PIN = '76507bd2a6eb9644f2256d5fd03cb26381375979a8262878fdf51fe834bbc5b7'
 LIVING = 'Millennium-Frontier.zip'
-LIVING_PIN = '983754fd340a81de10f5ddf00b560983b4e67435963b1c24746817113e53d2d4'
+LIVING_PIN = '53d2fa0d45394eaa15d353ef57cf3bae27a3593047761c415523361c41d18224'
 NEW = ('Millennium-Live.html', 'Millennium-Live-EN.pdf', 'Millennium-Live-FR.pdf',
        'Frontier-EN.pdf', 'Frontier-FR.pdf')
 MEMBERS = ('Millennium-EN.pdf', 'Millennium-FR.pdf', 'Millennium-Omega.html',

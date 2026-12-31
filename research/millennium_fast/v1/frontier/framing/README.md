@@ -40,8 +40,12 @@ The upstream.sha256 manifest identifies the full upstream edition at [a3dbeb06](
 
 Le manifeste upstream.sha256 identifie l’édition complète en amont. Ce dossier réunit la projection, deux jeux de données, le bilan du rejeu et les éléments de vérification. Les reçus originaux de cet essai se trouvent dans la source citée.
 
+The original CENTURY README is preserved byte for byte as [century-guide.txt](century-guide.txt). The [subset manifest](included.sha256) lists the twelve included upstream files under their local names. This audit is covered separately by the package manifest.
+
+Le guide original de CENTURY est conservé à l’octet près dans [century-guide.txt](century-guide.txt). Le [manifeste local](included.sha256) précise les noms des douze fichiers repris. Le manifeste de l’archive couvre séparément la présente vérification.
+
 ~~~sh
-sha256sum --ignore-missing -c upstream.sha256
+sha256sum -c included.sha256
 mkdir -p recalc
 node run.cjs recalc framed
 node run.cjs recalc single

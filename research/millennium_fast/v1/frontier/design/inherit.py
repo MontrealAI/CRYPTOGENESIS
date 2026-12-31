@@ -33,9 +33,15 @@ names=bench+[a+'|'+b for a,b in zip(en[1:],fr[1:])]
 assert len(pairs)==len(names)==36
 labels={q['name']:t for q,t in zip(pairs,names)}
 framing=root.parent/'framing'
-for line in (framing/'upstream.sha256').read_text().splitlines():
+manifest=(framing/'upstream.sha256').read_bytes()
+assert sha(manifest)=='0e9e2cf283268df14c866e75a8116f468b334bc6ad347d2b9665135f65f7c799'
+supplied={name:h for h,name in (row.split('  ') for row in manifest.decode().splitlines())}
+files=(framing/'included.sha256').read_text().splitlines()
+assert len(files)==len(set(files))==12
+for line in files:
  h,k=line.split('  ')
- if (framing/k).is_file():assert sha((framing/k).read_bytes())==h
+ name='README.md' if k=='century-guide.txt' else k
+ assert supplied[name]==h==sha((framing/k).read_bytes())
 framed=[json.loads((framing/'data'/('fast-'+p+'.json')).read_text()) for p in ['framed','single']]
 assert [p['full'] for p in framed]==[sha(__import__('gzip').decompress((framing/'data'/(p['name']+'.csv.gz')).read_bytes())) for p in framed]
 pairs[1:1]=framed
