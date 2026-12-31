@@ -1,6 +1,14 @@
 # The Detour · Le Détour
 **CONSTITUTION Ω v8.8.8 ∞   /   R3.18**　•　04:35　•　English & français québécois
 
+[**▶ Animated editions · Versions animées　—　4K, HD, 9∶16**](animation/)
+
+[English · 4K](https://raw.githubusercontent.com/MontrealAI/CRYPTOGENESIS/e9677d6863d88fcf2d0fdd3ee4931163ea4461bc/film-omega/animation/output/prints/The-Detour-EN-4K.mp4)　/　[Français québécois · 4K](https://raw.githubusercontent.com/MontrealAI/CRYPTOGENESIS/e9677d6863d88fcf2d0fdd3ee4931163ea4461bc/film-omega/animation/output/prints/The-Detour-FR-QC-4K.mp4)　/　[Poster · Affiche](animation/The-Detour-Poster.png)
+
+---
+
+## Earlier illustrated edition · Première version illustrée
+
 ![The Detour · Le Détour](images/33.png)
 
 *Every window in the city shines except one. Pip has a spare light.*

@@ -1,13 +1,47 @@
-name: The Detour • projection
+name: The Detour • animation workshop
 on:
   push:
     branches: ['film/the-detour-omega-r318-4k']
     paths: ['film-omega/animation/print.request']
 permissions:
   contents: write
-  actions: read
 jobs:
+  workshop:
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        reel: [0, 1, 2, 3, 4]
+    if: github.repository == 'MontrealAI/CRYPTOGENESIS' && github.ref == 'refs/heads/film/the-detour-omega-r318-4k'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 42
+    env:
+      OPENBLAS_NUM_THREADS: 1
+      OMP_NUM_THREADS: 1
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          sparse-checkout: film-omega
+      - name: Prepare animation stand
+        run: |
+          set -euxo pipefail
+          printf 'deb [signed-by=/usr/share/keyrings/ubuntu-archive-keyring.gpg] https://archive.ubuntu.com/ubuntu noble main universe multiverse restricted\ndeb [signed-by=/usr/share/keyrings/ubuntu-archive-keyring.gpg] https://archive.ubuntu.com/ubuntu noble-updates main universe multiverse restricted\ndeb [signed-by=/usr/share/keyrings/ubuntu-archive-keyring.gpg] https://security.ubuntu.com/ubuntu noble-security main universe multiverse restricted\n' > "$RUNNER_TEMP/film.list"
+          opts=(-o "Dir::Etc::sourcelist=$RUNNER_TEMP/film.list" -o Dir::Etc::sourceparts=- -o Acquire::Languages=none)
+          sudo timeout -k 4 80 apt-get "${opts[@]}" -o 'Acquire::Retries=1' -o 'Acquire::http::Timeout=10' -o 'Acquire::https::Timeout=10' -o 'Acquire::ForceIPv4=true' -q update || echo 'Proceeding with cached index'
+          sudo timeout -k 5 150 apt-get "${opts[@]}" -o 'Acquire::Retries=1' -o 'Acquire::http::Timeout=10' -o 'Acquire::https::Timeout=10' -o 'Acquire::ForceIPv4=true' install -q -y --no-install-recommends ffmpeg libopencv-core-dev libopencv-imgcodecs-dev libopencv-imgproc-dev python3-numpy
+          ffmpeg -version
+      - name: Animate the reel and strike both UHD prints
+        working-directory: film-omega/animation
+        run: bash render.sh ${{ matrix.reel }}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: picture-${{ matrix.reel }}
+          path: film-omega/animation/reel
+          compression-level: 0
+          retention-days: 2
   projection:
+    needs: workshop
     if: github.repository == 'MontrealAI/CRYPTOGENESIS' && github.ref == 'refs/heads/film/the-detour-omega-r318-4k'
     runs-on: ubuntu-24.04
     timeout-minutes: 35
@@ -17,8 +51,6 @@ jobs:
           sparse-checkout: film-omega
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
-          github-token: ${{ github.token }}
-          run-id: 52883984716
           pattern: picture-*
           path: film-omega/animation/reel
           merge-multiple: true
@@ -62,7 +94,6 @@ jobs:
       - name: Render portrait edition and verify sound, frames and timed text
         working-directory: film-omega/animation
         id: pocket
-        continue-on-error: true
         run: bash portrait.sh
       - name: Keep the new frames on the film branch
         run: |
@@ -71,7 +102,8 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -f -- film-omega/animation/output/prints
-          if [ "${{ steps.pocket.outcome }}" = success ]; then git add -f -- film-omega/animation/output/portrait; fi
+          git add -f -- film-omega/animation/output/portrait
           git diff --cached --name-only | awk '!/^film-omega\/animation\/output\// {exit 1}'
+          if git diff --cached --quiet; then exit 0; fi
           git commit -m "The Detour | animation camera output [skip ci]"
           git push origin HEAD:refs/heads/film/the-detour-omega-r318-4k
