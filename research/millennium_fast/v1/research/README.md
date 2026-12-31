@@ -10,11 +10,11 @@ L’expérience repose sur des hypothèses. La trajectoire principale suppose l�
 | --- | --- |
 | First-century source, exact case bytes / Sources et séries exactes du premier siècle | [century](century/) |
 | Inputs and summary / Paramètres et bilan | [inputs.json](data/inputs.json) · [summary.csv](data/summary.csv) |
-| FAST / Décollage rapide | [fast.csv.gz](data/fast.csv.gz) |
-| Faster, slower, stalled at AGI, interrupted / Plus tôt, plus tard, arrêt au stade de l’AGI, interruptions | [earlier](data/earlier.csv.gz) · [slow](data/slow.csv.gz) · [noASI](data/noASI.csv.gz) · [interrupted](data/interrupted.csv.gz) |
-| Expansion, decline and no customers / Expansion, déclin et absence de clientèle | [abundant](data/abundant.csv.gz) · [decline](data/decline.csv.gz) · [empty](data/empty.csv.gz) |
-| Common exposure and lost archives / Exposition commune et perte d’archives | [correlated](data/correlated.csv.gz) · [loss](data/loss.csv.gz) |
-| Annual totals and closing balances / Totaux annuels et soldes de clôture | [annual.csv.gz](data/annual.csv.gz) · [boundary.csv](data/boundary.csv) |
+| FAST / Décollage rapide | [fast.csv.gz](../Archive.md#fast) |
+| Faster, slower, stalled at AGI, interrupted / Plus tôt, plus tard, arrêt au stade de l’AGI, interruptions | [earlier](../Archive.md#earlier) · [slow](../Archive.md#slow) · [noASI](../Archive.md#noASI) · [interrupted](../Archive.md#interrupted) |
+| Expansion, decline and no customers / Expansion, déclin et absence de clientèle | [abundant](../Archive.md#abundant) · [decline](../Archive.md#decline) · [empty](../Archive.md#empty) |
+| Common exposure and lost archives / Exposition commune et perte d’archives | [correlated](../Archive.md#correlated) · [loss](../Archive.md#loss) |
+| Annual totals and closing balances / Totaux annuels et soldes de clôture | [annual.csv.gz](../Archive.md#annual) · [boundary.csv](data/boundary.csv) |
 | Eighteen departures from one common century / Dix-huit variantes à premier siècle identique | [grid.csv](data/grid.csv) · [bands.csv](data/bands.csv) · [sensitivity.csv](data/sensitivity.csv) |
 | Industrial and thermal bounds / Limites industrielles et thermiques | [orbit.csv](data/orbit.csv) · [stellar.csv](data/stellar.csv) |
 | Coupling and policy tests / Interventions et choix de stratégie | [interventions.csv](data/interventions.csv) · [challenge.csv](data/challenge.csv) · [capital.csv](data/capital.csv) |

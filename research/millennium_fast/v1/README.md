@@ -1,6 +1,12 @@
 # MILLENNIUM Ω × FAST TAKEOFF Ω
 ### 2027 — 3027  ·  Édition 1.0  ·  SOVEREIGN Ω
 
+![MILLENNIUM Ω · The City of Dawn / La cité de l’aube](art/eclipse.png)
+
+[Data catalogue · Catalogue des données](Archive.md) · [English · Atlas](https://montrealai.github.io/CRYPTOGENESIS/millennium-v1/index.html) · [Français · Atlas](https://montrealai.github.io/CRYPTOGENESIS/millennium-v1/fr.html)
+
+*Pages links become available after deployment. Les liens Pages sont activés après le déploiement.*
+
 *What if a civilization could evolve for a thousand years, without losing the sovereignty of a single individual?*
 
 *Et si une civilisation pouvait évoluer pendant mille ans sans que personne ne perde sa souveraineté?*

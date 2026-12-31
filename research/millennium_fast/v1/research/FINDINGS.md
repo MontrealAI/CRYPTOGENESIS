@@ -47,7 +47,7 @@ La [comparaison élargie](data/reopened.csv) ajoute des lots de 1, 2, 8, 16 et 3
 
 ## A portfolio can pass when its next plant fails
 
-[Successor source](../audit/successor/capital/policy.py) · [Integrated experiment](capital.js) · [Independent replay](capital_check.py) · [Decision records](data/capital-evidence.csv.gz)
+[Successor source](../audit/successor/capital/policy.py) · [Integrated experiment](capital.js) · [Independent replay](capital_check.py) · [Decision records](../Archive.md#capital-evidence)
 
 The recent TOKENOGENESIS capital rules evaluate a single ten-slot plant using current or trailing resource and margin assumptions. A [diagnostic on the original FAST path](../audit/successor-check.json) found that only 338 of 4,256 months with plant purchases also clear the trailing test for an isolated plant. That observation alone does not tell us what would have happened under those rules.
 

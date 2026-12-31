@@ -1,0 +1,5 @@
+PASS reopened reused (1568133453977, 'pair')
+PASS reopened fresh (0, 'adaptive')
+PASS 10,000 annual records, 120,000 linked observations, 10 closeouts
+PASS 4 stellar limits with exact rational arithmetic
+PASS 16,200 sensitivity years, 18,900 band values
