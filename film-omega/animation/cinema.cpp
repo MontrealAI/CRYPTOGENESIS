@@ -913,8 +913,276 @@ void proposalRoll(){
 }
 
 
+void twoHands(){
+ pic=emptyplate.clone();
+ auto& a=take("leftKey",{{-2,223},{20,213},{31,204},{48,163},{69,146},{99,130},{134,131},{158,151},{170,158},{180,181},{226,196},{225,206},{175,192},{157,211},{144,202},{98,226},{86,239},{57,244},{33,250},{-2,267}},1.65,false);
+ auto& b=take("rightKey",{{839,205},{826,196},{807,155},{790,132},{753,121},{715,127},{691,151},{674,161},{659,178},{603,196},{606,205},{665,192},{686,210},{709,198},{755,219},{790,231},{811,229},{838,264}},1.55,false);
+ for(int j=0;j<2;j++){
+ double h=j?1.59:.19;
+ double k=s(h,h+1.81),q=1-k,d=(j?1:-1);
+ P pin=D(j?603:226,200);
+ P motion=pin+D(d*253*q,-48*q+28*sin(q*4));
+ double angle=d*(.21*q+.073*hump(h+.45,h+1.78)+.014*sin(5*t)*(1-k));
+ P gem=motion+rot(D(j?87:-71,-19),angle);
+ double amount=beat(h+1.87,.24)+.34*beat(4.93,.42);
+ expose(j?b:a,pin,motion,angle);
+ glare(gem,amount,j?lilac:sky,101);
+ Path rim;for(int i=0;i<=60;i++)rim.push_back(pin+dir(d*i*T/60.-pi*.5)*207);
+ double v=t-h-1.8;trail(rim,v,v-.42,j?lilac:sky,4.12,.76);
+ }
+ dust(52,166,140,1312,580,milk,11,31);
+}
+void record(){
+ Path inf;for(int j=0;j<=90;j++)inf.push_back(D(416+170*sin(j*T/90),165+49*sin(j*T/45)));
+ meteor({{419,351},{414,279},{438,207},{416,165}},-.15,.71,1.43);
+ for(int j=0;j<2;j++){
+ P p=D(j?516:321,167);
+ expose(oval("spiral"+to_string(j),p,84,84,0,9),p,p,(j?1:-1)*t*.56);
+ glare(p,.46+.21*sin(3*t+j),j?sun:sky,84);
+ }
+ double v=(t-.55)*.39;trail(inf,v,v-.45,sun,5,1.21);
+ for(int i=0;i<68;i++){double q=v-.37*noise(i+40);if(q>0&&q<1)glow(curve(inf,q)+dir(i*5+t)*noise(i)*22,4*noise(i+1)+.8,milk,.65);}
+ stars(160,433,161,819,305);dust(71,491,270,660,465,sun,5,83);
+}
+void horizon(){
+ // The ribbon of light recedes in depth. At dawn, two separate leaves turn together.
+ Path rail=twice({{309,383},{307,337},{269,306},{184,282},{164,263},{208,249},{287,237},{396,220},{361,212}});
+ static Mat model=board(23);
+ auto& engine=take("car",{{620,127},{620,112},{624,110},{637,108},{641,111},{651,109},{652,104},{656,104},{656,109},{663,109},{664,119},{669,128}},1,false,model);
+ auto& coach=take("carriage",{{578,134},{578,118},{618,111},{620,129}},1,false,model);
+ double head=.185+.798*u;
+ for(int j=0;j<10;j++){
+ double q=head-.068*j;if(q<0)break;
+ P p=curve(rail,q),tng=curve(rail,q+.012)-curve(rail,q-.012);double size=.77-.62*q;
+ double ang=min(.42,max(-.66,atan(tng.y/(tng.x+.01))));
+ bool left=q<.48||q>.9;
+ if(j==0)expose(engine,D(647,128),p,ang,size,1,left);
+ else expose(coach,D(599,132),p,ang+.09,size,1,left);
+ glare(p+P(0,-22*size),j?.28:.87,sun,62*size);
+ }
+ expose(take("ledge",{{231,386},{317,382},{330,407},{217,404}},1,false),{},{});
+ glow(D(419,119),403,night,.74*(1-s(.31,3.63)),.48);
+ for(int j=0;j<11;j++){
+ double a=(t*.475+noise(j));double f=phase(a);
+ P o=D(265+noise(j+117)*274,117);
+ Path eruption={o,o+D(21,-16),o+D(54,-23-39*noise(j+42)),o+D(43,-41),o+D(20,-8)};
+ trail(eruption,f,f-.35,sun,2.68,.71*abs(sin(f*pi)));}
+ glare(D(420,109),.61*s(.51,3.54),sun,212);
+ glare(D(419,337),.4+.22*sin(t*2),sun,56);
+ faintpetals(29,.74,57);stars(80,371,5,961,143);
+}
+void melt(){
+ pic=emptyplate.clone();
+ auto& drip=part("teardrop",{{822,650},{826,672},{834,693},{831,705},{821,709},{814,705},{814,691},{821,671}},true,1.2);
+ P fire(856,538);Col lava(18,99,255);
+ for(int i=0;i<10;i++){
+ double age=t-i*.49+.21,sz=.51+.67*noise(i+40);
+ P c=fire+P(-38*noise(61+i),-14*noise(i+341));
+ if(age>-.37&&age<.47){
+ double z=clip(age/.47);
+ P p=at(c,P(c.x+12,807),z*z)+P(0,16*(1-z));
+ expose(drip,{824,700},p,0,sz*ease(1+age/.37));glow(p,59*sz,lava,.61);glow(p,12*sz,sun,.92);
+ }
+ fallout({c.x+12,800},i*.49+.254,lava,49,.92,197);
+ glow({c.x+12,800},157,sun,beat(.29+i*.49,.096),.35);}
+ for(int i=0;i<12;i++)fallout(fire,i*.367,lava,45,1.01,451);
+ for(int i=0;i<56;i++){
+ double q=phase(i/56.+t*.408);
+ P p=fire+P(56+122*q+26*sin(12*q-3*t),-370*q);
+ glow(p,26+96*q,Col(146,134,208),.046*sin(q*pi),1.4);}
+ glare(fire,.39+.13*sin(8*t),lava,177);
+ glare(D(378,227),.66+.2*sin(4*t)+.1*sin(12*t),sun,179);
+ dust(78,694,264,419,416,sun,94,54);
+}
+void measure(){
+ // Light sweeps over the engraved scale, returns and settles.
+ P pivot=D(325,246);
+ Path e=twice({{414,480},{462,462},{564,416},{671,382},{779,357}});
+ double k=.36+.57*s(.06,2.21)-.44*s(2.28,3.86)+.27*s(3.86,4.46)-.145*s(4.47,5.28)+.025*sin(7*t)*exp(-t*.24);
+ P p=curve(e,k);double g=.72+.17*cos(3*t);
+ underlight(pivot,p,g,1.26);
+ glow(p,79,milk,.5,.26);
+ for(int j=0;j<4;j++){double f=phase(t*.79+j*.25);
+ glare(at(pivot,p,f),.32*sin(pi*f),sun,14);}
+ arcReflection(D(261,187),D(68,89),.06,1.78,.62);
+ Path m=twice({{168,209},{181,265},{262,298},{332,261},{349,210}});
+ trail(m,(t-3.9)*.45,(t-3.9)*.45-.34,sky,3.68,.69);
+ dust(243,733,49,742,376,milk,-85,-39);
+ fly(curve(twice({{890,246},{811,220},{717,253},{676,289},{614,331},{502,303},{410,226},{353,247}}),s(3.04,7.91)),.386,2.31*t,true,.22*sin(t*5),.81*s(7.14,7.91));
+}
 
-void draw(){switch(shot){case 10: light();break;case 3: offer();break;case 20:market();break;case 9:countLights();break;case 17:fall();break;case 6:bridge();break;case 7:passengers();break;case 4:three();break;case 1:assent();break;case 5:refusal();break;case 2:crossingLine();break;case 11:proposal();break;case 41:eight();break;case 12:bearing();break;case 47:delegate();break;case 39:timeglass();break;case 8:loan();break;case 43:chain();break;case 21:home();break;case 28:case 13:optics();break;case 36:experiment();break;case 14:case 15:stormlight();break;case 40:inspection();break;case 16:exchange();break;case 35:tempest();break;case 34:signal();break;case 18:case 19:case 48:aeon();break;case 37:purchase();break;case 46:hoist();break;case 23:rehearsal();break;case 24:testToken();break;case 25:sealed();break;case 26:proposalRoll();break;default:break;}}
+
+const Cel& sail(){
+ static Mat atlas=board(29);
+ return part("solar",{{1469,453},{1479,436},{1508,416},{1532,410},{1557,413},{1581,422},{1590,438},{1568,440},{1533,456},{1518,473},{1508,490},{1511,472},{1499,457}},true,1.42,atlas);
+}
+void sailaway(){
+ pic=emptyplate.clone();
+ stars(84,452,0,404,292);
+ double v=s(.05,4.43);
+ Path line=twice({{175,147},{207,78},{303,97},{345,68},{366,84},{457,76},{552,31},{691,1},{740,-68}});
+ fly(curve(line,v),.51+.19*sin(v*pi)-.44*pow(v,3),t*2.05+.14*sin(4*t),false,-.26+.22*cos(6*t),1-s(.03,.57));
+ for(int i=0;i<24;i++){
+ double k=(t+.52+noise(50+i)*2.27)/7.45;
+ P p=D(636+85*noise(i)+287*k-55,302-(93+137*noise(i+50))*k+37*sin(k*5+i)*k);
+ double scale=(.68+.52*sin(i*67))*k*k*1.55;
+ expose(sail(),{1512,478},p,.18*sin(i+t*.86)+.39,scale,s(.01,1.33));
+ sparkle(p,4.24*scale,sun,.26+.5*beat(1.52+noise(i)*3,.24));}
+ double b=blink({.94,3.58,3.95});
+ glass(D(212,229),36,39,-.39,b,.12+.68*v,-.83);glass(D(279,216),16,35,-.37,b,.66,-.76);
+ double c=blink({1.28,3.97});
+ glass(D(90,326),20,21,-.19,c,.65,-.68);glass(D(128,321),9,21,-.45,c,.78,-.45);
+ wheelface(D(106,259),22,t*1.56);wheelface(D(114,236),20,-1.73*t);
+ glare(D(644,308),.48+.44*hump(1.36,4.79),sun,246);
+ for(int j=0;j<6;j++){double f=t*.49-j*.04-.11;
+ Path p=twice({{452,237},{493+j*23.,182},{573+j*43.,76},{563+j*52.,16}});
+ trail(p,f,f-.29,milk,4.3,.82);}
+}
+void corona(){
+ pic=emptyplate.clone();stars(267,0,0,W,H,.96);
+ P p(833,433);
+ // The original solar surface turns independently of the prominences.
+ Mat x=emptyplate;auto& disk=take("sun",{{317,220},{325,174},{353,143},{389,122},{423,117},{467,128},{506,162},{522,214},{507,264},{478,293},{441,310},{404,314},{356,295},{324,255}},14,true,x);
+ expose(disk,p,p,.118*t);
+ for(int j=0;j<38;j++){
+ double a=phase(t*.47+noise(31+j));
+ P r=dir(T*noise(j)+.042*t);P l=rot(r,pi/2);
+ double h=216+64*noise(j+54);
+ Path fire={p+r*191,p+r*h+l*12,p+r*h+l*23,p+r*220+l*48,p+r*197+l*60};
+ trail(fire,a,a-.45,j%2?milk:sun,3.2,.69*abs(sin(a*pi)));}
+ // Five luminous bands, each carrying a stream of the same ginkgo collectors.
+ for(int j=0;j<7;j++){
+ double f=s(-.34+.34*j,1.89+.36*j);if(f<=0)continue;
+ double tilt=(j-3)*.233;
+ double R=314+28*j,ry=82+47*j;
+ auto where=[&](double a){return p+rot(P(R*cos(a),ry*sin(a)),tilt);};
+ P last=where(0);
+ for(int i=1;i<=174;i++){
+ double z=T*i/174.,v=sin(z);
+ P next=where(z);
+ if((norm(next-p)>209||v>0)&&z<=T*f)brush(last,next,1.86,sun,.52*(.7+.3*v));
+ last=next;}
+ for(int i=0;i<40;i++){
+ double a=phase(i/40.+t*(.075-.006*j)+.1*j)*T;
+ if(a>f*T)continue;
+ P v=where(a);if(sin(a)<0&&norm(v-p)<212)continue;
+ double size=.14+.052*sin(a)+.02*j;
+ double alpha=ease((f*T-a)*9.)+ease((f-.96)*25);
+ expose(sail(),{1514,476},v,tilt+.18*cos(a)-.32,size,min(1.,alpha));
+ sparkle(v,1.9+2*sin(a)*sin(a),sun,.56+.35*sin(a*4+t*3));}
+ }
+ for(int j=0;j<2;j++){
+ double d=j?1:-1;
+ Path loop={{835,450},{850+440*d,186},{844+756*d,23},{834+792*d,143},{841+644*d,278},{838+495*d,404},{835+668*d,572},{833+647*d,693},{843+399*d,784},{831,478}};
+ double a=(t-.4)*.25;
+ trail(loop,a,a-.31,sun,5.58,1.1);
+ }
+ for(int j=0;j<4;j++){
+ double g=(t+.4-.92*j)/5.6;if(g<0||g>1)continue;
+ P v=D(435-495*g*g,472-96*g);
+ expose(sail(),{1514,476},v,.32-.21*g,.4+3.46*g*g);
+ sparkle(v,12*g,sun,.67);}
+ glare(p,.28+.61*s(3.89,5.58),sun,427);
+}
+void dew(){
+ stars(132,885,252,642,480);
+ P p=D(612,246);wheelface(p,57,t*.21);
+ for(int j=0;j<3;j++){
+ double r=80+j*34;
+ for(int k=0;k<9;k++){
+ double a=k*T/9.+t*(.7+.23*j);
+ P v=p+rot(D(cos(a)*r,sin(a)*r*.43),.124*(j-1));
+ expose(sail(),{1514,476},v,.29*cos(a),(.125+.04*sin(a))*(1+.24*j),.87);
+ sparkle(v,3.18,sun,.85);}}
+ double z=blink({.63,1.94,3.86}),m=blink({1.19,3.39,4.55});
+ glass(D(175,183),25,28,-.22,z,.76,.47);glass(D(224,171),14,25,-.22,z,.71,.38);
+ glass(D(281,190),14,15,0,m,.89,.51);glass(D(315,181),9,14,-.37,m,.84,.53);
+ wheelface(D(100,187),15,-t*1.28);glare(p,.21+.18*cos(t*4),sun,129);
+ double a=t*.14;trail(twice({{434,258},{444,194},{497,136},{573,103},{656,96},{729,121},{785,197},{778,275},{720,381}}),a+.15,a-.06,milk,4.82,.75);
+ arcReflection(D(515,236),D(31,82),1.42,3.59,.51);
+}
+void nightView(){
+ pic=emptyplate.clone();
+ stars(280,464,185,726,271);
+ for(int j=0;j<82;j++){
+ double y=noise(28+j);
+ glow({970+461*noise(j),554+235*y},4.4+9*y,milk,.38*pow(.5+.5*cos(3*t+j*4.11),4),.29);}
+ meteor({{558,111},{503,145},{422,183}},1.33,2.46,1.23,milk);
+ meteor({{438,75},{374,132},{300,176}},1.62,2.97,.64,sky);
+ meteor({{613,157},{581,177},{516,212}},2.4,3.41,.58,sun);
+ Path trailRoad=twice({{322,309},{267,295},{260,285},{287,277},{365,272}});
+ for(int j=0;j<14;j++)sparkle(curve(trailRoad,clip(u-.013*j)),j?1.73:4.7,sun,.82);
+ double k=s(-.05,1.78);
+ for(int i=0;i<3;i++){
+ P land[]={{658,784},{1039,789},{1143,787}};
+ double x=s(-.31+i*.31,1.83+i*.39);
+ P a=at(P(i?1420+i*51:79,507+137*i),land[i],x)+P(i?-1:1,0)*(58*sin(x*8))+P(0,-124*sin(x*pi)+24*sin(x*4*pi));
+ a.x-=(i?-1:1)*58*sin(8.)*x;
+ fly(a,.315-.047*x,t*3.11+i*.37,i,.34*sin(x*9)*(1-x),.76*pow(x,8)-.58*hump(3.12+i*.29,3.65+i*.35));
+ }
+ // The parent settles, opens both wings on the meteor and holds the last silhouette.
+ auto& L=take("L",{{424,352},{393,326},{360,309},{336,305},{326,309},{331,323},{345,342},{349,356},{364,366},{386,367},{365,374},{357,389},{363,404},{346,431},{351,434},{368,418},{385,418},{406,404},{424,378}},1.05);
+ auto& R=take("R",{{422,353},{454,322},{495,306},{515,305},{520,310},{515,325},{505,352},{485,364},{458,367},{484,378},{489,392},{483,404},{500,432},{496,434},{480,418},{462,419},{440,407},{422,376}},1.05);
+ auto& b=take("thorax",{{419,345},{424,342},{429,347},{428,362},{427,392},{423,402},{418,391},{417,360}},1);
+ P peg=D(423,364),r=peg+D(0,(1-k)*81-14*sin(k*pi));
+ double a=.27*(1-k)*cos(12*t)+.11*hump(1.98,2.69)+.04*hump(3.36,4.46);
+ expose(L,peg,r,a);expose(R,peg,r,-a);expose(b,peg,r);
+ for(int i:{-1,1}){
+ Path antenna={r+D(0,-17),r+D(i*6,-48),r+D(i*(20+3*sin(t*4+i)),-64)};
+ P v=antenna[0];for(int j=1;j<=25;j++){P p=curve(antenna,j/25.);cord(v,p,2);v=p;}
+ sparkle(v,3.1,sun,.8);}
+ faintpetals(18,.61,62);
+}
+void bookEnd(){
+ pic=emptyplate.clone();stars(48,943,0,692,228,.64);
+ double a=s(-.43,5.29);
+ Path flutter=twice({{313,-34},{396,23},{495,53},{463,117},{386,147},{431,207},{522,235},{499,271}});
+ P here=curve(flutter,a)+D(0,-4*beat(5.2,.18));
+ glow(here+P(0,23),96,night,s(3.63,5.15)*.72,.37);
+ expose(take("lilac",{{473,279},{480,277},{492,262},{508,255},{519,255},{526,264},{519,276},{501,287},{484,285}}),D(499,271),here,(1-a)*3.5+sin(19*a)*.97*(1-a));
+ glare(D(725,158),.42+.22*cos(1.83*t),sun,106);
+ sparkle(D(787,293),8,milk,beat(2.06,.37));
+ sparkle(D(447,239),5.6,sun,beat(4,.59));dust(63,500,140,720,398,milk,-16,31);
+}
+
+void coda(){
+ // Restrict the cleaned background to the flying and train areas, never the type.
+ erase("track",{{442,381},{571,312},{681,300},{829,221},{842,306},{583,424},{451,408}},6);
+ erase("dawn",{{263,125},{302,113},{321,140},{314,177},{270,166}},3.2);
+ auto& engine=part("gold",{{1169,718},{1178,684},{1195,678},{1197,662},{1216,669},{1255,662},{1271,650},{1318,666},{1312,711},{1308,719},{1196,744},{1177,740}},false,1.39);
+ auto& car=part("wagon",{{1303,651},{1389,632},{1408,648},{1407,689},{1318,717},{1314,668}},false,1.2);
+ Path path={{1646,533},{1611,589},{1526,629},{1425,669},{1324,704},{1210,734},{1081,755},{940,773},{810,785},{631,791}};
+ double q=.233+.713*u;
+ for(int i=14;i>=0;i--){
+ double f=q-i*.097-(i?.033:0.);if(f<=.019)continue;
+ P p=curve(path,f);
+ P v=curve(path,f-.01)-curve(path,f+.01);
+ double a=atan2(v.y,v.x)+.248,sz=.48+.69*ease((f-.07)/.77);
+ if(i)expose(car,{1316,710},p,a,sz,ease((f-.018)*11));
+ else{
+ expose(engine,{1174,740},p,a,sz);
+ P l=p+rot(P(13,-26)*sz,a);
+ glare(l,.76,sun,127*sz);
+ for(int j=0;j<29;j++){
+ double x=phase(j/29.+t*.72);P pt=p+rot(P(31+187*x,-68-81*x+13*sin(9*x+t*2))*sz,a);
+ glow(pt,(9+49*x)*sz,milk,.085*(1-x));}}
+ }
+ expose(take("ledge",{{269,323},{358,326},{411,336},{443,344},{449,383},{420,395},{394,443},{246,447}},3),{},{});
+ P c=D(256,313);wheelface(c,26,-t*1.6);
+ double z=blink({.96,2.44,3.66,5.89,6.28,8.05});
+ glass(D(224,251),20,20,-.14,z,.79-s(2.72,5.08)*.82,.24-.98*s(1.6,3.73));
+ glass(D(281,249),17,19,-.07,z,.71-s(2.72,5.08)*.71,.31-1.09*s(1.6,3.73));
+ water(1034,475,24,95);water(945,517,31,117);water(1055,578,22,82);
+ stars(110,600,241,902,150,.71);
+ Path f=twice({{853,224},{743,161},{652,209},{537,272},{437,229},{385,164},{319,168},{307,140},{283,145}});
+ double v=s(-.17,5.15);
+ fly(curve(f,v),.15+.21*sin(pi*v*.67),t*2.11+.1*sin(t*4.4),true,.24*sin(3*t)*(1-v)-.22*v,.96*s(4.42,5.35)-.54*hump(6.13,6.62));
+ sparkle(D(687,44),10.2,milk,beat(5.96,.45));
+ faintpetals(16,.49,56);
+ double a=s(8.16,9.15);if(a>0)pic.convertTo(pic,-1,1-a);
+}
+
+void draw(){switch(shot){case 10: light();break;case 3: offer();break;case 20:market();break;case 9:countLights();break;case 17:fall();break;case 6:bridge();break;case 7:passengers();break;case 4:three();break;case 1:assent();break;case 5:refusal();break;case 2:crossingLine();break;case 11:proposal();break;case 41:eight();break;case 12:bearing();break;case 47:delegate();break;case 39:timeglass();break;case 8:loan();break;case 43:chain();break;case 21:home();break;case 28:case 13:optics();break;case 36:experiment();break;case 14:case 15:stormlight();break;case 40:inspection();break;case 16:exchange();break;case 35:tempest();break;case 34:signal();break;case 18:case 19:case 48:aeon();break;case 37:purchase();break;case 46:hoist();break;case 23:rehearsal();break;case 24:testToken();break;case 25:sealed();break;case 26:proposalRoll();break;case 42:twoHands();break;case 27:record();break;case 45:horizon();break;case 22:melt();break;case 38:measure();break;case 29:sailaway();break;case 30:corona();break;case 31:dew();break;case 32:nightView();break;case 44:bookEnd();break;case 33:coda();break;default:throw runtime_error("unassigned art");}}
 
 struct Shot {int time,id;string title;};
 int main(int argc,char** argv){
