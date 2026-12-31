@@ -1,0 +1,21 @@
+{
+  "platform": "Debian 13 amd64",
+  "browser": "158.0.8127.0",
+  "app_sha256": "71eee9b1d449562e65563673aa4fdabda60508a7751210e14ca0ad956290b45f",
+  "matching_native_fields": [
+    "chain",
+    "tip",
+    "state_root"
+  ],
+  "native_transfers_matched": 5,
+  "changed_archive_refused": true,
+  "original_restored": true,
+  "unknown_id_fr_ca_no_resend": true,
+  "offline_reload_h13": true,
+  "observed_schemes": [
+    "blob",
+    "file"
+  ],
+  "desktop_shell_exercised": false,
+  "network_disabled": true
+}

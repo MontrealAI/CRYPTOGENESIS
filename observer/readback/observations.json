@@ -1,0 +1,132 @@
+{
+  "chromium": "158.0.8127.0",
+  "manifest_sha256": "2b2f579ffc6d332a65945ef887510abf4ba7f35223f6400bf20e9e617e5598b4",
+  "views": [
+    {
+      "view": "portable",
+      "scheme": "file",
+      "offline": true,
+      "requests": [
+        "blob",
+        "file"
+      ],
+      "width": 390,
+      "overflow_checked": [
+        320,
+        375,
+        390,
+        768,
+        1024,
+        1360
+      ],
+      "signatures": 180,
+      "lookup": 13,
+      "language_switch": true,
+      "chapter_search": true,
+      "archive_export": true,
+      "download_checks": [],
+      "offline_reload": true,
+      "errors": []
+    },
+    {
+      "view": "english",
+      "scheme": "http",
+      "offline": false,
+      "requests": [
+        "blob",
+        "http"
+      ],
+      "width": 1360,
+      "overflow_checked": [
+        320,
+        375,
+        390,
+        768,
+        1024,
+        1360
+      ],
+      "signatures": 180,
+      "lookup": 13,
+      "language_switch": true,
+      "chapter_search": true,
+      "archive_export": true,
+      "download_checks": [
+        "Sovereign-Node-H15.zip",
+        "Node-Headless-H15.zip",
+        "Node-Offline.html",
+        "Node-EN.pdf",
+        "Node-FR.pdf",
+        "Node-Founder.pdf",
+        "acceptance.json",
+        "SHA256SUMS",
+        "provenance.json",
+        "sbom.json"
+      ],
+      "offline_reload": false,
+      "errors": []
+    },
+    {
+      "view": "quebec",
+      "scheme": "http",
+      "offline": false,
+      "requests": [
+        "blob",
+        "http"
+      ],
+      "width": 375,
+      "overflow_checked": [
+        320,
+        375,
+        390,
+        768,
+        1024,
+        1360
+      ],
+      "signatures": 180,
+      "lookup": 13,
+      "language_switch": true,
+      "chapter_search": true,
+      "archive_export": true,
+      "download_checks": [
+        "Sovereign-Node-H15.zip",
+        "Node-Headless-H15.zip",
+        "Node-Offline.html",
+        "Node-EN.pdf",
+        "Node-FR.pdf",
+        "Node-Founder.pdf",
+        "acceptance.json",
+        "SHA256SUMS",
+        "provenance.json",
+        "sbom.json"
+      ],
+      "offline_reload": false,
+      "errors": []
+    },
+    {
+      "view": "standalone",
+      "scheme": "file",
+      "offline": true,
+      "requests": [
+        "blob",
+        "file"
+      ],
+      "width": 1280,
+      "overflow_checked": [
+        320,
+        375,
+        390,
+        768,
+        1024,
+        1360
+      ],
+      "signatures": 180,
+      "lookup": 13,
+      "language_switch": true,
+      "chapter_search": true,
+      "archive_export": true,
+      "download_checks": [],
+      "offline_reload": true,
+      "errors": []
+    }
+  ]
+}

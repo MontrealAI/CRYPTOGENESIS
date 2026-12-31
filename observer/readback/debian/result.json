@@ -1,0 +1,41 @@
+{
+  "archive_owners": "root:root",
+  "browser_executed": false,
+  "build_sha256": "b483d0efce1acc7832a6fde3b9c9e6ee47e3604895c9b6e5119a5fb209ec392d",
+  "desktop_entry_valid": true,
+  "dpkg": "Debian 'dpkg' package management program version 1.22.22 (amd64).",
+  "exact_rebuild": true,
+  "field_test": false,
+  "host_install": false,
+  "installed_files": 5,
+  "launcher_executed": false,
+  "maintainer_scripts": false,
+  "operational_authority": false,
+  "operations": [
+    [
+      "clean",
+      "0.1~h15-1"
+    ],
+    [
+      "reinstall",
+      "0.1~h15-1"
+    ],
+    [
+      "upgrade_metadata_only",
+      "0.1~h15-2"
+    ],
+    [
+      "rollback_metadata_only",
+      "0.1~h15-1"
+    ]
+  ],
+  "package_sha256": "57971d39a52e0d953063579e29c1833a262d815e6a37f783dd94c1ac18dd957d",
+  "private_root": true,
+  "purged": true,
+  "raw_root_ownership": "Unprivileged chown to root failed. Private statoverride maps uid and gid.",
+  "reader_sha256": "71eee9b1d449562e65563673aa4fdabda60508a7751210e14ca0ad956290b45f",
+  "removed": true,
+  "scope": "Local wrapper only. Same public TEST history at both revisions.",
+  "signature": false,
+  "test_sha256": "0fc121d818eda1d27fb822e39c586cfb377f64441f0a0c55295141a49c3e1d2d"
+}

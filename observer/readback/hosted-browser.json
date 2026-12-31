@@ -1,0 +1,61 @@
+{
+  "scope": "Staged HTTP only. No file-origin or physical-device claim. Associated PR head and public job.",
+  "pull_request": 459,
+  "head": "5be394da7b08ed262bf2d381026842e3790b1ccb",
+  "job": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/53014257473/job/164151391774",
+  "result": "success",
+  "chrome": "159.0.8154.112",
+  "explorer_http_readback": 228,
+  "explorer_unit_tests": 56,
+  "checks": [
+    {
+      "archive_sha256": "c346da8b70b52ff577244aa67aab0d0d9f5f8e8a547bef4c131b8a5d62b5b32d",
+      "bilingual_download_cards_checked": 14,
+      "changed_payload_refused": true,
+      "dependencies_checked": 4,
+      "files_checked": 15,
+      "live": false,
+      "native_receipts_reconciled": 3,
+      "paired_chapters": 11,
+      "portable_worker_matches_cli": true,
+      "progress_records": 31,
+      "rendering_tested": false,
+      "sha256_manifest": "2b2f579ffc6d332a65945ef887510abf4ba7f35223f6400bf20e9e617e5598b4",
+      "signed": false,
+      "test_sha256": "9a7dc783b59ee36b722855495be3211b0e5bf9b8c62b696fb76f4782b90c36cf"
+    },
+    {
+      "page": "index.html",
+      "width": 1280,
+      "lang": "en",
+      "chrome_http": true,
+      "signed_history": 15,
+      "keyboard_lookup": true,
+      "role_buttons": 4,
+      "reload_lookup": true,
+      "file_scheme_tested": false
+    },
+    {
+      "page": "fr.html",
+      "width": 375,
+      "lang": "fr-CA",
+      "chrome_http": true,
+      "signed_history": 15,
+      "keyboard_lookup": true,
+      "role_buttons": 4,
+      "reload_lookup": true,
+      "file_scheme_tested": false
+    },
+    {
+      "page": "Node-Offline.html",
+      "width": 390,
+      "lang": "en",
+      "chrome_http": true,
+      "signed_history": 15,
+      "keyboard_lookup": true,
+      "role_buttons": 4,
+      "reload_lookup": true,
+      "file_scheme_tested": false
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "schema": "node-h15-observation-supplement.v1",
+  "reference": {
+    "repository": "MontrealAI/CRYPTOGENESIS",
+    "pr": 459,
+    "source": "5be394da7b08ed262bf2d381026842e3790b1ccb",
+    "tree": "2b53db05d0beda4f3a0a84a6b2d242e92a3a6dd3",
+    "distribution": "485d65ffd0aca16d85c690033e36ba6e3140a896",
+    "distribution_tree": "313b381a1f609d5366aa5a8f9ad7dc89a57cee88",
+    "baseline": "e182f87cda44834c68e74d972fd1a9135703f575",
+    "unsigned": true,
+    "authority": [],
+    "pages": "see PR and deployment readback separately"
+  },
+  "decision": "HOLD",
+  "signed": false,
+  "live": false,
+  "launch": false,
+  "controller": false,
+  "independently_administered": false,
+  "acceptance_sha256": "0ac01d9e82ac24e88f8d2c8c9012e94cf9cd28d703a73fa5274c2bef8b1d1286",
+  "runtime": "cf97c8d2372962af6139e35fb7949cb2ed088c83",
+  "runtime_tree": "4ef7923c2f1865662c6d644d50616b1be79a043e",
+  "rc9_wheel_sha256": "785925266c7e47f359e506531ecd0d9a6faed6cf8995e5cb2e149cbc4dd3ceaa",
+  "profile_sha256": "5d68af3fcab59df2734a28a58bd4a30009bde01ec704b14a21930b416e08a048",
+  "native": {
+    "installations": 2,
+    "unix_container": false,
+    "tests_each": 9,
+    "compute_profiles_checked": 4,
+    "committed_compute_receipts": 9,
+    "identical_reports": [
+      "report.json",
+      "recovery.json",
+      "absent.json",
+      "admission.json"
+    ],
+    "verified_height": 15,
+    "original_receipt_height": 13
+  },
+  "observations": {
+    "Q10/02": [
+      "report.json"
+    ],
+    "Q10/08": [
+      "admission.json",
+      "report.json"
+    ],
+    "Q10/20": [
+      "recovery.json",
+      "absent.json"
+    ],
+    "Q10/21": [
+      "report.json"
+    ],
+    "Q10/22": [
+      "installed.json",
+      "report.json"
+    ],
+    "R315-06": [
+      "observations.json",
+      "debian/result.json",
+      "hosted-browser.json"
+    ]
+  },
+  "limit": "Related observations only. No legal or constitutional disposition. Tests of the local package and historical execution do not cover independent custody, public operation, current balances or production parity."
+}
