@@ -13,6 +13,7 @@ from tempfile import TemporaryDirectory
 from urllib.parse import unquote, urlsplit
 
 import test_y_portal
+import node_edition
 import portable_test
 import constitution_editions
 import encyclopedia_editions
@@ -60,6 +61,7 @@ GENESIS = ('index.html', 'fr.html', 'theme.css', 'home.css', 'manifesto-en.txt',
 GENESIS_SOURCE = 'docs/genesis-premier/'
 DEVELOPERS = ('index.html', 'fr.html', 'developer.css')
 SECTIONS = {'test-y': test_y_portal.FILES, 'developers': DEVELOPERS, 'stellar': MODELS, 'tokenogenesis': ECONOMIC, 'validation': VALIDATION, 'discovery': DISCOVERY, 'genesis': GENESIS, 'ecosystem': public_gateway.FILES, 'constitution': constitution_editions.STATIC, 'encyclopedia': tuple(n for n in encyclopedia_editions.STATIC if n not in ('index.html','fr.html')) + ('audited-en.html','audited-fr.html') + encyclopedia_reconstruction.STATIC, 'film': film_editions.STATIC, 'governance': governance_companion.STATIC}
+SECTIONS['node'] = node_edition.FILES
 STATIC_PUBLIC_FILES = ROOT_FILES | {f'{section}/{name}' for section, names in SECTIONS.items() for name in names}
 SECTIONS['continuity'] = (*CONTINUITY, *CONTINUITY_HOME, NODE_R2, NODE_R7, portable_test.PROOF, mirror.CAR)
 STATIC_PUBLIC_FILES.update('continuity/' + name for name in SECTIONS['continuity'])
@@ -331,6 +333,8 @@ def founding_edition_hero(page, home, lang, old_release, stable_release=None):
     new_actions += f'<a class="button secondary" href="governance/{governance_companion.route(lang)}">{governance_companion.label(lang)}</a>'
     new_actions += f'<a class="button secondary" href="governance/{millennium_milestone.route(lang)}">MILLENNIUM Ω</a>'
     new_actions += f'<a class="button secondary" href="governance/{committee_milestone.route(lang)}">COMMITTEE Ω</a>'
+    node_label = 'NODE ∞ · Check a receipt' if lang == 'en' else 'NODE ∞ · Vérifier un reçu'
+    new_actions += f'<a class="button secondary" href="node/{home}">{node_label}</a>'
     new_actions += '<a class="button secondary" href="#light-testnet">LIGHT TESTNET</a>'
     constitutional_label = 'Constitutional TESTnet' if lang == 'en' else 'TESTnet constitutionnel'
     new_actions += f'<a class="button secondary" href="#constitutional-testnet">{constitutional_label}</a>'
@@ -564,6 +568,7 @@ def expected(root=ROOT):
         marker = b'<section class="collection-section" aria-labelledby="collection-heading">'
         check(files[key].count(marker) == 1, 'expected collection feature')
         files[key] = files[key].replace(marker, (film_editions.notice(lang, '../') + governance_companion.notice(lang, '../')).encode() + marker, 1)
+    files.update({'node/'+name: raw for name, raw in node_edition.publish(root, read_file).items()})
     files.update({'test-y/'+name: raw for name, raw in test_y_portal.publish(root, read_file).items()})
     files.update({'developers/'+name: read_file(root, 'docs/developer/'+name) for name in DEVELOPERS})
     for name, lang in PORTALS.items():
@@ -876,7 +881,7 @@ def stage(output, files):
 
 
 def current_inputs(root, previous, candidate):
-    paths = [test_y_portal.SOURCE, 'scripts/test_y_portal.py', 'scripts/test_y_pages.py', 'scripts/test_y_wallet.py',
+    paths = [node_edition.SOURCE, 'scripts/node_edition.py', test_y_portal.SOURCE, 'scripts/test_y_portal.py', 'scripts/test_y_pages.py', 'scripts/test_y_wallet.py',
              'explorer', 'docs/developer', constitution_editions.SOURCE, constitution_editions.CURRENT_SOURCE, 'scripts/constitution_editions.py', encyclopedia_editions.SOURCE, 'scripts/encyclopedia_editions.py', encyclopedia_reconstruction.SOURCE, 'scripts/encyclopedia_reconstruction.py', film_editions.SOURCE, 'scripts/film_editions.py', governance_companion.SOURCE, 'scripts/governance_companion.py', 'scripts/millennium_milestone.py', 'scripts/committee_milestone.py', CONTINUITY_SOURCE, 'scripts/portable_test.py', 'scripts/stage_public_explorer.py', 'scripts/verify_explorer_snapshot.py',
              'qualification/tokenogenesis', 'docs/evidence/tokenogenesis', VALIDATION_SOURCE, DISCOVERY_SOURCE, GENESIS_SOURCE,
              *public_gateway.INPUTS, public_gateway.READBACK, *sorted(set(MODELS.values()))]

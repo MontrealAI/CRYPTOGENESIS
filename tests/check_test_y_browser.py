@@ -148,3 +148,7 @@ if __name__ == "__main__":
     root = ROOTS[parser.parse_args().site]
     exercise(root, "en", 1200)
     exercise(root, "fr", 375)
+    if root == ROOTS["staged"]:
+        from subprocess import run
+        import sys
+        run([sys.executable, "-IB", "research/node_continuity/qualification/check_staged.py"], check=True)
