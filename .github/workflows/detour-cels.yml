@@ -1,0 +1,47 @@
+name: The Detour • animation workshop
+on:
+  push:
+    branches: ['film/the-detour-omega-r318-4k']
+    paths: ['film-omega/animation/print.request']
+permissions:
+  contents: write
+jobs:
+  workshop:
+    if: github.repository == 'MontrealAI/CRYPTOGENESIS' && github.ref == 'refs/heads/film/the-detour-omega-r318-4k'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 42
+    env:
+      OPENBLAS_NUM_THREADS: 1
+      OMP_NUM_THREADS: 1
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          sparse-checkout: film-omega
+      - name: Prepare animation stand
+        run: |
+          sudo apt-get -qq update
+          sudo apt-get -qq install -y --no-install-recommends ffmpeg libopencv-core-dev libopencv-imgcodecs-dev libopencv-imgproc-dev
+      - name: Expose the requested frames
+        working-directory: film-omega/animation
+        run: |
+          set -euo pipefail
+          mkdir -p output
+          bash render.sh
+      - name: Save the projection
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: detour-motion
+          path: film-omega/animation/output/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+      - name: Keep the new frames on the film branch
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/film/the-detour-omega-r318-4k
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f -- film-omega/animation/output
+          git diff --cached --name-only | awk '!/^film-omega\/animation\/output\// {exit 1}'
+          git commit -m "The Detour | animation camera output [skip ci]"
+          git push origin HEAD:refs/heads/film/the-detour-omega-r318-4k
