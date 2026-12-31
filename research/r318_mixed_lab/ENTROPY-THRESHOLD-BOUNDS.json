@@ -1,0 +1,1670 @@
+{
+  "scope": "conditional combinatorial bounds only; ideal confidential verifiable shares, common pre-open certified dealer set, static adversary, independent holders; no cryptographic or liveness proof",
+  "exhaustive_models": 17589,
+  "infeasible_models": 15587,
+  "checked_minimal_sizes": 231,
+  "minimum_holders_formula": "2*f+o+1",
+  "examples": [
+    {
+      "byzantine": 0,
+      "additional_offline": 0,
+      "minimum_holders": 1,
+      "threshold": 1,
+      "minimum_dealers": 1
+    },
+    {
+      "byzantine": 1,
+      "additional_offline": 0,
+      "minimum_holders": 3,
+      "threshold": 2,
+      "minimum_dealers": 2
+    },
+    {
+      "byzantine": 1,
+      "additional_offline": 1,
+      "minimum_holders": 4,
+      "threshold": 2,
+      "minimum_dealers": 2
+    },
+    {
+      "byzantine": 2,
+      "additional_offline": 0,
+      "minimum_holders": 5,
+      "threshold": 3,
+      "minimum_dealers": 3
+    },
+    {
+      "byzantine": 2,
+      "additional_offline": 1,
+      "minimum_holders": 6,
+      "threshold": 3,
+      "minimum_dealers": 3
+    },
+    {
+      "byzantine": 3,
+      "additional_offline": 2,
+      "minimum_holders": 9,
+      "threshold": 4,
+      "minimum_dealers": 4
+    }
+  ],
+  "all_minimum_settings": [
+    {
+      "byzantine": 0,
+      "additional_offline": 0,
+      "minimum_holders": 1,
+      "threshold": 1,
+      "minimum_dealers": 1
+    },
+    {
+      "byzantine": 0,
+      "additional_offline": 1,
+      "minimum_holders": 2,
+      "threshold": 1,
+      "minimum_dealers": 1
+    },
+    {
+      "byzantine": 0,
+      "additional_offline": 2,
+      "minimum_holders": 3,
+      "threshold": 1,
+      "minimum_dealers": 1
+    },
+    {
+      "byzantine": 0,
+      "additional_offline": 3,
+      "minimum_holders": 4,
+      "threshold": 1,
+      "minimum_dealers": 1
+    },
+    {
+      "byzantine": 0,
+      "additional_offline": 4,
+      "minimum_holders": 5,
+      "threshold": 1,
+      "minimum_dealers": 1
+    },
+    {
+      "byzantine": 0,
+      "additional_offline": 5,
+      "minimum_holders": 6,
+      "threshold": 1,
+      "minimum_dealers": 1
+    },
+    {
+      "byzantine": 0,
+      "additional_offline": 6,
+      "minimum_holders": 7,
+      "threshold": 1,
+      "minimum_dealers": 1
+    },
+    {
+      "byzantine": 0,
+      "additional_offline": 7,
+      "minimum_holders": 8,
+      "threshold": 1,
+      "minimum_dealers": 1
+    },
+    {
+      "byzantine": 0,
+      "additional_offline": 8,
+      "minimum_holders": 9,
+      "threshold": 1,
+      "minimum_dealers": 1
+    },
+    {
+      "byzantine": 0,
+      "additional_offline": 9,
+      "minimum_holders": 10,
+      "threshold": 1,
+      "minimum_dealers": 1
+    },
+    {
+      "byzantine": 0,
+      "additional_offline": 10,
+      "minimum_holders": 11,
+      "threshold": 1,
+      "minimum_dealers": 1
+    },
+    {
+      "byzantine": 1,
+      "additional_offline": 0,
+      "minimum_holders": 3,
+      "threshold": 2,
+      "minimum_dealers": 2
+    },
+    {
+      "byzantine": 1,
+      "additional_offline": 1,
+      "minimum_holders": 4,
+      "threshold": 2,
+      "minimum_dealers": 2
+    },
+    {
+      "byzantine": 1,
+      "additional_offline": 2,
+      "minimum_holders": 5,
+      "threshold": 2,
+      "minimum_dealers": 2
+    },
+    {
+      "byzantine": 1,
+      "additional_offline": 3,
+      "minimum_holders": 6,
+      "threshold": 2,
+      "minimum_dealers": 2
+    },
+    {
+      "byzantine": 1,
+      "additional_offline": 4,
+      "minimum_holders": 7,
+      "threshold": 2,
+      "minimum_dealers": 2
+    },
+    {
+      "byzantine": 1,
+      "additional_offline": 5,
+      "minimum_holders": 8,
+      "threshold": 2,
+      "minimum_dealers": 2
+    },
+    {
+      "byzantine": 1,
+      "additional_offline": 6,
+      "minimum_holders": 9,
+      "threshold": 2,
+      "minimum_dealers": 2
+    },
+    {
+      "byzantine": 1,
+      "additional_offline": 7,
+      "minimum_holders": 10,
+      "threshold": 2,
+      "minimum_dealers": 2
+    },
+    {
+      "byzantine": 1,
+      "additional_offline": 8,
+      "minimum_holders": 11,
+      "threshold": 2,
+      "minimum_dealers": 2
+    },
+    {
+      "byzantine": 1,
+      "additional_offline": 9,
+      "minimum_holders": 12,
+      "threshold": 2,
+      "minimum_dealers": 2
+    },
+    {
+      "byzantine": 1,
+      "additional_offline": 10,
+      "minimum_holders": 13,
+      "threshold": 2,
+      "minimum_dealers": 2
+    },
+    {
+      "byzantine": 2,
+      "additional_offline": 0,
+      "minimum_holders": 5,
+      "threshold": 3,
+      "minimum_dealers": 3
+    },
+    {
+      "byzantine": 2,
+      "additional_offline": 1,
+      "minimum_holders": 6,
+      "threshold": 3,
+      "minimum_dealers": 3
+    },
+    {
+      "byzantine": 2,
+      "additional_offline": 2,
+      "minimum_holders": 7,
+      "threshold": 3,
+      "minimum_dealers": 3
+    },
+    {
+      "byzantine": 2,
+      "additional_offline": 3,
+      "minimum_holders": 8,
+      "threshold": 3,
+      "minimum_dealers": 3
+    },
+    {
+      "byzantine": 2,
+      "additional_offline": 4,
+      "minimum_holders": 9,
+      "threshold": 3,
+      "minimum_dealers": 3
+    },
+    {
+      "byzantine": 2,
+      "additional_offline": 5,
+      "minimum_holders": 10,
+      "threshold": 3,
+      "minimum_dealers": 3
+    },
+    {
+      "byzantine": 2,
+      "additional_offline": 6,
+      "minimum_holders": 11,
+      "threshold": 3,
+      "minimum_dealers": 3
+    },
+    {
+      "byzantine": 2,
+      "additional_offline": 7,
+      "minimum_holders": 12,
+      "threshold": 3,
+      "minimum_dealers": 3
+    },
+    {
+      "byzantine": 2,
+      "additional_offline": 8,
+      "minimum_holders": 13,
+      "threshold": 3,
+      "minimum_dealers": 3
+    },
+    {
+      "byzantine": 2,
+      "additional_offline": 9,
+      "minimum_holders": 14,
+      "threshold": 3,
+      "minimum_dealers": 3
+    },
+    {
+      "byzantine": 2,
+      "additional_offline": 10,
+      "minimum_holders": 15,
+      "threshold": 3,
+      "minimum_dealers": 3
+    },
+    {
+      "byzantine": 3,
+      "additional_offline": 0,
+      "minimum_holders": 7,
+      "threshold": 4,
+      "minimum_dealers": 4
+    },
+    {
+      "byzantine": 3,
+      "additional_offline": 1,
+      "minimum_holders": 8,
+      "threshold": 4,
+      "minimum_dealers": 4
+    },
+    {
+      "byzantine": 3,
+      "additional_offline": 2,
+      "minimum_holders": 9,
+      "threshold": 4,
+      "minimum_dealers": 4
+    },
+    {
+      "byzantine": 3,
+      "additional_offline": 3,
+      "minimum_holders": 10,
+      "threshold": 4,
+      "minimum_dealers": 4
+    },
+    {
+      "byzantine": 3,
+      "additional_offline": 4,
+      "minimum_holders": 11,
+      "threshold": 4,
+      "minimum_dealers": 4
+    },
+    {
+      "byzantine": 3,
+      "additional_offline": 5,
+      "minimum_holders": 12,
+      "threshold": 4,
+      "minimum_dealers": 4
+    },
+    {
+      "byzantine": 3,
+      "additional_offline": 6,
+      "minimum_holders": 13,
+      "threshold": 4,
+      "minimum_dealers": 4
+    },
+    {
+      "byzantine": 3,
+      "additional_offline": 7,
+      "minimum_holders": 14,
+      "threshold": 4,
+      "minimum_dealers": 4
+    },
+    {
+      "byzantine": 3,
+      "additional_offline": 8,
+      "minimum_holders": 15,
+      "threshold": 4,
+      "minimum_dealers": 4
+    },
+    {
+      "byzantine": 3,
+      "additional_offline": 9,
+      "minimum_holders": 16,
+      "threshold": 4,
+      "minimum_dealers": 4
+    },
+    {
+      "byzantine": 3,
+      "additional_offline": 10,
+      "minimum_holders": 17,
+      "threshold": 4,
+      "minimum_dealers": 4
+    },
+    {
+      "byzantine": 4,
+      "additional_offline": 0,
+      "minimum_holders": 9,
+      "threshold": 5,
+      "minimum_dealers": 5
+    },
+    {
+      "byzantine": 4,
+      "additional_offline": 1,
+      "minimum_holders": 10,
+      "threshold": 5,
+      "minimum_dealers": 5
+    },
+    {
+      "byzantine": 4,
+      "additional_offline": 2,
+      "minimum_holders": 11,
+      "threshold": 5,
+      "minimum_dealers": 5
+    },
+    {
+      "byzantine": 4,
+      "additional_offline": 3,
+      "minimum_holders": 12,
+      "threshold": 5,
+      "minimum_dealers": 5
+    },
+    {
+      "byzantine": 4,
+      "additional_offline": 4,
+      "minimum_holders": 13,
+      "threshold": 5,
+      "minimum_dealers": 5
+    },
+    {
+      "byzantine": 4,
+      "additional_offline": 5,
+      "minimum_holders": 14,
+      "threshold": 5,
+      "minimum_dealers": 5
+    },
+    {
+      "byzantine": 4,
+      "additional_offline": 6,
+      "minimum_holders": 15,
+      "threshold": 5,
+      "minimum_dealers": 5
+    },
+    {
+      "byzantine": 4,
+      "additional_offline": 7,
+      "minimum_holders": 16,
+      "threshold": 5,
+      "minimum_dealers": 5
+    },
+    {
+      "byzantine": 4,
+      "additional_offline": 8,
+      "minimum_holders": 17,
+      "threshold": 5,
+      "minimum_dealers": 5
+    },
+    {
+      "byzantine": 4,
+      "additional_offline": 9,
+      "minimum_holders": 18,
+      "threshold": 5,
+      "minimum_dealers": 5
+    },
+    {
+      "byzantine": 4,
+      "additional_offline": 10,
+      "minimum_holders": 19,
+      "threshold": 5,
+      "minimum_dealers": 5
+    },
+    {
+      "byzantine": 5,
+      "additional_offline": 0,
+      "minimum_holders": 11,
+      "threshold": 6,
+      "minimum_dealers": 6
+    },
+    {
+      "byzantine": 5,
+      "additional_offline": 1,
+      "minimum_holders": 12,
+      "threshold": 6,
+      "minimum_dealers": 6
+    },
+    {
+      "byzantine": 5,
+      "additional_offline": 2,
+      "minimum_holders": 13,
+      "threshold": 6,
+      "minimum_dealers": 6
+    },
+    {
+      "byzantine": 5,
+      "additional_offline": 3,
+      "minimum_holders": 14,
+      "threshold": 6,
+      "minimum_dealers": 6
+    },
+    {
+      "byzantine": 5,
+      "additional_offline": 4,
+      "minimum_holders": 15,
+      "threshold": 6,
+      "minimum_dealers": 6
+    },
+    {
+      "byzantine": 5,
+      "additional_offline": 5,
+      "minimum_holders": 16,
+      "threshold": 6,
+      "minimum_dealers": 6
+    },
+    {
+      "byzantine": 5,
+      "additional_offline": 6,
+      "minimum_holders": 17,
+      "threshold": 6,
+      "minimum_dealers": 6
+    },
+    {
+      "byzantine": 5,
+      "additional_offline": 7,
+      "minimum_holders": 18,
+      "threshold": 6,
+      "minimum_dealers": 6
+    },
+    {
+      "byzantine": 5,
+      "additional_offline": 8,
+      "minimum_holders": 19,
+      "threshold": 6,
+      "minimum_dealers": 6
+    },
+    {
+      "byzantine": 5,
+      "additional_offline": 9,
+      "minimum_holders": 20,
+      "threshold": 6,
+      "minimum_dealers": 6
+    },
+    {
+      "byzantine": 5,
+      "additional_offline": 10,
+      "minimum_holders": 21,
+      "threshold": 6,
+      "minimum_dealers": 6
+    },
+    {
+      "byzantine": 6,
+      "additional_offline": 0,
+      "minimum_holders": 13,
+      "threshold": 7,
+      "minimum_dealers": 7
+    },
+    {
+      "byzantine": 6,
+      "additional_offline": 1,
+      "minimum_holders": 14,
+      "threshold": 7,
+      "minimum_dealers": 7
+    },
+    {
+      "byzantine": 6,
+      "additional_offline": 2,
+      "minimum_holders": 15,
+      "threshold": 7,
+      "minimum_dealers": 7
+    },
+    {
+      "byzantine": 6,
+      "additional_offline": 3,
+      "minimum_holders": 16,
+      "threshold": 7,
+      "minimum_dealers": 7
+    },
+    {
+      "byzantine": 6,
+      "additional_offline": 4,
+      "minimum_holders": 17,
+      "threshold": 7,
+      "minimum_dealers": 7
+    },
+    {
+      "byzantine": 6,
+      "additional_offline": 5,
+      "minimum_holders": 18,
+      "threshold": 7,
+      "minimum_dealers": 7
+    },
+    {
+      "byzantine": 6,
+      "additional_offline": 6,
+      "minimum_holders": 19,
+      "threshold": 7,
+      "minimum_dealers": 7
+    },
+    {
+      "byzantine": 6,
+      "additional_offline": 7,
+      "minimum_holders": 20,
+      "threshold": 7,
+      "minimum_dealers": 7
+    },
+    {
+      "byzantine": 6,
+      "additional_offline": 8,
+      "minimum_holders": 21,
+      "threshold": 7,
+      "minimum_dealers": 7
+    },
+    {
+      "byzantine": 6,
+      "additional_offline": 9,
+      "minimum_holders": 22,
+      "threshold": 7,
+      "minimum_dealers": 7
+    },
+    {
+      "byzantine": 6,
+      "additional_offline": 10,
+      "minimum_holders": 23,
+      "threshold": 7,
+      "minimum_dealers": 7
+    },
+    {
+      "byzantine": 7,
+      "additional_offline": 0,
+      "minimum_holders": 15,
+      "threshold": 8,
+      "minimum_dealers": 8
+    },
+    {
+      "byzantine": 7,
+      "additional_offline": 1,
+      "minimum_holders": 16,
+      "threshold": 8,
+      "minimum_dealers": 8
+    },
+    {
+      "byzantine": 7,
+      "additional_offline": 2,
+      "minimum_holders": 17,
+      "threshold": 8,
+      "minimum_dealers": 8
+    },
+    {
+      "byzantine": 7,
+      "additional_offline": 3,
+      "minimum_holders": 18,
+      "threshold": 8,
+      "minimum_dealers": 8
+    },
+    {
+      "byzantine": 7,
+      "additional_offline": 4,
+      "minimum_holders": 19,
+      "threshold": 8,
+      "minimum_dealers": 8
+    },
+    {
+      "byzantine": 7,
+      "additional_offline": 5,
+      "minimum_holders": 20,
+      "threshold": 8,
+      "minimum_dealers": 8
+    },
+    {
+      "byzantine": 7,
+      "additional_offline": 6,
+      "minimum_holders": 21,
+      "threshold": 8,
+      "minimum_dealers": 8
+    },
+    {
+      "byzantine": 7,
+      "additional_offline": 7,
+      "minimum_holders": 22,
+      "threshold": 8,
+      "minimum_dealers": 8
+    },
+    {
+      "byzantine": 7,
+      "additional_offline": 8,
+      "minimum_holders": 23,
+      "threshold": 8,
+      "minimum_dealers": 8
+    },
+    {
+      "byzantine": 7,
+      "additional_offline": 9,
+      "minimum_holders": 24,
+      "threshold": 8,
+      "minimum_dealers": 8
+    },
+    {
+      "byzantine": 7,
+      "additional_offline": 10,
+      "minimum_holders": 25,
+      "threshold": 8,
+      "minimum_dealers": 8
+    },
+    {
+      "byzantine": 8,
+      "additional_offline": 0,
+      "minimum_holders": 17,
+      "threshold": 9,
+      "minimum_dealers": 9
+    },
+    {
+      "byzantine": 8,
+      "additional_offline": 1,
+      "minimum_holders": 18,
+      "threshold": 9,
+      "minimum_dealers": 9
+    },
+    {
+      "byzantine": 8,
+      "additional_offline": 2,
+      "minimum_holders": 19,
+      "threshold": 9,
+      "minimum_dealers": 9
+    },
+    {
+      "byzantine": 8,
+      "additional_offline": 3,
+      "minimum_holders": 20,
+      "threshold": 9,
+      "minimum_dealers": 9
+    },
+    {
+      "byzantine": 8,
+      "additional_offline": 4,
+      "minimum_holders": 21,
+      "threshold": 9,
+      "minimum_dealers": 9
+    },
+    {
+      "byzantine": 8,
+      "additional_offline": 5,
+      "minimum_holders": 22,
+      "threshold": 9,
+      "minimum_dealers": 9
+    },
+    {
+      "byzantine": 8,
+      "additional_offline": 6,
+      "minimum_holders": 23,
+      "threshold": 9,
+      "minimum_dealers": 9
+    },
+    {
+      "byzantine": 8,
+      "additional_offline": 7,
+      "minimum_holders": 24,
+      "threshold": 9,
+      "minimum_dealers": 9
+    },
+    {
+      "byzantine": 8,
+      "additional_offline": 8,
+      "minimum_holders": 25,
+      "threshold": 9,
+      "minimum_dealers": 9
+    },
+    {
+      "byzantine": 8,
+      "additional_offline": 9,
+      "minimum_holders": 26,
+      "threshold": 9,
+      "minimum_dealers": 9
+    },
+    {
+      "byzantine": 8,
+      "additional_offline": 10,
+      "minimum_holders": 27,
+      "threshold": 9,
+      "minimum_dealers": 9
+    },
+    {
+      "byzantine": 9,
+      "additional_offline": 0,
+      "minimum_holders": 19,
+      "threshold": 10,
+      "minimum_dealers": 10
+    },
+    {
+      "byzantine": 9,
+      "additional_offline": 1,
+      "minimum_holders": 20,
+      "threshold": 10,
+      "minimum_dealers": 10
+    },
+    {
+      "byzantine": 9,
+      "additional_offline": 2,
+      "minimum_holders": 21,
+      "threshold": 10,
+      "minimum_dealers": 10
+    },
+    {
+      "byzantine": 9,
+      "additional_offline": 3,
+      "minimum_holders": 22,
+      "threshold": 10,
+      "minimum_dealers": 10
+    },
+    {
+      "byzantine": 9,
+      "additional_offline": 4,
+      "minimum_holders": 23,
+      "threshold": 10,
+      "minimum_dealers": 10
+    },
+    {
+      "byzantine": 9,
+      "additional_offline": 5,
+      "minimum_holders": 24,
+      "threshold": 10,
+      "minimum_dealers": 10
+    },
+    {
+      "byzantine": 9,
+      "additional_offline": 6,
+      "minimum_holders": 25,
+      "threshold": 10,
+      "minimum_dealers": 10
+    },
+    {
+      "byzantine": 9,
+      "additional_offline": 7,
+      "minimum_holders": 26,
+      "threshold": 10,
+      "minimum_dealers": 10
+    },
+    {
+      "byzantine": 9,
+      "additional_offline": 8,
+      "minimum_holders": 27,
+      "threshold": 10,
+      "minimum_dealers": 10
+    },
+    {
+      "byzantine": 9,
+      "additional_offline": 9,
+      "minimum_holders": 28,
+      "threshold": 10,
+      "minimum_dealers": 10
+    },
+    {
+      "byzantine": 9,
+      "additional_offline": 10,
+      "minimum_holders": 29,
+      "threshold": 10,
+      "minimum_dealers": 10
+    },
+    {
+      "byzantine": 10,
+      "additional_offline": 0,
+      "minimum_holders": 21,
+      "threshold": 11,
+      "minimum_dealers": 11
+    },
+    {
+      "byzantine": 10,
+      "additional_offline": 1,
+      "minimum_holders": 22,
+      "threshold": 11,
+      "minimum_dealers": 11
+    },
+    {
+      "byzantine": 10,
+      "additional_offline": 2,
+      "minimum_holders": 23,
+      "threshold": 11,
+      "minimum_dealers": 11
+    },
+    {
+      "byzantine": 10,
+      "additional_offline": 3,
+      "minimum_holders": 24,
+      "threshold": 11,
+      "minimum_dealers": 11
+    },
+    {
+      "byzantine": 10,
+      "additional_offline": 4,
+      "minimum_holders": 25,
+      "threshold": 11,
+      "minimum_dealers": 11
+    },
+    {
+      "byzantine": 10,
+      "additional_offline": 5,
+      "minimum_holders": 26,
+      "threshold": 11,
+      "minimum_dealers": 11
+    },
+    {
+      "byzantine": 10,
+      "additional_offline": 6,
+      "minimum_holders": 27,
+      "threshold": 11,
+      "minimum_dealers": 11
+    },
+    {
+      "byzantine": 10,
+      "additional_offline": 7,
+      "minimum_holders": 28,
+      "threshold": 11,
+      "minimum_dealers": 11
+    },
+    {
+      "byzantine": 10,
+      "additional_offline": 8,
+      "minimum_holders": 29,
+      "threshold": 11,
+      "minimum_dealers": 11
+    },
+    {
+      "byzantine": 10,
+      "additional_offline": 9,
+      "minimum_holders": 30,
+      "threshold": 11,
+      "minimum_dealers": 11
+    },
+    {
+      "byzantine": 10,
+      "additional_offline": 10,
+      "minimum_holders": 31,
+      "threshold": 11,
+      "minimum_dealers": 11
+    },
+    {
+      "byzantine": 11,
+      "additional_offline": 0,
+      "minimum_holders": 23,
+      "threshold": 12,
+      "minimum_dealers": 12
+    },
+    {
+      "byzantine": 11,
+      "additional_offline": 1,
+      "minimum_holders": 24,
+      "threshold": 12,
+      "minimum_dealers": 12
+    },
+    {
+      "byzantine": 11,
+      "additional_offline": 2,
+      "minimum_holders": 25,
+      "threshold": 12,
+      "minimum_dealers": 12
+    },
+    {
+      "byzantine": 11,
+      "additional_offline": 3,
+      "minimum_holders": 26,
+      "threshold": 12,
+      "minimum_dealers": 12
+    },
+    {
+      "byzantine": 11,
+      "additional_offline": 4,
+      "minimum_holders": 27,
+      "threshold": 12,
+      "minimum_dealers": 12
+    },
+    {
+      "byzantine": 11,
+      "additional_offline": 5,
+      "minimum_holders": 28,
+      "threshold": 12,
+      "minimum_dealers": 12
+    },
+    {
+      "byzantine": 11,
+      "additional_offline": 6,
+      "minimum_holders": 29,
+      "threshold": 12,
+      "minimum_dealers": 12
+    },
+    {
+      "byzantine": 11,
+      "additional_offline": 7,
+      "minimum_holders": 30,
+      "threshold": 12,
+      "minimum_dealers": 12
+    },
+    {
+      "byzantine": 11,
+      "additional_offline": 8,
+      "minimum_holders": 31,
+      "threshold": 12,
+      "minimum_dealers": 12
+    },
+    {
+      "byzantine": 11,
+      "additional_offline": 9,
+      "minimum_holders": 32,
+      "threshold": 12,
+      "minimum_dealers": 12
+    },
+    {
+      "byzantine": 11,
+      "additional_offline": 10,
+      "minimum_holders": 33,
+      "threshold": 12,
+      "minimum_dealers": 12
+    },
+    {
+      "byzantine": 12,
+      "additional_offline": 0,
+      "minimum_holders": 25,
+      "threshold": 13,
+      "minimum_dealers": 13
+    },
+    {
+      "byzantine": 12,
+      "additional_offline": 1,
+      "minimum_holders": 26,
+      "threshold": 13,
+      "minimum_dealers": 13
+    },
+    {
+      "byzantine": 12,
+      "additional_offline": 2,
+      "minimum_holders": 27,
+      "threshold": 13,
+      "minimum_dealers": 13
+    },
+    {
+      "byzantine": 12,
+      "additional_offline": 3,
+      "minimum_holders": 28,
+      "threshold": 13,
+      "minimum_dealers": 13
+    },
+    {
+      "byzantine": 12,
+      "additional_offline": 4,
+      "minimum_holders": 29,
+      "threshold": 13,
+      "minimum_dealers": 13
+    },
+    {
+      "byzantine": 12,
+      "additional_offline": 5,
+      "minimum_holders": 30,
+      "threshold": 13,
+      "minimum_dealers": 13
+    },
+    {
+      "byzantine": 12,
+      "additional_offline": 6,
+      "minimum_holders": 31,
+      "threshold": 13,
+      "minimum_dealers": 13
+    },
+    {
+      "byzantine": 12,
+      "additional_offline": 7,
+      "minimum_holders": 32,
+      "threshold": 13,
+      "minimum_dealers": 13
+    },
+    {
+      "byzantine": 12,
+      "additional_offline": 8,
+      "minimum_holders": 33,
+      "threshold": 13,
+      "minimum_dealers": 13
+    },
+    {
+      "byzantine": 12,
+      "additional_offline": 9,
+      "minimum_holders": 34,
+      "threshold": 13,
+      "minimum_dealers": 13
+    },
+    {
+      "byzantine": 12,
+      "additional_offline": 10,
+      "minimum_holders": 35,
+      "threshold": 13,
+      "minimum_dealers": 13
+    },
+    {
+      "byzantine": 13,
+      "additional_offline": 0,
+      "minimum_holders": 27,
+      "threshold": 14,
+      "minimum_dealers": 14
+    },
+    {
+      "byzantine": 13,
+      "additional_offline": 1,
+      "minimum_holders": 28,
+      "threshold": 14,
+      "minimum_dealers": 14
+    },
+    {
+      "byzantine": 13,
+      "additional_offline": 2,
+      "minimum_holders": 29,
+      "threshold": 14,
+      "minimum_dealers": 14
+    },
+    {
+      "byzantine": 13,
+      "additional_offline": 3,
+      "minimum_holders": 30,
+      "threshold": 14,
+      "minimum_dealers": 14
+    },
+    {
+      "byzantine": 13,
+      "additional_offline": 4,
+      "minimum_holders": 31,
+      "threshold": 14,
+      "minimum_dealers": 14
+    },
+    {
+      "byzantine": 13,
+      "additional_offline": 5,
+      "minimum_holders": 32,
+      "threshold": 14,
+      "minimum_dealers": 14
+    },
+    {
+      "byzantine": 13,
+      "additional_offline": 6,
+      "minimum_holders": 33,
+      "threshold": 14,
+      "minimum_dealers": 14
+    },
+    {
+      "byzantine": 13,
+      "additional_offline": 7,
+      "minimum_holders": 34,
+      "threshold": 14,
+      "minimum_dealers": 14
+    },
+    {
+      "byzantine": 13,
+      "additional_offline": 8,
+      "minimum_holders": 35,
+      "threshold": 14,
+      "minimum_dealers": 14
+    },
+    {
+      "byzantine": 13,
+      "additional_offline": 9,
+      "minimum_holders": 36,
+      "threshold": 14,
+      "minimum_dealers": 14
+    },
+    {
+      "byzantine": 13,
+      "additional_offline": 10,
+      "minimum_holders": 37,
+      "threshold": 14,
+      "minimum_dealers": 14
+    },
+    {
+      "byzantine": 14,
+      "additional_offline": 0,
+      "minimum_holders": 29,
+      "threshold": 15,
+      "minimum_dealers": 15
+    },
+    {
+      "byzantine": 14,
+      "additional_offline": 1,
+      "minimum_holders": 30,
+      "threshold": 15,
+      "minimum_dealers": 15
+    },
+    {
+      "byzantine": 14,
+      "additional_offline": 2,
+      "minimum_holders": 31,
+      "threshold": 15,
+      "minimum_dealers": 15
+    },
+    {
+      "byzantine": 14,
+      "additional_offline": 3,
+      "minimum_holders": 32,
+      "threshold": 15,
+      "minimum_dealers": 15
+    },
+    {
+      "byzantine": 14,
+      "additional_offline": 4,
+      "minimum_holders": 33,
+      "threshold": 15,
+      "minimum_dealers": 15
+    },
+    {
+      "byzantine": 14,
+      "additional_offline": 5,
+      "minimum_holders": 34,
+      "threshold": 15,
+      "minimum_dealers": 15
+    },
+    {
+      "byzantine": 14,
+      "additional_offline": 6,
+      "minimum_holders": 35,
+      "threshold": 15,
+      "minimum_dealers": 15
+    },
+    {
+      "byzantine": 14,
+      "additional_offline": 7,
+      "minimum_holders": 36,
+      "threshold": 15,
+      "minimum_dealers": 15
+    },
+    {
+      "byzantine": 14,
+      "additional_offline": 8,
+      "minimum_holders": 37,
+      "threshold": 15,
+      "minimum_dealers": 15
+    },
+    {
+      "byzantine": 14,
+      "additional_offline": 9,
+      "minimum_holders": 38,
+      "threshold": 15,
+      "minimum_dealers": 15
+    },
+    {
+      "byzantine": 14,
+      "additional_offline": 10,
+      "minimum_holders": 39,
+      "threshold": 15,
+      "minimum_dealers": 15
+    },
+    {
+      "byzantine": 15,
+      "additional_offline": 0,
+      "minimum_holders": 31,
+      "threshold": 16,
+      "minimum_dealers": 16
+    },
+    {
+      "byzantine": 15,
+      "additional_offline": 1,
+      "minimum_holders": 32,
+      "threshold": 16,
+      "minimum_dealers": 16
+    },
+    {
+      "byzantine": 15,
+      "additional_offline": 2,
+      "minimum_holders": 33,
+      "threshold": 16,
+      "minimum_dealers": 16
+    },
+    {
+      "byzantine": 15,
+      "additional_offline": 3,
+      "minimum_holders": 34,
+      "threshold": 16,
+      "minimum_dealers": 16
+    },
+    {
+      "byzantine": 15,
+      "additional_offline": 4,
+      "minimum_holders": 35,
+      "threshold": 16,
+      "minimum_dealers": 16
+    },
+    {
+      "byzantine": 15,
+      "additional_offline": 5,
+      "minimum_holders": 36,
+      "threshold": 16,
+      "minimum_dealers": 16
+    },
+    {
+      "byzantine": 15,
+      "additional_offline": 6,
+      "minimum_holders": 37,
+      "threshold": 16,
+      "minimum_dealers": 16
+    },
+    {
+      "byzantine": 15,
+      "additional_offline": 7,
+      "minimum_holders": 38,
+      "threshold": 16,
+      "minimum_dealers": 16
+    },
+    {
+      "byzantine": 15,
+      "additional_offline": 8,
+      "minimum_holders": 39,
+      "threshold": 16,
+      "minimum_dealers": 16
+    },
+    {
+      "byzantine": 15,
+      "additional_offline": 9,
+      "minimum_holders": 40,
+      "threshold": 16,
+      "minimum_dealers": 16
+    },
+    {
+      "byzantine": 15,
+      "additional_offline": 10,
+      "minimum_holders": 41,
+      "threshold": 16,
+      "minimum_dealers": 16
+    },
+    {
+      "byzantine": 16,
+      "additional_offline": 0,
+      "minimum_holders": 33,
+      "threshold": 17,
+      "minimum_dealers": 17
+    },
+    {
+      "byzantine": 16,
+      "additional_offline": 1,
+      "minimum_holders": 34,
+      "threshold": 17,
+      "minimum_dealers": 17
+    },
+    {
+      "byzantine": 16,
+      "additional_offline": 2,
+      "minimum_holders": 35,
+      "threshold": 17,
+      "minimum_dealers": 17
+    },
+    {
+      "byzantine": 16,
+      "additional_offline": 3,
+      "minimum_holders": 36,
+      "threshold": 17,
+      "minimum_dealers": 17
+    },
+    {
+      "byzantine": 16,
+      "additional_offline": 4,
+      "minimum_holders": 37,
+      "threshold": 17,
+      "minimum_dealers": 17
+    },
+    {
+      "byzantine": 16,
+      "additional_offline": 5,
+      "minimum_holders": 38,
+      "threshold": 17,
+      "minimum_dealers": 17
+    },
+    {
+      "byzantine": 16,
+      "additional_offline": 6,
+      "minimum_holders": 39,
+      "threshold": 17,
+      "minimum_dealers": 17
+    },
+    {
+      "byzantine": 16,
+      "additional_offline": 7,
+      "minimum_holders": 40,
+      "threshold": 17,
+      "minimum_dealers": 17
+    },
+    {
+      "byzantine": 16,
+      "additional_offline": 8,
+      "minimum_holders": 41,
+      "threshold": 17,
+      "minimum_dealers": 17
+    },
+    {
+      "byzantine": 16,
+      "additional_offline": 9,
+      "minimum_holders": 42,
+      "threshold": 17,
+      "minimum_dealers": 17
+    },
+    {
+      "byzantine": 16,
+      "additional_offline": 10,
+      "minimum_holders": 43,
+      "threshold": 17,
+      "minimum_dealers": 17
+    },
+    {
+      "byzantine": 17,
+      "additional_offline": 0,
+      "minimum_holders": 35,
+      "threshold": 18,
+      "minimum_dealers": 18
+    },
+    {
+      "byzantine": 17,
+      "additional_offline": 1,
+      "minimum_holders": 36,
+      "threshold": 18,
+      "minimum_dealers": 18
+    },
+    {
+      "byzantine": 17,
+      "additional_offline": 2,
+      "minimum_holders": 37,
+      "threshold": 18,
+      "minimum_dealers": 18
+    },
+    {
+      "byzantine": 17,
+      "additional_offline": 3,
+      "minimum_holders": 38,
+      "threshold": 18,
+      "minimum_dealers": 18
+    },
+    {
+      "byzantine": 17,
+      "additional_offline": 4,
+      "minimum_holders": 39,
+      "threshold": 18,
+      "minimum_dealers": 18
+    },
+    {
+      "byzantine": 17,
+      "additional_offline": 5,
+      "minimum_holders": 40,
+      "threshold": 18,
+      "minimum_dealers": 18
+    },
+    {
+      "byzantine": 17,
+      "additional_offline": 6,
+      "minimum_holders": 41,
+      "threshold": 18,
+      "minimum_dealers": 18
+    },
+    {
+      "byzantine": 17,
+      "additional_offline": 7,
+      "minimum_holders": 42,
+      "threshold": 18,
+      "minimum_dealers": 18
+    },
+    {
+      "byzantine": 17,
+      "additional_offline": 8,
+      "minimum_holders": 43,
+      "threshold": 18,
+      "minimum_dealers": 18
+    },
+    {
+      "byzantine": 17,
+      "additional_offline": 9,
+      "minimum_holders": 44,
+      "threshold": 18,
+      "minimum_dealers": 18
+    },
+    {
+      "byzantine": 17,
+      "additional_offline": 10,
+      "minimum_holders": 45,
+      "threshold": 18,
+      "minimum_dealers": 18
+    },
+    {
+      "byzantine": 18,
+      "additional_offline": 0,
+      "minimum_holders": 37,
+      "threshold": 19,
+      "minimum_dealers": 19
+    },
+    {
+      "byzantine": 18,
+      "additional_offline": 1,
+      "minimum_holders": 38,
+      "threshold": 19,
+      "minimum_dealers": 19
+    },
+    {
+      "byzantine": 18,
+      "additional_offline": 2,
+      "minimum_holders": 39,
+      "threshold": 19,
+      "minimum_dealers": 19
+    },
+    {
+      "byzantine": 18,
+      "additional_offline": 3,
+      "minimum_holders": 40,
+      "threshold": 19,
+      "minimum_dealers": 19
+    },
+    {
+      "byzantine": 18,
+      "additional_offline": 4,
+      "minimum_holders": 41,
+      "threshold": 19,
+      "minimum_dealers": 19
+    },
+    {
+      "byzantine": 18,
+      "additional_offline": 5,
+      "minimum_holders": 42,
+      "threshold": 19,
+      "minimum_dealers": 19
+    },
+    {
+      "byzantine": 18,
+      "additional_offline": 6,
+      "minimum_holders": 43,
+      "threshold": 19,
+      "minimum_dealers": 19
+    },
+    {
+      "byzantine": 18,
+      "additional_offline": 7,
+      "minimum_holders": 44,
+      "threshold": 19,
+      "minimum_dealers": 19
+    },
+    {
+      "byzantine": 18,
+      "additional_offline": 8,
+      "minimum_holders": 45,
+      "threshold": 19,
+      "minimum_dealers": 19
+    },
+    {
+      "byzantine": 18,
+      "additional_offline": 9,
+      "minimum_holders": 46,
+      "threshold": 19,
+      "minimum_dealers": 19
+    },
+    {
+      "byzantine": 18,
+      "additional_offline": 10,
+      "minimum_holders": 47,
+      "threshold": 19,
+      "minimum_dealers": 19
+    },
+    {
+      "byzantine": 19,
+      "additional_offline": 0,
+      "minimum_holders": 39,
+      "threshold": 20,
+      "minimum_dealers": 20
+    },
+    {
+      "byzantine": 19,
+      "additional_offline": 1,
+      "minimum_holders": 40,
+      "threshold": 20,
+      "minimum_dealers": 20
+    },
+    {
+      "byzantine": 19,
+      "additional_offline": 2,
+      "minimum_holders": 41,
+      "threshold": 20,
+      "minimum_dealers": 20
+    },
+    {
+      "byzantine": 19,
+      "additional_offline": 3,
+      "minimum_holders": 42,
+      "threshold": 20,
+      "minimum_dealers": 20
+    },
+    {
+      "byzantine": 19,
+      "additional_offline": 4,
+      "minimum_holders": 43,
+      "threshold": 20,
+      "minimum_dealers": 20
+    },
+    {
+      "byzantine": 19,
+      "additional_offline": 5,
+      "minimum_holders": 44,
+      "threshold": 20,
+      "minimum_dealers": 20
+    },
+    {
+      "byzantine": 19,
+      "additional_offline": 6,
+      "minimum_holders": 45,
+      "threshold": 20,
+      "minimum_dealers": 20
+    },
+    {
+      "byzantine": 19,
+      "additional_offline": 7,
+      "minimum_holders": 46,
+      "threshold": 20,
+      "minimum_dealers": 20
+    },
+    {
+      "byzantine": 19,
+      "additional_offline": 8,
+      "minimum_holders": 47,
+      "threshold": 20,
+      "minimum_dealers": 20
+    },
+    {
+      "byzantine": 19,
+      "additional_offline": 9,
+      "minimum_holders": 48,
+      "threshold": 20,
+      "minimum_dealers": 20
+    },
+    {
+      "byzantine": 19,
+      "additional_offline": 10,
+      "minimum_holders": 49,
+      "threshold": 20,
+      "minimum_dealers": 20
+    },
+    {
+      "byzantine": 20,
+      "additional_offline": 0,
+      "minimum_holders": 41,
+      "threshold": 21,
+      "minimum_dealers": 21
+    },
+    {
+      "byzantine": 20,
+      "additional_offline": 1,
+      "minimum_holders": 42,
+      "threshold": 21,
+      "minimum_dealers": 21
+    },
+    {
+      "byzantine": 20,
+      "additional_offline": 2,
+      "minimum_holders": 43,
+      "threshold": 21,
+      "minimum_dealers": 21
+    },
+    {
+      "byzantine": 20,
+      "additional_offline": 3,
+      "minimum_holders": 44,
+      "threshold": 21,
+      "minimum_dealers": 21
+    },
+    {
+      "byzantine": 20,
+      "additional_offline": 4,
+      "minimum_holders": 45,
+      "threshold": 21,
+      "minimum_dealers": 21
+    },
+    {
+      "byzantine": 20,
+      "additional_offline": 5,
+      "minimum_holders": 46,
+      "threshold": 21,
+      "minimum_dealers": 21
+    },
+    {
+      "byzantine": 20,
+      "additional_offline": 6,
+      "minimum_holders": 47,
+      "threshold": 21,
+      "minimum_dealers": 21
+    },
+    {
+      "byzantine": 20,
+      "additional_offline": 7,
+      "minimum_holders": 48,
+      "threshold": 21,
+      "minimum_dealers": 21
+    },
+    {
+      "byzantine": 20,
+      "additional_offline": 8,
+      "minimum_holders": 49,
+      "threshold": 21,
+      "minimum_dealers": 21
+    },
+    {
+      "byzantine": 20,
+      "additional_offline": 9,
+      "minimum_holders": 50,
+      "threshold": 21,
+      "minimum_dealers": 21
+    },
+    {
+      "byzantine": 20,
+      "additional_offline": 10,
+      "minimum_holders": 51,
+      "threshold": 21,
+      "minimum_dealers": 21
+    }
+  ]
+}
