@@ -17,6 +17,7 @@ import portable_test
 import constitution_editions
 import encyclopedia_editions
 import encyclopedia_reconstruction
+import encyclopedia_edition10
 import film_editions
 import governance_companion
 import millennium_milestone
@@ -59,7 +60,7 @@ GENESIS = ('index.html', 'fr.html', 'theme.css', 'home.css', 'manifesto-en.txt',
            'SOVEREIGN_OMEGA_Public_Vision_Kit.zip')
 GENESIS_SOURCE = 'docs/genesis-premier/'
 DEVELOPERS = ('index.html', 'fr.html', 'developer.css')
-SECTIONS = {'test-y': test_y_portal.FILES, 'developers': DEVELOPERS, 'stellar': MODELS, 'tokenogenesis': ECONOMIC, 'validation': VALIDATION, 'discovery': DISCOVERY, 'genesis': GENESIS, 'ecosystem': public_gateway.FILES, 'constitution': constitution_editions.STATIC, 'encyclopedia': tuple(n for n in encyclopedia_editions.STATIC if n not in ('index.html','fr.html')) + ('audited-en.html','audited-fr.html') + encyclopedia_reconstruction.STATIC, 'film': film_editions.STATIC, 'governance': governance_companion.STATIC}
+SECTIONS = {'test-y': test_y_portal.FILES, 'developers': DEVELOPERS, 'stellar': MODELS, 'tokenogenesis': ECONOMIC, 'validation': VALIDATION, 'discovery': DISCOVERY, 'genesis': GENESIS, 'ecosystem': public_gateway.FILES, 'constitution': constitution_editions.STATIC, 'encyclopedia': encyclopedia_edition10.roster(), 'film': film_editions.STATIC, 'governance': governance_companion.STATIC}
 STATIC_PUBLIC_FILES = ROOT_FILES | {f'{section}/{name}' for section, names in SECTIONS.items() for name in names}
 SECTIONS['continuity'] = (*CONTINUITY, *CONTINUITY_HOME, NODE_R2, NODE_R7, portable_test.PROOF, mirror.CAR)
 STATIC_PUBLIC_FILES.update('continuity/' + name for name in SECTIONS['continuity'])
@@ -556,7 +557,9 @@ def expected(root=ROOT):
     short_release = release['release'].split('-')[-1].upper()
     files.update({'constitution/'+name: raw for name, raw in constitution_editions.publish(root, read_file).items()})
     files.update({'encyclopedia/'+name: raw for name, raw in encyclopedia_reconstruction.preserve_audited(encyclopedia_editions.publish(root, read_file)).items()})
-    files.update({'encyclopedia/'+name: raw for name, raw in encyclopedia_reconstruction.publish(root, read_file).items()})
+    files.update({'encyclopedia/'+name: raw for name, raw in encyclopedia_edition10.historical(
+        encyclopedia_reconstruction.publish(root, read_file)).items()})
+    files.update({'encyclopedia/'+name: raw for name, raw in encyclopedia_edition10.publish(root, read_file).items()})
     files.update({'film/'+name: raw for name, raw in film_editions.publish(root, read_file).items()})
     files.update({'governance/'+name: raw for name, raw in governance_companion.publish(root, read_file).items()})
     for lang in ('en', 'fr'):
@@ -695,7 +698,7 @@ def expected(root=ROOT):
             check(page.count(directory) == 1, 'expected one documentation directory')
             stable = public_gateway.founding_download_section(state, lang, prefix='ecosystem/')
             stable += f'<p class="edition-entry">{edition_link}</p>'
-            stable += constitution_editions.notice(lang) + encyclopedia_reconstruction.notice(lang) + film_editions.notice(lang) + governance_companion.notice(lang)
+            stable += constitution_editions.notice(lang) + encyclopedia_edition10.notice(lang) + film_editions.notice(lang) + governance_companion.notice(lang)
             title = 'Find a guide' if lang == 'en' else 'Trouver un guide'
             archive_title = 'Reference guides and TEST examples' if lang == 'en' else 'Guides de référence et exemples TEST'
             page = page.replace(title, archive_title)
@@ -792,7 +795,7 @@ def expected(root=ROOT):
         page = files[key].decode()
         marker = '</div>\n'
         start = page.index(marker, page.index('<div class="gateway-intro">')) + len(marker)
-        page = page[:start] + constitution_editions.notice(lang, '../') + encyclopedia_reconstruction.notice(lang, '../') + film_editions.notice(lang, '../') + governance_companion.notice(lang, '../') + page[start:]
+        page = page[:start] + constitution_editions.notice(lang, '../') + encyclopedia_edition10.notice(lang, '../') + film_editions.notice(lang, '../') + governance_companion.notice(lang, '../') + page[start:]
         files[key] = page.encode()
     files['ecosystem/rc14-download-readback.json'] = read_file(root, public_gateway.READBACK)
     files.update({'ecosystem/' + name: raw for name, raw in
@@ -834,6 +837,9 @@ def verify_links(files):
                 elif target == 'encyclopedia/' + encyclopedia_reconstruction.READER and url.fragment in {'en/home', 'fr/home'}:
                     check(sha256(files[target]).hexdigest() == encyclopedia_reconstruction.READER_PIN,
                           'unexpected interactive reconstruction reader bytes')
+                elif target == 'encyclopedia/' + encyclopedia_edition10.READER and url.fragment in encyclopedia_edition10.ROUTES:
+                    check(sha256(files[target]).hexdigest() == encyclopedia_edition10.READER_PIN,
+                          'unexpected interactive Edition 10 reader bytes')
                 else:
                     check(unquote(url.fragment) in pages[target].ids, f'missing public fragment in {name}: {value}')
     for name, lang in PORTALS.items():
@@ -877,7 +883,8 @@ def stage(output, files):
 
 def current_inputs(root, previous, candidate):
     paths = [test_y_portal.SOURCE, 'scripts/test_y_portal.py', 'scripts/test_y_pages.py', 'scripts/test_y_wallet.py',
-             'explorer', 'docs/developer', constitution_editions.SOURCE, constitution_editions.CURRENT_SOURCE, 'scripts/constitution_editions.py', encyclopedia_editions.SOURCE, 'scripts/encyclopedia_editions.py', encyclopedia_reconstruction.SOURCE, 'scripts/encyclopedia_reconstruction.py', film_editions.SOURCE, 'scripts/film_editions.py', governance_companion.SOURCE, 'scripts/governance_companion.py', 'scripts/millennium_milestone.py', 'scripts/committee_milestone.py', CONTINUITY_SOURCE, 'scripts/portable_test.py', 'scripts/stage_public_explorer.py', 'scripts/verify_explorer_snapshot.py',
+             'explorer', 'docs/developer', constitution_editions.SOURCE, constitution_editions.CURRENT_SOURCE, 'scripts/constitution_editions.py', encyclopedia_editions.SOURCE, 'scripts/encyclopedia_editions.py', encyclopedia_reconstruction.SOURCE, 'scripts/encyclopedia_reconstruction.py',
+             encyclopedia_edition10.SOURCE, 'scripts/encyclopedia_edition10.py', film_editions.SOURCE, 'scripts/film_editions.py', governance_companion.SOURCE, 'scripts/governance_companion.py', 'scripts/millennium_milestone.py', 'scripts/committee_milestone.py', CONTINUITY_SOURCE, 'scripts/portable_test.py', 'scripts/stage_public_explorer.py', 'scripts/verify_explorer_snapshot.py',
              'qualification/tokenogenesis', 'docs/evidence/tokenogenesis', VALIDATION_SOURCE, DISCOVERY_SOURCE, GENESIS_SOURCE,
              *public_gateway.INPUTS, public_gateway.READBACK, *sorted(set(MODELS.values()))]
     return subprocess.run(['git','-C',str(root),'diff','--quiet',previous,candidate,'--',*paths], check=False).returncode
