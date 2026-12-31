@@ -1,0 +1,37 @@
+{
+  "baseline": {
+    "actual_signatures_verified": 142,
+    "altered_signatures_refused": 142,
+    "height": 8,
+    "independent_balance_checks": 8,
+    "origin": "27b8130baef166bf1866e941f64dcdf56e02920c8275988de87d9aa5fe874b8edb4a51b08dbb0f3d2108e1688b1692a8:34cf745f9e8e51abcfa19423d1540d2b5104bf9894c14ffb1576d0293a05e20571ecd4a34d03dd179d3bbd500603ce5f",
+    "paid_gross_atoms": 109,
+    "payment_order": [
+      "earlier"
+    ],
+    "release_heights": [],
+    "scope": "R3.18 signed common-admin unused standing grant rollover baseline",
+    "tip": "71cd808b0c808fad78a7fb03666ea8d78a6b218be6d09f4d12b468d28e488bd83f5f8d48d6ccfd434e4a43949b01d006:3ad0cb5f7f57d4a17c5a833769b410e7689045a4e3cf738f5a2c8edc16d592e4214ab32d1fb01c69fefdc530c0a22626",
+    "total_supply_atoms": 1000000000000000000
+  },
+  "protected": {
+    "actual_signatures_verified": 226,
+    "altered_signatures_refused": 226,
+    "height": 13,
+    "independent_balance_checks": 13,
+    "origin": "3133a54e6e9cfdbff81d8f555bb9b0772858f8254955a1d7fdd175322b2fe91053f4ebaf671254f70d68f4372afc8853:7ef8841b15ef4a650c4c5fb257cd8528e7e95747d6a4149315b84548fe4c032909f8236d6cb116801e84b3b1fb897c90",
+    "paid_gross_atoms": 327,
+    "payment_order": [
+      "earlier",
+      "later-one",
+      "later-two"
+    ],
+    "release_heights": [
+      8
+    ],
+    "scope": "R3.18 signed common-admin unused standing grant rollover candidate",
+    "tip": "ed9593edfaa7d4a2cf476b51dc761606e62109668d3009a7fdf7bb9d609bf2438a5034deeff61ae13a6cda5305ecc004:9c8af176c740377ee8ab4f126d341e9b378652e5cbfb4133aa6926d8b1abe798a9e1cce7f4cfb9127196457bc448c9cb",
+    "total_supply_atoms": 1000000000000000000
+  },
+  "scope": "Separate source-bound common-admin TEST origins, no operational authority or changed Constitution"
+}
