@@ -1,0 +1,36 @@
+{
+  "origin": "988cae1fdfbb239ca8b207ead5b46c944fe03f3bb9403f3603f240f0734147994fabbe21514c3ade7ee9c60d8c6482c1:a3170811722d4df9defa6304e987daf8a87f09171d9567e8c93cf67f0e4ba8c52e4223d6a44dfe6becb42873277e81a5",
+  "height": 4,
+  "tip": "d720403cc163d334f56634552dd01c06991f391db4513ed0ea2158a3a2e0936f993fd0082653ad5e4060cf11c94ab689:234cb186bb36f6f806be2ab65f5e420c4e922eb007213cb0cd09b0e16aef3b5d0b9e5c705fb11a5e186f9fa308decb1c",
+  "results": [
+    {
+      "height": 1,
+      "round": 1,
+      "kind": "isolated-operating",
+      "tip": "ddc336c489d358c493f25a6e4bed50f10b9979db2d9d07158eb9bf9e31b02ec7e60b47a833bf3acfff32b73fa1881b69:677c817a81ded66fdc3fe4be675d3606c89fa3ed0885811b4a88f8aa92486b8094b70cd63458abcfde9e6553e84d5c00"
+    },
+    {
+      "height": 2,
+      "round": 0,
+      "kind": "sponsor_account",
+      "tip": "e8c4c2a6a02589e473ab509eaeb3b0ad4b50abeeb93a38e723b89698ed7484d4aba50b9318f3c52e6c3859c616a4db92:397b6204f7363683395c47e12dd1185189cdcfbdaa47f1261b50fcfaf372fa00cfed7ada08752734b05a9d1e76324eb1"
+    },
+    {
+      "height": 3,
+      "round": 0,
+      "kind": "sponsor_account",
+      "tip": "5d863002905327acf411ee23c5ef693f3c287ab5351c39ca1bb0cbbc66747ecc1bb690b9f8114f7e6cca77cac6a2a646:32f3053a8f913f6cf1b75401fb81f6a596d74a47a65b5996fd211c5797195546abd497aa7ee475bd691311fc01bbfd7e"
+    },
+    {
+      "height": 4,
+      "round": 0,
+      "kind": "transfer",
+      "tip": "d720403cc163d334f56634552dd01c06991f391db4513ed0ea2158a3a2e0936f993fd0082653ad5e4060cf11c94ab689:234cb186bb36f6f806be2ab65f5e420c4e922eb007213cb0cd09b0e16aef3b5d0b9e5c705fb11a5e186f9fa308decb1c"
+    }
+  ],
+  "openssl_original_pass": 86,
+  "openssl_one_bit_refused": 86,
+  "altered_seals_refused": 12,
+  "supply_atoms": 1000000000000000000,
+  "scope": "detached historical TEST peer research replay; not operational authority"
+}
