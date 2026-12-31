@@ -1,0 +1,223 @@
+{
+  "authority": "NONE",
+  "grid": {
+    "adequate_support": {
+      "committed": 0,
+      "decision": "COVERED_ONLY",
+      "helper_debit": 13,
+      "helper_signatures": 1,
+      "network_fees": 63,
+      "route": "advance",
+      "verdict_dependent": false
+    },
+    "cases": 4864,
+    "cosign_including_self": 1696,
+    "no_consent": {
+      "committed": 0,
+      "decision": "HOLD"
+    },
+    "no_independence": {
+      "committed": 0,
+      "decision": "HOLD"
+    },
+    "one_reserved": {
+      "committed": 0,
+      "decision": "HOLD"
+    },
+    "self_only": 1216,
+    "short_support": {
+      "committed": 0,
+      "decision": "HOLD"
+    },
+    "upfront_including_self": 1600
+  },
+  "ordinary": [
+    {
+      "case": "self",
+      "cash": {
+        "arbiter": 15,
+        "client": 0,
+        "network": 60,
+        "reviewer": 0,
+        "supporter": 12,
+        "worker-0": 53,
+        "worker-1": 56,
+        "worker-2": 51,
+        "worker-3": 47
+      },
+      "certified_bytes": 6634185,
+      "escrow": 0,
+      "fees": 60,
+      "gross": 207,
+      "height": 20,
+      "helper_signatures": 0,
+      "keyless": true,
+      "peak_escrow": 207,
+      "pin_sha256": "1dfa140feae784d2eaa4575840718f847209df90e1fd2e4a21e179048a6c35d0",
+      "settled": 4,
+      "supply": 294
+    },
+    {
+      "case": "advance",
+      "cash": {
+        "arbiter": 15,
+        "client": 0,
+        "network": 63,
+        "reviewer": 0,
+        "supporter": 0,
+        "worker-0": 53,
+        "worker-1": 56,
+        "worker-2": 51,
+        "worker-3": 47
+      },
+      "certified_bytes": 6964950,
+      "escrow": 0,
+      "fees": 63,
+      "gross": 207,
+      "height": 21,
+      "helper_signatures": 1,
+      "keyless": true,
+      "peak_escrow": 207,
+      "pin_sha256": "a7c25357544936a0fca569f78d07676b08d30663f11b16641b5e5e1475a950ce",
+      "settled": 4,
+      "supply": 285
+    },
+    {
+      "case": "cosign12",
+      "cash": {
+        "arbiter": 15,
+        "client": 0,
+        "network": 60,
+        "reviewer": 2,
+        "supporter": 0,
+        "worker-0": 53,
+        "worker-1": 56,
+        "worker-2": 51,
+        "worker-3": 47
+      },
+      "certified_bytes": 6852585,
+      "escrow": 0,
+      "fees": 60,
+      "gross": 207,
+      "height": 20,
+      "helper_signatures": 4,
+      "keyless": true,
+      "peak_escrow": 207,
+      "pin_sha256": "72a00c985d4496c7cf375b49d024015e12121990e03cdd353e924296f5895aa1",
+      "settled": 4,
+      "supply": 284
+    },
+    {
+      "case": "cosign13",
+      "cash": {
+        "arbiter": 15,
+        "client": 0,
+        "network": 60,
+        "reviewer": 2,
+        "supporter": 1,
+        "worker-0": 53,
+        "worker-1": 56,
+        "worker-2": 51,
+        "worker-3": 47
+      },
+      "certified_bytes": 6852585,
+      "escrow": 0,
+      "fees": 60,
+      "gross": 207,
+      "height": 20,
+      "helper_signatures": 4,
+      "keyless": true,
+      "peak_escrow": 207,
+      "pin_sha256": "da1a49c2f5667bfdd27b926561a40240e7bf075a277aaf86d84cfcf2609fa8e0",
+      "settled": 4,
+      "supply": 285
+    },
+    {
+      "case": "withhold",
+      "cash": {
+        "arbiter": 15,
+        "client": 12,
+        "network": 15,
+        "reviewer": 2,
+        "supporter": 12,
+        "worker-0": 3,
+        "worker-1": 6,
+        "worker-2": 6,
+        "worker-3": 6
+      },
+      "certified_bytes": 1658292,
+      "escrow": 207,
+      "fees": 15,
+      "gross": 0,
+      "height": 5,
+      "helper_signatures": 0,
+      "keyless": true,
+      "peak_escrow": 207,
+      "pin_sha256": "184c2b1deb527a71046a8fe56a7478316c7495350de72033c807e4f1a1e021c2",
+      "settled": 0,
+      "supply": 284
+    }
+  ],
+  "plan_sha256": "865ae2d40a6c059eb1a704142b4f114297b387cf2317dd8d0dc99bd16a9ff5a6",
+  "r6": {
+    "activated_fixture_height": 3,
+    "escrow": 0,
+    "expired_refund": 25,
+    "fees": 60,
+    "gross": 207,
+    "height": 37,
+    "keyless": true,
+    "legacy_paid": 55,
+    "pin_sha256": "3ec96ff53ed4ea659784d26c6b0bf0175689c5a5be5eaf8c171158310bc7a8ea",
+    "receipt": {
+      "balances": {
+        "network-fees": 105,
+        "payee-0": 168,
+        "payee-1": 66,
+        "payee-2": 61,
+        "payee-3": 56,
+        "service-arbiter": 17,
+        "service-payer": 205,
+        "service-reviewer": 2,
+        "test-recipient": 20
+      },
+      "carry": 0,
+      "chain_id": "ffdb42b5ff53e99f5f03f52be637d67cc388b5ff327fe0b519dabd6e4b047f61eaa1592acfa7d3b42cc75a76aee5077f:1ea27ba98072ae7c99986e2ba509c1310108b2892873c368e852f56d5350d89096b3eb376c1692fd901c58ddf2b8178f",
+      "escrow": 0,
+      "height": 37,
+      "policy": "funded-validator-service-v1",
+      "remainder_cursor": 3,
+      "scope": "tokenogenesis-economic-evolution-r3-test-only-v1",
+      "state_root": "51ce3f351863d4c453985e06ff7a9da50b2cb4f40198672557358bae2f8427ebd991c04a451807c29996a820be231216:3247310e7be359f0e8d2846a265e618bc78226940a2e94eb4f6dad8d465e9ab76c4f0d3d136efec8c143689b206da77e",
+      "supply": 700,
+      "tip": "27444937f0596665f7107f781599018bf626be020dd2c1c974deee40a398bc73edd35be962c9b344e93821aee16aec26:9976eeaa6c6bd10ab443748d70028557a04021c6636a1f4f12bb6d3a4fae63cc13cd54877e02c09376e0a2d91cdea1ff"
+    },
+    "recovery_paid": 65,
+    "repeat": {
+      "authority": "NONE",
+      "committed": 0,
+      "decision": "HOLD",
+      "deficits": {
+        "service-payer": 26,
+        "service-reviewer": 10
+      },
+      "fees": 60,
+      "gross": 207,
+      "reasons": [
+        "insufficient free balance"
+      ],
+      "required": {
+        "payee-0": 6,
+        "payee-1": 6,
+        "payee-2": 6,
+        "payee-3": 6,
+        "service-payer": 231,
+        "service-reviewer": 12
+      },
+      "total": 267
+    },
+    "supply": 700,
+    "worker_net": 183
+  },
+  "source": "e182f87cda44834c68e74d972fd1a9135703f575"
+}
