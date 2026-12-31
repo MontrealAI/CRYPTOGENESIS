@@ -1,0 +1,91 @@
+{
+  "population": 10000,
+  "groups": 1000,
+  "distinct_role_commitments": 10000,
+  "root": {
+    "schema": "research-operator-groups/1",
+    "global_registry": {
+      "count": 10000,
+      "root": "df0ba129f105407d2629edca4be319c106a302b9ae15c162b1b6214a2a9cfc0268a393b4b75dadae0ae2782c405650d6:2393b2c347e318df62c40dede59927397e0b7ac090c2dc548e40759dd7c881f905a1f6687f64d8a9078fbaaf7c170f67"
+    },
+    "group_registry": {
+      "count": 1000,
+      "root": "a05fc68815bfafec1a735cee37f567d366a63101141363199c27dd5e708c7288692fcc09b4a964a9eec787edfeae8120:8894e06fb0aa2f342a76153ccb1782117f61f8e49079bd35d4474c50d242fc0d2c130ad53c309d680fd57d9f285e9ca3"
+    }
+  },
+  "reconstructed_reverse_order": true,
+  "actual_native_counted_proofs": true,
+  "atomic_edits": 4,
+  "rows": [
+    {
+      "size": 20,
+      "proof_bytes_raw": 181900,
+      "raw_native_codec_accepted": true,
+      "packed_proof_bytes": 102695,
+      "packed_native_codec_accepted": true,
+      "ordinary_proof_bytes": 78031,
+      "ordinary_native_codec_accepted": true,
+      "ordinary_distinct_label_count": 16,
+      "ordinary_max_common_owner": 5,
+      "distinct_group_labels": 20,
+      "qualified_field_independence": false
+    },
+    {
+      "size": 64,
+      "proof_bytes_raw": 590137,
+      "raw_native_codec_accepted": true,
+      "packed_proof_bytes": 334035,
+      "packed_native_codec_accepted": true,
+      "ordinary_proof_bytes": 249014,
+      "ordinary_native_codec_accepted": true,
+      "ordinary_distinct_label_count": 49,
+      "ordinary_max_common_owner": 15,
+      "distinct_group_labels": 64,
+      "qualified_field_independence": false
+    },
+    {
+      "size": 128,
+      "proof_bytes_raw": 1169485,
+      "raw_native_codec_accepted": false,
+      "packed_proof_bytes": 660600,
+      "packed_native_codec_accepted": true,
+      "ordinary_proof_bytes": 499069,
+      "ordinary_native_codec_accepted": true,
+      "ordinary_distinct_label_count": 95,
+      "ordinary_max_common_owner": 30,
+      "distinct_group_labels": 128,
+      "qualified_field_independence": false
+    }
+  ],
+  "refusals": [
+    "mutated inner count",
+    "cross-group inner substitution",
+    "cross-group global substitution",
+    "omitted group",
+    "replayed epoch",
+    "alternate selected rank",
+    "malformed packed path",
+    "packed wrong global rank",
+    "mutated inner count",
+    "cross-group inner substitution",
+    "cross-group global substitution",
+    "omitted group",
+    "replayed epoch",
+    "alternate selected rank",
+    "malformed packed path",
+    "packed wrong global rank",
+    "mutated inner count",
+    "cross-group inner substitution",
+    "cross-group global substitution",
+    "omitted group",
+    "replayed epoch",
+    "alternate selected rank",
+    "malformed packed path",
+    "packed wrong global rank",
+    "forged predecessor group count",
+    "forged predecessor group count",
+    "insufficient groups no redraw"
+  ],
+  "build_seconds": 4.707,
+  "scope": "synthetic registry labels only"
+}
