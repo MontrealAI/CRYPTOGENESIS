@@ -1,0 +1,282 @@
+[
+  {
+    "total": 357,
+    "reported_test": 29,
+    "comparison": 21,
+    "range": [
+      0.0078125,
+      0.3222363203575469
+    ],
+    "possibilities": [
+      {
+        "both": 0,
+        "different": 50,
+        "two_sided_exact": "2834420648999/8796093022208",
+        "value": 0.3222363203575469
+      },
+      {
+        "both": 1,
+        "different": 48,
+        "two_sided_exact": "21978045214913/70368744177664",
+        "value": 0.31232680747326924
+      },
+      {
+        "both": 2,
+        "different": 46,
+        "two_sided_exact": "2656381505915/8796093022208",
+        "value": 0.3019956131896606
+      },
+      {
+        "both": 3,
+        "different": 44,
+        "two_sided_exact": "1280778155071/4398046511104",
+        "value": 0.2912152365458951
+      },
+      {
+        "both": 4,
+        "different": 42,
+        "two_sided_exact": "307815139531/1099511627776",
+        "value": 0.27995623852893914
+      },
+      {
+        "both": 5,
+        "different": 40,
+        "two_sided_exact": "73718750239/274877906944",
+        "value": 0.26818725105476915
+      },
+      {
+        "both": 6,
+        "different": 38,
+        "two_sided_exact": "2197950197/8589934592",
+        "value": 0.2558750795433298
+      },
+      {
+        "both": 7,
+        "different": 36,
+        "two_sided_exact": "1043612431/4294967296",
+        "value": 0.2429849540349096
+      },
+      {
+        "both": 8,
+        "different": 34,
+        "two_sided_exact": "492806723/2147483648",
+        "value": 0.22948101302608848
+      },
+      {
+        "both": 9,
+        "different": 32,
+        "two_sided_exact": "462411533/2147483648",
+        "value": 0.21532714972272515
+      },
+      {
+        "both": 10,
+        "different": 30,
+        "two_sided_exact": "53818201/268435456",
+        "value": 0.20048842206597328
+      },
+      {
+        "both": 11,
+        "different": 28,
+        "two_sided_exact": "24821333/134217728",
+        "value": 0.1849333420395851
+      },
+      {
+        "both": 12,
+        "different": 26,
+        "two_sided_exact": "5658537/33554432",
+        "value": 0.16863754391670227
+      },
+      {
+        "both": 13,
+        "different": 24,
+        "two_sided_exact": "635813/4194304",
+        "value": 0.15158963203430176
+      },
+      {
+        "both": 14,
+        "different": 22,
+        "two_sided_exact": "35075/262144",
+        "value": 0.13380050659179688
+      },
+      {
+        "both": 15,
+        "different": 20,
+        "two_sided_exact": "15115/131072",
+        "value": 0.11531829833984375
+      },
+      {
+        "both": 16,
+        "different": 18,
+        "two_sided_exact": "1577/16384",
+        "value": 0.09625244140625
+      },
+      {
+        "both": 17,
+        "different": 16,
+        "two_sided_exact": "2517/32768",
+        "value": 0.076812744140625
+      },
+      {
+        "both": 18,
+        "different": 14,
+        "two_sided_exact": "235/4096",
+        "value": 0.057373046875
+      },
+      {
+        "both": 19,
+        "different": 12,
+        "two_sided_exact": "79/2048",
+        "value": 0.03857421875
+      },
+      {
+        "both": 20,
+        "different": 10,
+        "two_sided_exact": "11/512",
+        "value": 0.021484375
+      },
+      {
+        "both": 21,
+        "different": 8,
+        "two_sided_exact": "1/128",
+        "value": 0.0078125
+      }
+    ]
+  },
+  {
+    "total": 357,
+    "reported_test": 29,
+    "comparison": 20,
+    "range": [
+      0.00390625,
+      0.2528697301676033
+    ],
+    "possibilities": [
+      {
+        "both": 0,
+        "different": 49,
+        "two_sided_exact": "17794125352439/70368744177664",
+        "value": 0.2528697301676033
+      },
+      {
+        "both": 1,
+        "different": 47,
+        "two_sided_exact": "133568791995/549755813888",
+        "value": 0.24296021728332562
+      },
+      {
+        "both": 2,
+        "different": 45,
+        "two_sided_exact": "511697740415/2199023255552",
+        "value": 0.23269319190831084
+      },
+      {
+        "both": 3,
+        "different": 43,
+        "two_sided_exact": "122074828871/549755813888",
+        "value": 0.2220528201560228
+      },
+      {
+        "both": 4,
+        "different": 41,
+        "two_sided_exact": "116011449653/549755813888",
+        "value": 0.21102359760880063
+      },
+      {
+        "both": 5,
+        "different": 39,
+        "two_sided_exact": "428618123/2147483648",
+        "value": 0.19959086691960692
+      },
+      {
+        "both": 6,
+        "different": 37,
+        "two_sided_exact": "50396491/268435456",
+        "value": 0.18774155899882317
+      },
+      {
+        "both": 7,
+        "different": 35,
+        "two_sided_exact": "376808753/2147483648",
+        "value": 0.17546524899080396
+      },
+      {
+        "both": 8,
+        "different": 33,
+        "two_sided_exact": "349515113/2147483648",
+        "value": 0.16275565745308995
+      },
+      {
+        "both": 9,
+        "different": 31,
+        "two_sided_exact": "1255043/8388608",
+        "value": 0.14961278438568115
+      },
+      {
+        "both": 10,
+        "different": 29,
+        "two_sided_exact": "9129889/67108864",
+        "value": 0.13604594767093658
+      },
+      {
+        "both": 11,
+        "different": 27,
+        "two_sided_exact": "2048131/16777216",
+        "value": 0.12207812070846558
+      },
+      {
+        "both": 12,
+        "different": 25,
+        "two_sided_exact": "1807781/16777216",
+        "value": 0.10775214433670044
+      },
+      {
+        "both": 13,
+        "different": 23,
+        "two_sided_exact": "763/8192",
+        "value": 0.0931396484375
+      },
+      {
+        "both": 14,
+        "different": 21,
+        "two_sided_exact": "5135/65536",
+        "value": 0.0783538818359375
+      },
+      {
+        "both": 15,
+        "different": 19,
+        "two_sided_exact": "2083/32768",
+        "value": 0.063568115234375
+      },
+      {
+        "both": 16,
+        "different": 17,
+        "two_sided_exact": "1607/32768",
+        "value": 0.049041748046875
+      },
+      {
+        "both": 17,
+        "different": 15,
+        "two_sided_exact": "9/256",
+        "value": 0.03515625
+      },
+      {
+        "both": 18,
+        "different": 13,
+        "two_sided_exact": "23/1024",
+        "value": 0.0224609375
+      },
+      {
+        "both": 19,
+        "different": 11,
+        "two_sided_exact": "3/256",
+        "value": 0.01171875
+      },
+      {
+        "both": 20,
+        "different": 9,
+        "two_sided_exact": "1/256",
+        "value": 0.00390625
+      }
+    ]
+  }
+]

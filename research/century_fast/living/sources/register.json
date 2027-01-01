@@ -1,0 +1,320 @@
+{
+  "schema": "century-public-frontier/1",
+  "main": "ee2d08580578eef0b6042d8393e8376df99952f6",
+  "watch": "cda2056fb948b9a0917577593b343310579344ad",
+  "main_at": "2026-12-29T03:19:33Z",
+  "watch_at": "2026-12-31T06:59:34Z",
+  "site": "https://montrealai.github.io/AGI-Alpha-Invention-Flywheel-Lab/frontier-omega-alpha/",
+  "blocked_count": 1,
+  "files": [
+    {
+      "path": "publication/frontier-public-holds.json",
+      "url": "https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab/blob/ee2d08580578eef0b6042d8393e8376df99952f6/publication/frontier-public-holds.json",
+      "git_blob": "c822cd7470e82c4359d5aa5398087322a8458c24",
+      "sha256": "f297845f97eef90f7450a80e855a515d90f50a4112ccebaf2665689f2e3bd72f"
+    },
+    {
+      "path": "publication/frontier-watch-refs.json",
+      "url": "https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab/blob/cda2056fb948b9a0917577593b343310579344ad/publication/frontier-watch-refs.json",
+      "git_blob": "619c3c0c6cd7be86a87dd99088b3b81cd9b77ac4",
+      "sha256": "9b1b65eedf0805789b34a4b621f75b15f65d65b7cebd0c6235ce81fa2adef0d3"
+    },
+    {
+      "path": "docs/research/frontier-omega-alpha/possibility-shifts.json",
+      "url": "https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab/blob/ee2d08580578eef0b6042d8393e8376df99952f6/docs/research/frontier-omega-alpha/possibility-shifts.json",
+      "git_blob": "fdd7ba88c1529de8cfbefde388612a3aca22cc8e",
+      "sha256": "6ca017e61446ddfc387ff1e5471677bc81fc81ffc138f08a87efca7b17cefbdd"
+    },
+    {
+      "path": "docs/research/frontier-omega-alpha/index.html",
+      "url": "https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab/blob/ee2d08580578eef0b6042d8393e8376df99952f6/docs/research/frontier-omega-alpha/index.html",
+      "git_blob": "bfed3bcc21fd989da5cd221dbc81aeda697733e6",
+      "sha256": "78a3445e4f9ec0c7577864d9de1ce16071cf62c518dcd91bac82fcc7203dacc3"
+    },
+    {
+      "path": "docs/research/frontier-omega-alpha/fr.html",
+      "url": "https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab/blob/ee2d08580578eef0b6042d8393e8376df99952f6/docs/research/frontier-omega-alpha/fr.html",
+      "git_blob": "9161de706e0f45700b35608a7e22dfe082832b45",
+      "sha256": "f6015367ed3d67569583a2fb2de045bf114fb66784e196ad40363d7b6d69d1e3"
+    },
+    {
+      "path": "scripts/frontier_public_watch.py",
+      "url": "https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab/blob/ee2d08580578eef0b6042d8393e8376df99952f6/scripts/frontier_public_watch.py",
+      "git_blob": "7cc134252345a3f812b24506ae627a6bd5e50d12",
+      "sha256": "8df81c288e717d12ffc97657001c05e181bdd8f4452992a5666dfa9a553c8513"
+    },
+    {
+      "path": "scripts/frontier_terminal_feed.py",
+      "url": "https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab/blob/ee2d08580578eef0b6042d8393e8376df99952f6/scripts/frontier_terminal_feed.py",
+      "git_blob": "75dd8f94f873181d2a7be8dc25c1fbb8387a5c30",
+      "sha256": "2f2686145183113dca463204910445e23008970673976d164fb68f556011ccd8"
+    },
+    {
+      "path": "publication/frontier-alpha-1-availability.json",
+      "url": "https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab/blob/ee2d08580578eef0b6042d8393e8376df99952f6/publication/frontier-alpha-1-availability.json",
+      "git_blob": "05aa0b3ca5d9ffe2aca24d0d6a365be60d988a88",
+      "sha256": "c6131b0c294573b8b0e7002fae05dd6dc7c09452e4af171df2d7b2d46e1e68a9"
+    },
+    {
+      "path": "publication/frontier-alpha-1-oem-archive.json",
+      "url": "https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab/blob/ee2d08580578eef0b6042d8393e8376df99952f6/publication/frontier-alpha-1-oem-archive.json",
+      "git_blob": "0f0eb360b8766390944b2f2c14a3b0ed58202d26",
+      "sha256": "cf9b3d63771ebe380145919550b726ede69f76b57f4d507993b280dd5d288f25"
+    }
+  ],
+  "feed": {
+    "run": "52989501234",
+    "url": "https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab/actions/runs/52989501234",
+    "artifact": 18340261402,
+    "archive_sha256": "4effe0e0bed8321082e2ced6794479247c2ca36973257b6c598bcfd39bbb9cdc",
+    "path": "frontier-omega-alpha/frontier-feed.json",
+    "sha256": "b7b4971487627fc793b321df3724afec96d74dcf86a4ddf6a9b885ca9fb9fd0c",
+    "checked_at": "2026-12-31T15:25:07Z",
+    "total_selected": 19,
+    "matched": 7,
+    "available": 18,
+    "unavailable": 1,
+    "status": "partial",
+    "matched_available": 7,
+    "ledger_sha256": "56a9567bf572ceb15fde35a684cf5e53e5e83241dc3a4e0855ea561268eaab26",
+    "release_sha256": "8ba41a30a0807cbcde07b5e28492dd60b80a17326a74f8db8959a51353b2c436",
+    "ledger_rows": 319,
+    "prior": {
+      "run": "52972085730",
+      "feed_sha256": "4409ec850abe67e48e77a523a1584d9442172d87475b3315b92fdae171e0fb6e",
+      "checked_at": "2026-12-31T13:22:00Z",
+      "matching_metadata_hashes": 7
+    }
+  },
+  "scope": "Seven selected watch references and three historical Atlas records. No current Verified Invention list in this feed. A metadata check does not reproduce a finding. No gains are credited.",
+  "scope_fr": "Sept références de veille et trois fiches historiques de l’Atlas. Ce flux ne contient aucune liste courante d’inventions vérifiées. La vérification des métadonnées ne reproduit aucun résultat. Aucun gain n’est attribué.",
+  "records": [
+    {
+      "id": "2612.46850v1",
+      "stream": "possible-now",
+      "observed_at": "2026-12-31T06:59:34Z",
+      "source_url": "https://arxiv.org/abs/2612.46850v1",
+      "anchors": [
+        "https://arxiv.org/abs/2612.46850v1"
+      ],
+      "decision": "watch",
+      "evidence": "public-metadata",
+      "metrics": {},
+      "en": "Transfer after search",
+      "fr": "Transfert après recherche",
+      "test": "Check improvement on unseen work at equal compute and review cost.",
+      "test_fr": "Mesurer le gain sur des tâches inédites à coûts de calcul et de révision égaux.",
+      "primary_title": "Beyond the Sampling Frontier: From Evolutionary Discoveries to Generalizable Capability",
+      "source_day": "2026-12-29",
+      "first_public_commit": "cda2056fb948b9a0917577593b343310579344ad",
+      "source_checked_at": "2026-12-31T15:25:07Z",
+      "primary_sha256": "5326ad308c7161d30d557273163ae6c69a52071a13e22154d0dca716f0ef691b",
+      "ledger_metadata_sha256": "5326ad308c7161d30d557273163ae6c69a52071a13e22154d0dca716f0ef691b",
+      "same_metadata_bytes": true
+    },
+    {
+      "id": "2612.46084v1",
+      "stream": "possible-now",
+      "observed_at": "2026-12-31T06:59:34Z",
+      "source_url": "https://arxiv.org/abs/2612.46084v1",
+      "anchors": [
+        "https://arxiv.org/abs/2612.46084v1"
+      ],
+      "decision": "watch",
+      "evidence": "public-metadata",
+      "metrics": {},
+      "en": "Reusable extraction",
+      "fr": "Extraction réutilisable",
+      "test": "Count compilation, drift, fallback and review costs.",
+      "test_fr": "Comptabiliser la compilation, la dérive, le repli et la révision.",
+      "primary_title": "Neural-to-Symbolic Web Content Extraction at Billion Scale",
+      "source_day": "2026-12-29",
+      "first_public_commit": "cda2056fb948b9a0917577593b343310579344ad",
+      "source_checked_at": "2026-12-31T15:25:07Z",
+      "primary_sha256": "7fa05a1f414f6559bec8086c63d3873076cda381963944b840d6afb7c98bc85a",
+      "ledger_metadata_sha256": "7fa05a1f414f6559bec8086c63d3873076cda381963944b840d6afb7c98bc85a",
+      "same_metadata_bytes": true
+    },
+    {
+      "id": "2612.31313v1",
+      "stream": "possible-now",
+      "observed_at": "2026-12-21T12:54:12Z",
+      "source_url": "https://arxiv.org/abs/2612.31313v1",
+      "anchors": [
+        "https://arxiv.org/abs/2612.31313v1"
+      ],
+      "decision": "watch",
+      "evidence": "public-metadata",
+      "metrics": {},
+      "en": "Constrained dispatch",
+      "fr": "Répartition sous contraintes",
+      "test": "Test allocation against a deterministic dispatcher at equal workload.",
+      "test_fr": "Comparer au répartiteur déterministe à charge égale.",
+      "primary_title": "DispatchEvolve: Autonomous Policy Evolution for Industrial Ride-Hailing Dispatch Engines with Multi-Objective Constraints",
+      "source_day": "2026-12-18",
+      "first_public_commit": "84d88d1691a8b2f1b73e6cd05122ad0889bafe17",
+      "source_checked_at": "2026-12-31T15:25:07Z",
+      "primary_sha256": "e9ec9f2645456a583ae8ab965edc0b470cb030da79d587e25b2e32618a50a173",
+      "ledger_metadata_sha256": "b4d8467cac27310aed828315ee8551e5db75fb0cb68cdbd30faca209f29afca1",
+      "same_metadata_bytes": false
+    },
+    {
+      "id": "2612.28969v1",
+      "stream": "living-possibility-watch",
+      "observed_at": "2026-12-21T00:58:54Z",
+      "source_url": "https://arxiv.org/abs/2612.28969v1",
+      "anchors": [
+        "https://arxiv.org/abs/2612.28969v1"
+      ],
+      "decision": "watch",
+      "evidence": "public-metadata",
+      "metrics": {},
+      "en": "Impedance reconstruction",
+      "fr": "Reconstruction par impédance",
+      "test": "No demonstrated settlement use. Retain as a domain control.",
+      "test_fr": "Aucun usage démontré pour le règlement. Conserver comme témoin sectoriel.",
+      "primary_title": "A globally convergent EIT reconstruction algorithm based on low-dimensional concave autoencoder parametrization",
+      "source_day": "2026-12-17",
+      "first_public_commit": "f4e1fa1a4e8bc30976f0e2772cb484808c006948",
+      "source_checked_at": "2026-12-31T15:25:07Z",
+      "primary_sha256": "4a5fd24ee2616f122e500193fe0096af82de4a2e90b2b70cd1b8646ce291a6d2",
+      "ledger_metadata_sha256": "4a5fd24ee2616f122e500193fe0096af82de4a2e90b2b70cd1b8646ce291a6d2",
+      "same_metadata_bytes": true
+    },
+    {
+      "id": "2612.28716v1",
+      "stream": "living-possibility-watch",
+      "observed_at": "2026-12-20T01:01:10Z",
+      "source_url": "https://arxiv.org/abs/2612.28716v1",
+      "anchors": [
+        "https://arxiv.org/abs/2612.28716v1"
+      ],
+      "decision": "watch",
+      "evidence": "public-metadata",
+      "metrics": {},
+      "en": "Hybrid inference",
+      "fr": "Inférence hybride",
+      "test": "Compare energy and useful throughput at equal output quality.",
+      "test_fr": "Comparer la consommation et le débit utile à qualité égale.",
+      "primary_title": "TwinCore: Native-Exact Heterogeneous CPU-GPU Serving for Memory-Constrained MoE Models",
+      "source_day": "2026-12-17",
+      "first_public_commit": "2690b0258bb66a45ebf13a1bd1b6324fcc9f5bda",
+      "source_checked_at": "2026-12-31T15:25:07Z",
+      "primary_sha256": "889a1fff6831d1430d149fc1e65bc00411e75c20efe398cf746cf715d97961b7",
+      "ledger_metadata_sha256": "889a1fff6831d1430d149fc1e65bc00411e75c20efe398cf746cf715d97961b7",
+      "same_metadata_bytes": true
+    },
+    {
+      "id": "2612.28558v1",
+      "stream": "living-possibility-watch",
+      "observed_at": "2026-12-20T01:01:10Z",
+      "source_url": "https://arxiv.org/abs/2612.28558v1",
+      "anchors": [
+        "https://arxiv.org/abs/2612.28558v1"
+      ],
+      "decision": "watch",
+      "evidence": "public-metadata",
+      "metrics": {},
+      "en": "Checked policy evolution",
+      "fr": "Évolution contrôlée des politiques",
+      "test": "Test decision checks and a default policy under drift.",
+      "test_fr": "Vérifier les décisions et la politique de repli en cas de dérive.",
+      "primary_title": "Let It Go: Reliable Online Evolution of System Policies with Humans Out of the Loop",
+      "source_day": "2026-12-17",
+      "first_public_commit": "2690b0258bb66a45ebf13a1bd1b6324fcc9f5bda",
+      "source_checked_at": "2026-12-31T15:25:07Z",
+      "primary_sha256": "40c32cf80ba015575e04245fb2922eea098f5af4517f1f07679297aac8a961a4",
+      "ledger_metadata_sha256": "40c32cf80ba015575e04245fb2922eea098f5af4517f1f07679297aac8a961a4",
+      "same_metadata_bytes": true
+    },
+    {
+      "id": "2612.27619v1",
+      "stream": "living-possibility-watch",
+      "observed_at": "2026-12-19T00:51:01Z",
+      "source_url": "https://arxiv.org/abs/2612.27619v1",
+      "anchors": [
+        "https://arxiv.org/abs/2612.27619v1"
+      ],
+      "decision": "watch",
+      "evidence": "public-metadata",
+      "metrics": {},
+      "en": "Engineering benchmark",
+      "fr": "Évaluation multidisciplinaire",
+      "test": "Benchmark construction cost and independently accepted designs.",
+      "test_fr": "Comparer le coût de construction et les conceptions validées.",
+      "primary_title": "MDOBench: A Coding Benchmark for Multidisciplinary Design Optimization",
+      "source_day": "2026-12-16",
+      "first_public_commit": "1844aa5c6578e18039a843e6d8f7fc9b04d136f7",
+      "source_checked_at": "2026-12-31T15:25:07Z",
+      "primary_sha256": "5b646dd33a0a298b0b6c694c95c3ee3bfccb281bf691f25f954472908a81e1d6",
+      "ledger_metadata_sha256": "8c35438fd9066fafeee67fe07e4c465e3e4831feabe995764fbff58332b91ea8",
+      "same_metadata_bytes": false
+    },
+    {
+      "id": "alpha-1-availability",
+      "stream": "verified-invention-watch",
+      "observed_at": "2026-11-23",
+      "source_url": "https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab/blob/ee2d08580578eef0b6042d8393e8376df99952f6/docs/research/frontier-omega-alpha/possibility-shifts.json",
+      "anchors": [
+        "https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab/commit/05a61a519fa1a110e75c42e65c486290866fb4e4",
+        "https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab/commit/abc79ae1c30bb8cac7b10422159d0325196f1d23"
+      ],
+      "decision": "veto",
+      "evidence": "verified-result",
+      "metrics": {
+        "original": 7,
+        "corrected": 0,
+        "cases": 24,
+        "technical": 42
+      },
+      "en": "Earlier supplier listing",
+      "fr": "Offre antérieure du fournisseur",
+      "test": "Remove the timing uplift. Fulfilment and profit remain unverified.",
+      "test_fr": "Retirer le gain de calendrier. Livraison et bénéfice demeurent à établir."
+    },
+    {
+      "id": "qwen-harness-adapter",
+      "stream": "verified-invention-watch",
+      "observed_at": "2026-11-22",
+      "source_url": "https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab/blob/ee2d08580578eef0b6042d8393e8376df99952f6/docs/research/frontier-omega-alpha/possibility-shifts.json",
+      "anchors": [
+        "https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab/pull/546",
+        "https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab/pull/557",
+        "https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab/commit/b416a488b9bd803c8c8835c8871d751dd1830a0a"
+      ],
+      "decision": "veto",
+      "evidence": "falsified",
+      "metrics": {
+        "base": 0,
+        "adapter": 0,
+        "direct": 12,
+        "cases": 12,
+        "seconds": 300
+      },
+      "en": "Direct validator wins",
+      "fr": "Le validateur direct l’emporte",
+      "test": "Prefer the deterministic control for the tested CPU workload only.",
+      "test_fr": "Privilégier le témoin déterministe pour cette seule charge sur processeur."
+    },
+    {
+      "id": "repofactory",
+      "stream": "living-possibility-watch",
+      "observed_at": "2026-11-23",
+      "source_url": "https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab/blob/ee2d08580578eef0b6042d8393e8376df99952f6/docs/research/frontier-omega-alpha/possibility-shifts.json",
+      "anchors": [
+        "https://arxiv.org/abs/2611.21152"
+      ],
+      "decision": "test-proposed",
+      "evidence": "author-reported",
+      "metrics": {
+        "environments": 10159,
+        "domains": 17,
+        "increment_pp": 5.1
+      },
+      "en": "Training environment evolution",
+      "fr": "Évolution des environnements d’entraînement",
+      "test": "Proposed comparison against ordinary construction with identical tasks. No transfer credit.",
+      "test_fr": "Comparer à une construction classique à tâches égales. Aucun gain de transfert acquis."
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "scope": "Historical economic models only / Modèles économiques historiques uniquement",
+  "status": "PASS",
+  "source_snapshots": 6,
+  "byte_matched_historical_exports": [
+    "capture-fast-v2-report.json",
+    "capture-fast-v2-en-fr.csv",
+    "fast-v2-audit.json",
+    "capture-fast-v2-audit.json",
+    "BOOTSTRAP-SENSITIVITY.json",
+    "fast-v3-policy-results.json",
+    "fast-v3-policy-audit.json"
+  ],
+  "csv_rows": 5304,
+  "historical_months": 408,
+  "primary_tip": "19645f80c258dbb3e11de146a300df3efa5dc391ed9748e95a72ba57a126dc5d",
+  "separate_arithmetic_audit_rows": 6528,
+  "matched_sensitivity_paths": 17,
+  "matched_sensitivity_months": 6936,
+  "bootstrap_variants": 144,
+  "bounded_policy_pairs": 270,
+  "normalized_minimax": {
+    "policy": "capacity-aware",
+    "reinvest_bps": 10000,
+    "runway_months": 1,
+    "worst_normalized_regret": "0.1845330198352778190095432079",
+    "worst_scenario": "later",
+    "mean_normalized_regret": "0.02233368774975215582786239481",
+    "scenarios_in_regret": 9
+  }
+}

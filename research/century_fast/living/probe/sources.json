@@ -1,0 +1,49 @@
+{
+  "repo": "https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab",
+  "atlas": "https://montrealai.github.io/AGI-Alpha-Invention-Flywheel-Lab/frontier-omega-alpha/index.html",
+  "as_of": "2026-12-31",
+  "files": [
+    {
+      "path": "publication/frontier-watch-refs.json",
+      "revision": "cda2056fb948b9a0917577593b343310579344ad",
+      "git_blob": "619c3c0c6cd7be86a87dd99088b3b81cd9b77ac4",
+      "sha256": "9b1b65eedf0805789b34a4b621f75b15f65d65b7cebd0c6235ce81fa2adef0d3"
+    },
+    {
+      "path": "publication/frontier-public-holds.json",
+      "revision": "ee2d08580578eef0b6042d8393e8376df99952f6",
+      "git_blob": "c822cd7470e82c4359d5aa5398087322a8458c24",
+      "sha256": "f297845f97eef90f7450a80e855a515d90f50a4112ccebaf2665689f2e3bd72f"
+    },
+    {
+      "path": "scripts/frontier_public_watch.py",
+      "revision": "ee2d08580578eef0b6042d8393e8376df99952f6",
+      "git_blob": "7cc134252345a3f812b24506ae627a6bd5e50d12",
+      "sha256": "8df81c288e717d12ffc97657001c05e181bdd8f4452992a5666dfa9a553c8513"
+    }
+  ],
+  "entries": [
+    {
+      "stream": "living-possibility-watch",
+      "entry": {
+        "source": "arxiv",
+        "ref": "2612.28558v1",
+        "decision": "watch"
+      },
+      "canonical_sha256": "86ed67bccb0c623ad9343ff96a1453270ff3547b0dc788039db83aee2dd5a08e",
+      "excluded_at_snapshot": false,
+      "source_url": "https://arxiv.org/abs/2612.28558v1"
+    },
+    {
+      "stream": "living-atlas",
+      "entry": {
+        "source": "arxiv",
+        "ref": "2612.47064v1",
+        "decision": "watch"
+      },
+      "canonical_sha256": "fcc213adebefa42d54d58cb8f49309b63e6f2a358744608d51d724c55b631c9f",
+      "excluded_at_snapshot": false,
+      "source_url": "https://arxiv.org/abs/2612.47064v1"
+    }
+  ]
+}
