@@ -1,0 +1,310 @@
+{
+  "base": "e182f87cda44834c68e74d972fd1a9135703f575",
+  "base_tree": "0f77aa6278d14f0150dea9e42f63da378b5103cc",
+  "baseline_kit_sha256": {
+    "NODE": "faf81c4c45c502b249cbf57caf16f9ac77868c518bd2a54c83164b62922ccfd2",
+    "WALLET": "2a9a83f9c25857b370888cd69c380bc118fee48c14c2395fd32ace73afdfa23c"
+  },
+  "bindings": {
+    "docs/node/Containerfile": "e27dfa776af0aedd0d5cc2deafeb42aecee62e3406d7345d7a33d572937d230b",
+    "docs/node/Node-EN.pdf": "49f7bf98bb850984bd428045799baaacfa20d7dd7a4020acdd7ba1375e93a6e3",
+    "docs/node/Node-FR.pdf": "c04b432ec21aec85b682032433006062a9a0c31c88d007f8cfb2ba3bfb32d3b0",
+    "docs/node/Node-Founder.pdf": "f7dc305e980c2cef447b2b45e988d755162d9a075b4dd09e1ff0e84150478c3f",
+    "docs/node/START.md": "400d64a1aa879bb8800d56c1a9ebd05d19f546fc6d6aa5fd28bb35c812e742e4",
+    "docs/node/app.js": "261c137b657fb1e7a9dad308510ee5fdcdb9ce6b84c7e86e312a71e0026443f0",
+    "docs/node/book.json": "13f6eb83fa14e989af79ccaf8b07c10b8bf2875954fe82c98752097651af5b30",
+    "docs/node/bridges.webp": "26f6298bb219c66e71cf94b619d6d454640dc7f254fffe51d93c67f8b822d2a0",
+    "docs/node/check.js": "a8d3d6394cfbbe1749c99f17ce592e04f8d1c29603ce4bbf96c8e3ef4b00ed64",
+    "docs/node/cli.js": "1783b51de4a5659d6e44db3f62da095ae69ad5239eae3aa99b6bb98b2da41aa4",
+    "docs/node/dawn.webp": "15ed008c2c16a13a33d12013e195e3d61e5088bb8148bbf7f654d3c55f9cc24c",
+    "docs/node/keepsake.webp": "119ae3a2796b889ecf5f3bfa7c5a1ca5980bc4fd64c4059eca5786384fc95c8c",
+    "docs/node/node.css": "64f4cd5d1320c81d71331408b613bc169bd980d470b2e36081da38bff140eeb7",
+    "docs/node/worker.js": "ef8835f2c4c165e47471ae1ea0b832aea349ab60492af00fd5ff21640d0ada46",
+    "research/node_continuity/README.md": "33782d636a6a4faeb4b8ccc1234ce24737400f19f4fda037b0f021eabead2cb6",
+    "research/node_continuity/economics/README.md": "7f37974249cabd4e249f68f77d6f3122f661b759e3631194826b0c68aac755e0",
+    "research/node_continuity/economics/costs.py": "f65723c8566da0c1a3bd1029d3fbfb0a7a5afc8971d636534bf2f8442ff8e171",
+    "research/node_continuity/economics/inputs/matched-batch/comparison.json": "bf30d5824211ac6dfe40ba7e42297c684fc33a2ed2a36b9340b4fb633ff08168",
+    "research/node_continuity/economics/inputs/peer-batch-rejoin/aggregate.json": "527d1e063f41546c08e693e974fc7f6f3a64b2f22267420175cf8d7fb73b956c",
+    "research/node_continuity/economics/inputs/peer-batch/aggregate.json": "6738e9bcfd7e62db0f6cbce85b0cf1d528fa95312f1197e8bc841cb5c5ef195a",
+    "research/node_continuity/economics/lookup.json": "6e4ebaadf159098577f5a32af267b73a85d521ac9b1e8b84ab85336a3c52700a",
+    "research/node_continuity/economics/lookup.mjs": "8bf1ab9fb17acf2efec49dfd823cdf23415ac6aa3275ad8038e55ede436d2f4a",
+    "research/node_continuity/economics/protocol.md": "b382cf0add7f44353313a1370e680c9796ec370c64fb354df4461dcff1adb1d0",
+    "research/node_continuity/economics/results.json": "096d5801132892507d6c4456155f4ec223c282b916276684278c4dd9a3bb3e1c",
+    "research/node_continuity/economics/study.py": "ee22373e852f48a36a4e75f62bbf36ec4987dba82d723d4ff39182193829b0d3",
+    "research/node_continuity/economics/test_study.py": "cea00d754872e41fc9f2a8fdb568274f06408700385a19306a39d1da03a16a88",
+    "research/node_continuity/internet/STREAM.md": "b5f1d56bfbdc40607ee6ce4d4553d2bea6eef0d2c73846ea258f9626bd8d8d7f",
+    "research/node_continuity/internet/renew.py": "edbf7ad76ba31b48a60710e26b5e2121cd7c424e6eba260b4557de3fc99b9768",
+    "research/node_continuity/internet/routebook.py": "67d55428a530b5f507049bb5e621934ce99dcf20db59cc0c1f5e8a6f5375179d",
+    "research/node_continuity/internet/stream-evidence.json": "ef088912dc6e5a5bd8b2c80f28e5b9f896667df9aceba7a3838ac5f35ae3e8fb",
+    "research/node_continuity/internet/stream.py": "92b396b75f467302d11d685bf59c9537a2ca4c76867574734561c3009ee99d5e",
+    "research/node_continuity/internet/stream_pages.py": "745f69d3670571064854c8597b214eca3556d0631fd0a66b7ad2bc9d5bf6a931",
+    "research/node_continuity/internet/stream_trial.py": "7bdc0e36d38e35eace768e7bd4d97bba4e2285d36d8b1d7b146d1f33cfdcfe30",
+    "research/node_continuity/internet/stream_verify.sh": "72e901c25ae21830b5846b69a4d432bd1f27fe95438db7d49b678862cc94aa39",
+    "research/node_continuity/internet/test_stream.py": "c68ced58dcd8d0cb201903f663600cf46e16eb6bcadfde0628050b15bdf94171",
+    "research/node_continuity/qualification/README.md": "989dd8563b13005ac90891cf63a1f1ddab0049bf266874bab166e9dfd24bd357",
+    "research/node_continuity/qualification/case-links.json": "0116a0531c5b18842fb5787565ee6ddbc3eeee2ce6b87f458cfc56ea541663aa",
+    "research/node_continuity/qualification/check_edition.py": "9a7dc783b59ee36b722855495be3211b0e5bf9b8c62b696fb76f4782b90c36cf",
+    "research/node_continuity/qualification/check_headless.py": "458f9eb3112f21ac9b13fe28209532e47e62c7938bf7b692f5659558db7d27c5",
+    "research/node_continuity/qualification/check_staged.py": "a2b45b6cafc6d0db05e725f84c4fbbc352df8eef5b1538bfacfe267c6f52f610",
+    "research/node_continuity/qualification/headless.json": "100f9fccec8e02ccc9e841cce06014cf368699fc188bb861e50130dd1aa27c4e",
+    "research/node_continuity/qualification/hosted-rc9.json": "bbd8f18c6d60d58058e156df567319a4b48dc6dc7873d99d09423e488f1d1a36",
+    "research/node_continuity/qualification/installed.json": "a410c32a6d9089139133816ef9a7a956cb25b3f92325fa529cfa52a7228769c9",
+    "research/node_continuity/qualification/large-history.json": "e35522911d1e8ac69ea10dffa11402ae2cf082e5fa3102a89f04e0660097bee7",
+    "research/node_continuity/qualification/qualify.py": "ab7382280182832cddf5d0b9473f64377d1122e98bc2ffb887c838785194ce8b",
+    "research/node_continuity/qualification/readback.py": "d50199c6ce8733b1e3c1846c5902c583e4c7819bc654446b07c94c8d69d944d6",
+    "scripts/node_edition.py": "eb23aabffbca37d5c3b38dfa3b15be0e1f32f08fdf5da4f5dfb2ba85502ccdd7",
+    "scripts/stage_public_explorer.py": "5921110204af6f009b8ff11c999f552c92c42f2a93c2c4f8ed9b4d9660bab27a",
+    "tests/check_test_y_browser.py": "bfaffc6d7270b4bfb9f418d1a60460eed8eb75b0b328d6517ae51e008dc8ae15"
+  },
+  "date": "2026-12-31",
+  "delivery": "Source-time observation. Check exact PR, merge and deployed bytes separately. No release identity changed.",
+  "evidence": [
+    {
+      "case": "Q10/13",
+      "observation": "RC9 NODE and WALLET clean installed independently. 1036 payload members per installed wheel. Held local outbox returns.",
+      "path": "qualification/installed.json",
+      "scope": "local",
+      "sha256": "a410c32a6d9089139133816ef9a7a956cb25b3f92325fa529cfa52a7228769c9"
+    },
+    {
+      "case": "Q10/13",
+      "observation": "RC9 source 531461ada34801c945e6c947523819f7952b7063 only. 11 successful jobs. Desktop outbox Windows x64 and macOS x64/arm64. Linux x64 and ARM64 reader.",
+      "path": "qualification/hosted-rc9.json",
+      "scope": "historical-hosted",
+      "sha256": "bbd8f18c6d60d58058e156df567319a4b48dc6dc7873d99d09423e488f1d1a36"
+    },
+    {
+      "case": "Q10/22",
+      "observation": "Native checks at H15 with 180 signatures and three original visitor transfers. No contract replay in browser.",
+      "path": "qualification/installed.json",
+      "scope": "local-historical",
+      "sha256": "a410c32a6d9089139133816ef9a7a956cb25b3f92325fa529cfa52a7228769c9"
+    },
+    {
+      "case": "Q10/20",
+      "observation": "Three HTTPS ranges before interruption, two reused after cache damage. Original H13 found after both sources removed. Corrupted final file refused.",
+      "path": "qualification/headless.json",
+      "scope": "local-interruption",
+      "sha256": "100f9fccec8e02ccc9e841cce06014cf368699fc188bb861e50130dd1aa27c4e"
+    },
+    {
+      "case": "Q10/16",
+      "observation": "640 heights, 128600230 bytes, original receipt on cold reopen after source and transport removal, truncated input refused. Single host.",
+      "path": "qualification/large-history.json",
+      "scope": "native-disposable",
+      "sha256": "e35522911d1e8ac69ea10dffa11402ae2cf082e5fa3102a89f04e0660097bee7"
+    },
+    {
+      "case": "Q10/15",
+      "observation": "Four processes on one machine. Two live seats stalled at H1. Restored quorum, archive loss, cached IPv6, H2 receipt.",
+      "path": "internet/stream-evidence.json",
+      "scope": "native-disposable",
+      "sha256": "ef088912dc6e5a5bd8b2c80f28e5b9f896667df9aceba7a3838ac5f35ae3e8fb"
+    },
+    {
+      "case": "R35-04",
+      "observation": "Optional dual-family contact catalogue, preapproved directory rotation, expiry and conflict handling. No independent renewal authority.",
+      "path": "internet/stream-evidence.json",
+      "scope": "native-disposable",
+      "sha256": "ef088912dc6e5a5bd8b2c80f28e5b9f896667df9aceba7a3838ac5f35ae3e8fb"
+    },
+    {
+      "case": "R35-05",
+      "observation": "16 seals, 5292145 bytes, forced exit, resumed after losing first three remote seals. No admission.",
+      "path": "internet/stream-evidence.json",
+      "scope": "native-disposable",
+      "sha256": "ef088912dc6e5a5bd8b2c80f28e5b9f896667df9aceba7a3838ac5f35ae3e8fb"
+    },
+    {
+      "case": "R35-06",
+      "observation": "24 committee scenarios. No live change or universal recommendation.",
+      "path": "economics/results.json",
+      "scope": "modeled",
+      "sha256": "096d5801132892507d6c4456155f4ec223c282b916276684278c4dd9a3bb3e1c"
+    },
+    {
+      "case": "R35-02",
+      "observation": "Six historical receipt lookups, four alternatives, three samples each. Full field cost unknown.",
+      "path": "economics/lookup.json",
+      "scope": "local-benchmark",
+      "sha256": "6e4ebaadf159098577f5a32af267b73a85d521ac9b1e8b84ab85336a3c52700a"
+    },
+    {
+      "case": "Q10/09",
+      "observation": "Supervised validator local broker refused AF_UNIX. Prior hosted TEST validator run is separate. No cross-host exclusive signing.",
+      "path": "qualification/hosted-rc9.json",
+      "scope": "blocked-local",
+      "sha256": "bbd8f18c6d60d58058e156df567319a4b48dc6dc7873d99d09423e488f1d1a36"
+    },
+    {
+      "case": "R33-06",
+      "observation": "Independent administrator and provider loss, next-day return, lawful signer retirement and replacement remain unproven.",
+      "path": "qualification/case-links.json",
+      "scope": "field-unverified",
+      "sha256": "0116a0531c5b18842fb5787565ee6ddbc3eeee2ce6b87f458cfc56ea541663aa"
+    }
+  ],
+  "evidence_root": "research/node_continuity/",
+  "field_equivalence": false,
+  "freshness": "UNKNOWN",
+  "identity": "SOVEREIGN Ω NODE v8.8.8 ∞ • H15 observer TEST",
+  "launch": "FOUNDER_DECISION_RESERVED",
+  "new_os_coverage": {
+    "file_scheme": "not qualified",
+    "linux_amd64": "Node.js 24 CLI and worker logic. See the actual Explorer job for Chrome HTTP results.",
+    "linux_arm64": "not tested",
+    "macos_amd64": "not tested",
+    "macos_arm64": "not tested",
+    "oci": "recipe only",
+    "self_contained_native_installers": false,
+    "windows_amd64": "not tested"
+  },
+  "operational_authority": [],
+  "products": {
+    "Node-Headless-H15.zip": "a7f89cdce4b05eee9ea3c8b5782ba489be04648a21bf0a0127e72254b1d0a3ff",
+    "Node-Offline.html": "71eee9b1d449562e65563673aa4fdabda60508a7751210e14ca0ad956290b45f",
+    "Sovereign-Node-H15.zip": "01d47ad1dd8b58ef0cf178c2ba5882cb35ac9d2eafd2eb6c63747b457b4f4e4e"
+  },
+  "r318": {
+    "anchor": "#case-{id}",
+    "cases": {
+      "Q10/01": {
+        "limit": "Actual Genesis arithmetic only. No approval of title.",
+        "related_evidence": "test_y_historical.allocations_checked",
+        "title": "constitution.allocation"
+      },
+      "Q10/02": {
+        "limit": "Conserved disposable TEST through recovery. Not financial parity.",
+        "related_evidence": "same_host_full_round_fixtures",
+        "title": "constitution.conservation"
+      },
+      "Q10/05": {
+        "limit": "Synthetic technology transition. No independent implementation or operational authority.",
+        "related_evidence": "same_host_full_round_fixtures",
+        "title": "resilience.migration"
+      },
+      "Q10/08": {
+        "limit": "Historical policies, signatures and links. No VM execution.",
+        "related_evidence": "test_y_historical.original_transfers",
+        "title": "resilience.replay"
+      },
+      "Q10/09": {
+        "limit": "Independent retirement and cross-host exclusivity unproved.",
+        "related_evidence": "hosted RC9 validator",
+        "title": "operations.custody"
+      },
+      "Q10/10": {
+        "limit": "Synthetic times and witnesses. No field renewal.",
+        "related_evidence": "same_host_full_round_fixtures.handovers",
+        "title": "operations.renewal"
+      },
+      "Q10/11": {
+        "limit": "Restoration on one host only.",
+        "related_evidence": "same_host_full_round_fixtures",
+        "title": "operations.replacement"
+      },
+      "Q10/13": {
+        "limit": "Two pinned archives. No independent publisher attestation.",
+        "related_evidence": "installed",
+        "title": "node.bootstrap"
+      },
+      "Q10/14": {
+        "limit": "Fixed historical roster. No active vote.",
+        "related_evidence": "test_y_historical.insufficient_quorums_refused",
+        "title": "node.finality"
+      },
+      "Q10/15": {
+        "limit": "Local minority only. Need independently operated partitions and convergence.",
+        "related_evidence": "hosted RC9 validator",
+        "title": "node.partition"
+      },
+      "Q10/16": {
+        "limit": "Original source deleted before recovery. Replica under common control.",
+        "related_evidence": "same_host_full_round_fixtures",
+        "title": "node.archive"
+      },
+      "Q10/19": {
+        "limit": "Cold wallet metadata in one environment. No separate device.",
+        "related_evidence": "installed",
+        "title": "wallet.recovery"
+      },
+      "Q10/20": {
+        "limit": "Lost-response stand-in plus separate historical receipt. No new settlement.",
+        "related_evidence": "installed",
+        "title": "wallet.duplicates"
+      },
+      "Q10/21": {
+        "limit": "Amounts and fees on signed envelopes. No VM balance replay.",
+        "related_evidence": "test_y_historical.original_transfers",
+        "title": "settlement.native"
+      },
+      "Q10/22": {
+        "limit": "Clean Python readers. Compare separate browser results independently.",
+        "related_evidence": "test_y_historical",
+        "title": "settlement.independent"
+      },
+      "Q10/23": {
+        "limit": "Rejected synthetic profiles. Separate network exclusion remains operationally untested.",
+        "related_evidence": "same_host_full_round_fixtures.succession",
+        "title": "settlement.isolation"
+      },
+      "Q10/24": {
+        "limit": "Two witness handovers on one host. No infrastructure replacement.",
+        "related_evidence": "same_host_full_round_fixtures.initial_receipt_id",
+        "title": "settlement.continuity"
+      },
+      "R311-04": {
+        "limit": "No earned service claim or independent economic output.",
+        "related_evidence": "economic models",
+        "title": "Useful work, capital accounting and settlement"
+      },
+      "R313-11": {
+        "limit": "No next-day independent human or agent field evidence.",
+        "related_evidence": "installed",
+        "title": "One effect across participants and machines"
+      },
+      "R315-06": {
+        "limit": "RC9 is separate from R3.18. No operational or production parity.",
+        "related_evidence": "installed",
+        "title": "Continuing evolution, installation parity and independent decisions"
+      },
+      "R32-07": {
+        "limit": "Technology succession on disposable TEST only.",
+        "related_evidence": "same_host_full_round_fixtures",
+        "title": "Historical verification across obsolescence"
+      },
+      "R33-06": {
+        "limit": "Local supervised replacement does not prove independent custody or provider-loss recovery.",
+        "related_evidence": "hosted RC9 validator",
+        "title": "Independent operational custody and provider-loss recovery"
+      },
+      "R35-04": {
+        "limit": "No evidence of disjoint administration.",
+        "related_evidence": "discovery experiments",
+        "title": "Diversity, authenticated discovery and replaceable routes"
+      },
+      "R35-05": {
+        "limit": "Controlled workload. Unbounded growth or arbitrary application continuity unproved.",
+        "related_evidence": "same_host_full_round_fixtures",
+        "title": "Scalable state, storage and historical verification"
+      },
+      "R35-06": {
+        "limit": "Resource observations only. Need matched congestion and tail latency.",
+        "related_evidence": "same_host_full_round_fixtures.restore_metrics",
+        "title": "Proportionate resource policy and stressed service"
+      },
+      "R36-06": {
+        "limit": "No live cost or independent-provider comparison.",
+        "related_evidence": "installed",
+        "title": "Replaceable infrastructure and minimum necessary dependence"
+      }
+    },
+    "decision": "HOLD",
+    "formal_holds": 163,
+    "reader": "https://montrealai.github.io/CRYPTOGENESIS/constitution/Constitution-Omega-R3.18-Reader.html",
+    "reader_sha256": "ed882792f45e728f96b01c9829a1f6bba0d8b80f7751e41899fe1dfa356e02c4",
+    "scope": "Partial evidence only. No constitutional disposition changed. Unlisted cases also remain on HOLD."
+  },
+  "schema": "sovereign.node.acceptance.v1",
+  "unsigned": true
+}

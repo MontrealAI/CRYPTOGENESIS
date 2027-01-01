@@ -1,0 +1,72 @@
+{
+  "batch.json": {
+    "n": 439,
+    "path": "research/r318_mixed_lab/scale115/matched-batch/comparison.json",
+    "ref": "5f2fa090f843f019d67d534a357a99aea3128891",
+    "sha": "196f8200e8b875e1282292213b15d8215a8d2dcc",
+    "sha256": "bf30d5824211ac6dfe40ba7e42297c684fc33a2ed2a36b9340b4fb633ff08168"
+  },
+  "churn.json": {
+    "n": 439,
+    "path": "research/r318_mixed_lab/COMMITTEE-PACKET-CACHE-RECLAIM-RESULT.json",
+    "ref": "5f2fa090f843f019d67d534a357a99aea3128891",
+    "sha": "c3490bec57322bd421f73c4b3a468506d4824596",
+    "sha256": "329f9cfcade78a5c04a139abda85575e44d2c92b7134769911a7a2bee99064a7"
+  },
+  "committee.py": {
+    "n": 448,
+    "path": "scripts/committee_milestone.py",
+    "ref": "93060ce494feffdbee09e5c40ad9ec0b8b410d6b",
+    "sha": "89d1f141857f7b7856040e7d5ec91fc0bc295e78",
+    "sha256": "736e53b5e33e168e95ab5b81c587c8d85367dfda9adb5b41e707fd6c000ddcc1"
+  },
+  "contracts.json": {
+    "n": 458,
+    "path": "research/tokenogenesis_omega/qualification03/contracts.json",
+    "ref": "ed5b53cc465a068c7e140b0d266c65024683f859",
+    "sha": "95d1157ec592ce210905a351ee2dc864f6f6a8e8",
+    "sha256": "0a1e16a9b4a1ee3492892a9c16c63bbc0924f8b79c81a51fc2d89a0bcd4d8483"
+  },
+  "delta.json": {
+    "n": 439,
+    "path": "research/r318_mixed_lab/COMMITTEE-PACKET-DELTA-RESULT.json",
+    "ref": "5f2fa090f843f019d67d534a357a99aea3128891",
+    "sha": "67ee23ac43068272adac5051ee6bfe639b320e5c",
+    "sha256": "d480786047b439b82f222dccc70ac3ce2017a92b0e51c98d61dfeb9b1f05d33f"
+  },
+  "five.json": {
+    "n": 455,
+    "path": "research/millennium_fast/v1/frontier/framing/five.json",
+    "ref": "1b2aa4ce0dc525e5ba682e8572c3769ed50ba0cd",
+    "sha": "f0b1fc203b31eead48d70ee5e399ae6c0ce00733",
+    "sha256": "664af59b58186c736bb7c02d10a285212d6964eaec3168f31d08af56a5268c04"
+  },
+  "frames.md": {
+    "n": 455,
+    "path": "research/millennium_fast/v1/frontier/framing/README.md",
+    "ref": "1b2aa4ce0dc525e5ba682e8572c3769ed50ba0cd",
+    "sha": "6c0a41310c582722a210014b276cbd7f3bf1f874",
+    "sha256": "905888bb49fed61cd874a77198f8119039f3559d73b84ba454d209bfa2b0c64d"
+  },
+  "peers.json": {
+    "n": 439,
+    "path": "research/r318_mixed_lab/scale115/peer-batch/aggregate.json",
+    "ref": "5f2fa090f843f019d67d534a357a99aea3128891",
+    "sha": "31c274da8fd8576f5b18ad68bb33412c6f6f499c",
+    "sha256": "6738e9bcfd7e62db0f6cbce85b0cf1d528fa95312f1197e8bc841cb5c5ef195a"
+  },
+  "rejoin.json": {
+    "n": 439,
+    "path": "research/r318_mixed_lab/scale115/peer-batch-rejoin/aggregate.json",
+    "ref": "5f2fa090f843f019d67d534a357a99aea3128891",
+    "sha": "49e340c22480ec1cda723219197f466eed039b5f",
+    "sha256": "527d1e063f41546c08e693e974fc7f6f3a64b2f22267420175cf8d7fb73b956c"
+  },
+  "tail.json": {
+    "n": 455,
+    "path": "research/millennium_fast/v1/frontier/after/result.json",
+    "ref": "1b2aa4ce0dc525e5ba682e8572c3769ed50ba0cd",
+    "sha": "450623df4917cea1b4c283c18179dcc870b47506",
+    "sha256": "d0741198157a7f125882e93e97b1c47f44a6d729ecf27c260f038cc0aaefede6"
+  }
+}

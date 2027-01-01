@@ -1,0 +1,66 @@
+{
+  "all_sources_removed_rebuild": {
+    "accepted_bytes": 0,
+    "refused": 0,
+    "reopened": false,
+    "reused_parts": 10
+  },
+  "complementary_sources": 2,
+  "exit_results": [
+    [
+      "VERIFIED_PREFIX",
+      0
+    ],
+    [
+      "TRANSFER_IN_PREFIX",
+      0
+    ],
+    [
+      "UNRESOLVED",
+      4
+    ],
+    [
+      "REJECTED",
+      2
+    ],
+    [
+      "REJECTED",
+      2
+    ],
+    [
+      "VERIFIED_PREFIX",
+      0
+    ],
+    [
+      "TRANSFER_IN_PREFIX",
+      0
+    ],
+    [
+      "REJECTED",
+      2
+    ],
+    [
+      "VERIFIED_PREFIX",
+      0
+    ]
+  ],
+  "history_sha256": "c346da8b70b52ff577244aa67aab0d0d9f5f8e8a547bef4c131b8a5d62b5b32d",
+  "independent_hosts": false,
+  "invalidated_cached_parts": 1,
+  "live": false,
+  "local_tls_interruption_after_parts": 3,
+  "node": "v24.24.0",
+  "observer_sha256": "7d6531eccae6d46cc9e88eab59945ed4fe955810296180215f4a4ca716943a0c",
+  "original_h13_reopened": true,
+  "package_sha256": "a7f89cdce4b05eee9ea3c8b5782ba489be04648a21bf0a0127e72254b1d0a3ff",
+  "private_signer_used": false,
+  "replayed_signatures": 180,
+  "resume": {
+    "accepted_bytes": 2037858,
+    "refused": 5,
+    "reopened": false,
+    "reused_parts": 2
+  },
+  "test_sha256": "458f9eb3112f21ac9b13fe28209532e47e62c7938bf7b692f5659558db7d27c5",
+  "transfer_count": 5
+}

@@ -1,0 +1,218 @@
+{
+  "archive_lineage": {
+    "changed": [
+      "provenance.json",
+      "SHA256SUMS"
+    ],
+    "changed_inputs": {
+      "scripts/test_y_portal.py": [
+        "d300884243ad32e5c817a0de2942bfc2813c3846a51549e90a591d6dd3d9d934",
+        "0d97877ef0265cdc3a1f139026af240b482f3b5c9556becd69b37dfed14eccf5"
+      ],
+      "scripts/test_y_wallet.py": [
+        "baafddfceb6c94b91717d181fd8b2b04674e6b86ad7ad8b71287963e3614c53e",
+        "bd1d9a299cf86505e175b8c2061d46e53b096e96aab9b98348156949d363d7f7"
+      ]
+    },
+    "distribution": "485d65ffd0aca16d85c690033e36ba6e3140a896",
+    "foundation": "87cd11e469f0fbb650a2b86c095223808e023e90",
+    "integrated_sha256": {
+      "Node-EN.pdf": "49f7bf98bb850984bd428045799baaacfa20d7dd7a4020acdd7ba1375e93a6e3",
+      "Node-FR.pdf": "c04b432ec21aec85b682032433006062a9a0c31c88d007f8cfb2ba3bfb32d3b0",
+      "Node-Founder.pdf": "f7dc305e980c2cef447b2b45e988d755162d9a075b4dd09e1ff0e84150478c3f",
+      "Node-Headless-H15.zip": "a7f89cdce4b05eee9ea3c8b5782ba489be04648a21bf0a0127e72254b1d0a3ff",
+      "Node-Offline.html": "71eee9b1d449562e65563673aa4fdabda60508a7751210e14ca0ad956290b45f",
+      "SHA256SUMS": "f065368ae198804647e422e0e4e38b9a4b515cdfb5e11bc8be62318e415ba0ec",
+      "Sovereign-Node-H15.zip": "01d47ad1dd8b58ef0cf178c2ba5882cb35ac9d2eafd2eb6c63747b457b4f4e4e",
+      "acceptance.json": "0ac01d9e82ac24e88f8d2c8c9012e94cf9cd28d703a73fa5274c2bef8b1d1286",
+      "bridges.webp": "26f6298bb219c66e71cf94b619d6d454640dc7f254fffe51d93c67f8b822d2a0",
+      "dawn.webp": "15ed008c2c16a13a33d12013e195e3d61e5088bb8148bbf7f654d3c55f9cc24c",
+      "fr.html": "c7b494734b3dd5bebfb10285fcdb09f57fa7fbc6da432848f36eec12c6ca2ce9",
+      "index.html": "aa753092559875bfed9f7b6c26d83ba0c2db78a8863ed77a05f0320f9d5871eb",
+      "keepsake.webp": "119ae3a2796b889ecf5f3bfa7c5a1ca5980bc4fd64c4059eca5786384fc95c8c",
+      "provenance.json": "9bac920836dd3089b14aae3c2048daf6a59ab9a113bc78268e76e0846761bf9a",
+      "sbom.json": "ab64c594b913c0d11efd9a7c51f1d4d3c7c02b88aa425c7dc043798dea372ec4"
+    },
+    "main": "8a623e57187ed3c087a936c7b879458dae6fcaf7",
+    "original": "5be394da7b08ed262bf2d381026842e3790b1ccb",
+    "original_sha256": {
+      "Node-EN.pdf": "49f7bf98bb850984bd428045799baaacfa20d7dd7a4020acdd7ba1375e93a6e3",
+      "Node-FR.pdf": "c04b432ec21aec85b682032433006062a9a0c31c88d007f8cfb2ba3bfb32d3b0",
+      "Node-Founder.pdf": "f7dc305e980c2cef447b2b45e988d755162d9a075b4dd09e1ff0e84150478c3f",
+      "Node-Headless-H15.zip": "a7f89cdce4b05eee9ea3c8b5782ba489be04648a21bf0a0127e72254b1d0a3ff",
+      "Node-Offline.html": "71eee9b1d449562e65563673aa4fdabda60508a7751210e14ca0ad956290b45f",
+      "SHA256SUMS": "2b2f579ffc6d332a65945ef887510abf4ba7f35223f6400bf20e9e617e5598b4",
+      "Sovereign-Node-H15.zip": "01d47ad1dd8b58ef0cf178c2ba5882cb35ac9d2eafd2eb6c63747b457b4f4e4e",
+      "acceptance.json": "0ac01d9e82ac24e88f8d2c8c9012e94cf9cd28d703a73fa5274c2bef8b1d1286",
+      "bridges.webp": "26f6298bb219c66e71cf94b619d6d454640dc7f254fffe51d93c67f8b822d2a0",
+      "dawn.webp": "15ed008c2c16a13a33d12013e195e3d61e5088bb8148bbf7f654d3c55f9cc24c",
+      "fr.html": "c7b494734b3dd5bebfb10285fcdb09f57fa7fbc6da432848f36eec12c6ca2ce9",
+      "index.html": "aa753092559875bfed9f7b6c26d83ba0c2db78a8863ed77a05f0320f9d5871eb",
+      "keepsake.webp": "119ae3a2796b889ecf5f3bfa7c5a1ca5980bc4fd64c4059eca5786384fc95c8c",
+      "provenance.json": "2b06af1cdc87cb09c18e1eba34cdbfe377e2d15665e4c733cb8e944de5d9de9c",
+      "sbom.json": "ab64c594b913c0d11efd9a7c51f1d4d3c7c02b88aa425c7dc043798dea372ec4"
+    },
+    "unchanged": 13
+  },
+  "authorizations": [],
+  "evidence": "https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-8263941106",
+  "independent_custody": false,
+  "integrated_base": "8a623e57187ed3c087a936c7b879458dae6fcaf7",
+  "live_chain": false,
+  "native_lab": {
+    "build": {
+      "bytes": 773813,
+      "files": 207,
+      "sha256": "561241860ae9cdd6c35a8a76d51d7af1466a9b9a56ec9703c93d6085614a63dd"
+    },
+    "controller": {
+      "audit_requests": 0,
+      "height": 2,
+      "receipt_exact": true,
+      "return_advance": 0,
+      "tls_catalogs": 2,
+      "tls_seal_sources": 1,
+      "wrong_pin_refused": true
+    },
+    "demo": {
+      "administrators": 1,
+      "catalog_generations": [
+        1,
+        2
+      ],
+      "chain": "301936ed7022371700e1e8d1e66188495d907820e99de4262af59521c3cf0b5447844e6e5b6962ab8533b64e7e43b597:c44be92a874e20018be5321b942f4684ad7b9f8c7b7499eedf7a1a4cac57ec2dcce358aac23391fb21f1a13b6dbf3642",
+      "cold_audit_requests": 0,
+      "dual_pq_publishers": 2,
+      "dual_pq_witnesses": 2,
+      "elapsed_ms": 45053,
+      "final_height": 4,
+      "financial_authority": false,
+      "fresh_client_advance": 2,
+      "held_without_upstream": true,
+      "hosts": 1,
+      "initial_staged": 1,
+      "native_fixture": "multi-process-mTLS",
+      "original_receipt": {
+        "block_id": "076eefbdedf90227f5868ab26a90131d403a50fa16fa0db635c5e87682efd909cea754d85f2286b5af27cd66eeea3ed3:a803b5c6b4e9884edf796397ecd277341939cb58e5a490cf27ad6587d103a8d3b5c03897322021aeb10b101aa1824616",
+        "chain_id": "301936ed7022371700e1e8d1e66188495d907820e99de4262af59521c3cf0b5447844e6e5b6962ab8533b64e7e43b597:c44be92a874e20018be5321b942f4684ad7b9f8c7b7499eedf7a1a4cac57ec2dcce358aac23391fb21f1a13b6dbf3642",
+        "height": 1,
+        "id": "97db61542748aa4ee2f71e0d88b706c062319e063039c157b65bf9a495aa0171",
+        "state": "verified"
+      },
+      "out_of_band_catalog_rejoin": true,
+      "quota_resumed": 2,
+      "quota_staged": 2,
+      "refused": [
+        "pending-seal",
+        "invalid-certificate",
+        "health",
+        "settings",
+        "future-seal",
+        "second-writer",
+        "lost-bootstrap",
+        "disk-reserve",
+        "database-capacity"
+      ],
+      "registered_per_group": 3,
+      "relay_process_starts": 2,
+      "relay_restarted_body_bytes": 1877851,
+      "relay_restarted_objects": 9,
+      "resumed_client_advance": 2,
+      "schema": "omega.native.follower.exercise.v1",
+      "scope": "isolated-test",
+      "state": "2bd5a52bbfbf2fe61afd0aecf169d2060bd1acf622bb93bf5d10bca6164a922e240d5f63da3380d30a26fcdf81c112bf:ce5c504603086234f2627c0ce3be68cf37a6824512b18b89ece48493d7266077fc4c13267147f24c1f08763766e71ec1",
+      "status": "verified",
+      "surviving_relay": "IPv6",
+      "tip": "4d08c38b42a3121cd5b774f2e86b99db413a38fb2d5354b49a780b7e5dacc5a7be3f2d17b5801b6328ad1637dc7da943:49938197711ed5bacc7f0a494f5618ffb67e978190623a5ece867dcb3a30aae4efc48aac068a11a7a2513da82f892b71",
+      "tls": "1.3",
+      "upstream": "IPv4",
+      "validator_processes": 4
+    },
+    "host": {
+      "arch": "x86_64",
+      "cryptography": "50.0.0",
+      "openssl": "OpenSSL 3.5.10 1 Dec 2026",
+      "python": "3.12.16",
+      "signing": false,
+      "sqlite": "3.55.0",
+      "status": "ready",
+      "system": "Linux",
+      "tls13": true
+    },
+    "installed_change_refused": true,
+    "local_controls": [
+      "same-hour budget persistence",
+      "clock rollback",
+      "requested bodies only",
+      "retry jitter bounds",
+      "retry reset",
+      "catch-up delay"
+    ]
+  },
+  "original": "5be394da7b08ed262bf2d381026842e3790b1ccb",
+  "process_recovery": {
+    "duplicate_advances": 0,
+    "hosts": 1,
+    "initial": 2,
+    "public_network": false,
+    "restart_event": {
+      "action": "restart_observer",
+      "retry_seconds": 1,
+      "signal": 9,
+      "signing": false,
+      "status": "hold"
+    },
+    "same_receipt": true,
+    "wrong_pin_stopped": true
+  },
+  "public_history": {
+    "algorithms": [
+      "ml-dsa-65",
+      "slh-dsa-sha2-128f"
+    ],
+    "allocations_checked": 5,
+    "archive_sha256": "c346da8b70b52ff577244aa67aab0d0d9f5f8e8a547bef4c131b8a5d62b5b32d",
+    "execution_replayed": false,
+    "freshness": "UNKNOWN",
+    "genesis_sha256": "49ce73f064d7d091480c608ddfe9df3eef92f33809baa9b979b5b449544f89a8",
+    "genesis_supply_atoms": "1000000000000000000",
+    "height": 15,
+    "insufficient_quorums_refused": [
+      "validator",
+      "witness"
+    ],
+    "openssl": "OpenSSL 3.5.10 1 Dec 2026",
+    "original_transfers": {
+      "13": {
+        "amount_atoms": 250,
+        "fee_atoms": 9,
+        "id": "352e91686ddb0ad244e843b8bdd6f6845e6d88862f69e4b0cd750287987f31a0"
+      },
+      "14": {
+        "amount_atoms": 700,
+        "fee_atoms": 9,
+        "id": "58ddcb6fb51760d8479ff2a3f1d4da4a0ea10f622fa74e0c48306a6727c360ed"
+      },
+      "15": {
+        "amount_atoms": 888,
+        "fee_atoms": 9,
+        "id": "d43b97d82079469e4434f9414f0add0323fc5a53cf5c617be0abbbccb265899a"
+      }
+    },
+    "owner_or_holder_authorizations": 15,
+    "signatures": 180,
+    "state_root": "77e6f1ce85757f773ff651880fd287fa977a5b6dd5e097936678cd33d483d08db449a3ec0cecac9a20056cf1b3cd7c65:4ab289f8eda761a91d53bfab95c5714f4b5748be3726d0024e7e0a0496c5cb0fdde35becd5c6507a8422f7acb614edbf",
+    "tip": "3f3db8cdf1eff90b9788bb7a2880a58fd451f6bda16b250bf9f092113eacd35e5e105c547c2a3cbb253201eb532bb480:40a10af2bbfa35641dfbfae666c00ab01cb3228e49cf7f4f4dbb71074de9f48d240c68daaa49de609126d103fd4cb9a8",
+    "unique_envelopes": 15,
+    "validator_votes": 45,
+    "witness_votes": 30
+  },
+  "real_next_day_proven": false,
+  "release_signed": false,
+  "scope": {
+    "en": "Unsigned read-only TEST software. The live height is unknown. All 163 R3.18 decisions remain on hold.",
+    "fr-CA": "Logiciel TEST non signé en lecture seule. Hauteur actuelle inconnue. Les 163 décisions R3.18 restent en attente."
+  },
+  "separate_profiles": true,
+  "source": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/459"
+}
