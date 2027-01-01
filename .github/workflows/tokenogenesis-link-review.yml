@@ -1,4 +1,4 @@
-name: TOKENOGENESIS link and ledger check
+name: TOKENOGENESIS Observatory and browser check
 on:
   push:
     branches: [research/tokenogenesis-03-link-check-bd75e6e]
@@ -27,3 +27,11 @@ jobs:
           cd docs/evidence/tokenogenesis/mechanisms
           sha256sum -c mechanisms.sha256
           sha256sum -c continuity.sha256
+      - name: Independently reconstruct the paired comparisons
+        run: |
+          node research/tokenogenesis_omega/observatory/close.cjs
+          python3 -B research/tokenogenesis_omega/observatory/check.py
+      - name: Stage both routes and verify downloads and keyboard interaction
+        run: |
+          python3 scripts/stage_public_explorer.py --output "$RUNNER_TEMP/public-explorer"
+          python3 -IB research/tokenogenesis_omega/observatory/browser.py "$RUNNER_TEMP/public-explorer"
