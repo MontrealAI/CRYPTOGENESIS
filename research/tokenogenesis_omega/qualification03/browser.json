@@ -1,0 +1,42 @@
+[
+ {
+  "width": 390,
+  "lang": "en",
+  "panels": 6,
+  "trade_cells": 30,
+  "receipts": 6,
+  "downloads": 2,
+  "keyboard": true,
+  "network": "offline"
+ },
+ {
+  "width": 1320,
+  "lang": "en",
+  "panels": 6,
+  "trade_cells": 30,
+  "receipts": 6,
+  "downloads": 2,
+  "keyboard": true,
+  "network": "offline"
+ },
+ {
+  "width": 390,
+  "lang": "fr",
+  "panels": 6,
+  "trade_cells": 30,
+  "receipts": 6,
+  "downloads": 2,
+  "keyboard": true,
+  "network": "offline"
+ },
+ {
+  "width": 1320,
+  "lang": "fr",
+  "panels": 6,
+  "trade_cells": 30,
+  "receipts": 6,
+  "downloads": 2,
+  "keyboard": true,
+  "network": "offline"
+ }
+]
