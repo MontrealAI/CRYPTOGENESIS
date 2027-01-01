@@ -1,0 +1,91 @@
+{
+ "actions": [
+  [
+   17,
+   "job_settle",
+   "earned-appeal",
+   1000
+  ],
+  [
+   25,
+   "job_refund",
+   "earned-deficient",
+   700
+  ]
+ ],
+ "authority": [
+  {
+   "effect": "milestone:1",
+   "height": 37,
+   "roles": [
+    "operator",
+    "security"
+   ],
+   "route": "settle"
+  },
+  {
+   "effect": "milestone:2",
+   "height": 39,
+   "roles": [
+    "founder",
+    "gov1",
+    "gov2",
+    "gov3",
+    "operator",
+    "review1",
+    "review2",
+    "review3",
+    "security"
+   ],
+   "route": "discharge"
+  },
+  {
+   "effect": "fresh:1",
+   "height": 43,
+   "roles": [
+    "operator",
+    "security"
+   ],
+   "route": "settle"
+  },
+  {
+   "effect": "fresh:2",
+   "height": 45,
+   "roles": [
+    "founder",
+    "gov1",
+    "gov2",
+    "gov3",
+    "operator",
+    "review1",
+    "review2",
+    "review3",
+    "security"
+   ],
+   "route": "discharge"
+  }
+ ],
+ "checkpoint_pairs": 3,
+ "fees": 116,
+ "height": 45,
+ "held": 400,
+ "keyless": true,
+ "operational": "HOLD",
+ "origin": "3ee020a16c1921812398d2a7f8da7f8bf0575c91a497ef22155b332b7fc80295f90e5320c9bc1aef3c044455aeccbf53:eb44cb6f82d606e427d49a13e53d49acfa0bfb7fde1838b76894b36cba84085f649ed6548aa8b53e127de4d20a47f7bc",
+ "original_supply_atoms": "1000000000000000000",
+ "quorums": 4,
+ "reconciled": 45,
+ "tip": "3577f85cd42fe5db68646ac2abb1d44cd52c6b51bfb5e664dbd40c409dabe8fabbd6046b9dadeec28ec14ac586614f3f:d447bd4c861f143c5dd18d58bda03a905c08e9714c7e0c3cda9faa58306517d721e608b2376fdef2a80603746ff76cb3",
+ "unused": [
+  {
+   "committed": 327,
+   "earned_retained": 109,
+   "height": 44,
+   "mandate": "base-fresh-a",
+   "previous": "fresh-a",
+   "released": 109,
+   "successor": "fresh-b"
+  }
+ ],
+ "worker_net": 985
+}

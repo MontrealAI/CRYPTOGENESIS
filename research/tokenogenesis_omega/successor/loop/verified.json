@@ -1,0 +1,520 @@
+{
+ "cash_observations": 960,
+ "primary": {
+  "changes": [
+   [
+    0,
+    "growth",
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    1,
+    "growth",
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    2,
+    "growth",
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    3,
+    "growth",
+    1,
+    56,
+    0,
+    0,
+    42
+   ],
+   [
+    4,
+    "quiet",
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    5,
+    "quiet",
+    1,
+    48,
+    0,
+    0,
+    34
+   ],
+   [
+    6,
+    "quiet",
+    1,
+    52,
+    0,
+    0,
+    38
+   ],
+   [
+    7,
+    "quiet",
+    1,
+    51,
+    0,
+    0,
+    37
+   ],
+   [
+    8,
+    "slowPay",
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    9,
+    "slowPay",
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    10,
+    "slowPay",
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    11,
+    "slowPay",
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    12,
+    "supply",
+    2,
+    11,
+    -14,
+    -1,
+    -17
+   ],
+   [
+    13,
+    "supply",
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    14,
+    "supply",
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    15,
+    "supply",
+    1,
+    49,
+    0,
+    0,
+    35
+   ],
+   [
+    16,
+    "exit",
+    1,
+    -424,
+    0,
+    0,
+    -298
+   ],
+   [
+    17,
+    "exit",
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    18,
+    "exit",
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    19,
+    "exit",
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    20,
+    "dispute",
+    4,
+    212,
+    0,
+    0,
+    156
+   ],
+   [
+    21,
+    "dispute",
+    4,
+    106,
+    -17,
+    -1,
+    51
+   ],
+   [
+    22,
+    "dispute",
+    5,
+    61,
+    -13,
+    -2,
+    -9
+   ],
+   [
+    23,
+    "dispute",
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  ],
+  "totals": {
+   "fraction90": {
+    "attempts": 775,
+    "customer_increment": 5638,
+    "escrow": 8670,
+    "fees": 11625,
+    "investment": 1281,
+    "network_adjusted": 11851,
+    "owner_net": 13575,
+    "ready": 150,
+    "refund": 14986,
+    "review": 6200,
+    "royalty": 3100,
+    "security_cost": 13349,
+    "security_end": 17716,
+    "settled": 556,
+    "spent": 41746,
+    "unresolved": 80
+   },
+   "resized90": {
+    "attempts": 764,
+    "customer_increment": 5594,
+    "escrow": 9713,
+    "fees": 11460,
+    "investment": 1247,
+    "network_adjusted": 11920,
+    "owner_net": 13797,
+    "ready": 150,
+    "refund": 13320,
+    "review": 6112,
+    "royalty": 3056,
+    "security_cost": 13337,
+    "security_end": 17563,
+    "settled": 552,
+    "spent": 41166,
+    "unresolved": 89
+   }
+  }
+ },
+ "schedules": 1536,
+ "sensitivity": {
+  "changes": [
+   [
+    0,
+    "growth",
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    1,
+    "growth",
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    2,
+    "growth",
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    3,
+    "growth",
+    4,
+    29,
+    -17,
+    -2,
+    -27
+   ],
+   [
+    4,
+    "quiet",
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    5,
+    "quiet",
+    1,
+    48,
+    0,
+    0,
+    34
+   ],
+   [
+    6,
+    "quiet",
+    2,
+    11,
+    -8,
+    -1,
+    -17
+   ],
+   [
+    7,
+    "quiet",
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    8,
+    "slowPay",
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    9,
+    "slowPay",
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    10,
+    "slowPay",
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    11,
+    "slowPay",
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    12,
+    "supply",
+    2,
+    4,
+    -14,
+    -1,
+    -24
+   ],
+   [
+    13,
+    "supply",
+    5,
+    -33,
+    -31,
+    -5,
+    -127
+   ],
+   [
+    14,
+    "supply",
+    1,
+    57,
+    0,
+    0,
+    43
+   ],
+   [
+    15,
+    "supply",
+    2,
+    6,
+    -3,
+    -1,
+    -22
+   ],
+   [
+    16,
+    "exit",
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    17,
+    "exit",
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    18,
+    "exit",
+    1,
+    54,
+    0,
+    0,
+    40
+   ],
+   [
+    19,
+    "exit",
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    20,
+    "dispute",
+    3,
+    154,
+    0,
+    0,
+    112
+   ],
+   [
+    21,
+    "dispute",
+    4,
+    217,
+    -136,
+    -8,
+    -60
+   ],
+   [
+    22,
+    "dispute",
+    1,
+    58,
+    0,
+    0,
+    44
+   ],
+   [
+    23,
+    "dispute",
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  ],
+  "totals": {
+   "fraction90": {
+    "attempts": 740,
+    "customer_increment": 5479,
+    "escrow": 7590,
+    "fees": 11100,
+    "investment": 1415,
+    "network_adjusted": 12320,
+    "owner_net": 14526,
+    "ready": 150,
+    "refund": 13416,
+    "review": 5920,
+    "royalty": 2960,
+    "security_cost": 13306,
+    "security_end": 17234,
+    "settled": 547,
+    "spent": 39934,
+    "unresolved": 70
+   },
+   "resized90": {
+    "attempts": 696,
+    "customer_increment": 5270,
+    "escrow": 7073,
+    "fees": 10440,
+    "investment": 1415,
+    "network_adjusted": 12316,
+    "owner_net": 15131,
+    "ready": 150,
+    "refund": 11271,
+    "review": 5568,
+    "royalty": 2784,
+    "security_cost": 13255,
+    "security_end": 16625,
+    "settled": 529,
+    "spent": 37585,
+    "unresolved": 65
+   }
+  }
+ }
+}

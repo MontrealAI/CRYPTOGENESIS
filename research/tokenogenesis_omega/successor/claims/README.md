@@ -1,0 +1,25 @@
+# Worker appeal and continuity of claims
+
+This separate, common-administration native TEST fixture uses the [integrated draft](https://github.com/MontrealAI/CRYPTOGENESIS/blob/a8fa509cda1db7a8cfad606dd8ddb9fe7c7aa367/research/r318_mixed_lab/integrated_economic_registry_lab.py#L41-L80) and its approved research setup. No node is contacted. No authority to change monetary rules is inferred. [Ordinary Jobs](https://github.com/MontrealAI/CRYPTOGENESIS/blob/e182f87cda44834c68e74d972fd1a9135703f575/sovereign_compute/native_jobs.py#L150-L221) and the [draft protected path](https://github.com/MontrealAI/CRYPTOGENESIS/blob/a8fa509cda1db7a8cfad606dd8ddb9fe7c7aa367/research/r318_mixed_lab/protected_job_lab.py#L57-L130) differ. Do not apply these rights retroactively.
+
+| Heights | Signed effects and economic meaning |
+|---|---|
+| 1–9 | Explicitly funded accounts. Founding authority retired on constitution of the first body. |
+| 10–17 | Submission against the frozen fixture. The worker acts at 12 before expiry. The arbiter approves at 13, the worker collects 1,000 once at 17. |
+| 18–25 | Review rejects deficient work. The sponsor recovers 700 at 25. |
+| 26–32 | The untouched 400 is still encumbered. An unresponsive reviewer and no timely appeal give no final judgment. |
+| 33–39 | After earning 100 plus 9 fees, two Governors are absent. The operator and correct custodian execute 40 plus 4 at 37. Return does not restore the original epoch. Fresh discharge completes 60 plus 5 at 39. |
+| 40–45 | A new mandate pays 40 plus 4. Reissue at 44 retains 109 already charged, replaces only 109 unused and fits 218 more under 327. The remaining 60 plus 5 is discharged at 45 with full authority. |
+
+Signed governance roles, all four three-seat combinations and all three witness pairs are checked in the detached process. A new reader has no signing or key generation method. It uses the same upstream validation rules, adds a separate account and escrow reconstruction after every block and verifies the earlier and later effect identifiers. The worker net of all three records is +985 and the entire ledger charged 116 in fees. 10^18 atomic TEST units remain conserved. This is not a measure of labor, outside benefit or solvency. The observer does not see unsuccessful proposals. Those are local execution observations.
+
+**Adverse evidence.** Stock main refused this zero-Governor research origin as expected. The exact draft's prescribed isolated preparation admits it. Our first 38-height attempt to reissue after loss and return failed with MANDATE_SCOPE. The new trial preserves that refusal, separates discharge from renewal, then demonstrates a legal same-epoch branch. An intermediate history stopped at 27 at a 10-second Node worker timeout. Another attempt stopped before opening. No timing rule changed. A fresh run placed identical dependency files on local temporary storage. The 38 and 27 prefixes are retained separately and excluded from new complete totals. Their blocks and checkpoints were checked up to their respective heights. No key was preserved.
+
+**Incentives.** With verified effort and zero cost of using the sponsor's veto, the original 5 withheld against effort 3 leaves the worker −0.5 at half probability. Here a valid timely final award removes the sponsor's unilateral veto. If appeal costs a, success has probability p, the award is A and cost of delivery and other necessary actions is c, entry requires pA ≥ c+a+outside option, with the claim discounted appropriately. Arbiter nonresponse, delay or common control may violate it. The original sponsor can still challenge. An adverse verdict or mere lapse never creates a payment. One authorized record moves from positive escrow to zero under a terminal transition and rejects subsequent settlement. External uniqueness, permanent loss of reviewers, quality outside deterministic fixtures and field timeliness remain open.
+
+**Reproduction.** From the private research collection verify history.sha256 from work/proof2. For the original producer use a private local copy of the exact base f36645fb058d0e0ef8cee5a93a5dda06b09229d6, the unchanged research/r318_mixed_lab from a8fa509 and the matching private R3.18 review archive. Follow prepare.py on the exact checkout. Copy the remaining public draft Python modules alongside mixed_r318.py as for the integrated exercise. Use the derived runtime first on PYTHONPATH then the reference repository. The producer uses the verified commitments only. An already prepared public-module subset suffices for the observer in the private collection. Use the test dependencies with assertions enabled. Never publish private material.
+
+    python -B trial.py NEW_DIRECTORY REVIEWED_SOURCE_COMMITMENTS
+    python -B replay.py PATH_TO_RETAINED_CONCLUDED | cmp - verified.json
+
+Fresh key material makes a new origin. Only replay of retained records should match the exact tip. This study cannot authorize a recovery, a grant, a constitutional change, an additional vote or a new signature on any other chain.

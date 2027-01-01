@@ -1,0 +1,2147 @@
+{
+  "anchor": "e182f87cda44834c68e74d972fd1a9135703f575",
+  "seed0": 309397853,
+  "cohorts": [
+    {
+      "seed": 470598196,
+      "X": 153,
+      "review": 144,
+      "noIncome": false,
+      "weak": false,
+      "expensive": false,
+      "profiles": 4542480,
+      "slates": 3505,
+      "matched": 95,
+      "baseGross": 47661,
+      "saved": 98,
+      "strict": 25,
+      "newlyPossible": 16,
+      "upperCount": 101,
+      "upperSurplus": 42865,
+      "example": {
+        "index": 34,
+        "t": 9,
+        "shock": "inflation",
+        "value": 379,
+        "power": 50,
+        "first": {
+          "ids": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "key": 1234,
+          "floors": [
+            87,
+            87,
+            96,
+            89
+          ],
+          "floor": 359,
+          "total": 659,
+          "pay": [
+            159,
+            163,
+            174,
+            163
+          ],
+          "cost": 137,
+          "owners": [
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        "best": {
+          "ids": [
+            1,
+            2,
+            4,
+            5
+          ],
+          "key": 1245,
+          "floors": [
+            87,
+            87,
+            89,
+            98
+          ],
+          "floor": 361,
+          "total": 647,
+          "pay": [
+            159,
+            163,
+            163,
+            162
+          ],
+          "cost": 138,
+          "owners": [
+            1,
+            2,
+            4,
+            5
+          ]
+        },
+        "saved": 12
+      },
+      "policies": {
+        "fixed": {
+          "count": 86,
+          "full": 0,
+          "gross": 41530,
+          "payer": 43594,
+          "surplus": 34536,
+          "active": 25,
+          "shocks": {
+            "normal": 3,
+            "drought": 2,
+            "inflation": 35,
+            "surge": 44,
+            "exit": 0,
+            "capture": 1,
+            "control": 0,
+            "cost": 1
+          },
+          "holds": {
+            "entry": 470,
+            "valueOrGroup": 587,
+            "review": 0,
+            "payer": 9
+          },
+          "hhi": 0.238952,
+          "gap": 15,
+          "allIn": 46690
+        },
+        "retry": {
+          "count": 101,
+          "full": 0,
+          "gross": 48598,
+          "payer": 51022,
+          "surplus": 40351,
+          "active": 27,
+          "shocks": {
+            "normal": 4,
+            "drought": 2,
+            "inflation": 41,
+            "surge": 51,
+            "exit": 0,
+            "capture": 1,
+            "control": 0,
+            "cost": 2
+          },
+          "holds": {
+            "entry": 470,
+            "valueOrGroup": 571,
+            "review": 0,
+            "payer": 10
+          },
+          "hhi": 0.239975,
+          "gap": 0,
+          "allIn": 54658
+        },
+        "leastCash": {
+          "count": 101,
+          "full": 0,
+          "gross": 48532,
+          "payer": 50956,
+          "surplus": 40276,
+          "active": 27,
+          "shocks": {
+            "normal": 4,
+            "drought": 2,
+            "inflation": 41,
+            "surge": 51,
+            "exit": 0,
+            "capture": 1,
+            "control": 0,
+            "cost": 2
+          },
+          "holds": {
+            "entry": 470,
+            "valueOrGroup": 571,
+            "review": 0,
+            "payer": 10
+          },
+          "hhi": 0.242195,
+          "gap": 0,
+          "allIn": 54592
+        },
+        "leastResource": {
+          "count": 101,
+          "full": 0,
+          "gross": 48598,
+          "payer": 51022,
+          "surplus": 40351,
+          "active": 27,
+          "shocks": {
+            "normal": 4,
+            "drought": 2,
+            "inflation": 41,
+            "surge": 51,
+            "exit": 0,
+            "capture": 1,
+            "control": 0,
+            "cost": 2
+          },
+          "holds": {
+            "entry": 470,
+            "valueOrGroup": 571,
+            "review": 0,
+            "payer": 10
+          },
+          "hhi": 0.239975,
+          "gap": 0,
+          "allIn": 54658
+        },
+        "none": {
+          "count": 0,
+          "full": 0,
+          "gross": 0,
+          "payer": 0,
+          "surplus": 0,
+          "active": 0,
+          "shocks": {
+            "normal": 0,
+            "drought": 0,
+            "inflation": 0,
+            "surge": 0,
+            "exit": 0,
+            "capture": 0,
+            "control": 0,
+            "cost": 0
+          },
+          "holds": {
+            "entry": 470,
+            "valueOrGroup": 682,
+            "review": 0,
+            "payer": 0
+          },
+          "hhi": null,
+          "gap": 101,
+          "allIn": 0
+        }
+      },
+      "pareto": [
+        "fixed",
+        "retry",
+        "leastCash",
+        "leastResource"
+      ]
+    },
+    {
+      "seed": 2306116799,
+      "X": 153,
+      "review": 144,
+      "noIncome": false,
+      "weak": false,
+      "expensive": false,
+      "profiles": 5690736,
+      "slates": 4391,
+      "matched": 108,
+      "baseGross": 51704,
+      "saved": 168,
+      "strict": 41,
+      "newlyPossible": 20,
+      "upperCount": 120,
+      "upperSurplus": 48042,
+      "example": {
+        "index": 26,
+        "t": 11,
+        "shock": "inflation",
+        "value": 392,
+        "power": 50,
+        "first": {
+          "ids": [
+            2,
+            4,
+            5,
+            6
+          ],
+          "key": 2456,
+          "floors": [
+            98,
+            78,
+            94,
+            92
+          ],
+          "floor": 362,
+          "total": 705,
+          "pay": [
+            179,
+            165,
+            180,
+            181
+          ],
+          "cost": 126,
+          "owners": [
+            2,
+            4,
+            5,
+            0
+          ]
+        },
+        "best": {
+          "ids": [
+            0,
+            1,
+            2,
+            4
+          ],
+          "key": 124,
+          "floors": [
+            109,
+            96,
+            98,
+            78
+          ],
+          "floor": 381,
+          "total": 690,
+          "pay": [
+            175,
+            170,
+            180,
+            165
+          ],
+          "cost": 135,
+          "owners": [
+            0,
+            1,
+            2,
+            4
+          ]
+        },
+        "saved": 15
+      },
+      "policies": {
+        "fixed": {
+          "count": 105,
+          "full": 0,
+          "gross": 49714,
+          "payer": 52234,
+          "surplus": 42042,
+          "active": 33,
+          "shocks": {
+            "normal": 4,
+            "drought": 1,
+            "inflation": 35,
+            "surge": 57,
+            "exit": 4,
+            "capture": 0,
+            "control": 4,
+            "cost": 0
+          },
+          "holds": {
+            "entry": 443,
+            "valueOrGroup": 601,
+            "review": 0,
+            "payer": 3
+          },
+          "hhi": 0.23817,
+          "gap": 15,
+          "allIn": 56014
+        },
+        "retry": {
+          "count": 120,
+          "full": 0,
+          "gross": 58729,
+          "payer": 61609,
+          "surplus": 46057,
+          "active": 35,
+          "shocks": {
+            "normal": 6,
+            "drought": 2,
+            "inflation": 46,
+            "surge": 58,
+            "exit": 4,
+            "capture": 0,
+            "control": 4,
+            "cost": 0
+          },
+          "holds": {
+            "entry": 443,
+            "valueOrGroup": 581,
+            "review": 0,
+            "payer": 8
+          },
+          "hhi": 0.235317,
+          "gap": 0,
+          "allIn": 65929
+        },
+        "leastCash": {
+          "count": 120,
+          "full": 0,
+          "gross": 58558,
+          "payer": 61438,
+          "surplus": 45844,
+          "active": 35,
+          "shocks": {
+            "normal": 6,
+            "drought": 2,
+            "inflation": 46,
+            "surge": 58,
+            "exit": 4,
+            "capture": 0,
+            "control": 4,
+            "cost": 0
+          },
+          "holds": {
+            "entry": 443,
+            "valueOrGroup": 581,
+            "review": 0,
+            "payer": 8
+          },
+          "hhi": 0.237009,
+          "gap": 0,
+          "allIn": 65758
+        },
+        "leastResource": {
+          "count": 120,
+          "full": 0,
+          "gross": 58729,
+          "payer": 61609,
+          "surplus": 46057,
+          "active": 35,
+          "shocks": {
+            "normal": 6,
+            "drought": 2,
+            "inflation": 46,
+            "surge": 58,
+            "exit": 4,
+            "capture": 0,
+            "control": 4,
+            "cost": 0
+          },
+          "holds": {
+            "entry": 443,
+            "valueOrGroup": 581,
+            "review": 0,
+            "payer": 8
+          },
+          "hhi": 0.235317,
+          "gap": 0,
+          "allIn": 65929
+        },
+        "none": {
+          "count": 0,
+          "full": 0,
+          "gross": 0,
+          "payer": 0,
+          "surplus": 0,
+          "active": 0,
+          "shocks": {
+            "normal": 0,
+            "drought": 0,
+            "inflation": 0,
+            "surge": 0,
+            "exit": 0,
+            "capture": 0,
+            "control": 0,
+            "cost": 0
+          },
+          "holds": {
+            "entry": 443,
+            "valueOrGroup": 709,
+            "review": 0,
+            "payer": 0
+          },
+          "hhi": null,
+          "gap": 120,
+          "allIn": 0
+        }
+      },
+      "pareto": [
+        "fixed",
+        "retry",
+        "leastCash",
+        "leastResource"
+      ]
+    },
+    {
+      "seed": 2449717842,
+      "X": 153,
+      "review": 144,
+      "noIncome": false,
+      "weak": false,
+      "expensive": false,
+      "profiles": 4806864,
+      "slates": 3709,
+      "matched": 77,
+      "baseGross": 38484,
+      "saved": 137,
+      "strict": 24,
+      "newlyPossible": 22,
+      "upperCount": 95,
+      "upperSurplus": 37989,
+      "example": {
+        "index": 66,
+        "t": 8,
+        "shock": "inflation",
+        "value": 392,
+        "power": 50,
+        "first": {
+          "ids": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "key": 123,
+          "floors": [
+            114,
+            101,
+            109,
+            114
+          ],
+          "floor": 438,
+          "total": 714,
+          "pay": [
+            188,
+            175,
+            175,
+            176
+          ],
+          "cost": 156,
+          "owners": [
+            0,
+            1,
+            2,
+            3
+          ]
+        },
+        "best": {
+          "ids": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "key": 1234,
+          "floors": [
+            101,
+            109,
+            114,
+            123
+          ],
+          "floor": 447,
+          "total": 702,
+          "pay": [
+            175,
+            175,
+            176,
+            176
+          ],
+          "cost": 160,
+          "owners": [
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        "saved": 12
+      },
+      "policies": {
+        "fixed": {
+          "count": 73,
+          "full": 0,
+          "gross": 35844,
+          "payer": 37596,
+          "surplus": 28238,
+          "active": 23,
+          "shocks": {
+            "normal": 2,
+            "drought": 0,
+            "inflation": 30,
+            "surge": 35,
+            "exit": 1,
+            "capture": 1,
+            "control": 3,
+            "cost": 1
+          },
+          "holds": {
+            "entry": 497,
+            "valueOrGroup": 578,
+            "review": 0,
+            "payer": 4
+          },
+          "hhi": 0.2367,
+          "gap": 22,
+          "allIn": 40224
+        },
+        "retry": {
+          "count": 94,
+          "full": 0,
+          "gross": 45820,
+          "payer": 48076,
+          "surplus": 36727,
+          "active": 26,
+          "shocks": {
+            "normal": 5,
+            "drought": 0,
+            "inflation": 37,
+            "surge": 45,
+            "exit": 1,
+            "capture": 1,
+            "control": 3,
+            "cost": 2
+          },
+          "holds": {
+            "entry": 497,
+            "valueOrGroup": 556,
+            "review": 0,
+            "payer": 5
+          },
+          "hhi": 0.234746,
+          "gap": 1,
+          "allIn": 51460
+        },
+        "leastCash": {
+          "count": 94,
+          "full": 0,
+          "gross": 45695,
+          "payer": 47951,
+          "surplus": 36623,
+          "active": 26,
+          "shocks": {
+            "normal": 5,
+            "drought": 0,
+            "inflation": 37,
+            "surge": 45,
+            "exit": 1,
+            "capture": 1,
+            "control": 3,
+            "cost": 2
+          },
+          "holds": {
+            "entry": 497,
+            "valueOrGroup": 556,
+            "review": 0,
+            "payer": 5
+          },
+          "hhi": 0.237012,
+          "gap": 1,
+          "allIn": 51335
+        },
+        "leastResource": {
+          "count": 94,
+          "full": 0,
+          "gross": 45820,
+          "payer": 48076,
+          "surplus": 36727,
+          "active": 26,
+          "shocks": {
+            "normal": 5,
+            "drought": 0,
+            "inflation": 37,
+            "surge": 45,
+            "exit": 1,
+            "capture": 1,
+            "control": 3,
+            "cost": 2
+          },
+          "holds": {
+            "entry": 497,
+            "valueOrGroup": 556,
+            "review": 0,
+            "payer": 5
+          },
+          "hhi": 0.234746,
+          "gap": 1,
+          "allIn": 51460
+        },
+        "none": {
+          "count": 0,
+          "full": 0,
+          "gross": 0,
+          "payer": 0,
+          "surplus": 0,
+          "active": 0,
+          "shocks": {
+            "normal": 0,
+            "drought": 0,
+            "inflation": 0,
+            "surge": 0,
+            "exit": 0,
+            "capture": 0,
+            "control": 0,
+            "cost": 0
+          },
+          "holds": {
+            "entry": 497,
+            "valueOrGroup": 655,
+            "review": 0,
+            "payer": 0
+          },
+          "hhi": null,
+          "gap": 95,
+          "allIn": 0
+        }
+      },
+      "pareto": [
+        "fixed",
+        "retry",
+        "leastCash",
+        "leastResource"
+      ]
+    },
+    {
+      "seed": 309397853,
+      "X": 153,
+      "review": 144,
+      "noIncome": false,
+      "weak": false,
+      "expensive": false,
+      "profiles": 5346000,
+      "slates": 4125,
+      "matched": 94,
+      "baseGross": 46614,
+      "saved": 68,
+      "strict": 37,
+      "newlyPossible": 27,
+      "upperCount": 113,
+      "upperSurplus": 46685,
+      "example": {
+        "index": 26,
+        "t": 7,
+        "shock": "inflation",
+        "value": 414,
+        "power": 50,
+        "first": {
+          "ids": [
+            2,
+            3,
+            5,
+            6
+          ],
+          "key": 2356,
+          "floors": [
+            98,
+            118,
+            94,
+            83
+          ],
+          "floor": 393,
+          "total": 686,
+          "pay": [
+            175,
+            182,
+            165,
+            164
+          ],
+          "cost": 148,
+          "owners": [
+            2,
+            3,
+            5,
+            0
+          ]
+        },
+        "best": {
+          "ids": [
+            2,
+            4,
+            5,
+            6
+          ],
+          "key": 2456,
+          "floors": [
+            98,
+            121,
+            94,
+            83
+          ],
+          "floor": 396,
+          "total": 679,
+          "pay": [
+            176,
+            175,
+            164,
+            164
+          ],
+          "cost": 149,
+          "owners": [
+            2,
+            4,
+            5,
+            0
+          ]
+        },
+        "saved": 7
+      },
+      "policies": {
+        "fixed": {
+          "count": 88,
+          "full": 0,
+          "gross": 42495,
+          "payer": 44607,
+          "surplus": 34894,
+          "active": 25,
+          "shocks": {
+            "normal": 3,
+            "drought": 2,
+            "inflation": 33,
+            "surge": 47,
+            "exit": 1,
+            "capture": 0,
+            "control": 0,
+            "cost": 2
+          },
+          "holds": {
+            "entry": 473,
+            "valueOrGroup": 585,
+            "review": 0,
+            "payer": 6
+          },
+          "hhi": 0.239144,
+          "gap": 25,
+          "allIn": 47775
+        },
+        "retry": {
+          "count": 113,
+          "full": 0,
+          "gross": 54505,
+          "payer": 57217,
+          "surplus": 44617,
+          "active": 30,
+          "shocks": {
+            "normal": 3,
+            "drought": 2,
+            "inflation": 42,
+            "surge": 58,
+            "exit": 1,
+            "capture": 1,
+            "control": 3,
+            "cost": 3
+          },
+          "holds": {
+            "entry": 473,
+            "valueOrGroup": 558,
+            "review": 0,
+            "payer": 8
+          },
+          "hhi": 0.237862,
+          "gap": 0,
+          "allIn": 61285
+        },
+        "leastCash": {
+          "count": 113,
+          "full": 0,
+          "gross": 54444,
+          "payer": 57156,
+          "surplus": 44461,
+          "active": 30,
+          "shocks": {
+            "normal": 3,
+            "drought": 2,
+            "inflation": 42,
+            "surge": 58,
+            "exit": 1,
+            "capture": 1,
+            "control": 3,
+            "cost": 3
+          },
+          "holds": {
+            "entry": 473,
+            "valueOrGroup": 558,
+            "review": 0,
+            "payer": 8
+          },
+          "hhi": 0.242145,
+          "gap": 0,
+          "allIn": 61224
+        },
+        "leastResource": {
+          "count": 113,
+          "full": 0,
+          "gross": 54505,
+          "payer": 57217,
+          "surplus": 44617,
+          "active": 30,
+          "shocks": {
+            "normal": 3,
+            "drought": 2,
+            "inflation": 42,
+            "surge": 58,
+            "exit": 1,
+            "capture": 1,
+            "control": 3,
+            "cost": 3
+          },
+          "holds": {
+            "entry": 473,
+            "valueOrGroup": 558,
+            "review": 0,
+            "payer": 8
+          },
+          "hhi": 0.237862,
+          "gap": 0,
+          "allIn": 61285
+        },
+        "none": {
+          "count": 0,
+          "full": 0,
+          "gross": 0,
+          "payer": 0,
+          "surplus": 0,
+          "active": 0,
+          "shocks": {
+            "normal": 0,
+            "drought": 0,
+            "inflation": 0,
+            "surge": 0,
+            "exit": 0,
+            "capture": 0,
+            "control": 0,
+            "cost": 0
+          },
+          "holds": {
+            "entry": 473,
+            "valueOrGroup": 679,
+            "review": 0,
+            "payer": 0
+          },
+          "hhi": null,
+          "gap": 113,
+          "allIn": 0
+        }
+      },
+      "pareto": [
+        "fixed",
+        "retry",
+        "leastCash",
+        "leastResource"
+      ]
+    }
+  ],
+  "stress": [
+    {
+      "seed": 309397853,
+      "X": 153,
+      "review": 14,
+      "noIncome": false,
+      "weak": false,
+      "expensive": false,
+      "profiles": 5346000,
+      "slates": 4125,
+      "matched": 94,
+      "baseGross": 46614,
+      "saved": 68,
+      "strict": 37,
+      "newlyPossible": 27,
+      "upperCount": 30,
+      "upperSurplus": 46685,
+      "example": {
+        "index": 26,
+        "t": 7,
+        "shock": "inflation",
+        "value": 414,
+        "power": 50,
+        "first": {
+          "ids": [
+            2,
+            3,
+            5,
+            6
+          ],
+          "key": 2356,
+          "floors": [
+            98,
+            118,
+            94,
+            83
+          ],
+          "floor": 393,
+          "total": 686,
+          "pay": [
+            175,
+            182,
+            165,
+            164
+          ],
+          "cost": 148,
+          "owners": [
+            2,
+            3,
+            5,
+            0
+          ]
+        },
+        "best": {
+          "ids": [
+            2,
+            4,
+            5,
+            6
+          ],
+          "key": 2456,
+          "floors": [
+            98,
+            121,
+            94,
+            83
+          ],
+          "floor": 396,
+          "total": 679,
+          "pay": [
+            176,
+            175,
+            164,
+            164
+          ],
+          "cost": 149,
+          "owners": [
+            2,
+            4,
+            5,
+            0
+          ]
+        },
+        "saved": 7
+      },
+      "policies": {
+        "fixed": {
+          "count": 25,
+          "full": 0,
+          "gross": 12060,
+          "payer": 12660,
+          "surplus": 8391,
+          "active": 25,
+          "shocks": {
+            "normal": 2,
+            "drought": 2,
+            "inflation": 10,
+            "surge": 8,
+            "exit": 1,
+            "capture": 0,
+            "control": 0,
+            "cost": 2
+          },
+          "holds": {
+            "entry": 473,
+            "valueOrGroup": 585,
+            "review": 69,
+            "payer": 0
+          },
+          "hhi": 0.25,
+          "gap": 5,
+          "allIn": 13560
+        },
+        "retry": {
+          "count": 30,
+          "full": 0,
+          "gross": 13856,
+          "payer": 14576,
+          "surplus": 9401,
+          "active": 30,
+          "shocks": {
+            "normal": 2,
+            "drought": 2,
+            "inflation": 10,
+            "surge": 8,
+            "exit": 1,
+            "capture": 1,
+            "control": 3,
+            "cost": 3
+          },
+          "holds": {
+            "entry": 473,
+            "valueOrGroup": 558,
+            "review": 91,
+            "payer": 0
+          },
+          "hhi": 0.25,
+          "gap": 0,
+          "allIn": 15656
+        },
+        "leastCash": {
+          "count": 30,
+          "full": 0,
+          "gross": 13846,
+          "payer": 14566,
+          "surplus": 9385,
+          "active": 30,
+          "shocks": {
+            "normal": 2,
+            "drought": 2,
+            "inflation": 10,
+            "surge": 8,
+            "exit": 1,
+            "capture": 1,
+            "control": 3,
+            "cost": 3
+          },
+          "holds": {
+            "entry": 473,
+            "valueOrGroup": 558,
+            "review": 91,
+            "payer": 0
+          },
+          "hhi": 0.25,
+          "gap": 0,
+          "allIn": 15646
+        },
+        "leastResource": {
+          "count": 30,
+          "full": 0,
+          "gross": 13856,
+          "payer": 14576,
+          "surplus": 9401,
+          "active": 30,
+          "shocks": {
+            "normal": 2,
+            "drought": 2,
+            "inflation": 10,
+            "surge": 8,
+            "exit": 1,
+            "capture": 1,
+            "control": 3,
+            "cost": 3
+          },
+          "holds": {
+            "entry": 473,
+            "valueOrGroup": 558,
+            "review": 91,
+            "payer": 0
+          },
+          "hhi": 0.25,
+          "gap": 0,
+          "allIn": 15656
+        },
+        "none": {
+          "count": 0,
+          "full": 0,
+          "gross": 0,
+          "payer": 0,
+          "surplus": 0,
+          "active": 0,
+          "shocks": {
+            "normal": 0,
+            "drought": 0,
+            "inflation": 0,
+            "surge": 0,
+            "exit": 0,
+            "capture": 0,
+            "control": 0,
+            "cost": 0
+          },
+          "holds": {
+            "entry": 473,
+            "valueOrGroup": 679,
+            "review": 0,
+            "payer": 0
+          },
+          "hhi": null,
+          "gap": 30,
+          "allIn": 0
+        }
+      },
+      "pareto": [
+        "fixed",
+        "retry",
+        "leastCash",
+        "leastResource"
+      ]
+    },
+    {
+      "seed": 309397853,
+      "X": 153,
+      "review": 2,
+      "noIncome": false,
+      "weak": false,
+      "expensive": false,
+      "profiles": 5346000,
+      "slates": 4125,
+      "matched": 94,
+      "baseGross": 46614,
+      "saved": 68,
+      "strict": 37,
+      "newlyPossible": 27,
+      "upperCount": 0,
+      "upperSurplus": 46685,
+      "example": {
+        "index": 26,
+        "t": 7,
+        "shock": "inflation",
+        "value": 414,
+        "power": 50,
+        "first": {
+          "ids": [
+            2,
+            3,
+            5,
+            6
+          ],
+          "key": 2356,
+          "floors": [
+            98,
+            118,
+            94,
+            83
+          ],
+          "floor": 393,
+          "total": 686,
+          "pay": [
+            175,
+            182,
+            165,
+            164
+          ],
+          "cost": 148,
+          "owners": [
+            2,
+            3,
+            5,
+            0
+          ]
+        },
+        "best": {
+          "ids": [
+            2,
+            4,
+            5,
+            6
+          ],
+          "key": 2456,
+          "floors": [
+            98,
+            121,
+            94,
+            83
+          ],
+          "floor": 396,
+          "total": 679,
+          "pay": [
+            176,
+            175,
+            164,
+            164
+          ],
+          "cost": 149,
+          "owners": [
+            2,
+            4,
+            5,
+            0
+          ]
+        },
+        "saved": 7
+      },
+      "policies": {
+        "fixed": {
+          "count": 0,
+          "full": 0,
+          "gross": 0,
+          "payer": 0,
+          "surplus": 0,
+          "active": 0,
+          "shocks": {
+            "normal": 0,
+            "drought": 0,
+            "inflation": 0,
+            "surge": 0,
+            "exit": 0,
+            "capture": 0,
+            "control": 0,
+            "cost": 0
+          },
+          "holds": {
+            "entry": 473,
+            "valueOrGroup": 585,
+            "review": 94,
+            "payer": 0
+          },
+          "hhi": null,
+          "gap": 0,
+          "allIn": 0
+        },
+        "retry": {
+          "count": 0,
+          "full": 0,
+          "gross": 0,
+          "payer": 0,
+          "surplus": 0,
+          "active": 0,
+          "shocks": {
+            "normal": 0,
+            "drought": 0,
+            "inflation": 0,
+            "surge": 0,
+            "exit": 0,
+            "capture": 0,
+            "control": 0,
+            "cost": 0
+          },
+          "holds": {
+            "entry": 473,
+            "valueOrGroup": 558,
+            "review": 121,
+            "payer": 0
+          },
+          "hhi": null,
+          "gap": 0,
+          "allIn": 0
+        },
+        "leastCash": {
+          "count": 0,
+          "full": 0,
+          "gross": 0,
+          "payer": 0,
+          "surplus": 0,
+          "active": 0,
+          "shocks": {
+            "normal": 0,
+            "drought": 0,
+            "inflation": 0,
+            "surge": 0,
+            "exit": 0,
+            "capture": 0,
+            "control": 0,
+            "cost": 0
+          },
+          "holds": {
+            "entry": 473,
+            "valueOrGroup": 558,
+            "review": 121,
+            "payer": 0
+          },
+          "hhi": null,
+          "gap": 0,
+          "allIn": 0
+        },
+        "leastResource": {
+          "count": 0,
+          "full": 0,
+          "gross": 0,
+          "payer": 0,
+          "surplus": 0,
+          "active": 0,
+          "shocks": {
+            "normal": 0,
+            "drought": 0,
+            "inflation": 0,
+            "surge": 0,
+            "exit": 0,
+            "capture": 0,
+            "control": 0,
+            "cost": 0
+          },
+          "holds": {
+            "entry": 473,
+            "valueOrGroup": 558,
+            "review": 121,
+            "payer": 0
+          },
+          "hhi": null,
+          "gap": 0,
+          "allIn": 0
+        },
+        "none": {
+          "count": 0,
+          "full": 0,
+          "gross": 0,
+          "payer": 0,
+          "surplus": 0,
+          "active": 0,
+          "shocks": {
+            "normal": 0,
+            "drought": 0,
+            "inflation": 0,
+            "surge": 0,
+            "exit": 0,
+            "capture": 0,
+            "control": 0,
+            "cost": 0
+          },
+          "holds": {
+            "entry": 473,
+            "valueOrGroup": 679,
+            "review": 0,
+            "payer": 0
+          },
+          "hhi": null,
+          "gap": 0,
+          "allIn": 0
+        }
+      },
+      "pareto": []
+    },
+    {
+      "seed": 309397853,
+      "X": 153,
+      "review": 144,
+      "noIncome": true,
+      "weak": false,
+      "expensive": false,
+      "profiles": 5346000,
+      "slates": 4125,
+      "matched": 94,
+      "baseGross": 46614,
+      "saved": 68,
+      "strict": 37,
+      "newlyPossible": 27,
+      "upperCount": 39,
+      "upperSurplus": 46685,
+      "example": {
+        "index": 26,
+        "t": 7,
+        "shock": "inflation",
+        "value": 414,
+        "power": 50,
+        "first": {
+          "ids": [
+            2,
+            3,
+            5,
+            6
+          ],
+          "key": 2356,
+          "floors": [
+            98,
+            118,
+            94,
+            83
+          ],
+          "floor": 393,
+          "total": 686,
+          "pay": [
+            175,
+            182,
+            165,
+            164
+          ],
+          "cost": 148,
+          "owners": [
+            2,
+            3,
+            5,
+            0
+          ]
+        },
+        "best": {
+          "ids": [
+            2,
+            4,
+            5,
+            6
+          ],
+          "key": 2456,
+          "floors": [
+            98,
+            121,
+            94,
+            83
+          ],
+          "floor": 396,
+          "total": 679,
+          "pay": [
+            176,
+            175,
+            164,
+            164
+          ],
+          "cost": 149,
+          "owners": [
+            2,
+            4,
+            5,
+            0
+          ]
+        },
+        "saved": 7
+      },
+      "policies": {
+        "fixed": {
+          "count": 33,
+          "full": 0,
+          "gross": 14971,
+          "payer": 15763,
+          "surplus": 12552,
+          "active": 25,
+          "shocks": {
+            "normal": 3,
+            "drought": 2,
+            "inflation": 10,
+            "surge": 15,
+            "exit": 1,
+            "capture": 0,
+            "control": 0,
+            "cost": 2
+          },
+          "holds": {
+            "entry": 473,
+            "valueOrGroup": 585,
+            "review": 0,
+            "payer": 61
+          },
+          "hhi": 0.24625,
+          "gap": 6,
+          "allIn": 16951
+        },
+        "retry": {
+          "count": 39,
+          "full": 0,
+          "gross": 17151,
+          "payer": 18087,
+          "surplus": 14219,
+          "active": 30,
+          "shocks": {
+            "normal": 3,
+            "drought": 2,
+            "inflation": 10,
+            "surge": 16,
+            "exit": 1,
+            "capture": 1,
+            "control": 3,
+            "cost": 3
+          },
+          "holds": {
+            "entry": 473,
+            "valueOrGroup": 558,
+            "review": 0,
+            "payer": 82
+          },
+          "hhi": 0.245833,
+          "gap": 0,
+          "allIn": 19491
+        },
+        "leastCash": {
+          "count": 39,
+          "full": 0,
+          "gross": 17139,
+          "payer": 18075,
+          "surplus": 14182,
+          "active": 30,
+          "shocks": {
+            "normal": 3,
+            "drought": 2,
+            "inflation": 10,
+            "surge": 16,
+            "exit": 1,
+            "capture": 1,
+            "control": 3,
+            "cost": 3
+          },
+          "holds": {
+            "entry": 473,
+            "valueOrGroup": 558,
+            "review": 0,
+            "payer": 82
+          },
+          "hhi": 0.247917,
+          "gap": 0,
+          "allIn": 19479
+        },
+        "leastResource": {
+          "count": 39,
+          "full": 0,
+          "gross": 17151,
+          "payer": 18087,
+          "surplus": 14219,
+          "active": 30,
+          "shocks": {
+            "normal": 3,
+            "drought": 2,
+            "inflation": 10,
+            "surge": 16,
+            "exit": 1,
+            "capture": 1,
+            "control": 3,
+            "cost": 3
+          },
+          "holds": {
+            "entry": 473,
+            "valueOrGroup": 558,
+            "review": 0,
+            "payer": 82
+          },
+          "hhi": 0.245833,
+          "gap": 0,
+          "allIn": 19491
+        },
+        "none": {
+          "count": 0,
+          "full": 0,
+          "gross": 0,
+          "payer": 0,
+          "surplus": 0,
+          "active": 0,
+          "shocks": {
+            "normal": 0,
+            "drought": 0,
+            "inflation": 0,
+            "surge": 0,
+            "exit": 0,
+            "capture": 0,
+            "control": 0,
+            "cost": 0
+          },
+          "holds": {
+            "entry": 473,
+            "valueOrGroup": 679,
+            "review": 0,
+            "payer": 0
+          },
+          "hhi": null,
+          "gap": 39,
+          "allIn": 0
+        }
+      },
+      "pareto": [
+        "fixed",
+        "retry",
+        "leastCash",
+        "leastResource"
+      ]
+    },
+    {
+      "seed": 309397853,
+      "X": 150,
+      "review": 144,
+      "noIncome": false,
+      "weak": false,
+      "expensive": false,
+      "profiles": 5346000,
+      "slates": 4125,
+      "matched": 101,
+      "baseGross": 49483,
+      "saved": 80,
+      "strict": 35,
+      "newlyPossible": 28,
+      "upperCount": 119,
+      "upperSurplus": 48761,
+      "example": {
+        "index": 26,
+        "t": 7,
+        "shock": "inflation",
+        "value": 414,
+        "power": 50,
+        "first": {
+          "ids": [
+            2,
+            3,
+            5,
+            6
+          ],
+          "key": 2356,
+          "floors": [
+            98,
+            118,
+            94,
+            83
+          ],
+          "floor": 393,
+          "total": 677,
+          "pay": [
+            173,
+            180,
+            162,
+            162
+          ],
+          "cost": 148,
+          "owners": [
+            2,
+            3,
+            5,
+            0
+          ]
+        },
+        "best": {
+          "ids": [
+            2,
+            4,
+            5,
+            6
+          ],
+          "key": 2456,
+          "floors": [
+            98,
+            121,
+            94,
+            83
+          ],
+          "floor": 396,
+          "total": 670,
+          "pay": [
+            173,
+            173,
+            162,
+            162
+          ],
+          "cost": 149,
+          "owners": [
+            2,
+            4,
+            5,
+            0
+          ]
+        },
+        "saved": 7
+      },
+      "policies": {
+        "fixed": {
+          "count": 94,
+          "full": 0,
+          "gross": 44745,
+          "payer": 47001,
+          "surplus": 36457,
+          "active": 27,
+          "shocks": {
+            "normal": 4,
+            "drought": 2,
+            "inflation": 35,
+            "surge": 49,
+            "exit": 1,
+            "capture": 0,
+            "control": 0,
+            "cost": 3
+          },
+          "holds": {
+            "entry": 473,
+            "valueOrGroup": 578,
+            "review": 0,
+            "payer": 7
+          },
+          "hhi": 0.239396,
+          "gap": 25,
+          "allIn": 50385
+        },
+        "retry": {
+          "count": 119,
+          "full": 0,
+          "gross": 56263,
+          "payer": 59119,
+          "surplus": 46237,
+          "active": 32,
+          "shocks": {
+            "normal": 4,
+            "drought": 2,
+            "inflation": 44,
+            "surge": 60,
+            "exit": 1,
+            "capture": 1,
+            "control": 3,
+            "cost": 4
+          },
+          "holds": {
+            "entry": 473,
+            "valueOrGroup": 550,
+            "review": 0,
+            "payer": 10
+          },
+          "hhi": 0.238104,
+          "gap": 0,
+          "allIn": 63403
+        },
+        "leastCash": {
+          "count": 119,
+          "full": 0,
+          "gross": 56187,
+          "payer": 59043,
+          "surplus": 46089,
+          "active": 32,
+          "shocks": {
+            "normal": 4,
+            "drought": 2,
+            "inflation": 44,
+            "surge": 60,
+            "exit": 1,
+            "capture": 1,
+            "control": 3,
+            "cost": 4
+          },
+          "holds": {
+            "entry": 473,
+            "valueOrGroup": 550,
+            "review": 0,
+            "payer": 10
+          },
+          "hhi": 0.241011,
+          "gap": 0,
+          "allIn": 63327
+        },
+        "leastResource": {
+          "count": 119,
+          "full": 0,
+          "gross": 56263,
+          "payer": 59119,
+          "surplus": 46237,
+          "active": 32,
+          "shocks": {
+            "normal": 4,
+            "drought": 2,
+            "inflation": 44,
+            "surge": 60,
+            "exit": 1,
+            "capture": 1,
+            "control": 3,
+            "cost": 4
+          },
+          "holds": {
+            "entry": 473,
+            "valueOrGroup": 550,
+            "review": 0,
+            "payer": 10
+          },
+          "hhi": 0.238104,
+          "gap": 0,
+          "allIn": 63403
+        },
+        "none": {
+          "count": 0,
+          "full": 0,
+          "gross": 0,
+          "payer": 0,
+          "surplus": 0,
+          "active": 0,
+          "shocks": {
+            "normal": 0,
+            "drought": 0,
+            "inflation": 0,
+            "surge": 0,
+            "exit": 0,
+            "capture": 0,
+            "control": 0,
+            "cost": 0
+          },
+          "holds": {
+            "entry": 473,
+            "valueOrGroup": 679,
+            "review": 0,
+            "payer": 0
+          },
+          "hhi": null,
+          "gap": 119,
+          "allIn": 0
+        }
+      },
+      "pareto": [
+        "fixed",
+        "retry",
+        "leastCash",
+        "leastResource"
+      ]
+    },
+    {
+      "seed": 309397853,
+      "X": 153,
+      "review": 144,
+      "noIncome": false,
+      "weak": true,
+      "expensive": false,
+      "profiles": 5346000,
+      "slates": 4125,
+      "matched": 0,
+      "baseGross": 0,
+      "saved": 0,
+      "strict": 0,
+      "newlyPossible": 0,
+      "upperCount": 0,
+      "upperSurplus": 0,
+      "example": null,
+      "policies": {
+        "fixed": {
+          "count": 0,
+          "full": 0,
+          "gross": 0,
+          "payer": 0,
+          "surplus": 0,
+          "active": 0,
+          "shocks": {
+            "normal": 0,
+            "drought": 0,
+            "inflation": 0,
+            "surge": 0,
+            "exit": 0,
+            "capture": 0,
+            "control": 0,
+            "cost": 0
+          },
+          "holds": {
+            "entry": 473,
+            "valueOrGroup": 679,
+            "review": 0,
+            "payer": 0
+          },
+          "hhi": null,
+          "gap": 0,
+          "allIn": 0
+        },
+        "retry": {
+          "count": 0,
+          "full": 0,
+          "gross": 0,
+          "payer": 0,
+          "surplus": 0,
+          "active": 0,
+          "shocks": {
+            "normal": 0,
+            "drought": 0,
+            "inflation": 0,
+            "surge": 0,
+            "exit": 0,
+            "capture": 0,
+            "control": 0,
+            "cost": 0
+          },
+          "holds": {
+            "entry": 473,
+            "valueOrGroup": 679,
+            "review": 0,
+            "payer": 0
+          },
+          "hhi": null,
+          "gap": 0,
+          "allIn": 0
+        },
+        "leastCash": {
+          "count": 0,
+          "full": 0,
+          "gross": 0,
+          "payer": 0,
+          "surplus": 0,
+          "active": 0,
+          "shocks": {
+            "normal": 0,
+            "drought": 0,
+            "inflation": 0,
+            "surge": 0,
+            "exit": 0,
+            "capture": 0,
+            "control": 0,
+            "cost": 0
+          },
+          "holds": {
+            "entry": 473,
+            "valueOrGroup": 679,
+            "review": 0,
+            "payer": 0
+          },
+          "hhi": null,
+          "gap": 0,
+          "allIn": 0
+        },
+        "leastResource": {
+          "count": 0,
+          "full": 0,
+          "gross": 0,
+          "payer": 0,
+          "surplus": 0,
+          "active": 0,
+          "shocks": {
+            "normal": 0,
+            "drought": 0,
+            "inflation": 0,
+            "surge": 0,
+            "exit": 0,
+            "capture": 0,
+            "control": 0,
+            "cost": 0
+          },
+          "holds": {
+            "entry": 473,
+            "valueOrGroup": 679,
+            "review": 0,
+            "payer": 0
+          },
+          "hhi": null,
+          "gap": 0,
+          "allIn": 0
+        },
+        "none": {
+          "count": 0,
+          "full": 0,
+          "gross": 0,
+          "payer": 0,
+          "surplus": 0,
+          "active": 0,
+          "shocks": {
+            "normal": 0,
+            "drought": 0,
+            "inflation": 0,
+            "surge": 0,
+            "exit": 0,
+            "capture": 0,
+            "control": 0,
+            "cost": 0
+          },
+          "holds": {
+            "entry": 473,
+            "valueOrGroup": 679,
+            "review": 0,
+            "payer": 0
+          },
+          "hhi": null,
+          "gap": 0,
+          "allIn": 0
+        }
+      },
+      "pareto": []
+    },
+    {
+      "seed": 309397853,
+      "X": 153,
+      "review": 144,
+      "noIncome": false,
+      "weak": false,
+      "expensive": true,
+      "profiles": 103680,
+      "slates": 80,
+      "matched": 1,
+      "baseGross": 712,
+      "saved": 0,
+      "strict": 0,
+      "newlyPossible": 0,
+      "upperCount": 1,
+      "upperSurplus": 148,
+      "example": null,
+      "policies": {
+        "fixed": {
+          "count": 1,
+          "full": 0,
+          "gross": 712,
+          "payer": 736,
+          "surplus": 148,
+          "active": 1,
+          "shocks": {
+            "normal": 0,
+            "drought": 0,
+            "inflation": 1,
+            "surge": 0,
+            "exit": 0,
+            "capture": 0,
+            "control": 0,
+            "cost": 0
+          },
+          "holds": {
+            "entry": 1091,
+            "valueOrGroup": 60,
+            "review": 0,
+            "payer": 0
+          },
+          "hhi": 0.25,
+          "gap": 0,
+          "allIn": 772
+        },
+        "retry": {
+          "count": 1,
+          "full": 0,
+          "gross": 712,
+          "payer": 736,
+          "surplus": 148,
+          "active": 1,
+          "shocks": {
+            "normal": 0,
+            "drought": 0,
+            "inflation": 1,
+            "surge": 0,
+            "exit": 0,
+            "capture": 0,
+            "control": 0,
+            "cost": 0
+          },
+          "holds": {
+            "entry": 1091,
+            "valueOrGroup": 60,
+            "review": 0,
+            "payer": 0
+          },
+          "hhi": 0.25,
+          "gap": 0,
+          "allIn": 772
+        },
+        "leastCash": {
+          "count": 1,
+          "full": 0,
+          "gross": 712,
+          "payer": 736,
+          "surplus": 148,
+          "active": 1,
+          "shocks": {
+            "normal": 0,
+            "drought": 0,
+            "inflation": 1,
+            "surge": 0,
+            "exit": 0,
+            "capture": 0,
+            "control": 0,
+            "cost": 0
+          },
+          "holds": {
+            "entry": 1091,
+            "valueOrGroup": 60,
+            "review": 0,
+            "payer": 0
+          },
+          "hhi": 0.25,
+          "gap": 0,
+          "allIn": 772
+        },
+        "leastResource": {
+          "count": 1,
+          "full": 0,
+          "gross": 712,
+          "payer": 736,
+          "surplus": 148,
+          "active": 1,
+          "shocks": {
+            "normal": 0,
+            "drought": 0,
+            "inflation": 1,
+            "surge": 0,
+            "exit": 0,
+            "capture": 0,
+            "control": 0,
+            "cost": 0
+          },
+          "holds": {
+            "entry": 1091,
+            "valueOrGroup": 60,
+            "review": 0,
+            "payer": 0
+          },
+          "hhi": 0.25,
+          "gap": 0,
+          "allIn": 772
+        },
+        "none": {
+          "count": 0,
+          "full": 0,
+          "gross": 0,
+          "payer": 0,
+          "surplus": 0,
+          "active": 0,
+          "shocks": {
+            "normal": 0,
+            "drought": 0,
+            "inflation": 0,
+            "surge": 0,
+            "exit": 0,
+            "capture": 0,
+            "control": 0,
+            "cost": 0
+          },
+          "holds": {
+            "entry": 1091,
+            "valueOrGroup": 61,
+            "review": 0,
+            "payer": 0
+          },
+          "hhi": null,
+          "gap": 1,
+          "allIn": 0
+        }
+      },
+      "pareto": [
+        "fixed",
+        "retry",
+        "leastCash",
+        "leastResource"
+      ]
+    }
+  ],
+  "claim": "PASS",
+  "authority": "NONE",
+  "formal": "HOLD"
+}

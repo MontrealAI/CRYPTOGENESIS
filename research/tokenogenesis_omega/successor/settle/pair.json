@@ -1,0 +1,38 @@
+{
+  "A_cash": {
+    "donor": 0,
+    "exit": 20,
+    "member": 0,
+    "network": 9,
+    "self": 0
+  },
+  "A_receipt": "61fc63d1055cbfefc95c83ae4fd4de4d3755abd18bbc8abf5438d8bac74c9b2e",
+  "B_cash": {
+    "arbiter": 3,
+    "buyer": 33,
+    "helper": 0,
+    "network": 27,
+    "recipient": 42,
+    "reviewer": 0,
+    "worker": 0
+  },
+  "B_delivery": "2568a1c9001b405ccf146a025d65506634461ac44b721ecb54e21d052b8ba959",
+  "B_fees": {
+    "buyer": 15,
+    "helper": 3,
+    "reviewer": 3,
+    "worker": 6
+  },
+  "B_settlement": "780e9d94a25ca848eb79d71e5298206f1ed27ded6724ae6b686b7130692c6832",
+  "authority_approvals": 6,
+  "blocks_A": 3,
+  "blocks_B": 9,
+  "escrow": 0,
+  "expired_refund": 11,
+  "fees_A": 9,
+  "fees_B": 27,
+  "negative_route_checks": 4,
+  "origin_A": "d8d04b464a5df4e1be245ee4ddd55211710a21c637a4b8558547fad3f6862ab5ab7a7a5234c924da9fc474b87355f1f9:31c09bb4836e227e279d7f87ecd730df8a3a9c6f7b04fec4c30c780325df107764356fd7e00cdc4821923fcf6137c2ff",
+  "origin_B": "369d2887b5c11f2b623301e6e8ca014c9c2e1f17c50345b6e435054ab25eac3d756bdfd2189f1feda4e7f7acae4d4c46:3c8e07dde871f60ddf8901d474ac8c43d86e9a707867342505823c6e6d28277e33fd809ce2fad72cfec6d8088a2c0f89",
+  "payment": 42
+}

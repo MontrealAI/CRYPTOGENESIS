@@ -1,0 +1,19 @@
+{
+  "eligible_contract_paths": 1944,
+  "decisions": 7776,
+  "liquidity": 31500,
+  "native_interval_calls": 576,
+  "H37": [
+    26,
+    10
+  ],
+  "example": {
+    "periods": 3,
+    "usable": 120,
+    "per_period": 22,
+    "contingency": 40,
+    "required": 304,
+    "missing": 184,
+    "authorized": 0
+  }
+}

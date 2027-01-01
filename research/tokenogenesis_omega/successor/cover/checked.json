@@ -1,0 +1,126 @@
+{
+  "fresh": {
+    "additional_controls": 2,
+    "ceilings": {
+      "full": 25,
+      "orders": 104,
+      "periods": 793
+    },
+    "cells": 120,
+    "markets": 96,
+    "primary": {
+      "choice": {
+        "absent": 0,
+        "all_orders": 0,
+        "fees": 6180,
+        "full": 25,
+        "insolvencies": 0,
+        "liquid_end": 8479,
+        "minimum_buffer": 3840,
+        "orders": 103,
+        "periods": 793,
+        "ready_no_orders": 0,
+        "retained": 33499,
+        "review": 1236,
+        "sponsor": 48798,
+        "uncollected": 540
+      },
+      "first": {
+        "absent": 0,
+        "all_orders": 0,
+        "fees": 6180,
+        "full": 25,
+        "insolvencies": 0,
+        "liquid_end": 8479,
+        "minimum_buffer": 3840,
+        "orders": 103,
+        "periods": 793,
+        "ready_no_orders": 0,
+        "retained": 33660,
+        "review": 1236,
+        "sponsor": 48989,
+        "uncollected": 540
+      },
+      "fixed": {
+        "absent": 0,
+        "all_orders": 0,
+        "fees": 5040,
+        "full": 20,
+        "insolvencies": 0,
+        "liquid_end": 7696,
+        "minimum_buffer": 3840,
+        "orders": 84,
+        "periods": 766,
+        "ready_no_orders": 0,
+        "retained": 27765,
+        "review": 1008,
+        "sponsor": 39056,
+        "uncollected": 600
+      }
+    },
+    "sha256": "55671c24e4b451d1165ced5411d7c0e818ad76551d6155bd77607688608c2366",
+    "term_cases": 4
+  },
+  "original": {
+    "additional_controls": 2,
+    "ceilings": {
+      "full": 82,
+      "orders": 329,
+      "periods": 3078
+    },
+    "cells": 120,
+    "markets": 384,
+    "primary": {
+      "choice": {
+        "absent": 0,
+        "all_orders": 0,
+        "fees": 19680,
+        "full": 82,
+        "insolvencies": 0,
+        "liquid_end": 30145,
+        "minimum_buffer": 15360,
+        "orders": 328,
+        "periods": 3078,
+        "ready_no_orders": 0,
+        "retained": 105422,
+        "review": 3936,
+        "sponsor": 155263,
+        "uncollected": 2280
+      },
+      "first": {
+        "absent": 0,
+        "all_orders": 0,
+        "fees": 19680,
+        "full": 82,
+        "insolvencies": 0,
+        "liquid_end": 30145,
+        "minimum_buffer": 15360,
+        "orders": 328,
+        "periods": 3078,
+        "ready_no_orders": 0,
+        "retained": 105811,
+        "review": 3936,
+        "sponsor": 155517,
+        "uncollected": 2280
+      },
+      "fixed": {
+        "absent": 0,
+        "all_orders": 0,
+        "fees": 16140,
+        "full": 66,
+        "insolvencies": 0,
+        "liquid_end": 28189,
+        "minimum_buffer": 15360,
+        "orders": 269,
+        "periods": 3000,
+        "ready_no_orders": 0,
+        "retained": 82030,
+        "review": 3228,
+        "sponsor": 127885,
+        "uncollected": 1680
+      }
+    },
+    "sha256": "4111258268db5524ba527dc1706ed7fddb640b9de4da9fe9c1600e5c9dea239c",
+    "term_cases": 4
+  }
+}

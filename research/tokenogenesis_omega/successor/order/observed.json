@@ -1,0 +1,222 @@
+{
+  "base": "e182f87cda44834c68e74d972fd1a9135703f575",
+  "chain": "37cef1e21514d6c73c070f58f013550c5623039e8c4583d0841ca3a8ec16a0ff10673a1f965bc46b28d12b9bd23a3545:e85cdca2d35d302c486f23e4fb6ba1351e9dde0569ae527459a99fcba01ec98fc228fc7ade3402c9590940765362847c",
+  "duplicate_ack": 36,
+  "fees_refused": 12,
+  "heights": 12,
+  "plan": "0393b4d12870f842f5c7f413b99953319dcca535186ec43170d8897ec90138da",
+  "root": "b535e565ef558247867b7101a97e145ed01a9d35da6291906ee34b5f609ec63761f171ed2df9055e02614272a52bb7f7:cd83160e525793bad7d87f9cd01042675eff433044b570a560d77a8e301a6b80f816064e34467f2c5fdbd7016b81c761",
+  "rows": [
+    {
+      "arm": "native",
+      "choices": {
+        "fifo": [
+          0,
+          1,
+          2
+        ],
+        "native": [
+          3,
+          1,
+          5
+        ],
+        "rotate": [
+          0,
+          2,
+          4
+        ]
+      },
+      "measure": [
+        {
+          "certify_us": 18250936,
+          "from_admission_us": 18883245,
+          "packet_bytes": 82903,
+          "seal_bytes": 441295
+        },
+        {
+          "certify_us": 15340498,
+          "from_admission_us": 34557749,
+          "packet_bytes": 82903,
+          "seal_bytes": 441295
+        }
+      ],
+      "setup_us": 15117543
+    },
+    {
+      "arm": "fifo",
+      "choices": {
+        "fifo": [
+          0,
+          1,
+          2
+        ],
+        "native": [
+          5,
+          3,
+          0
+        ],
+        "rotate": [
+          1,
+          3,
+          5
+        ]
+      },
+      "measure": [
+        {
+          "certify_us": 5415893,
+          "from_admission_us": 5588225,
+          "packet_bytes": 82902,
+          "seal_bytes": 441293
+        },
+        {
+          "certify_us": 9938461,
+          "from_admission_us": 16258469,
+          "packet_bytes": 82904,
+          "seal_bytes": 441297
+        }
+      ],
+      "setup_us": 8985035
+    },
+    {
+      "arm": "rotate",
+      "choices": {
+        "fifo": [
+          0,
+          1,
+          2
+        ],
+        "native": [
+          0,
+          5,
+          1
+        ],
+        "rotate": [
+          0,
+          2,
+          4
+        ]
+      },
+      "measure": [
+        {
+          "certify_us": 19134142,
+          "from_admission_us": 20307727,
+          "packet_bytes": 82903,
+          "seal_bytes": 441295
+        },
+        {
+          "certify_us": 21222495,
+          "from_admission_us": 41782349,
+          "packet_bytes": 82903,
+          "seal_bytes": 441295
+        }
+      ],
+      "setup_us": 11105639
+    },
+    {
+      "arm": "native",
+      "choices": {
+        "fifo": [
+          0,
+          1,
+          2
+        ],
+        "native": [
+          1,
+          5,
+          2
+        ],
+        "rotate": [
+          1,
+          3,
+          5
+        ]
+      },
+      "measure": [
+        {
+          "certify_us": 7540042,
+          "from_admission_us": 8481336,
+          "packet_bytes": 82903,
+          "seal_bytes": 441295
+        },
+        {
+          "certify_us": 11194319,
+          "from_admission_us": 19853677,
+          "packet_bytes": 82903,
+          "seal_bytes": 441295
+        }
+      ],
+      "setup_us": 10164679
+    },
+    {
+      "arm": "fifo",
+      "choices": {
+        "fifo": [
+          0,
+          1,
+          2
+        ],
+        "native": [
+          1,
+          5,
+          4
+        ],
+        "rotate": [
+          0,
+          2,
+          4
+        ]
+      },
+      "measure": [
+        {
+          "certify_us": 11404666,
+          "from_admission_us": 11553281,
+          "packet_bytes": 82902,
+          "seal_bytes": 441293
+        },
+        {
+          "certify_us": 20624585,
+          "from_admission_us": 34904346,
+          "packet_bytes": 82904,
+          "seal_bytes": 441300
+        }
+      ],
+      "setup_us": 7494054
+    },
+    {
+      "arm": "rotate",
+      "choices": {
+        "fifo": [
+          0,
+          1,
+          2
+        ],
+        "native": [
+          5,
+          0,
+          3
+        ],
+        "rotate": [
+          1,
+          3,
+          5
+        ]
+      },
+      "measure": [
+        {
+          "certify_us": 9141378,
+          "from_admission_us": 9326697,
+          "packet_bytes": 82903,
+          "seal_bytes": 441298
+        },
+        {
+          "certify_us": 5484297,
+          "from_admission_us": 14981237,
+          "packet_bytes": 82903,
+          "seal_bytes": 441298
+        }
+      ],
+      "setup_us": 6149881
+    }
+  ],
+  "tip": "40b19fb9b4aee7676cf0f49c2b9c06653e2ebec3ef79d85d0989c2a0b667c7c4e7c100ffff527d54b581905e372a4719:e653689171fa5b655a87bdf180c986bafb7fe5d8c9d3e26e04fbbc482d9d262e8e1dafc7de3c13ebf33b206dcf2f2423"
+}
