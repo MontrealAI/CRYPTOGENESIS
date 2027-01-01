@@ -49,6 +49,12 @@ CONTINUITY_STUDY = (
     'continuity-en.html',
     'continuity-fr.html',
     'continuity.sha256',
+    'observatory-en.html',
+    'observatory-fr.html',
+    'paired.csv',
+    'last-promise.png',
+    'Tokenogenesis-Public-Research.zip',
+    'observatory.sha256',
 )
 ECONOMIC = FUNDED + CONTINUITY_STUDY + ('index.html', 'fr.html', 'studio-en.html', 'studio-fr.html', 'foundry-en.html', 'foundry-fr.html', 'construction.json')
 VALIDATION = ('index.html', 'fr.html', 'studio.css', 'studio.mjs', 'escrow.mjs')
@@ -163,6 +169,7 @@ def economic_pages(root):
 <a href="{copy['other']}" lang="{other}">{copy['switch']}</a></nav></div></header>
 <main class="wrap"><section class="vision-section"><h1>{copy['title']}</h1><p>{copy['intro']}</p><p>{copy['scope']}</p>
 <div class="vision-engines"><article class="vision-card"><h2>TOKENOGENESIS Ω · 03</h2>
+<p><a class="button" href="observatory-{lang}.html">{"Observatoire économique" if lang == "fr" else "Economic Observatory"}</a></p>
 <p><a href="continuity-{lang}.html">{"Qui paie le dernier engagement?" if lang == "fr" else "Who pays for the last promise?"}</a></p>
 <a href="Tokenogenesis-Executive-{lang.upper()}-Q03.pdf">{"Note au fondateur" if lang == "fr" else "Founder’s brief"}</a> ·
 <a href="Tokenogenesis-Study-{lang.upper()}-Q03.pdf">{"Étude" if lang == "fr" else "Study"}</a> ·
