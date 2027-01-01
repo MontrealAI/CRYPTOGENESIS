@@ -1,0 +1,161 @@
+{
+  "chosen_selection": [
+    {
+      "at_most_13": null,
+      "at_most_49": 22,
+      "bound": 0.0008772586454318172,
+      "draws": 1,
+      "landmarks": 32,
+      "least": 22,
+      "linear_scan": 22,
+      "offline_pct": 10,
+      "power_two": 32,
+      "saved_vs_power_two": 10,
+      "votes": 15
+    },
+    {
+      "at_most_13": null,
+      "at_most_49": null,
+      "bound": 0.0005336537797945668,
+      "draws": 365,
+      "landmarks": 64,
+      "least": 52,
+      "linear_scan": 52,
+      "offline_pct": 10,
+      "power_two": 64,
+      "saved_vs_power_two": 12,
+      "votes": 35
+    },
+    {
+      "at_most_13": null,
+      "at_most_49": null,
+      "bound": 0.0006347969453510406,
+      "draws": 10000,
+      "landmarks": 128,
+      "least": 67,
+      "linear_scan": 67,
+      "offline_pct": 10,
+      "power_two": 128,
+      "saved_vs_power_two": 61,
+      "votes": 45
+    },
+    {
+      "at_most_13": null,
+      "at_most_49": null,
+      "bound": 0.0008106905667793107,
+      "draws": 1000000,
+      "landmarks": 128,
+      "least": 88,
+      "linear_scan": 88,
+      "offline_pct": 10,
+      "power_two": 128,
+      "saved_vs_power_two": 40,
+      "votes": 59
+    }
+  ],
+  "inputs": {
+    "439": {
+      "commit": "773610fd190765da81d03cad25b6ef96e398db68",
+      "directory": "research/r318_mixed_lab",
+      "sha256": {
+        "COMMITTEE-FORTYNINE-CHANNELS-REJOIN-RESULT.json": "23ce11be0d88222ed1f233dc364e2878c83261d7e55124ab877b2029a1787942",
+        "COMMITTEE-FORTYNINE-CHANNELS-REJOIN.md": "e3e3d750c033b50413a91defd811cadaea8a5dc608a5816ce06800644938a0f2",
+        "COMMITTEE-LIVE-FOUR-OUTCOME.md": "dba659f85178a10cb68e86d6f82c230226dfe39a10795e56feb24edf518e1d88",
+        "COMMITTEE-LIVE-SHARED-OUTCOME-ADVERSE-DETACHED.json": "3f3f8261dc6e188bbc4f6783f21b0f09c81a390fd4a294ed4d862d050d87c744",
+        "COMMITTEE-LIVE-SHARED-OUTCOME-DETACHED.json": "40dd6388d44ea7fdf475b830b45c76ab7145d9f60fd9064cd9819d84f2b0985c",
+        "COMMITTEE-LIVE-SHARED-OUTCOME-SUMMARY.json": "dbe0e2389be3300bce78146b3b45a7d7daeff7d71b9e60847aa1f852833dae5d",
+        "COMMITTEE-LIVE-SHARED-OUTCOME.md": "e58bca8cf906f5c834f1b190b12e0f9f42c4b691a29431f4af468a2a33285f03",
+        "COMMITTEE-OPTIMIZATION-SUMMARY.json": "b7502b39f8d3f3ef0ff9fc579c72e4404af0e92253c082d1d5ec72172c432285",
+        "COMMITTEE-OPTIMIZATION.md": "a1c84e64260f07b4dab209f120b57a9969407de76f24682556fb5fd2fd09dc69",
+        "FAULT-DOMAIN-COMMITTEE.md": "018c88c8d80538e83623ea8edb197b18bdbfedba5bf95f1a67c5dce9729be949",
+        "GROUP-COUNTED-COMMITTEE.md": "4ce07f66891af1f00fe84342f8e6f9eaa41679bd9a3310f941052e28d656a256",
+        "committee_optimizer.py": "390c95a67ae9cfa6e97960bd3bae97e362ac0117778c54b531d6defafc97743e"
+      }
+    },
+    "449": {
+      "commit": "ad3d11c4138182a0e8a56f9d31ce876d1a53f449",
+      "directory": "research/tokenogenesis_omega",
+      "sha256": {
+        "SHA256SUMS": "c28a0a2aa520a9946971c0032be061ae8652e4fe21dca764b1a3d7b3875310d2",
+        "batch.json": "755c924574e4bc187f726b9f1e58bf8e5e51dd4c2ce0357e40f943be4e3b5ea2",
+        "batch.md": "c4d4c6ab8b1213e44d8626398edd59bf6e45c3ad6f3abfc09e29dd55bdd0afe8",
+        "batch.py": "6cc1fd4e4307ab3c82776677e6b7bbea94d0a2299f154e71266094338e2e8e66",
+        "design.md": "346602401ef9a8d4f9c28f451a47403e1bff6a5a84926a96dce7b3a40402d75d",
+        "joint.json": "baa0e1442742b608f6e35b3bae4f11b05796f1f50b6fd053465d79493b4539fa",
+        "joint.md": "18bafbfa790e4c189232977b30ba17c0e3c47df3835aff20204250af012cc3f5",
+        "register.csv": "85b2ca7498566298064c4d0a3936ffcd40c2cce2310a21bc608a327dfdebcf3f",
+        "selection.json": "aa01fadf72057407c3f613f5c39c7546c7cf853ced00abf5cf32f2720e12e91e",
+        "selection.md": "d287e032a9892e385ac23e943c5f4f9a2b4e1cd7938a22ee995da30d7dad375b",
+        "selection.py": "cac1d25291bee028c3fad742449f879a32dd15a2b02df8274b2b863524d3bc6b",
+        "verification.json": "0f9fc96b58f1182517933061516cd75c7b5f9ac3b053aa67c2e34a0303b231b2"
+      }
+    }
+  },
+  "local49": {
+    "local-quorum": 33,
+    "peer-sync": 16
+  },
+  "prior_batch": {
+    "better": 30,
+    "groups_1": 240,
+    "groups_2": 552,
+    "max_gain_1": 0,
+    "max_gain_2": 11,
+    "profitable_1": 0,
+    "profitable_2": 68,
+    "reports_1": 3840,
+    "reports_2": 141312,
+    "strict_welfare_improvements": 24,
+    "tie": 171,
+    "worse": 39
+  },
+  "prior_funding": [
+    {
+      "H": 0,
+      "R": 144,
+      "covered_orders": 343,
+      "covered_paths": 369,
+      "fee_only_paths": 2,
+      "helper_debit": 0,
+      "max_opening": 200,
+      "min_opening_sum": 40728,
+      "mode": "self",
+      "opening_shortfall": 848,
+      "orders": 352,
+      "payer": 178031,
+      "receipts": 21120,
+      "rule": "fixed",
+      "surplus": 93278,
+      "zero_fee_opening_sum": 50400,
+      "zero_fee_paths": 269
+    },
+    {
+      "H": 0,
+      "R": 144,
+      "covered_orders": 426,
+      "covered_paths": 373,
+      "fee_only_paths": 2,
+      "helper_debit": 0,
+      "max_opening": 200,
+      "min_opening_sum": 39319,
+      "mode": "self",
+      "opening_shortfall": 764,
+      "orders": 428,
+      "payer": 217501,
+      "receipts": 25680,
+      "rule": "choice",
+      "surplus": 120696,
+      "zero_fee_opening_sum": 50508,
+      "zero_fee_paths": 257
+    }
+  ],
+  "scope": "Source-bound summary checks. Prior signed histories not re-executed by lineage.py.",
+  "v3_transport": {
+    "interned": 167,
+    "interrupted": 4,
+    "requests": 1739,
+    "response_body_bytes": 4855371,
+    "same_snapshot_recoveries": 2,
+    "shared_hits": 159
+  }
+}

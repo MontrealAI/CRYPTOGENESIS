@@ -1,0 +1,61 @@
+name: Encyclopedia 10 • verified documentary assets
+on:
+  workflow_dispatch:
+    inputs:
+      edition_sha256:
+        description: "Full SHA-256 of the approved Edition 10 collection"
+        required: true
+        type: string
+      operation:
+        type: choice
+        description: "Create a new draft or check the public links"
+        options:
+          - verify-public
+          - prepare-draft
+permissions:
+  contents: read
+concurrency:
+  group: encyclopedia-10-assets
+  cancel-in-progress: false
+jobs:
+  draft:
+    if: github.repository == 'MontrealAI/CRYPTOGENESIS' && github.ref == 'refs/heads/main' && github.event.inputs.edition_sha256 == 'a94022361e29c9e1c383c130ec536f3c1a0ed69e5aacbcbafb7f12828cb9dace' && github.event.inputs.operation == 'prepare-draft'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            docs/encyclopedia/edition10-20261231
+            scripts
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: '71029c0888ff03ecb3e0cf56733c4efa16bb7a69'
+          persist-credentials: false
+          path: deliveries
+          sparse-checkout: edition10-parts
+      - name: Authenticate all eleven documentary files before any release action
+        run: |
+          python3 -IB scripts/assemble_encyclopedia10.py deliveries/edition10-parts docs/encyclopedia/edition10-20261231/edition10-manifest.json 685a62463803d27dfcd194ca79828802748e9cd1b14c2c58a27db4f2a7a139d7 payload
+      - name: Draft only, leave Latest unchanged and verify the download of each staged asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -IB scripts/check_encyclopedia10.py prepare-draft
+  public:
+    if: github.repository == 'MontrealAI/CRYPTOGENESIS' && github.ref == 'refs/heads/main' && github.event.inputs.edition_sha256 == 'a94022361e29c9e1c383c130ec536f3c1a0ed69e5aacbcbafb7f12828cb9dace' && github.event.inputs.operation == 'verify-public'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            docs/encyclopedia/edition10-20261231
+            scripts
+      - name: Fetch each public asset and check the immutable release
+        run: python3 -IB scripts/check_encyclopedia10.py verify-public

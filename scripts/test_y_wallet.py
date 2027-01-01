@@ -20,12 +20,12 @@ def offline(root, read, table, net, files):
         return read(root, SOURCE + 'identity/' + path).decode('utf-8')
 
     info = {'files': [row[:3] for row in table], 'genesis': GENESIS, 'chain': net['chain_id'],
-            'receipts': [{k: r[k] for k in ('id', 'height', 'actor', 'amount', 'to') if k in r}
-                         for r in net['receipts']],
+            'receipts': [{'id': r['id'], 'height': r['height']} for r in net['receipts']
+                         if r['kind'] != 'transfer'],
             'bytes': len(files[HISTORY]), 'sha256': digest(files[HISTORY])}
     script = '\n;\n'.join([files['proof.js'].decode(), text('identity.js'),
                           'const snapshot = ' + json.dumps(info, sort_keys=True, separators=(',', ':')),
-                          text('local.js')])
+                          read(root, SOURCE + 'transfers.js').decode(), text('local.js')])
     css = text('local.css')
     if re.search(r'</(?:script|style)', css + script, re.I) or '\r' in css + script:
         raise ValueError('unexpected inline delimiter or line ending')
