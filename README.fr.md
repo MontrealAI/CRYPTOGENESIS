@@ -14,9 +14,15 @@
 
 TEST-Y a finalisé un paiement après le redémarrage à froid du serveur. Vous pouvez vérifier les signatures dans votre navigateur, sans compte. Le réseau reste privé. Les quatre validateurs partagent un seul hôte. Les inscriptions et les paiements publics sont fermés. Les TEST sont sans valeur monétaire. LIGHT, Community TEST 00001 et le SOV réel restent distincts.
 
+Retrouvez un paiement à partir de son identifiant d’origine, puis enregistrez le reçu public en format JSON et comparez-le à l’historique signé dans le portefeuille hors ligne. Sans correspondance, le paiement demeure en suspens. Ne le renvoyez pas.
+
 [Rechercher un reçu](https://montrealai.github.io/CRYPTOGENESIS/test-y/fr.html#blocks) · [Créer ou récupérer une identité TEST-Y locale](https://montrealai.github.io/CRYPTOGENESIS/test-y/fr.html#wallet) · [WALLET ∞ et NODE ∞ RC9](https://montrealai.github.io/CRYPTOGENESIS/test-y/fr.html#downloads) · [Développer](https://montrealai.github.io/CRYPTOGENESIS/test-y/fr.html#build) · [Agents IA](https://montrealai.github.io/CRYPTOGENESIS/test-y/fr.html#agents) · [Relecture Docker](docs/test-y/observer/README.md) · [Preuves d’exploitation](https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-8194268693)
 
 **📖 [CONSTITUTION Ω v8.8.8 ∞ | R3.18 — Une Constitution pour l’ère de la superintelligence](https://montrealai.github.io/CRYPTOGENESIS/constitution/fr.html)** · Découvrez les principes d’une civilisation en évolution perpétuelle et les huit grands offices de l’évolution d’AURARCHY Ω. Explorez le lecteur bilingue, la Constitution illustrée et le compagnon AURARCHY, ou retrouvez les éditions R3.11. Les sept fichiers originaux sont conservés dans [l’archive du dépôt](docs/constitution/README.md), avec reconstruction à l’octet près et vérification SHA-256. **Non signée · Sans effet juridique.**
+
+**📚 [L’Encyclopédie de la reconstruction civilisationnelle Ω · Édition illustrée 10](https://montrealai.github.io/CRYPTOGENESIS/encyclopedia/fr.html)** · [English](https://montrealai.github.io/CRYPTOGENESIS/encyclopedia/index.html) · [Les 11 fichiers](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/encyclopedia-omega-v8.8.8-edition10-20261231). Retrouvez le virement H13 de TEST-Y dans le lecteur bilingue. Le recueil compte 447 pages en français et 422 en anglais, 42 illustrations et un registre de 471 contrôles. W28 conserve cinq réussites et six cas en attente. Les 163 cas de qualification opérationnelle restent en suspens. Cette édition documentaire ne confère aucun pouvoir opérationnel ou financier.
+
+[Édition antérieure de 425 pages](https://montrealai.github.io/CRYPTOGENESIS/encyclopedia/reconstruction-fr.html) · [Édition auditée de 357 pages](https://montrealai.github.io/CRYPTOGENESIS/encyclopedia/audited-fr.html)
 
 **[Répétition du validateur TEST sous Linux](research/genesis_test/rc7_validator/README.md)** · Installez ensemble le pair natif, le portefeuille et IPFS privé. Cet essai isolé utilise des identités jetables et ne confère aucune autorité publique ou financière.
 

@@ -1,0 +1,111 @@
+{
+  "scope": "new disposable TEST, fixed 115 seats, single operator, one native peer and 76 additional phase journals, two stores. No field or financial authority.",
+  "repo": "MontrealAI/CRYPTOGENESIS",
+  "parent": "676a852d40355009445eb54221b3fec0ad4cbb84",
+  "successor": "2bac0e0f221dd26d85473151534663a4dba4712e",
+  "source_manifest_sha256": "ebc66baf7fd26fe67cbfbb38a45d186ee989e47f84f7fdbb18e284a3a245349d",
+  "source_files": 43,
+  "post_patch": {
+    "cryptogenesis/ledger.py": "78f463d84d328115e82415111a70db1a4556ef0fac27bfb6ef6d48358e4b9216",
+    "cryptogenesis/node.py": "76597cf319f34383e4e6c91a3d7253b379bcf44e88c7d57c10fecca8e196012f",
+    "qualification/distributed_peer.py": "d01a2a494f1f5005fbda157b062c510bf58350dc483f62498893808f6ea3d147"
+  },
+  "runtime": {
+    "arch": "x86_64",
+    "os": "Linux",
+    "python": "3.12.16",
+    "sqlite": "3.55.0",
+    "openssl": "OpenSSL 3.5.10 1 Dec 2026 (Library: OpenSSL 3.5.10 1 Dec 2026)"
+  },
+  "matches_published": {
+    "summary_except": [
+      "origin",
+      "payment_id",
+      "tip",
+      "state_root",
+      "elapsed_ms"
+    ],
+    "detached_except": [
+      "payment_id",
+      "tip",
+      "root"
+    ],
+    "all_non_timing_exceptions_distinct": true
+  },
+  "native": {
+    "roster": 115,
+    "quorum": 77,
+    "offline": 38,
+    "height": 1,
+    "round": 1,
+    "supply": 1000000000,
+    "balance": 888,
+    "signature_map_bytes": 2098405,
+    "native_block_bytes": 2126730,
+    "seal_bytes": 8454916,
+    "frames": [
+      2097152,
+      2097152,
+      2097152,
+      2097152,
+      66308
+    ],
+    "elapsed_ms": 62353
+  },
+  "native_refusals": {
+    "ordinary native component profile still refuses 115": "component TEST genesis requires four to 49 validators",
+    "legacy signature map exceeds frame": "encoded JSON exceeds protocol byte limit",
+    "legacy complete block exceeds frame": "encoded JSON exceeds protocol byte limit",
+    "changed frame": "FRAME_HASH_OR_SIZE",
+    "wrong frame order": "FRAME_HASH_OR_SIZE",
+    "missing frame": "FRAME_HASH_OR_SIZE",
+    "rehash altered native signature": "invalid cryptographic signature",
+    "subquorum": "77 distinct validator approvals are required",
+    "wrong signed phase round": "invalid cryptographic signature",
+    "oversized aggregate refused before fetch": "invalid aggregate bytes",
+    "wrong parent refused before fetch": "EXACT_CONTEXT"
+  },
+  "upstream_detached": {
+    "components": {
+      "application": 154,
+      "precommits": 154,
+      "prevotes": 154,
+      "proposal": 2,
+      "timeout": 154
+    },
+    "authentic": 618,
+    "altered_refused": 618
+  },
+  "independent": {
+    "origin": "e9146b9c8e76ff46ff0be72403cf1257ce5790065cddfd4c2410d95fef6d5ac5588e6fefbae91b84e09e1212533e8c66:582633f75c6e733e83aa9b0a8c83bca62cc90d602c2333f0e3076f5f78045c26a04d4d27c58433b71aa7967f8c7b584d",
+    "tip": "a9f6f60772d69d03058c90d1f94e3690f4e2fc563c548c4abfaf94a265a9804bb338c07d2178a3606d1252d9a31d257c:43d57bd00d24369fed5a3ea99c3f481cf09829011f55a95a0c44cace6661920b764699aad9c595d8ca6ffd444c6a1001",
+    "state_root": "52ace814e3262a7781f393b79a69835213232cca24a29819b6598d4d4578cca8a7963f9b039a2a9d8aed7fd2786a1ab6:0eed7fa83eb1f270e51ba80a7cb615774e17ee96d1fa07af0f8cd32a494cc871f2c80be5b6ec333acd74e1a9e7bb8845",
+    "payment_id": "31c8f8062812d608348651c50a154865f7ba4d5ea58e35cd0d3f768ca81935e4",
+    "seal_sha256": "4d2a5a24839074bae29e53467081d741e43d2131efa9ac90e2acf7c2406dc0aa",
+    "component_counts": {
+      "sender": 2,
+      "proposal": 2,
+      "timeout": 154,
+      "prevote": 154,
+      "precommit": 154,
+      "application": 154
+    },
+    "authentic": 620,
+    "last_bit_alterations_rejected": 620,
+    "sender_final": 999999112,
+    "recipient_final": 888,
+    "unique_public_keys": 242
+  },
+  "fixture_sha256": {
+    "frame-000.bin": "1b70b4da95f42f8c4b8361cabf74692cb9e08ebc6baa285ce299b54d81264e2c",
+    "frame-001.bin": "f140399a7fa3e39ea21a3e20ff208efa97459553704813d8025b0c63fe65732b",
+    "frame-002.bin": "461c78382faa19b192ce1a750115ea1a4cc911dcc3bff67fe0605a09e6f9af6e",
+    "frame-003.bin": "7c1bda35b008b4647bbc14478333e05d7094e661c039ae303f8cfef02f90914e",
+    "frame-004.bin": "7f0369f0664cb0a1e8ad1c2f0305574850dfe412cdc7b994437d22df0f0d2a81",
+    "genesis.json": "2732e67ed6f956ad20c5aabba299997351f83234f2561796698853f8c33f63f1",
+    "seal-manifest.json": "40c227c1d1d7ba7a21ad5dbd2b3a5d37bbd8b3f04b3c1287d5dc8d7eac1aa187",
+    "summary.json": "652b78bb7a3f5a4d5116076b52e49198d0dc92fb5737d94e6f44209637ddeca1",
+    "detached01.json": "3a9440478b21b2cced066e61f298c3f292a04561cc8a5468e081c10053f3f3e9",
+    "fresh.json": "7fa829366109faf2314fe712c4c2b7514437bff418564bcc50aa929fafa16922"
+  }
+}

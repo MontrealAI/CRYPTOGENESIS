@@ -1,0 +1,157 @@
+{
+  "status": "PASS",
+  "scope": "Post hoc joint design. A closed finite comparison only.",
+  "candidate": "joint",
+  "exact_overlap_controls": 33,
+  "matched_runs": 119,
+  "fresh_worlds": 6,
+  "design_sha256": "ddfe26bfa58f115c40df4d1ccac47df8ce773c04957534504adda1883580d38d",
+  "source_sha256": "e3f2db5f7212f9b0d38f997ab20e8b27d6e27d75e90ae303ec072610f24f428b",
+  "results_sha256": "a93e5be2b49a92be095208ebf3a07a0b51187cba05601d2309854b9c80139b39",
+  "summary": {
+    "reused": {
+      "target": {
+        "max_regret_exact": "22042328347/71609513294445",
+        "max_regret": 0.00030781284961910085,
+        "first_worst_world": "thin",
+        "mean_regret": 2.81371476824256e-05,
+        "wins": 0,
+        "ties": 11,
+        "losses": 0,
+        "nondominated_worlds": 0
+      },
+      "rapid": {
+        "max_regret_exact": "60205547/133816815723466",
+        "max_regret": 4.4991017514880535e-07,
+        "first_worst_world": "held5",
+        "mean_regret": 1.92231329445122e-07,
+        "wins": 1,
+        "ties": 10,
+        "losses": 0,
+        "nondominated_worlds": 0
+      },
+      "pool": {
+        "max_regret_exact": "22561881457/71609513294445",
+        "max_regret": 0.00031506821397081334,
+        "first_worst_world": "thin",
+        "mean_regret": 2.870948416169934e-05,
+        "wins": 9,
+        "ties": 1,
+        "losses": 1,
+        "nondominated_worlds": 0
+      },
+      "joint": {
+        "max_regret_exact": "549540161/71609513294445",
+        "max_regret": 7.67412227395532e-06,
+        "first_worst_world": "thin",
+        "mean_regret": 7.645667347122472e-07,
+        "wins": 10,
+        "ties": 1,
+        "losses": 0,
+        "nondominated_worlds": 0
+      },
+      "fixed65_128": {
+        "max_regret_exact": "62400103238/71609513294445",
+        "max_regret": 0.0008713940420377161,
+        "first_worst_world": "thin",
+        "mean_regret": 0.00011220167927108389,
+        "wins": 8,
+        "ties": 1,
+        "losses": 2,
+        "nondominated_worlds": 0
+      },
+      "joint256": {
+        "max_regret_exact": "148764969/9547935105926",
+        "max_regret": 1.558085254555908e-05,
+        "first_worst_world": "thin",
+        "mean_regret": 1.4413240064190665e-06,
+        "wins": 10,
+        "ties": 1,
+        "losses": 0,
+        "nondominated_worlds": 0
+      },
+      "joint512": {
+        "max_regret_exact": "0",
+        "max_regret": 0.0,
+        "first_worst_world": "fast",
+        "mean_regret": 0.0,
+        "wins": 10,
+        "ties": 1,
+        "losses": 0,
+        "nondominated_worlds": 11
+      }
+    },
+    "fresh": {
+      "target": {
+        "max_regret_exact": "12303537/31095842415970",
+        "max_regret": 3.956650164165107e-07,
+        "first_worst_world": "scarcity",
+        "mean_regret": 1.6984746336360997e-07,
+        "wins": 0,
+        "ties": 6,
+        "losses": 0,
+        "nondominated_worlds": 0
+      },
+      "rapid": {
+        "max_regret_exact": "12303537/31095842415970",
+        "max_regret": 3.956650164165107e-07,
+        "first_worst_world": "scarcity",
+        "mean_regret": 1.6984746336360997e-07,
+        "wins": 0,
+        "ties": 6,
+        "losses": 0,
+        "nondominated_worlds": 0
+      },
+      "pool": {
+        "max_regret_exact": "14303615/141755370265626",
+        "max_regret": 1.0090351408343404e-07,
+        "first_worst_world": "lean",
+        "mean_regret": 5.601786934831761e-08,
+        "wins": 4,
+        "ties": 2,
+        "losses": 0,
+        "nondominated_worlds": 0
+      },
+      "joint": {
+        "max_regret_exact": "14303615/141755370265626",
+        "max_regret": 1.0090351408343404e-07,
+        "first_worst_world": "lean",
+        "mean_regret": 5.601786934831761e-08,
+        "wins": 4,
+        "ties": 2,
+        "losses": 0,
+        "nondominated_worlds": 0
+      },
+      "fixed65_128": {
+        "max_regret_exact": "14303615/141755370265626",
+        "max_regret": 1.0090351408343404e-07,
+        "first_worst_world": "lean",
+        "mean_regret": 5.601786934831761e-08,
+        "wins": 4,
+        "ties": 2,
+        "losses": 0,
+        "nondominated_worlds": 0
+      },
+      "joint256": {
+        "max_regret_exact": "593633/10904259251202",
+        "max_regret": 5.44404701249709e-08,
+        "first_worst_world": "lean",
+        "mean_regret": 2.523403152658374e-08,
+        "wins": 4,
+        "ties": 2,
+        "losses": 0,
+        "nondominated_worlds": 0
+      },
+      "joint512": {
+        "max_regret_exact": "0",
+        "max_regret": 0.0,
+        "first_worst_world": "power",
+        "mean_regret": 0.0,
+        "wins": 4,
+        "ties": 2,
+        "losses": 0,
+        "nondominated_worlds": 6
+      }
+    }
+  }
+}
