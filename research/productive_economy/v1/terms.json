@@ -1,0 +1,15 @@
+{
+  "schema":"alpha.omega.order.v1",
+  "authority":"new in-memory TEST principals only",
+  "milestones":["H05","H10","H15"],
+  "purpose":"Deliver incremental authentic ranges and offline single-record recovery. Public source rights unchanged. No commercial acceptance.",
+  "roles":{"initial_sponsor":"sponsor-0","creator":"worker-0","successor_service":"worker-1","reviewers":["reviewer-0","reviewer-2","reviewer-3"],"arbiter":"arbiter","licensees":["sponsor-2","sponsor-3"]},
+  "price_TEST":{"initial_job":2000,"licence":6400,"successor":3500,"refund":50,"refund_reserve":200},
+  "cost_allowance_TEST":{"acquisition":15,"onboarding":15,"development":60,"research":40,"production":30,"inference":40,"verification":30,"infrastructure":15,"energy":5,"failures_retries":20,"support":25,"maintenance":15,"capital":15,"human_contingency":25},
+  "interpretation":"Conditional seller holdbacks per licence, no TEST to fiat conversion. Allowance includes internal review overhead. External resource costs are unknown.",
+  "cap_TEST":{"worker-0":12000,"worker-1":40,"sponsor-0":2300,"sponsor-1":500,"sponsor-2":9000,"sponsor-3":9000,"reviewer-0":30,"reviewer-1":30,"reviewer-2":30,"reviewer-3":30,"worker-2":30,"worker-3":30,"arbiter":30},
+  "independence":"Technical review uses a separately authored verifier. All ephemeral experimental principals share one operator. Commercial execution is disabled.",
+  "rights":"Nonexclusive valueless operating rights on the qualified module only through research height 90. No title transfer of the public source documents, legal IP, or existing obligations.",
+  "refusal":"Stop on verification failure. Only the sponsor may accept after a positive signed review. A dispute needs a fresh arbiter verdict. Before delivery the worker may cancel. Expired unaccepted items are refundable.",
+  "production_scope":"Precisely three declared orders. No renewal, external contact, spend or operational authority."
+}

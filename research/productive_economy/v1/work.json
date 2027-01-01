@@ -1,0 +1,202 @@
+{
+  "schema": "omega.distribution.orders.v1",
+  "source": "https://github.com/MontrealAI/CRYPTOGENESIS/tree/e182f87cda44834c68e74d972fd1a9135703f575/docs/test-y/ledger",
+  "commit": "e182f87cda44834c68e74d972fd1a9135703f575",
+  "policy_sha256": "5e779709c5222588fa2ca8b2792ad89279dfd7a3cdef6d41ea0b9c750abd33ef",
+  "files": {
+    "block-1": {
+      "bytes": 110486,
+      "git_blob": "c5bfa886fe74ea35f1c18857a9319fb3443936b7",
+      "sha256": "4d062b0b955d0220c8302c94d18fa0bd59476ce7654b4dc4ae6036b4b5c75bd1"
+    },
+    "block-10": {
+      "bytes": 110376,
+      "git_blob": "246122ca0058cbf69e25f68526ee000d63bb767f",
+      "sha256": "f605202494e3b5a62d5924e92ce4c336d8ce9619b3c22b46689c7f3a9b274e21"
+    },
+    "block-11": {
+      "bytes": 110376,
+      "git_blob": "bece7b739caebb5117c0a8d1c1b0d5b335dd2dfe",
+      "sha256": "867cda75fd7b625af60f003fdc67462303cc0dcb61c554df04203597816840aa"
+    },
+    "block-12": {
+      "bytes": 110377,
+      "git_blob": "10c5b0433ec4c660a2b45de193dbe194ab502197",
+      "sha256": "f52d532234cac565c034217c2539dbb4f58562042f69eef5a6f60725f0e1acf8"
+    },
+    "block-13": {
+      "bytes": 110072,
+      "git_blob": "e9a274447e5cffc48c9a5dffdfb42ed8cac42a19",
+      "sha256": "fcab9af7c68b37c27d9ae1e3916125be3e936b37707f396ed13e55566e839589"
+    },
+    "block-14": {
+      "bytes": 110072,
+      "git_blob": "d56f5fae8579cbf00d6600de1ea4bbbc2099cd33",
+      "sha256": "3060624703f04019a1000fa76b2fd49ffd198bce8ae8fead930f04e9827646f3"
+    },
+    "block-15": {
+      "bytes": 110072,
+      "git_blob": "42b64d6a447908c4578cc5ac58bbeb0b68611382",
+      "sha256": "23cf541ef52947d76665da428de75b01d109c11e8767e697c8dc76d8536649ce"
+    },
+    "block-2": {
+      "bytes": 110074,
+      "git_blob": "f8de003d08f2937642bc90b9db33ab6ec1452076",
+      "sha256": "4527f9ce8e265076b7d058d39dbad6e93eb20e7065e54879df5514579592542a"
+    },
+    "block-3": {
+      "bytes": 110072,
+      "git_blob": "cc5673d4426fff659a7222405fd41b17b239eafb",
+      "sha256": "ba0962a0f50fa8c19ca47f1c5a74a63a50bcef40701c217fb06aeb83b9cc6097"
+    },
+    "block-4": {
+      "bytes": 110289,
+      "git_blob": "3494f028c9f409539817a3cba1f952a7053dc15c",
+      "sha256": "6e55ed5df10ebc9856f7aa817390243ddc29dc4061249a7c4db4f71b52760506"
+    },
+    "block-5": {
+      "bytes": 110460,
+      "git_blob": "de30e1356a28938d166597af6940a7ad971e25f1",
+      "sha256": "ee627568b23ec2b481bf15df777b273dbaa8d1c42ad877665b0e2f0dd20c60fc"
+    },
+    "block-6": {
+      "bytes": 111424,
+      "git_blob": "e0dc6183656e337c79732a6bae8c1cefe5043199",
+      "sha256": "f51f7c3f05d567adaa037268061922b70a71138beaad8962fe4ac1754d979f80"
+    },
+    "block-7": {
+      "bytes": 110377,
+      "git_blob": "eca570ece7337e5222a29038358661cad319d33a",
+      "sha256": "30216355937213f74750b0d19ec5f587dc584920551414f043529aa85d582eb4"
+    },
+    "block-8": {
+      "bytes": 110377,
+      "git_blob": "10df0b95d4b8e4a3fadb184c9f83bcf91ed5b784",
+      "sha256": "243a8b3eee4ccb4e82857020d359f3a862eafdfc11ce22f1ead9fd1c4c1f3793"
+    },
+    "block-9": {
+      "bytes": 110376,
+      "git_blob": "954eb82fbb76b7178b43f6b76811f1fc9e884e64",
+      "sha256": "d51d29598f187c2d91d5902aa61eaa9005160e00a1cf18f8838fa5d6c97f690f"
+    },
+    "genesis.json": {
+      "bytes": 76899,
+      "git_blob": "e27fcac188193d3ec33641282f83d33d58858c60",
+      "sha256": "49ce73f064d7d091480c608ddfe9df3eef92f33809baa9b979b5b449544f89a8"
+    },
+    "witness-1": {
+      "bytes": 55137,
+      "git_blob": "2c9967d76140ffe70bfea22e378704e2d68b3882",
+      "sha256": "5be009b543806bd2553faa15f754f112a5848bed6cec753c437b5a62d92a1133"
+    },
+    "witness-10": {
+      "bytes": 55138,
+      "git_blob": "3135c73772c1eebd6bc07edf575b75c1e6f0a8d9",
+      "sha256": "9b2058aac52dc2832b94d90ff55a57371d77e2bd7ee1df3df60af3c7d2e9896e"
+    },
+    "witness-11": {
+      "bytes": 55138,
+      "git_blob": "c058f739ebb6424a21b9e63d0c90fbb0d38604a8",
+      "sha256": "643ac9719b68e8274d2f8d049d634c11930b6f6ef0fc4de8cc40bc82cca80c2d"
+    },
+    "witness-12": {
+      "bytes": 55138,
+      "git_blob": "d2f61f6df1643c5e7703e9d06b23e3fa69d8b924",
+      "sha256": "4411e97878ae5c28e1c81d4766132101f6801c0548dcbe5f26354fcde8703f8c"
+    },
+    "witness-13": {
+      "bytes": 55138,
+      "git_blob": "e159d67c821687d43c0289269668cdbcea2dafb7",
+      "sha256": "9602d0d7ab12d34b163547c6d5c527617fced6d5ba0aa8ded186bf5fdcc443fb"
+    },
+    "witness-14": {
+      "bytes": 55138,
+      "git_blob": "ea00e9564b382c8df72a04c5a55656b169dd5807",
+      "sha256": "8f6fba629c30f28466d3fa65a71a37cd2ddeaa0b59ae48415fbad010a903c1b8"
+    },
+    "witness-15": {
+      "bytes": 55138,
+      "git_blob": "2ae75f40a5f275e0e330980229f4904a48512cbe",
+      "sha256": "fc7e5ecedb24e8252e6f1070ba6ebd0ac124a1d9edbd43cdaf682513e34dc9c4"
+    },
+    "witness-2": {
+      "bytes": 55137,
+      "git_blob": "cee564b17acb86a8268ce225c48c14dae243bc71",
+      "sha256": "747e7d687ee10683e33294cb17d6d230e79581698f940c7effd0daa64f39a8d3"
+    },
+    "witness-3": {
+      "bytes": 55137,
+      "git_blob": "2b05607b27558ecec101e5304f56ccab1b8988a2",
+      "sha256": "d6b4b85a18553e27e45c60cdeb75f8c4567c51ef7716334301e92c65b79b3b5d"
+    },
+    "witness-4": {
+      "bytes": 55137,
+      "git_blob": "e2fa1b0d583dcebbfc2009cdb16da50acba11e22",
+      "sha256": "36b92e2e1f5a685bbc14d9d08fbe63470e59cf6acd753a21322952f173fb6a97"
+    },
+    "witness-5": {
+      "bytes": 55137,
+      "git_blob": "ec45a27dc358126b1cc700783a2252b0597cdd3a",
+      "sha256": "4bda0ab55841010baf083f5cec51bc39d4cb82b297189a02d9c1924169e11d0a"
+    },
+    "witness-6": {
+      "bytes": 55137,
+      "git_blob": "d859d3602e624dbb19d5714e217b465d0f371fc6",
+      "sha256": "ad1234a8d79e6c1ae2940c68152afd458f82ed912d29a4c13082a68b9d0e5b6b"
+    },
+    "witness-7": {
+      "bytes": 55137,
+      "git_blob": "4e202d1cbf6740d1ea34871a3ae6f87d5f3ea11e",
+      "sha256": "0e5d2f72b2f54ada18aec642c101cc4b71d4aef40ad93813fee1f9680c8ab3b7"
+    },
+    "witness-8": {
+      "bytes": 55137,
+      "git_blob": "72aaea2d3a5dff64296be8b5e8b053512af81793",
+      "sha256": "cddca6af2f06b51e057a18dab132d6caa18b0a3f19707bb27f1a8daaef7745b6"
+    },
+    "witness-9": {
+      "bytes": 55137,
+      "git_blob": "f959b029e594b745cbb07fd5a91111052ff6d76f",
+      "sha256": "2aa0aa509df763bfd3286671cb7ea21fdbbbec683178114aefbedfe0821c5fe9"
+    }
+  },
+  "batches": {
+    "H05": [
+      "genesis.json",
+      "block-1",
+      "witness-1",
+      "block-2",
+      "witness-2",
+      "block-3",
+      "witness-3",
+      "block-4",
+      "witness-4",
+      "block-5",
+      "witness-5"
+    ],
+    "H10": [
+      "block-6",
+      "witness-6",
+      "block-7",
+      "witness-7",
+      "block-8",
+      "witness-8",
+      "block-9",
+      "witness-9",
+      "block-10",
+      "witness-10"
+    ],
+    "H15": [
+      "block-11",
+      "witness-11",
+      "block-12",
+      "witness-12",
+      "block-13",
+      "witness-13",
+      "block-14",
+      "witness-14",
+      "block-15",
+      "witness-15"
+    ]
+  }
+}

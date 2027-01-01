@@ -1,0 +1,838 @@
+{
+ "fly/products/alpha-genesis-harness/bridge/frontier_capture_native.py": {
+  "git": "6be099507cf48c0580822f2c0b25f02dedce6a5a",
+  "sha256": "d2f1f73335709b6a215307bedf835e0e2b6b64ae375cbe0b30e2d2082882b49e"
+ },
+ "source/cryptogenesis/__init__.py": {
+  "git": "62fe964e2f39865582fbdab05e73bbcdbd695d6e",
+  "sha256": "07560e9ca0649f51b078beb8bafd160543b548f4157841fdac1cf691ddeb22e8"
+ },
+ "source/cryptogenesis/_evp.py": {
+  "git": "de46ef183a61b3ee06bfe7cb4da8a8233d9fe6de",
+  "sha256": "39be008f795763c24dd3939abedd227c5943a9b47b62014c821212589313e9ef"
+ },
+ "source/cryptogenesis/_wallet_qrcode.py": {
+  "git": "5d84c39ef49cc92b60f029e53ca7d158b9f7da19",
+  "sha256": "b089855caf16185c61421ea4927c1b213cf9468940d71fa8ab11ef83662dcc84"
+ },
+ "source/cryptogenesis/_winfile.py": {
+  "git": "70389481bfeccb7512dd7968862836af06236d10",
+  "sha256": "da12f4b87257f39dda07c7a00eb1047bdc5ef423cc10a9f30507cde961facb98"
+ },
+ "source/cryptogenesis/active_commissions.py": {
+  "git": "8b105f978f70071d7c96df87b4b836bbe1a470a2",
+  "sha256": "342856ef6e78047184a998181ffcf1d7534605aac06f87800bdb06f9d0102b05"
+ },
+ "source/cryptogenesis/application_storage.py": {
+  "git": "fe355b456f0e2adc0caa74300a70775668907244",
+  "sha256": "f3e771738aec0174d526a8d7e276a413cd02bbc651f5c9f6cb8683614762ef10"
+ },
+ "source/cryptogenesis/archive.py": {
+  "git": "fbbdaf28522ace022f8c126f2d2a2d715d361f72",
+  "sha256": "8f23b2df2a74d2f0a240228dc2e5f22a7741287629233211ee6bc92976c1c871"
+ },
+ "source/cryptogenesis/atomic_continuity.py": {
+  "git": "44623fad982e60dff50e9a78a78a2725f853b292",
+  "sha256": "964f988a57f14d99e7a01c4420de8831539b96f532857072ff84fcb40a848a9c"
+ },
+ "source/cryptogenesis/backup.py": {
+  "git": "71f779f308fdfb22ff3ec1871b3510ac9234c57c",
+  "sha256": "bd414b00d87a4e7e9a702f08ede2068b32e61d1df760105a492e75b15f353175"
+ },
+ "source/cryptogenesis/browser_access.py": {
+  "git": "301d2849360a1838e1cdd7ecd2a6855cf7878582",
+  "sha256": "55e642c29e901ce6e66cd825d65c277a093bc17e161b5dc52f7e3d036a87df58"
+ },
+ "source/cryptogenesis/certified_fees.py": {
+  "git": "56d39ece42108facdd4c8d7439ebdc236af90bf5",
+  "sha256": "298b3529ab407f581ef145c2d4a67d51a6b1d7e6f9ca5844b731398a98b6a588"
+ },
+ "source/cryptogenesis/certified_time.py": {
+  "git": "4d09324a7bbb114e0ae9ba58cd1d4ae922c3c4f3",
+  "sha256": "638257484a7d2ad16b2f5fb571a585da9a245fd1d53351e1e2a2eebd43aa1141"
+ },
+ "source/cryptogenesis/chartered_test.py": {
+  "git": "63f4fd0eeb584f711fd143384c67839899c3e8e5",
+  "sha256": "a9aafb180298031512a098fc23b25140d58baf49720016e7359381ea611a9ca1"
+ },
+ "source/cryptogenesis/codec.py": {
+  "git": "a4581bc7dbb4a2f4dd63da0ad1ecd1080094a599",
+  "sha256": "3792aef0095b30616078aab2f29b47c1a45472c9ed98b38c7c7ff25f73cabb78"
+ },
+ "source/cryptogenesis/commission_archive.py": {
+  "git": "b36d16e75e305f0637e0265a1a4a4c8d214a2bb6",
+  "sha256": "680158aaf2d51e0f1943b2525aac6b189613e8f17b4a908079659b9aafe2f8b9"
+ },
+ "source/cryptogenesis/commission_index.py": {
+  "git": "5047ffc16a52d607dcb9058812a10e0ffd8db10c",
+  "sha256": "25deaccadb19763e09d20651b78697cb364ffc54d94b35d7c490056ce0388144"
+ },
+ "source/cryptogenesis/contribution_pool.py": {
+  "git": "25367f8b2827e5aac1c7f8ae489d87b9f027e0b8",
+  "sha256": "d5017e4e1f8fe6ccb962d7b4f88f4616a8783972c7a643dccdc9afdc706534b0"
+ },
+ "source/cryptogenesis/crypto.py": {
+  "git": "54945197b83fce56b5cc524e0df1f83ee03b4740",
+  "sha256": "d4c7e0acf1ab229678b7eacf8ebc1c1625bafe6654eb067d57b9c44a56fc042a"
+ },
+ "source/cryptogenesis/custody.py": {
+  "git": "5ab8c2cbaec7fddce38c1f4872d864ed1e4c3e65",
+  "sha256": "11f2c82b54d968a27f090e47d898cd2c3a99ce25df119ef2f2b55a7d908d1633"
+ },
+ "source/cryptogenesis/detached_signer.py": {
+  "git": "5087d7d2962d78f829bdc47c8e7f13bf171d1c26",
+  "sha256": "8d9c84f7ae70c77a852adcf13f866044fadc9edf6198a7fd467570f467ee3de5"
+ },
+ "source/cryptogenesis/dynamic_roster_policy.py": {
+  "git": "3a532d88e92cfbf5db33237e1c49ad1f90afaa76",
+  "sha256": "ba6890a55b6e542512cb05df32b0285c5bf37c8cd22cdd120a0a1c44879650d5"
+ },
+ "source/cryptogenesis/dynamic_sov_roster.py": {
+  "git": "d439ad93fb38269d21edc0fb8642b9e6f749a973",
+  "sha256": "2bb75c44286b69d42d5faf7120b0602a673fee0818a79a577466db8094fc70a0"
+ },
+ "source/cryptogenesis/economic_amount.py": {
+  "git": "5e1b8b3dcf363eb5c22463a8abebeb59b22eef35",
+  "sha256": "1557038341f43fa27b469e58347822366933949faff2b6fdac68c5ccf8f0db2e"
+ },
+ "source/cryptogenesis/economics.py": {
+  "git": "73bcf76281d52a27edb89b93b1a297390e9db81b",
+  "sha256": "fc333c69ae74f364c4ce665e44a1d5a87f7c16c79e99d99fa1c8d02eabfca76b"
+ },
+ "source/cryptogenesis/evidence_binding.py": {
+  "git": "415fcdf962575a500f0a964d187217985e607418",
+  "sha256": "4f7751abc4af7675d5ff7608142247461c3ffad003a411d86aa5b213123d7035"
+ },
+ "source/cryptogenesis/evm_storage.py": {
+  "git": "771781a01e517b2bedceb7ff8ff0cd97824fe1a8",
+  "sha256": "bea48074914d081674b86fcc58ecd0dd4e9882b983cd54eddbb234617ece06f6"
+ },
+ "source/cryptogenesis/evm_storage_tree.py": {
+  "git": "4063f7f28b2a4c5cd632336bdd2c7f7a9833985d",
+  "sha256": "2d3d4547569a163092cc156df87b47a1b9d78110dc0c210cdbddf6f5ce8f9b65"
+ },
+ "source/cryptogenesis/evolution_archive.py": {
+  "git": "764084a383a02d994c71b79f662f1d0eec0cf969",
+  "sha256": "e776cac1f1217024ca545e3dc05cb313d16857e4fbcca848518c12545e4f7351"
+ },
+ "source/cryptogenesis/evolution_console.py": {
+  "git": "a8eaa7f9cb56446bad2a30b6b6df87170aa3a8b2",
+  "sha256": "5513ac29ae7e36689bd162629a6cfe3ecdff711e9c1294dedde7399224563537"
+ },
+ "source/cryptogenesis/evolution_constitution.py": {
+  "git": "4c934531d76176d087d03a8e1a2475958caa0d6b",
+  "sha256": "f3ce518e2168cccd847c5f58d6cb6922e60d0e445312b83b7cf92cdad2670907"
+ },
+ "source/cryptogenesis/evolution_receipt.py": {
+  "git": "7b386adff2c8b637791ad6c2bc0066b4c15e5858",
+  "sha256": "7b5d88c9ad571a4e016121093cb016958f602f2c5e20c7ae71adec115300b6c7"
+ },
+ "source/cryptogenesis/evolution_registry.py": {
+  "git": "fe63d92309b10d514d7ddb79e0855b780c61cfaa",
+  "sha256": "1fb2ad9961d27b5e9b7722d5c91e2257bdf9e026b865fb2362f6e21c632e2167"
+ },
+ "source/cryptogenesis/evolution_transitions.py": {
+  "git": "6aa68070c2c21d54b94f349823bacdc67b3f3796",
+  "sha256": "7100122790bda2a80f5a8172933ccce3d32ddf4d05c3027dba720f51b4cd55c3"
+ },
+ "source/cryptogenesis/extensions.py": {
+  "git": "4c0da65660780e1144aa61f6f5774954bd2cd22b",
+  "sha256": "916a7daba26c41eb1f97159a32ada3c5dd264f4b336f968d3e196acd25e80b2d"
+ },
+ "source/cryptogenesis/finality_construction.py": {
+  "git": "6ced512d8f4d973e3891436750b89f739052aef1",
+  "sha256": "c69a8e9afeeaa32ce14a129f76ad2235dc503d5ea34a23c26d8d6f0ac9f81ab7"
+ },
+ "source/cryptogenesis/financial_gate.py": {
+  "git": "1b83af7035633d1277c8112003dc3cfe9fb43d67",
+  "sha256": "bd88532c551e9816c4c18c21b4f3d8b230041c824cd31def5f063cab4f045d61"
+ },
+ "source/cryptogenesis/founder_authority.py": {
+  "git": "0aecc1148110a670c6d5e417d35d1b2de66386f5",
+  "sha256": "fdde83817cea16e4c9057f4e6545ee01a1a6f9e64c47fa93895f3b38204d3016"
+ },
+ "source/cryptogenesis/founder_continuity.py": {
+  "git": "52fc0c2cce2e96cd4eb1ec66070c7dba59ec5034",
+  "sha256": "6a065d0553cf5f2ddd70ad8b13fb779ec94ed16c02bc1f14e52b25b5a63cb846"
+ },
+ "source/cryptogenesis/frontier_adapter.py": {
+  "git": "539f4a97fcc9c16253481da6b311c0cc948f8551",
+  "sha256": "c0bc8304c7a66f377e6092d16fbefc72417a967761dcb46dca82f26172f59049"
+ },
+ "source/cryptogenesis/frontier_institution.py": {
+  "git": "374fb3e20cab8c547c783f939f160f3c556b5a44",
+  "sha256": "7e6da4b3ae5df7debb3699d141fe682b2045e641ee9f70001a184a77f3a19267"
+ },
+ "source/cryptogenesis/governance.py": {
+  "git": "38fe43074d518b5735a639c004185375d742d512",
+  "sha256": "601c5950c4e7ff00450d95b6b92e6ecc423cab6d1966fd186ec4dde6a6a14fb1"
+ },
+ "source/cryptogenesis/historical_compat.py": {
+  "git": "89bbda55cca79336bdcfd7825f95c851975504f1",
+  "sha256": "096451a23aa8af414b7d153f1baed6f6519a86185e9726f71983ed72fe591f8d"
+ },
+ "source/cryptogenesis/history.py": {
+  "git": "6a40f0166fad07121515f8fe21f1c2c1bc02eef9",
+  "sha256": "78b16489e20a7dff282569077d8c558aef953edd84b2f86d79e5d43a4f11c25e"
+ },
+ "source/cryptogenesis/history_renewal.py": {
+  "git": "a30f8ec19fd07ad21558af782d38af35b7f0c2ea",
+  "sha256": "2197a059cdc2a84ec429504e70adad8ddb156dfbef193b46f02bc02f75af9ddb"
+ },
+ "source/cryptogenesis/ledger.py": {
+  "git": "576db34017c5da07a68301fb480dfe650516e698",
+  "sha256": "7c35c0c634c11ed8b716de8e0a80382775ee9483d8ed52e89df53f6aac088a29"
+ },
+ "source/cryptogenesis/membership.py": {
+  "git": "3919e0232a8e20a16ffbbadf1f693a8e7d27aa45",
+  "sha256": "b9868a384279d898d4ff200be3f39c160ed7e8a06b90a82cd2245d8d74bbc6c1"
+ },
+ "source/cryptogenesis/monetary_activity.py": {
+  "git": "3e08ff05b7d45d1e589e22979637f36450aaf3cd",
+  "sha256": "f3e43d769e94e2240217701a715a249bf4a9a0a304fe571cea0fb6d694440edd"
+ },
+ "source/cryptogenesis/monetary_audit.py": {
+  "git": "12d15cb39c474a70545c6615d303a72116d8a042",
+  "sha256": "3ddef85f516f2a5e7108a570ea98130e393d986d30f71402db2329f066c80e79"
+ },
+ "source/cryptogenesis/monetary_clock.py": {
+  "git": "5746b00bc16349b15ffc2f94bf1589963e7f10a1",
+  "sha256": "2c1d81f8a38e1d02debd77cd66fbb18b654e7ef3e03231596ade837123f13cc8"
+ },
+ "source/cryptogenesis/monetary_constitution.py": {
+  "git": "9deec4a6a72fc19022add73dee0e5a68e9cdb7b3",
+  "sha256": "b4f8fb5fe25fe67217632031def0c43d0ef2761dbe6e47508b20141ecae66720"
+ },
+ "source/cryptogenesis/monetary_treasury.py": {
+  "git": "839543a2b393a509489103b9ba89ece814099904",
+  "sha256": "0e5081d5f3e428ac131ed316b2f7a2f6bcc53076b4b873b26c2416447c71ec80"
+ },
+ "source/cryptogenesis/multihost.py": {
+  "git": "ec32f490265bdd40f5eb58535c96fcb89bde76cd",
+  "sha256": "a263c4ccc325fce1cebb31329157aba5412cfce182b54b96b9b85189078bc2e6"
+ },
+ "source/cryptogenesis/native_accounts.py": {
+  "git": "5595d995dd2d3eab0d0a1e75a5c24e51a662b32a",
+  "sha256": "e065c160d29f98660e9c780956f2cc6d5f038670306ad56a996ecd9155c91794"
+ },
+ "source/cryptogenesis/native_committee_handoff.py": {
+  "git": "e8af73c546aa4770b0503cf3a18996074c009bce",
+  "sha256": "b08241432145fa7c4d031d398a14631ff10081162c7399f95e2698df7e304d96"
+ },
+ "source/cryptogenesis/native_enrollment.py": {
+  "git": "4ed206c5c03116c1ced5a15940554fd7e8a501f2",
+  "sha256": "9ea7f26f103efdd16f882cdc45f306b78f2a2d5873dfde4c48c57bdda5c922be"
+ },
+ "source/cryptogenesis/native_federation.py": {
+  "git": "ec65072e06d0f30cce2acf0c7342aa1a31643165",
+  "sha256": "fc8ef2541a72b4da745bb9f17a05214134d30f6fd368c648ab1954d86f7c6584"
+ },
+ "source/cryptogenesis/network.py": {
+  "git": "381d688378ebfeb9fac35d7125fc86b45e96f9b6",
+  "sha256": "4750496d9f57ebf4c37124f8cf14a7365d699049bd6a1eaaa2bac7613cacc145"
+ },
+ "source/cryptogenesis/node.py": {
+  "git": "d895dc4f2940955e318bfba5dde4cae244554953",
+  "sha256": "42138757ced9566a39998de0a27d39e2a3f20701b33ca0109c68f1af576ec5dc"
+ },
+ "source/cryptogenesis/omega_reserve.py": {
+  "git": "541540a0d039878720d1d217b4c9440a7728a391",
+  "sha256": "581bf04352583a8aeedf6be2d07fce6a3c77040212ceef2f3f71c9be4a013e09"
+ },
+ "source/cryptogenesis/panel_recovery_test.py": {
+  "git": "2f21af400abf2a54a1cbe0b055bda878d09b5bfd",
+  "sha256": "698fa1f6ba794405c564685dac35d4cd062edf903c594a1bd9c1e37e14944f0b"
+ },
+ "source/cryptogenesis/peer_tls.py": {
+  "git": "16f86597d64cb3473aff4587678cf1a43d7e2e86",
+  "sha256": "de9e1a6934f53df26dcabd8772f5e819a186264f048d1339e6197c9b763a56fa"
+ },
+ "source/cryptogenesis/peer_wire.py": {
+  "git": "959a2e66e5c0eb838d8a8d92c5756fb7e0155472",
+  "sha256": "caeebb5eb4b471321c5f7aeb600a5f9ee9aef58adce12219b26903fee6026442"
+ },
+ "source/cryptogenesis/pre_genesis_continuity.py": {
+  "git": "9af4595fb8e708f2e51346e96639e85ce9998aad",
+  "sha256": "04a7aa4733afc46a380ae4704bfe95afe7f31fe9c3ee0d987627fa49eba41759"
+ },
+ "source/cryptogenesis/profile_progression.py": {
+  "git": "108db47efc87d5407eaa3a17a77759e59f213b06",
+  "sha256": "3a121d5c21e4356508104c3b2268f161868758366da55ec6cfd92302def87ceb"
+ },
+ "source/cryptogenesis/research_storage.py": {
+  "git": "ec5c0c472567a79c0c87c61ecf5fb2bd4aac56b4",
+  "sha256": "768ed69fdaef600b52dbe61888b517e7366f97d5f0f97972d2c21b107e4db998"
+ },
+ "source/cryptogenesis/reserve_mandates.py": {
+  "git": "83d7a3b750911940143749d97ee04b93654b435e",
+  "sha256": "f9a66370e33c25cc04752489bd12f428bc6a703613c1ae8d2b617801beadfbfa"
+ },
+ "source/cryptogenesis/roster_funding.py": {
+  "git": "876be349d55860cc54383be47afde9959c54d8f8",
+  "sha256": "92f55b2830656a9e636280f260da8ac9103632b22e6788521aa5f5173c120280"
+ },
+ "source/cryptogenesis/sdk.py": {
+  "git": "ed12b33c9e5ed1ff5a07968e0d1494c20f074da7",
+  "sha256": "c0e0d5ad3073e2296f7393721d05f28ae4a282a2b09f76f6e293a4dd901c1c77"
+ },
+ "source/cryptogenesis/sov_constitution.py": {
+  "git": "dcc62c238a793727bb0a8ed49178f1c252388616",
+  "sha256": "5a6b30ebc2c60160e515f3f554e25450347c6fadbcc3b42f34e408e7945e2999"
+ },
+ "source/cryptogenesis/sovereign_pq.py": {
+  "git": "a5463b829cd334de8b20cce4533451fb51647960",
+  "sha256": "efe8497d07ab8efbd5b0ee463d6cd68b873640817784a99a08dd09461d06033a"
+ },
+ "source/cryptogenesis/sovereign_pq_process.py": {
+  "git": "4a464e307c0f8c3bad5b5f1b2f122ba381d9be0d",
+  "sha256": "a3e2bc3e40d930aac0a2b54f12151e30f6d2ba8c7b8a122098b6842d4b44749d"
+ },
+ "source/cryptogenesis/sparse_store.py": {
+  "git": "3f0059196c46682a55af4962237827317a5fc754",
+  "sha256": "748be56a7c7cefc26b94d87361ee817b3510c3592db1ce357262ffb4dc64f825"
+ },
+ "source/cryptogenesis/state_pages.py": {
+  "git": "7d5fbd98f57ddd95a8962719891da62947d42a64",
+  "sha256": "0831594d4708801cc9343de30a96e0c0fd720d1dd9178424706f3f64c05e499d"
+ },
+ "source/cryptogenesis/state_proof.py": {
+  "git": "a3e8596df40a8516275e731fd5f1b128fcf92eb7",
+  "sha256": "d32597133ec1439e6b50768bb7493237adc3eb1398948ccc0d5b8761fe461265"
+ },
+ "source/cryptogenesis/submission.py": {
+  "git": "aac26804443f45a6a7c41e857a0fa88dbf55257b",
+  "sha256": "bd3dd76e91b54d3f56f6c5f838cda43b3f169e236759b6e27f8411e65ab68690"
+ },
+ "source/cryptogenesis/technical_review.py": {
+  "git": "533644138fb997eeb15e414b2017860c2f7b4506",
+  "sha256": "7c7fe3d0b7877d7d69cdaa96ebff7fffaabfc24fc1bd1ad6f570c00f0deae00d"
+ },
+ "source/cryptogenesis/upgrade_review.py": {
+  "git": "01ab2e8e82804866f2e78d9f71a0dfda724927b7",
+  "sha256": "590a9b22531e7c75dc21768052b36c1d46df6ad780db7228338f26bb1bc1bae1"
+ },
+ "source/cryptogenesis/validator_compensation.py": {
+  "git": "fd9105e53883d17cfc87b0bb8535aa91df958117",
+  "sha256": "9b87bbd33fbdeee4cfefe8b51586c052b06cdeba1f82e9fdff2d0ea270a49821"
+ },
+ "source/cryptogenesis/validator_registry.py": {
+  "git": "16fbd394ff542e8094b56a669283a6483f6c73a2",
+  "sha256": "4c36e8a31038f3800b4811a2035e2bafa39491307ed142607518ac017b232d41"
+ },
+ "source/cryptogenesis/validator_registry_governance.py": {
+  "git": "182eb6ad669ab034c40803a8b1cda1188dcf0c3e",
+  "sha256": "56f9e76bcf5ee41f4452a2e1571d69e063176f8b4eaaf555cd715dc96f1de708"
+ },
+ "source/cryptogenesis/validator_sov_status.py": {
+  "git": "9942c70d86979679a84a08d96bc9d519e9c8c5fe",
+  "sha256": "011abb93d982fbc180383ec6ddc12eda361eac1d72deffcf8ef1045f98e31a3d"
+ },
+ "source/cryptogenesis/wallet.py": {
+  "git": "cebf105352c4b133192ac06ec65d5b2497de3ad8",
+  "sha256": "d615b14611c9da4f1e25a87b48be4108c70befb918861652a32d380393a58b6f"
+ },
+ "source/cryptogenesis/wallet_app.py": {
+  "git": "2825cfda583717bf216dc5c80224af2f89c80bb9",
+  "sha256": "f0ce505dc2d9210a7faa93ccb637720d0fdc46b7ac8c1248509fdeabe6d1b7d2"
+ },
+ "source/cryptogenesis/wallet_evm_address.py": {
+  "git": "055edffdd4e6cf7a8fb7e401d9e78232eac6d3f5",
+  "sha256": "b4a0ae423e400e0ac82a1100587ca1ef4f06984d4e023dc6759ac99939a65744"
+ },
+ "source/cryptogenesis/wallet_network.py": {
+  "git": "3e14d65059fea0f1832636a47cb66093f93fbc8a",
+  "sha256": "928837ecf67b0af1623d0fbb60b1562ab948e179fe0b51b1f35a294896f038ca"
+ },
+ "source/cryptogenesis/wallet_sdk.py": {
+  "git": "3b62b754dbdd5d1bad4a2144841819a7dbe11474",
+  "sha256": "88094e7e581f974579cc8547e771c5e9f0dd34ed0460e2c7f720a2439ff97761"
+ },
+ "source/cryptogenesis/wallet_storage.py": {
+  "git": "7ac128c6998991af4b3f528b02f16ff56005edc1",
+  "sha256": "686b7d7d5a7b8898c1b5e716d2cc8f58aa1330477d9e08d8fc6c508c65f924fc"
+ },
+ "source/docs/continuity/source/mirror.py": {
+  "git": "090706db66ff8f77d53e86859f362dcbb6fa73bd",
+  "sha256": "d17dc77e666d5312b7298b785119b641df3ae25d8cd49ee65bcb97ad84c54c2d"
+ },
+ "source/qualification/chained_peer.py": {
+  "git": "f087772c04ef199d9581bab128b5c3a887798951",
+  "sha256": "245177fa0adbf9d392acb37d065fa8018d736425f2e4de8cdfeff3a9fcb0238e"
+ },
+ "source/qualification/checkpoint_sync.py": {
+  "git": "6d845918fecdc63df2634163be7a708ba183b29f",
+  "sha256": "5534c985c725ac3af78edbe6ba9c2dbd36f6ed5c2e5dd6db5ebc9bde2ab18c9b"
+ },
+ "source/qualification/cross_round_proof.py": {
+  "git": "19bac666c60e3efc2faeb34f2d3c6bc8b6a2d78f",
+  "sha256": "f7ae465f002fe5a3eb6a33f1cb0005057ed8e155b3b16bc6f32d58127f3a5e8d"
+ },
+ "source/qualification/cross_round_signer.py": {
+  "git": "e08c918906032f87086d0830b56d1441b2d848d5",
+  "sha256": "0a0fb026aabcf10e78ec852b04736fdda2efc45782d88e2ce595318e861dee44"
+ },
+ "source/qualification/cryptographic_continuity_status.py": {
+  "git": "79afb96c00e667aa30a1ab9d49225e31776ed62d",
+  "sha256": "aecf5152f02cdbb96b3d650701f4c682e3b0eca56c0f0aa2c787035c4478025c"
+ },
+ "source/qualification/detached_bridge.py": {
+  "git": "cfaf0b196d01fbb06a60d6e6439f20e9e9529015",
+  "sha256": "b3d0d1935af612c2c36b3e6b0e214a2ac9062e6e46e6a554247acc206da6432b"
+ },
+ "source/qualification/direct_round.py": {
+  "git": "dc26150cacde9d39c2346fbc7f3fa867d203c8fd",
+  "sha256": "85e3e3a1c2a254eb57397fe0e5c4ead3550742893f83cab85f765ca3f362a555"
+ },
+ "source/qualification/distributed_peer.py": {
+  "git": "cfade66a8f895ff697e4424eae65a0df39be3f30",
+  "sha256": "deff06be3ba13df4b5225567bf1eaf23419d78f3e5253284b3919a1f30169f1a"
+ },
+ "source/qualification/evidence_packet.py": {
+  "git": "0e2c0020b143359a462b5f160e8dd7c5e481866a",
+  "sha256": "b3a104be18e4294cce7f7f0837f5ba4e9ffbd6e628c90d430ea6ab268947ee81"
+ },
+ "source/qualification/faest_bridge.py": {
+  "git": "d49ed0c05b6d0412d75c4b33bcc13c3526267da9",
+  "sha256": "8e0fd27425589f319c0a5cba7a2efa17933c0c88e602776e168497cfd3150b70"
+ },
+ "source/qualification/fetch_pq.py": {
+  "git": "c858292cdf237d0129a6f0c253dbd4e664b74f9d",
+  "sha256": "732aac31249bfadc1b965e758c5224e334190640bf6d3ef3fdca6bb1ae8b3f5f"
+ },
+ "source/qualification/frontier_capture_campaign.py": {
+  "git": "fb5f0edad1d923f562b8246ae4d55b9a39a0a956",
+  "sha256": "1b19e22f2985ae85480863c73f1c85f23bba68a12d58ff2b54332bcec5ea9001"
+ },
+ "source/qualification/frontier_kernel_replay.py": {
+  "git": "0346fd720ee08fbb8147e646ad0ff31af0b3d817",
+  "sha256": "77d12f0f04e5493ff752b1e853239284d752891599fb0493211b9d7962d61a5b"
+ },
+ "source/qualification/frontier_math_scope.py": {
+  "git": "be077ade9e0243923ad78c1d587d3731d0514240",
+  "sha256": "001e1b7a6b1d8ea2f6c3813cf800df8b8a708672205a4ac9162ac08a00ffd979"
+ },
+ "source/qualification/hosted_archive.py": {
+  "git": "c3307c83b4ad2aeb18c2faf816c84d7f2ddda057",
+  "sha256": "6c437b43981f798c6927748e3f3376b4614a88c709599811456b4c0f9595d23d"
+ },
+ "source/qualification/institution_fixture.py": {
+  "git": "4ced58a45ae5870a074f8628b54d33948ebe1f97",
+  "sha256": "4bc341c1be5eeb9b590cce20d858d173ff5bfe827172f848473560f89d258173"
+ },
+ "source/qualification/intake_bridge.py": {
+  "git": "2774ed367f66cd026c762d35856288534bf1768d",
+  "sha256": "0fdd1e8d5705d9ca40eefb5766f67609bfd18aeffcc31fa4730fe72a9f13963d"
+ },
+ "source/qualification/live_admission.py": {
+  "git": "ae45661f248e0c53c9826aec452fad5c5af63e6a",
+  "sha256": "53183239aa729eb7ab0b289d012f6d10be516058c5b000b46cf7060a327c5cfc"
+ },
+ "source/qualification/live_admission_campaign.py": {
+  "git": "58d745bcfb442cf543f7675e8b5bab5a499d2b13",
+  "sha256": "71149c1a9393f368361d1d53bcead5644a460e76b831b206fdcaf183289a51ba"
+ },
+ "source/qualification/nanoda_aggregate.py": {
+  "git": "5813c629e698cfb6fafccbf64fdc2a52e3f40fcf",
+  "sha256": "22a0dc89aa3ed044ea1264fa2d6ff1f11e7e6f955c95ef9586e57f7096f035a7"
+ },
+ "source/qualification/nanoda_matrix.py": {
+  "git": "dcd40cebef2dcb0b4d8df155dccd0317f9251ed0",
+  "sha256": "87861d3148a84b0abee4dd0cc9acd46898549e3fc2d572f70470cd34618aff5f"
+ },
+ "source/qualification/nanoda_receipt_audit.py": {
+  "git": "755c6444324de5ffb552aaa48d40c72a895e6e2b",
+  "sha256": "16c59bda813b564ac4709e00784f95a85790b3c2d3d0ea23fb8fc7b237511db7"
+ },
+ "source/qualification/native_history.py": {
+  "git": "e7aff4139ae0a0f4300d9673d016877a9ab23b07",
+  "sha256": "be78fdbd3daa8c4decbd294dc49d303a5d47ba8ee0de7add7858d9c02089d6fd"
+ },
+ "source/qualification/native_relay.py": {
+  "git": "272e02d440cbe5dd64b38321c8fc5ec6bd9817c8",
+  "sha256": "298d60a25e7247a05036df3ca508639e31de41c3064c1227ed6b10345197fd02"
+ },
+ "source/qualification/native_signer.py": {
+  "git": "da962ed0a45688cc562ced0b1c4c4f84096e54d5",
+  "sha256": "22f63bdbe917f42b5464bcc7d0164e2cbac0a2267fa6c6ffc13d6466224fdc87"
+ },
+ "source/qualification/observation_frontier/challenge.py": {
+  "git": "d27154efad1ce0036d4feb0d9517eb80fc830f8f",
+  "sha256": "f3475b95b0ae255c127f2a662ae28d081b56e769d52a27dc6661ae2871c86b5d"
+ },
+ "source/qualification/observation_frontier/cli.py": {
+  "git": "cf3942a78d084b1caef5b2aa0e13b7e6add3a36d",
+  "sha256": "9e236c3e1ccfccc1794905dd44a4ed2991ad86f3f1f254abb286e070d2a98098"
+ },
+ "source/qualification/observation_frontier/cold.py": {
+  "git": "8e5b6ea1dcdbc8e4648ad9807b79cf2cbb5f8d1a",
+  "sha256": "e74730c8f42c7f20d480764456c6b55a469f055d12bc400685874ad5a8fa5d55"
+ },
+ "source/qualification/observation_frontier/index.py": {
+  "git": "6aed915110381efe83cfd18fddc80a00aaa66909",
+  "sha256": "a02c536e46408ff832c981006412e25c3279a863a9d596edbb493b61eb834434"
+ },
+ "source/qualification/observation_frontier/measurements.py": {
+  "git": "b1870b95178e8644f708361227f0eeab2c714361",
+  "sha256": "356df6ff337ea9217795debdc08e2dc0da313018a42b25cee93e4118b242802a"
+ },
+ "source/qualification/observation_frontier/review.py": {
+  "git": "503ea5b4cfb38f65ca13d7a6a3bf0f8760bc4f16",
+  "sha256": "792c1fdbd343fab9622d8ccdee97a94eff4e1422dc74ae10db28aedfe22061b0"
+ },
+ "source/qualification/observation_frontier/sources.py": {
+  "git": "c94ae9826d1cb587ee438da6be6b3d847a7c3d5a",
+  "sha256": "8eae9c42936f89856910c1c310b30629cdb072fcc02942ddd0a90c52612ce68d"
+ },
+ "source/qualification/observation_frontier/study.py": {
+  "git": "f086ffd3f6c3f485233422fa50211dec2da02f91",
+  "sha256": "cd641d076a54c0dd3cf74b1ae5e4a9417e646f46215f9983a94b0602bb47a40c"
+ },
+ "source/qualification/peer_tls_fixture.py": {
+  "git": "ce3e7d6bf3982cd3635fa7f0e1e2f7bc4ddd61d6",
+  "sha256": "84698d226228f6b61b15847e0242e339c9733db07bf9ca329e1577e0025a04d2"
+ },
+ "source/qualification/pq_regeneration.py": {
+  "git": "46f64b729502ec2ba9ae01663d1739f07e441f0c",
+  "sha256": "e7e3ea0ae1d4ef4a4c3102955cfdb06ca4f223e887da050b4f5cd251888692cb"
+ },
+ "source/qualification/pq_restoration.py": {
+  "git": "2f989bdbb694d08864e6add4b118b4c3b564dc63",
+  "sha256": "6866fab6468ef96d68a00a180bdddbfcb5a79394acb5efe0327e392aabd5499a"
+ },
+ "source/qualification/prepared_pq.py": {
+  "git": "06a13fa9b6b50c888aa8786f5905c4f55e68acd4",
+  "sha256": "a409d860cbe50c9460f8808d2c3d397f6071ea1b8fcc00d2b4da6b2ecd4c4429"
+ },
+ "source/qualification/restored_pq.py": {
+  "git": "ab058a6b6ae729ee41a294fbdea0fd16cb600681",
+  "sha256": "1daafeacbb691badb0e9b7a219228e2d311cf874a3ddcdeecb8c2800efe950c1"
+ },
+ "source/qualification/round_transcript.py": {
+  "git": "26b97a1f77840bc1fd7028d7e90dc6441b9108d4",
+  "sha256": "0a144d8a9d4cc73533c8a6de45e972315a2ca5825d27af0d643e366c423cdfba"
+ },
+ "source/qualification/sqisign.py": {
+  "git": "cfbb9dad2bab85d42263d6e7d3d825c2e597d208",
+  "sha256": "8f054c5a3cd48be35abdc5889ba9d00035c4f8cea3fde56ab67c5b0738294f73"
+ },
+ "source/qualification/sqisign_bridge.py": {
+  "git": "8d176cf6a721b9db09e5b23222abfd6bbaadf415",
+  "sha256": "11d0531cf90f639ac5a69eb23c8cd5cd543efc00169566f217bbbf44792bc44b"
+ },
+ "source/qualification/sqisign_continuum.py": {
+  "git": "b064a833d339ec4dbb8c12346b468b1fc6151a6c",
+  "sha256": "1c6ddc6d6d276b39e4d626f4ebfffdbd3c1da5860483b9014f84ea01e7479675"
+ },
+ "source/qualification/sqisign_interop.py": {
+  "git": "d0bb2da73884ef89df94486961dd452e2c6be3ff",
+  "sha256": "ae740af24ded9e63aca6ed8f2a35d1466f339962e8ec2a632ba4fb450d7db4e4"
+ },
+ "source/qualification/tokenogenesis/cli.py": {
+  "git": "a14c527d84fcd691bbf683f2f0de62bd1a1a66fc",
+  "sha256": "4019c539327c768a5646b372fb5b9a483318b5e7f785f738f673ecdaf5019896"
+ },
+ "source/qualification/tokenogenesis/construction.py": {
+  "git": "bf2c82015eab6e59d28da78a4dcab49210441fbc",
+  "sha256": "c131eb394395e88310ea4bb018884aae80e1bc5ca16be3e578010886bf1a4e51"
+ },
+ "source/qualification/tokenogenesis/evolution_native.py": {
+  "git": "bf0013ba59f98a41c2b8153cd24c6ab27617d294",
+  "sha256": "6580eeee741bfb1d35645978c9fb751d3a355820803893aba5af002a312474dd"
+ },
+ "source/qualification/tokenogenesis/model.py": {
+  "git": "1f4e0f411ad2bacc774e7adddfd88aaa4176a92d",
+  "sha256": "fd66b6c150dacbac1eefa31e5a3a80bdcb9c99403efa07e808652a4e81282b5d"
+ },
+ "source/qualification/tokenogenesis/native_demo.py": {
+  "git": "3f73f78675974ea5e15dcbd63493ff837381a11b",
+  "sha256": "22df57982790d7ef3d2c9de5a75d1fc1c0f0a9bacb6a7ff72c65639a3fa14fcb"
+ },
+ "source/qualification/tokenogenesis/productive_native.py": {
+  "git": "ac43d11a4cd2d38cc9579fe6fd23117ccf4f1b5e",
+  "sha256": "e9b334237f0a3c3b321b695d8b30a50d3a5b7888c145dc835b3502f22743d743"
+ },
+ "source/qualification/tokenogenesis/productive_study.py": {
+  "git": "aae3bac7c73b6556d90bb3a7818547a7128a0ead",
+  "sha256": "4dbcc940a8c98ac5663be9257d7f78f00bdffd22e30c1d1e99d3db0c224f03ad"
+ },
+ "source/qualification/tokenogenesis/proposal.py": {
+  "git": "529b1302fa894c7d80a8e34b14ea04c78db00e67",
+  "sha256": "d9c8a91d9823c8600b0b03678d36444b63b437f8ba450f273f56260e30793144"
+ },
+ "source/qualification/tokenogenesis/settlement.py": {
+  "git": "2572a6de0d669bf301a40b3a4f3782aa66edda33",
+  "sha256": "5cf4e14f912103c012512938e23445225e8a93e284f74b511484260a582526e0"
+ },
+ "source/qualification/tokenogenesis/studio.py": {
+  "git": "52c96e0b2f6bc6fc82f7793f726fe44a4e0daa07",
+  "sha256": "c20d54c72db384b65dc35c6260253ae38bcb96f95d5a57c66a068f3f10b26cf7"
+ },
+ "source/qualification/tokenogenesis/study.py": {
+  "git": "84571a122a58b124a42392af3fde510889acb9c4",
+  "sha256": "f775cf13cb91b2cae4f1c686ea1ef66687e4c9a2a5eda48388e0e617912f9280"
+ },
+ "source/qualification/unified_campaign.py": {
+  "git": "4278a758a2fbf1593529c524e2765acf31f32d31",
+  "sha256": "2245fef9789e43652949c298631d0b8d72a72b844d6f438864c5e088b332d45e"
+ },
+ "source/qualification/unified_network.py": {
+  "git": "aa63e3aa474692df99d7c391399b6904be88098e",
+  "sha256": "158859a05ca90e4da90ea9f4fe26cdc54d2dcd291d6a523b014eca5a22333c4d"
+ },
+ "source/qualification/unified_rules.py": {
+  "git": "b42ef5177f4a08619553b84d3cd72a4e968140a7",
+  "sha256": "909ed8e99222285e463898f9de9cd01cd931270f46c61451242a214ba0ffca5d"
+ },
+ "source/qualification/verification_lab/aggregate.py": {
+  "git": "169a1426df1771cdfba34a56f18a9f1f35e25526",
+  "sha256": "8072726a89652bfbca88747a02d99d823681d1cac60cb2f6448d14da3d7f5baf"
+ },
+ "source/qualification/verification_lab/ambiguity.py": {
+  "git": "03362b50d8d72d32c3c668b357ad00eba2ad38e0",
+  "sha256": "7763cdbd5a1fefe9d7ddaa30e48cda6d04a6953efe9be174d725229eaa07adcd"
+ },
+ "source/qualification/verification_lab/ambiguity_study.py": {
+  "git": "9d1e04ad7e0132b0472048c73cab37c008214fb9",
+  "sha256": "9fc3a3580722631a048140d4e5582fa865d736c46242ce15ec1ce25fdde8eb95"
+ },
+ "source/qualification/verification_lab/constructor.py": {
+  "git": "2ae2284cdb7a35bb1a130d887dc5e5c04381148f",
+  "sha256": "ea0fc112958fb53d7aaffefca39e8e9bf88da18334573a80828e74b5aadf869f"
+ },
+ "source/qualification/verification_lab/disclosure.py": {
+  "git": "96672b4128402f80be10c575694087f241693b79",
+  "sha256": "fe15c4acc089f19169a9d025662b819f61585e92852e6884fe606204d537adca"
+ },
+ "source/qualification/verification_lab/domains.py": {
+  "git": "4ce57a3312374a36eeb32915c2985c5554907cc6",
+  "sha256": "dafd4da9c3e92cc09521ec208a94d2f01c92e3b86d5f8c1541d1d1430c0f2447"
+ },
+ "source/qualification/verification_lab/evaluation.py": {
+  "git": "5892639b9bf73e8fe3314dd211466bfbf1ce1a5e",
+  "sha256": "36aaaaff4e29acbfc57dfdf8604ab0869e6c7320e8f4605d8a8038539af60fde"
+ },
+ "source/qualification/verification_lab/group.py": {
+  "git": "9d78cd42f543228f3c20c9b51a5158999d9db58e",
+  "sha256": "7338f1d72ec99f8d2d950b290258ea73bbf2e914f017d575a2eac9a572743de0"
+ },
+ "source/qualification/verification_lab/isolated.py": {
+  "git": "227e2ddafb85c2a75eb72d0063d4a5f95564fb65",
+  "sha256": "fb9acd68166bb6bf7b2a4c7d2ac33b3112ce9409269c3794c5a5fe32f6d6d0c2"
+ },
+ "source/qualification/verification_lab/jobs.py": {
+  "git": "bb383702251e39fb20fe3f4c12e534f47b2fc1c2",
+  "sha256": "7432a9b8165b6ab0b8df399fa58a1f4756a48957243f4bdf23028172378e0dae"
+ },
+ "source/qualification/verification_lab/jobs_experiment.py": {
+  "git": "004e4d485380f0e9f04ef730e8a280767809ae0d",
+  "sha256": "487e982ecc580c49e87b486dc641ff7c7c79315b5494587743a9f402c1ca91d0"
+ },
+ "source/qualification/verification_lab/review.py": {
+  "git": "4f59387aabf1d671cc4e115e621940db19af2523",
+  "sha256": "579b15c91e7261ba9d8f3b39afd265a979a6511b04f3c323319b9878644b4aa0"
+ },
+ "source/qualification/verification_lab/study.py": {
+  "git": "a292c824fee42ab7b4106f87d24b30acb49f2579",
+  "sha256": "5b1b0a54d23d84b58580de474ba5aabc7a2c1ec9bdf22dba8cedc9e37c94fab4"
+ },
+ "source/qualification/versioned_seals.py": {
+  "git": "5f921a299dc0ee9001f185a3208185abd605ad79",
+  "sha256": "084cef0f1ec20e4e250f3a4f55c073db312e556305d237d362149d183088ad75"
+ },
+ "source/qualification/wallet_journey.py": {
+  "git": "0a05987d866c30b4ba7878e915744bf31ecb3d97",
+  "sha256": "bd488f93d1ee33857c2e5da34e7e44595e4434b30a92d6ecfaf1f2b6dfc6e045"
+ },
+ "source/sovereign_compute/__init__.py": {
+  "git": "ba8b1bcc8b247f2e8a14898bdb0d4d5a5d243a0b",
+  "sha256": "6899a2af202e49195044c08e167ddfdaeff026ee098bbdbe1399152928164cb7"
+ },
+ "source/sovereign_compute/agent.py": {
+  "git": "f2347980f3ddefc8744d9f90912bc143e6684f72",
+  "sha256": "f0ba50ff880f024ab89ff16a77e481efdf2133c4e3e9dca05585720eda62ccc7"
+ },
+ "source/sovereign_compute/assets.py": {
+  "git": "6d3bbf13677c2925966e3c49a1d46f0b89b0ae9e",
+  "sha256": "a041e27a5c11243b0ac59bbc9675af45f60aeebe56c760846ae563483631072b"
+ },
+ "source/sovereign_compute/batch_campaign.py": {
+  "git": "912122c61d99f5f631dd68e412bd10d854e262b6",
+  "sha256": "d073a65d91becf63af80703464f2b65a4f9ba6ed49377740cd4ddca402439049"
+ },
+ "source/sovereign_compute/contracts/omega_asset.wat": {
+  "git": "d3daccca2448546c2c47e4f84dab2979fc9ed79f",
+  "sha256": "120c117465a53c20a3655c6852ff5dc380b5238871a728d02bdf5a44cfce15ce"
+ },
+ "source/sovereign_compute/demonstrate.py": {
+  "git": "728859006f8724b0dc3e7b420f82c8236e707ca5",
+  "sha256": "af6e2cc03aadf483f6cdc833326390e24727c57fc93f4e06ffc55f48a29c61fa"
+ },
+ "source/sovereign_compute/economic_delegation.py": {
+  "git": "dae46795083467c16a368dbd19e9884a478d5348",
+  "sha256": "5c51d83a3c8c12310f69e269c70e2b005a817fb2f229d60f4122eb2676ba1adf"
+ },
+ "source/sovereign_compute/evm.py": {
+  "git": "78375a49e3e1320b4fbfd2cc93c3322db428255a",
+  "sha256": "b1d2c263fe4659d8507536a42a6423545cad42db33c2c52aea2eaa8936ba9279"
+ },
+ "source/sovereign_compute/forks.py": {
+  "git": "ff162d1a40178e6fdbccab5e17413d22b9778755",
+  "sha256": "7899ea68d4206e9fd3255a17333f9641fbe2688e97f852aa717c6ecbd19807af"
+ },
+ "source/sovereign_compute/frontier.py": {
+  "git": "97fd681499f9a41b045cc750c8512da20f31639f",
+  "sha256": "149dcd80807a7de3a836e727b4b70de29c96e6c42de380f50717aaa1b4d0f8e4"
+ },
+ "source/sovereign_compute/frontier_capture.py": {
+  "git": "fb4533ae51f80fec3a095175560b76f5d1af0343",
+  "sha256": "dcda4d1dc5095a1bdba1c308ecc3fb6563f11156cf066928e9f9131f4ead5b21"
+ },
+ "source/sovereign_compute/handoff.py": {
+  "git": "09594660e15c8835290450f6b07935eb8122530c",
+  "sha256": "884995b6eee2f33b88c93cc658d6e9ea4cb4d2c258a7b99832282cc2f599b75d"
+ },
+ "source/sovereign_compute/isolated_vm.py": {
+  "git": "828880e4a2a849a1060cb63b93117dd2ce540b53",
+  "sha256": "e65e932169e2f72d98eeecdcc46834708a6a1f09908ad66ffe962bfb43623e0b"
+ },
+ "source/sovereign_compute/job_workspace.py": {
+  "git": "7e805b221cd586fa6ec24620b68415fa79eef6d8",
+  "sha256": "fe11346e7a6c8bfbd865eb19b20c13b8499b1f740c6cd95fe13897ae6108d8c9"
+ },
+ "source/sovereign_compute/mission_tree.py": {
+  "git": "34569055f95c1861ff09d16cd258d3370f22a230",
+  "sha256": "3c98e3b30ae27b7ba110ea0ddfa0ce3f1493163b4818899aca65c4952db97b99"
+ },
+ "source/sovereign_compute/native.py": {
+  "git": "99c8599590305b5ef2447ede01d5c4d547a70dae",
+  "sha256": "53e8921f0aba4d403ca6a9410e3cd51553636ad0da1e6bc10887cd4fcb7f427b"
+ },
+ "source/sovereign_compute/native_campaign.py": {
+  "git": "935551ac9aacc1d38dd555b17cdf05ad8fe43528",
+  "sha256": "45398cc4bde0c5770964e1ab7cd2e75a41be28dab20b841cfbd93c8dca931aa5"
+ },
+ "source/sovereign_compute/native_frontier.py": {
+  "git": "746fbc60d6dfde310434f780b4749dc4badf6458",
+  "sha256": "a41b361c0bfc3710d6fa924ecbb3a9f49278c5ef4659641d0729682ba5725a3d"
+ },
+ "source/sovereign_compute/native_jobs.py": {
+  "git": "09ad1695500bd03f1246a3d247ffa45ec78b881f",
+  "sha256": "23e45c01bc81531d39a9c4b4b73adef491cb0a2166ef6f321f227ef6f6659f9c"
+ },
+ "source/sovereign_compute/native_sdk.py": {
+  "git": "bf992f1b0fb449d86749bb35d02d5b6e9e80be05",
+  "sha256": "fd0f2087ef1bf8a86118c9d849335325b34d728cbac0668daa0d4d971c81990a"
+ },
+ "source/sovereign_compute/omega_arrangements.py": {
+  "git": "aae98b086801a8f831d7d345ac249841aad4feab",
+  "sha256": "a4e6f966dd4378170418876c4fae2263ea4f05ae5a9fb8730d394f5f9237afd2"
+ },
+ "source/sovereign_compute/omega_assets.py": {
+  "git": "8b069ee296d557bdfe6d0b74573d631717b2a447",
+  "sha256": "2538b3fcc04ed5c037b402b8a6f7f11509008930a4af70e387b56ddf1c42b252"
+ },
+ "source/sovereign_compute/omega_campaign.py": {
+  "git": "c65845b6bd2a94b5d5cf16d6cf1f5c7a867a1b17",
+  "sha256": "55040f1a98be0d7976c552e0393d3dea6d0c518dfb7c987f7caea0b5e1688644"
+ },
+ "source/sovereign_compute/omega_capital.py": {
+  "git": "b17377c56ce7d5273238be49aedc5a77879c6b85",
+  "sha256": "b34153312c5153eac7c2f054dfcfb0326f3610691a23d92b9b7f442f21145a15"
+ },
+ "source/sovereign_compute/omega_commerce.py": {
+  "git": "55d4e6b2914a72ce02daa02c99961d1c7aeb2945",
+  "sha256": "f2e0ff065165429fae6acbb1895062a9f88492a14dfb4d61d1f77c4e6ef0c5b3"
+ },
+ "source/sovereign_compute/omega_graph.py": {
+  "git": "ea8f86c0bce608df0b00f0a541d74fd2f3ac57a7",
+  "sha256": "de24972c1e4a9f49c09611a81e9efae2c168ffb3be6c802302a9a611bd912426"
+ },
+ "source/sovereign_compute/omega_instrument.py": {
+  "git": "03c1843c794695d1eb3b022378787b26c3536213",
+  "sha256": "45825748148ce7f04fef24f6175356c56ccfd964f2d05e9616d22cf85a0c53c3"
+ },
+ "source/sovereign_compute/omega_meter.py": {
+  "git": "16c42234e674f93f37e1f093afc7360bf4aa8978",
+  "sha256": "105c9719caa66cec978062788e1eae617536331af493d9aef915d379f16732f2"
+ },
+ "source/sovereign_compute/omega_protocol.py": {
+  "git": "b91c03f24483442f72f2b6b1116c4d987421cb44",
+  "sha256": "b1e2a652075af517fb21de47fd8cf6d1885f154455f98935bbadaa54641a755a"
+ },
+ "source/sovereign_compute/ordinary_job_archive.py": {
+  "git": "608e1e46ed9f9e3f0f53c511139502aabbb17801",
+  "sha256": "77385f01e52ced623bfd6facda0235c67a145b762e30647bfcb89d70f9f5543a"
+ },
+ "source/sovereign_compute/portable_runtime.py": {
+  "git": "1da4a547ca4db41cd0a79afcc41d655019b2a608",
+  "sha256": "0fa75cf45076ea33cad1d9885f6382c6b8eaccd41cdb2eed87f4b654ea8173e2"
+ },
+ "source/sovereign_compute/prague.py": {
+  "git": "6ed403aad239e09043ce4b7abc0fb2469b6ed881",
+  "sha256": "79375d63c7a9a76c6401aeb026052187caf82ce4926d977df22f8658586f31ee"
+ },
+ "source/sovereign_compute/prague_client.py": {
+  "git": "6ac1140a7f8d75abec5dc4ef0c122e2174c96ff7",
+  "sha256": "e35662daefc8e95f40ee4ff02f43e40b8637a11b2aa514442c39d8c1a9e8eb1d"
+ },
+ "source/sovereign_compute/prague_resource_execution.py": {
+  "git": "38d9b43312dbfba81f65211c1f0bc8dbdd48629c",
+  "sha256": "82c184a0fbcc6ca7162f41082ffb0cb6ca584486493157836c9af27407e05557"
+ },
+ "source/sovereign_compute/prague_resources.py": {
+  "git": "c87aa5ac7d96bffba22d3465dbcffe17c869b73c",
+  "sha256": "d8f2f0f18609b0a5c13478cfbe53ae6945f808fc9e13066d82aeed1df46a380e"
+ },
+ "source/sovereign_compute/prague_state_execution.py": {
+  "git": "8d15aa202132c009990cc35da7eba18d50968157",
+  "sha256": "4393f36dfca48ee26ca8d71f1a093650bc53def2a154ea369b9b59feae9501d7"
+ },
+ "source/sovereign_compute/prague_state_intent.py": {
+  "git": "69c60b19a27ea5537af11f98f64ee457845b9aaf",
+  "sha256": "8228acb629acf3b5efc2f395195ce853161c9320ee6c28ae981f194af4d1d95b"
+ },
+ "source/sovereign_compute/prague_temporal_execution.py": {
+  "git": "cc543c87505a61946e57957e18be496889a08c1a",
+  "sha256": "c6cbe27c4291dfa690f3afe5f113fe5f35cf88151edf267340d9a39ffb82133d"
+ },
+ "source/sovereign_compute/prague_temporal_intent.py": {
+  "git": "741bfc13aa271a70923c0568ccb0b89ac30b93e7",
+  "sha256": "8d1d23e0634c61fb2474d5892385889fd365f1079f84a74150ddb3cbf719c302"
+ },
+ "source/sovereign_compute/proof_bundle.py": {
+  "git": "613ec4a6ba2f80bc387789b52c287b1ec9f2862b",
+  "sha256": "51f8b8c458b267cc066da1d10a7041924e8c4eb7330856c768c83188ec467576"
+ },
+ "source/sovereign_compute/runtime.py": {
+  "git": "f076e05dd554acff80ff748a4c8c4c842574f959",
+  "sha256": "01621ccb2b748f320b6fa59d899cde7a7e9d2e8b30422ad4274c5176af4e81f9"
+ },
+ "source/sovereign_compute/service_order.py": {
+  "git": "c0320a89b709977b6d929062020b3707cf06da87",
+  "sha256": "982a2a7c6c0af236ebac7e826b4b69925ce43710fc83829821a48e4d33f8adbf"
+ },
+ "source/sovereign_compute/vm_worker.py": {
+  "git": "dbdbda96679679c06b9dcf4969706861d3953aa5",
+  "sha256": "37b42f484ede6974a3ab690002c9a1615d1251c2d3e9aee3379f13507c8b5680"
+ },
+ "source/sovereign_compute/wallet_ethereum_codec.py": {
+  "git": "31bf582084dab23b2260d36457c3eefd140edb21",
+  "sha256": "820a9f2bfa89a2cc8794ebfab1403ce589a08441d58980375edb2f39c63f0173"
+ },
+ "source/sovereign_compute/wasm_memory.py": {
+  "git": "216730ee8736c7d9e10aaa3eea2186b4b896c868",
+  "sha256": "0e1b72b58e8f9024aaaa24384ec28e63ea99195e967f0a2771364944392e279b"
+ },
+ "source/sovereign_compute/wasm_tool.py": {
+  "git": "32baa294710d1d39573401d906b147f39a8de331",
+  "sha256": "487feb63eb48f7eb6abb28d9c85ed9aa5468825fe739c88dfd8a4dbc3ef1a229"
+ },
+ "source/sovereign_compute/wide_economy.py": {
+  "git": "c764cd20e6cf1b95c73cb8c1e4710a7f3897d064",
+  "sha256": "40eee84b2b2c7264db1ea95d0823195c8ff36a7600a66599b5fa885e6951a83f"
+ },
+ "source/sovereign_compute/workflow.py": {
+  "git": "fc87d701e786c55680328538f6cdc90232bc20e2",
+  "sha256": "14b823bb0d257c3bf01502b0dd0abdff1ae7d45d72f2a361510d3e4b364eeaeb"
+ }
+}

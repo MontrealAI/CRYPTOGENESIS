@@ -1,0 +1,1428 @@
+{
+  "allocations": {
+    "4ebac102b587c4393cac30c20dbc366229f15d665b41c90a3e10e8f10000d702": {
+      "buyer": "sponsor-2",
+      "contract": 1,
+      "declared_expense": 350,
+      "declared_reserve": 200,
+      "expense_receipts": {
+        "0509878f652a15de70da6a5de46d88245b651c1a1a5635c079f033428aa2bcba": 3,
+        "b6da57a60ecc604ec1ff2bd757696dd87c6d2aa053e63dc3636b60bf61784e37": 1252
+      },
+      "free_before": 745,
+      "gross": 6400,
+      "job": "capital.j25mcavvq7cdspfmgdba3pbwmiu7cxlglna4scr6cdupcaaa24ba",
+      "paid_refund": 50,
+      "pre_sale_balance": 745,
+      "principal": 3500,
+      "prior_holdbacks": 0,
+      "reinvestment": "a04ce5e962f0265423035772d189e26891ff5696377204d092563d1668edfd2b",
+      "reinvestment_fee": 3,
+      "residual_before_unreported_costs": 1042,
+      "sale_height": 8,
+      "seller": "worker-0",
+      "seller_fee": 0
+    },
+    "e402a26eb763c1763d85649f3eea352842030daf2a79e845aaf11b48fdd9acff": {
+      "buyer": "sponsor-3",
+      "contract": 1,
+      "declared_expense": 350,
+      "declared_reserve": 200,
+      "expense_receipts": {
+        "5b604c95dfec94e24af8d1224a1b77f1e73f7c0cb5298eec594327878e53ab93": 3
+      },
+      "free_before": 3036,
+      "gross": 6400,
+      "job": "capital.4qbke3vxmpaxmpmfmspt52rvfbbagdnpfj46qrnk6enur7ozvt7q",
+      "paid_refund": 50,
+      "pre_sale_balance": 3586,
+      "principal": 3500,
+      "prior_holdbacks": 550,
+      "reinvestment": "9d28c8f4737c96d65e4a4505f17dd42849a4bf3b3f0cfd1153b0956ede47688f",
+      "reinvestment_fee": 3,
+      "residual_before_unreported_costs": 2294,
+      "sale_height": 21,
+      "seller": "worker-0",
+      "seller_fee": 0
+    }
+  },
+  "collector": "collector",
+  "declared_holdbacks": {
+    "worker-0": 1100
+  },
+  "events": {
+    "capital_reinvest": 2,
+    "deploy": 1,
+    "economic_act": 2,
+    "economic_grant": 2,
+    "economic_revoke": 2,
+    "invoke": 2,
+    "job_accept": 3,
+    "job_cancel": 1,
+    "job_commission": 3,
+    "job_dispute": 1,
+    "job_milestones": 1,
+    "job_refund": 3,
+    "job_review": 6,
+    "job_settle": 3,
+    "job_submit": 3,
+    "omega_buy_licence": 2,
+    "omega_quote_licence": 2,
+    "recover": 1,
+    "replace_validator": 1,
+    "set_recovery": 1
+  },
+  "final": {
+    "arbiter": 19997,
+    "clock-0": 0,
+    "clock-1": 0,
+    "clock-2": 0,
+    "clock-3": 0,
+    "collector": 6266,
+    "endowment": 301,
+    "field-budget": 63,
+    "program-cash": 0,
+    "reviewer-0": 19997,
+    "reviewer-1": 19994,
+    "reviewer-2": 19997,
+    "reviewer-3": 19997,
+    "sponsor-0": 17991,
+    "sponsor-1": 19979,
+    "sponsor-2": 11244,
+    "sponsor-3": 11244,
+    "test-vesting": 83,
+    "worker-0": 6430,
+    "worker-1": 26982,
+    "worker-2": 19994,
+    "worker-3": 19988
+  },
+  "free_after_holdbacks": {
+    "arbiter": 19997,
+    "clock-0": 0,
+    "clock-1": 0,
+    "clock-2": 0,
+    "clock-3": 0,
+    "collector": 6266,
+    "endowment": 301,
+    "field-budget": 63,
+    "program-cash": 0,
+    "reviewer-0": 19997,
+    "reviewer-1": 19994,
+    "reviewer-2": 19997,
+    "reviewer-3": 19997,
+    "sponsor-0": 17991,
+    "sponsor-1": 19979,
+    "sponsor-2": 11244,
+    "sponsor-3": 11244,
+    "test-vesting": 83,
+    "worker-0": 5330,
+    "worker-1": 26982,
+    "worker-2": 19994,
+    "worker-3": 19988
+  },
+  "grants": {
+    "ed.ii5hrhbzju6dlmwv7uxcackmi2bxwmylil3syti3b3s7tqn2fhjq": {
+      "agent": "worker-2",
+      "limit": 9,
+      "owner": "worker-1",
+      "per_use": 3,
+      "revoked": true,
+      "scope": {
+        "jobs": [
+          "capital.j25mcavvq7cdspfmgdba3pbwmiu7cxlglna4scr6cdupcaaa24ba"
+        ],
+        "kind": "submit",
+        "spec": "4199c4d04bb276d93f8e108bcd77fe3873522635d94c7ffbfe83d693e350df488e13acbee51e8989a869928306a24a8a:b6f9dfda6732450ff703296f4cda930e36f310595923e4cee64fdf81a5c181bf8226a0e40159625287de3840dd51a2c4"
+      },
+      "spent": 9,
+      "uses": 1
+    },
+    "ed.zrgqw5iy4rgqjufkc6zq53pysb6rktk6kfv55z6ohaqqdztlzh4a": {
+      "agent": "worker-2",
+      "limit": 9,
+      "owner": "worker-1",
+      "per_use": 3,
+      "revoked": true,
+      "scope": {
+        "jobs": [
+          "capital.4qbke3vxmpaxmpmfmspt52rvfbbagdnpfj46qrnk6enur7ozvt7q"
+        ],
+        "kind": "submit",
+        "spec": "8326bc3eebdf807f59d6c82434e5301565c4f24353f2d88ea184f5b6c9e242c3f7da23dc33a2f2ea59f2730f663956f1:3a51f0a77d563fbf881b991cd7b7271105d11964eea9243ae7b3b6482639a79fe8a0680ee8accc769b38b59e8915f5d9"
+      },
+      "spent": 9,
+      "uses": 1
+    }
+  },
+  "gross_budget_used": {
+    "arbiter": 3,
+    "reviewer-0": 3,
+    "reviewer-1": 6,
+    "reviewer-2": 3,
+    "reviewer-3": 3,
+    "sponsor-0": 2009,
+    "sponsor-1": 186,
+    "sponsor-2": 8806,
+    "sponsor-3": 8806,
+    "worker-0": 8373,
+    "worker-1": 18,
+    "worker-2": 6,
+    "worker-3": 12
+  },
+  "heights": [
+    {
+      "account_total": 238547,
+      "conditional_holds": {},
+      "cumulative_fees": 3,
+      "deltas": {
+        "collector": 3,
+        "sponsor-0": -2003
+      },
+      "height": 1,
+      "outstanding": 2000,
+      "root": "15ef7d2522502d0de439d4c43243d8ce5b93a8490b5c18375944632c2fb5d7f98e65e76ac5bf466c4dbaa3a9ac50e0e0:82e68aa79366846281c7b829b64450672725f5a9d9b01b50d0b01f66b66cc01f273b42ecc9e8629b7095dd393181d86b",
+      "tip": "3da43ac2714358a8955adf3901528211b7d42741e2cd233330cd2bdd4566c741dec12695374558ac10aef4bb3aadc7c7:cb620e2b9889ef3cb5087b9a60ba248d5bb4329e7e20395bef258110abd30d313e86e19575540b96490974c3cf6876f6",
+      "transactions": [
+        {
+          "action": "job_commission",
+          "actor": "sponsor-0",
+          "fee": 3,
+          "id": "4e83bf47c4663b4a7c605e09ebf751929f611a5ac64ac6ccdc92ac99bfb9d3fa",
+          "payer": "sponsor-0",
+          "reserved": {
+            "@fc.ctosk7n336wstboch2zwjzzobibq7zdksabiggqij3rlfszcokaa": 2000
+          },
+          "status": "committed"
+        }
+      ]
+    },
+    {
+      "account_total": 238547,
+      "conditional_holds": {},
+      "cumulative_fees": 6,
+      "deltas": {
+        "collector": 3,
+        "worker-0": -3
+      },
+      "height": 2,
+      "outstanding": 2000,
+      "root": "a8d50dad3f66222136b8ae13b377176ce76c6110230ab8a73bbdc337d6bb12a3027974c3d4f2211066fc12808771ff42:16558b01a8995ba46081cc37fc2441409eb8989abc26e40611babe67a63a5c370c0ee5d4821df1f79adade3b776d9152",
+      "tip": "2ad872a752b575958cb2677baa63cfc7d5e84cc18b6c0b30a69fcf87fe7f111dda12e547d62be9da06992bb735633ab4:8c117a762d0cb8cbdf166793ab5499eddfbcd87416c1131975b029d43e2231951e7a7eb7dc16a0c26456bdcffc31491d",
+      "transactions": [
+        {
+          "action": "job_submit",
+          "actor": "worker-0",
+          "fee": 3,
+          "id": "c24bf1946bac24793d6255d98a3f27752e12953eafaafa49dbd5eefd66e91c8c",
+          "job": "@fc.ctosk7n336wstboch2zwjzzobibq7zdksabiggqij3rlfszcokaa",
+          "payer": "worker-0",
+          "status": "committed"
+        }
+      ]
+    },
+    {
+      "account_total": 238547,
+      "conditional_holds": {},
+      "cumulative_fees": 9,
+      "deltas": {
+        "collector": 3,
+        "reviewer-0": -3
+      },
+      "height": 3,
+      "outstanding": 2000,
+      "root": "b9141b8b420f89a0ad34f05565529f9e3edb2558883b7866c2ac3729a8b2a65965e12fb5668d00e3f673a2892c89e542:257e20e27697682eeab090da505fd2e7e15111914954e84f0db9d9ab91ad1baae41d2bd083a2a8315e7f7f36fe157f05",
+      "tip": "01527d10eb550fdd2a6954a77c651e1288209b2b53a7404a3e1efcc55b54e8e53e3a6ef7c402dbe5eb5b4b3bbaa08a49:b43e7059c7057da5a734717e5257f07b1a81e379bd20a60092443d1b9cc401788b52d542b48c2376f22c6de1e8e705c5",
+      "transactions": [
+        {
+          "action": "job_review",
+          "actor": "reviewer-0",
+          "fee": 3,
+          "id": "2489f75a3b0b82d6691b38ebd5f90f65988cf750e6d12a003ab47c3a06d51150",
+          "job": "@fc.ctosk7n336wstboch2zwjzzobibq7zdksabiggqij3rlfszcokaa",
+          "payer": "reviewer-0",
+          "status": "committed"
+        }
+      ]
+    },
+    {
+      "account_total": 238547,
+      "conditional_holds": {},
+      "cumulative_fees": 12,
+      "deltas": {
+        "collector": 3,
+        "sponsor-0": -3
+      },
+      "height": 4,
+      "outstanding": 2000,
+      "root": "add77d419690640032ed437249d069bda9893c6b1a158dac89af6eccaaa6eb4be6d2b85da402e5258ef25fa6dbf12651:f30b3f81d865c4d915e1d5a53cb566f61759df913a9252d84407defa7e13e2045a228ecb0c249cf082747aff5d7bdac9",
+      "tip": "30197acde05bdd4eac97d9108472108febb9a0ca70d3ed3e2146d425e45c981664a337ad5afbd80f3ff46988b5684073:6844c17e1e38e8176403b389f4b3dc81db1f2e2c2d9216aff13850ed5bc3d902a712f87d3718ca436e23875d237f4a07",
+      "transactions": [
+        {
+          "action": "job_accept",
+          "actor": "sponsor-0",
+          "fee": 3,
+          "id": "796f39fdc2f03fcd7ecc5749f4fad8f19eb6100011b6eb80d9cfee4039e0da20",
+          "job": "@fc.ctosk7n336wstboch2zwjzzobibq7zdksabiggqij3rlfszcokaa",
+          "payer": "sponsor-0",
+          "status": "committed"
+        }
+      ]
+    },
+    {
+      "account_total": 240547,
+      "conditional_holds": {},
+      "cumulative_fees": 15,
+      "deltas": {
+        "collector": 3,
+        "sponsor-0": -3,
+        "worker-0": 2000
+      },
+      "height": 5,
+      "outstanding": 0,
+      "root": "ead9830c7abf83003ea103fe3643aa15fb60cc738059786c922979d0088e5a694f6f2af63f1f793364a77d514d84ab3d:9ca9e62ec7c352887a8c498ba85f41f669d84a537e3bbc3fe1b2d6fc5c79abacf59ddcaec57ad5136ac959bb6470737f",
+      "tip": "7e26121995eedb03718fd6dceabc604972ddb7294079d45faabc44fc80f58db57fb01db176df958696f39febde37b5e7:03895aeae4b934d2da2ea4c0f595d3f756b3bbf9c517ab3ea0e14f39a72d65b99ae46f584d7ab2bf9e08ceb1d6e8754d",
+      "transactions": [
+        {
+          "action": "job_settle",
+          "actor": "sponsor-0",
+          "amount": 2000,
+          "fee": 3,
+          "id": "728e8ca76913a15da450848b166f10a9319ff11fa5bdfc7132c5c6764e539b48",
+          "job": "@fc.ctosk7n336wstboch2zwjzzobibq7zdksabiggqij3rlfszcokaa",
+          "payer": "sponsor-0",
+          "recipient": "worker-0",
+          "status": "committed"
+        }
+      ]
+    },
+    {
+      "account_total": 240547,
+      "conditional_holds": {},
+      "cumulative_fees": 1267,
+      "deltas": {
+        "collector": 1252,
+        "worker-0": -1252
+      },
+      "height": 6,
+      "outstanding": 0,
+      "root": "9ceb35aa8e277d6e3fa42c87c535830d9c8579d8dfc5acd3dd562d582dad62ca36689e2ea11362d315b67c8bd3a4ac19:4febe975e4d95737a93c03d9ff1c588c897734157bc86f9939b7ad2cc22d823ff99bf1dd97fc472d2fd178fdc82d23da",
+      "tip": "b5558ec96156859de93c2dff5483aeb0543efd792a8d5cef29c113e48322e06a9d62845dddeed84cec5795f3733d3bfb:3d2737b2b0916bd2c1572860064f1ced140849ed2640fcb22f39ceeac14e7d3f43994de1d3f5a107c44e7ac48e483458",
+      "transactions": [
+        {
+          "action": "deploy",
+          "actor": "worker-0",
+          "fee": 1252,
+          "id": "b6da57a60ecc604ec1ff2bd757696dd87c6d2aa053e63dc3636b60bf61784e37",
+          "payer": "worker-0",
+          "status": "committed"
+        }
+      ]
+    },
+    {
+      "account_total": 240547,
+      "conditional_holds": {},
+      "cumulative_fees": 1270,
+      "deltas": {
+        "collector": 3,
+        "worker-0": -3
+      },
+      "height": 7,
+      "outstanding": 0,
+      "root": "871aa746007af75a40387b4e71db98e705ebf9b06bab0ea07783930fe39ec2f926319d33f7b1bc9e19feb2439c3b4cad:c93a0cad77a9c7efc5ef09d45bc4063b10531a572468cac5a36bfc21474bbe1040f6538b3cf5115adb2cfce4f4c0f3c6",
+      "tip": "837d0a6fb397b6c1f8ed1aecb1e935aea1c29acdeb7784eba71a39890c282ab4688b29b5a4b52a00e30ead66a9c4d700:f630d1914f84e39158fded4747bb783ad0ed1963e30a997154c75dcffb63ba0cb783b6b63fd6da25660ee60f8b17eb1d",
+      "transactions": [
+        {
+          "action": "omega_quote_licence",
+          "actor": "worker-0",
+          "fee": 3,
+          "id": "0509878f652a15de70da6a5de46d88245b651c1a1a5635c079f033428aa2bcba",
+          "payer": "worker-0",
+          "status": "committed"
+        }
+      ]
+    },
+    {
+      "account_total": 240547,
+      "conditional_holds": {},
+      "cumulative_fees": 2473,
+      "deltas": {
+        "collector": 1203,
+        "sponsor-2": -7603,
+        "worker-0": 6400
+      },
+      "height": 8,
+      "outstanding": 0,
+      "root": "55d40724d894e78ab2dd9ca01169752e3a8376a4ee042fc84fa38432dac1ac8a6a4ef373dfc93e929811e75b35631dfa:ac8d156f582df02b16c29b20f4f6ef382f2cf886b6dff60529675ad317e22a953bc441d207f0d54da6ab1b6d68c210df",
+      "tip": "2c8676f3a12a91d61e6709d891c5ba43c95206659f31fb7991ae4172975936f6db09bf6f3eaf8482b9c542f583bb7107:91ae7e2520671017fe7b5a30206a923e64456516a82cde2c54331c8e387da69e0d8d6945043d7eff843f9d8a0a27d0de",
+      "transactions": [
+        {
+          "action": "omega_buy_licence",
+          "actor": "sponsor-2",
+          "buyer": "sponsor-2",
+          "contract": 1,
+          "fee": 1203,
+          "free_before": 745,
+          "gross": 6400,
+          "id": "4ebac102b587c4393cac30c20dbc366229f15d665b41c90a3e10e8f10000d702",
+          "payer": "sponsor-2",
+          "pre_sale_balance": 745,
+          "prior_holdbacks": 0,
+          "sale_height": 8,
+          "seller": "worker-0",
+          "seller_fee": 0,
+          "status": "committed"
+        }
+      ]
+    },
+    {
+      "account_total": 240547,
+      "conditional_holds": {},
+      "cumulative_fees": 3676,
+      "deltas": {
+        "collector": 1203,
+        "sponsor-2": -1203
+      },
+      "height": 9,
+      "outstanding": 0,
+      "root": "ab420864fc1ad7ae4f73092feaaf38bbb7ff5d5569a85bd36902f6cdd56bb3272174a626a2cb9bd8734d84bcc38d14e5:fc4b7f5fde1d1120362217dfe00f18505ec2782f7e2f390b4d5b356bbc3bb3a2240fdc6b7b8c26a642961bedb36c7c04",
+      "tip": "88ba2bdc8c93a94b369cbb30f9c03737e17e4cbb3295508efe7d025ddf407794a827266f7d6a546949ed88ffc312400e:72e5c1adeeca64aaee26b48521153db163dacc2484f7d621770b5fc7d1a21d61ab12b93dc0a4465c5ad71a42c6c1a255",
+      "transactions": [
+        {
+          "action": "invoke",
+          "actor": "sponsor-2",
+          "fee": 1203,
+          "id": "8f315b998e2a1fb4ceda3754261b15eeb0e89721b7e58bfc12c8455b5ac63e8c",
+          "payer": "sponsor-2",
+          "status": "committed"
+        }
+      ]
+    },
+    {
+      "account_total": 237047,
+      "conditional_holds": {
+        "worker-0": 550
+      },
+      "cumulative_fees": 3679,
+      "deltas": {
+        "collector": 3,
+        "sponsor-2": 50,
+        "worker-0": -3553
+      },
+      "height": 10,
+      "outstanding": 3500,
+      "root": "bfaff4415f11f621f6fd7a3a45ae1967f0594c83337894f14d82845b42cf6ce3eeef926c5e00e9b928f9f71674690645:a0fe5de63fd2337bbc553b9e3e524fdd0085151dec467638b3f6566cdacfe91d3816fb3764911c4d937caa554fb38590",
+      "tip": "359fd9cbad0e3b33c0ee0cb0ae6e72efc977b360cf02e58568180347200e70ee5edaa2ba531845e54d0fe715052ddce2:466772f07e52cff040551ec359d04b831d182d8f2fba53ac10fffebe1ddfa4438d9f483064edb34bbd805df64ecf2838",
+      "transactions": [
+        {
+          "action": "capital_reinvest",
+          "actor": "worker-0",
+          "fee": 3,
+          "id": "a04ce5e962f0265423035772d189e26891ff5696377204d092563d1668edfd2b",
+          "payer": "worker-0",
+          "purchase": "4ebac102b587c4393cac30c20dbc366229f15d665b41c90a3e10e8f10000d702",
+          "refund": 50,
+          "reserved": {
+            "capital.j25mcavvq7cdspfmgdba3pbwmiu7cxlglna4scr6cdupcaaa24ba": 3500
+          },
+          "status": "committed"
+        }
+      ]
+    },
+    {
+      "account_total": 237047,
+      "conditional_holds": {
+        "worker-0": 550
+      },
+      "cumulative_fees": 3682,
+      "deltas": {
+        "collector": 3,
+        "worker-1": -3
+      },
+      "height": 11,
+      "outstanding": 3500,
+      "root": "d71268f3ad0155f873992d0dd47ac88a985b4d053467ab4d1e06e00dabb45b55c90901a82f4045f80e4762b991208a07:c326a08e1a3a49ec5f1f1ea2ee5eb61128f9601a08abd48a0387678b848c8e4d25b4247a3744339832f96fc0579fb853",
+      "tip": "01f5d950bc944ccc993928dd0e50ac864ddd21619bf25bc649e3fc059a5162c210a0793d422e4992677bcc172e5c2471:6075508ea041cc0924ef47e2222b56256c4a84e4abec5ccb12fdea9e24a2407e77ce493f8c1041cbc008b4a4845b4295",
+      "transactions": [
+        {
+          "action": "economic_grant",
+          "actor": "worker-1",
+          "fee": 3,
+          "grant": "ed.ii5hrhbzju6dlmwv7uxcackmi2bxwmylil3syti3b3s7tqn2fhjq",
+          "id": "3537d5956576f02d6318ea0a3ad06c2593b802cc669482461855d35a32682dd7",
+          "payer": "worker-1",
+          "status": "committed"
+        }
+      ]
+    },
+    {
+      "account_total": 237047,
+      "conditional_holds": {
+        "worker-0": 550
+      },
+      "cumulative_fees": 3685,
+      "deltas": {
+        "collector": 3,
+        "worker-2": -3
+      },
+      "height": 12,
+      "outstanding": 3500,
+      "root": "2553a00c29815b95ee06ba668458e45a72ebadaa1920c360c9bdc52e014c81ee83d20e17fa7392a150372f75bdd55984:f67cb8aab900c5abafb0fbd93268a80100cc3c93598f32ceb6e3ceb8954be608c7af5176fa132dab72b5d097e1be167e",
+      "tip": "ccc2646e2eaa4b43bebb16b41d6b04fb8af4b647fb1a67693fe1ca7afa21d85871bb7ce826f8f872e68016ebffb4ac59:a25eea2de4f5c1ee05549246da573d88e50a948857193c6885ee1a1ea62b3ace5620a7c211f08f6d6c20b1c4ef250e99",
+      "transactions": [
+        {
+          "action": "economic_act",
+          "actor": "worker-2",
+          "fee": 3,
+          "grant": "ed.ii5hrhbzju6dlmwv7uxcackmi2bxwmylil3syti3b3s7tqn2fhjq",
+          "id": "45d120a8b5685fb2b5f7045847e77057c61d636e5c115cfef9a08a50689b336c",
+          "job": "capital.j25mcavvq7cdspfmgdba3pbwmiu7cxlglna4scr6cdupcaaa24ba",
+          "payer": "worker-2",
+          "status": "committed"
+        }
+      ]
+    },
+    {
+      "account_total": 237047,
+      "conditional_holds": {
+        "worker-0": 550
+      },
+      "cumulative_fees": 3688,
+      "deltas": {
+        "collector": 3,
+        "worker-1": -3
+      },
+      "height": 13,
+      "outstanding": 3500,
+      "root": "b03ea9de5d1dffd89397b05967ea29e69aeef4d1f1e94b4ef879a4bd42fb366a5ba91793437dbd7c75d8e449281a8c9a:a77bce6de4595e9c5122cd6026b8b3bc0b6f95d507d7cdf98db099aba7b5c9168db5bbbca5af7f36ded27752928e64be",
+      "tip": "fd32034532f7cecfe0b60a525ba4c7f8a8120ee500c7f393f15271aa26b8a7d5f00c66e65e5a09a8605628904c69f0d4:f4d0221b8a63e04961077a794f9843e890f57ff32369fe941f25e2f8a163cc78fbc6223745a2653c031b2a202ac5388e",
+      "transactions": [
+        {
+          "action": "economic_revoke",
+          "actor": "worker-1",
+          "fee": 3,
+          "grant": "ed.ii5hrhbzju6dlmwv7uxcackmi2bxwmylil3syti3b3s7tqn2fhjq",
+          "id": "7cd246442e83c506ab48c807a44f4339c6e43feff4d3349a814f59cf5bb5f069",
+          "payer": "worker-1",
+          "status": "committed"
+        }
+      ]
+    },
+    {
+      "account_total": 237047,
+      "conditional_holds": {
+        "worker-0": 550
+      },
+      "cumulative_fees": 3691,
+      "deltas": {
+        "collector": 3,
+        "reviewer-2": -3
+      },
+      "height": 14,
+      "outstanding": 3500,
+      "root": "678c226c00981c878925d595cffba0f6f6ffce41bcafdb553a588391c2c33161b6aba02e8ee95cccbb785bf0b650504e:977573e2a233fb7c8493504940f10d3d4eda094d9225ab3067fa2ddbff9fe2945640edbca9c562507fc08cc052fdebd3",
+      "tip": "e6768c9c0e475258a4e7c295e5acb819c45fb87815ed6b3bdc76c70b9310d3a4e6002b75c5269a970b2b04012e54a763:e979646fd1df65458952812ef15e43de692a6cb154c31cf85a706361d89af77c6e9a629512b562a9b5cc14a4ab0a3c20",
+      "transactions": [
+        {
+          "action": "job_review",
+          "actor": "reviewer-2",
+          "fee": 3,
+          "id": "b84e0be9e9ac6eede950f67555e7e737f79e380e801ff5c9ff2400f533461106",
+          "job": "capital.j25mcavvq7cdspfmgdba3pbwmiu7cxlglna4scr6cdupcaaa24ba",
+          "payer": "reviewer-2",
+          "status": "committed"
+        }
+      ]
+    },
+    {
+      "account_total": 237047,
+      "conditional_holds": {
+        "worker-0": 550
+      },
+      "cumulative_fees": 3694,
+      "deltas": {
+        "collector": 3,
+        "worker-0": -3
+      },
+      "height": 15,
+      "outstanding": 3500,
+      "root": "43c1d4f444b4fb859ef83b53c056a73988d987f453bd93dee269515b518d8c12deb6ef9bb4ada2e3c1f5c7e38710853e:0ef5b98cf16c6c64b9ca113ed2a07aa6355f05f75aad14cf3f5db7f1f25d241776968ff0dccfd0468683c43bfc9eaae2",
+      "tip": "079d9c5fdaebed8f34ba5c58a37b07e866dbf91400f912c2fdc9206df1db416b1e242110ede06625fdb8f13a7ef9e54c:e4cd0ab2b378d903a738932e797e9eb31398aa736a4c04e253c20296457a803d716c067f8e40d8b1bd92907d97dbdcef",
+      "transactions": [
+        {
+          "action": "job_accept",
+          "actor": "worker-0",
+          "fee": 3,
+          "id": "ad818e0fc442cdf0413b9cb2f1dba702a67bc144ad1469723cf9ce0ebed825bc",
+          "job": "capital.j25mcavvq7cdspfmgdba3pbwmiu7cxlglna4scr6cdupcaaa24ba",
+          "payer": "worker-0",
+          "status": "committed"
+        }
+      ]
+    },
+    {
+      "account_total": 240547,
+      "conditional_holds": {
+        "worker-0": 550
+      },
+      "cumulative_fees": 3697,
+      "deltas": {
+        "collector": 3,
+        "worker-1": 3497
+      },
+      "height": 16,
+      "outstanding": 0,
+      "root": "c899fdb746f157e7aa3f3830b24ac3af1f09f00824afe6f196c3a548cfdb1b2f71fdb2ad4b458bd710cf87fd7c875f91:4010c82e210373edc22720b8b219a34a3aa02b751bcac18e0eabc7371568b353d84357ed12565d4dda8846ef75da0272",
+      "tip": "825e2ed98cd09985a11837e3cd0f9a727ba3f101edd3aa15576ba6f4d4c584c5a5a7974ed6a80ab3c605df72e01fa94b:9d219a503fcfeed9c3283f5090e04f57d88821880f954225c7ad84ea88f4940a43388fa3825acb64173768627f1545cc",
+      "transactions": [
+        {
+          "action": "job_settle",
+          "actor": "worker-1",
+          "amount": 3500,
+          "fee": 3,
+          "id": "10689914c13bd6f36c405228b97ff445a111922f0c9276efe461830284809531",
+          "job": "capital.j25mcavvq7cdspfmgdba3pbwmiu7cxlglna4scr6cdupcaaa24ba",
+          "payer": "worker-1",
+          "recipient": "worker-1",
+          "status": "committed"
+        }
+      ]
+    },
+    {
+      "account_total": 240547,
+      "conditional_holds": {
+        "worker-0": 550
+      },
+      "cumulative_fees": 3697,
+      "deltas": {},
+      "height": 17,
+      "outstanding": 0,
+      "root": "6333921b23267944184d285da38aa5fba04c2dfb015a37a1dc7c1e006ea1b7e47bda420bf1adc5a797f0f22d66321a26:15215e386c115f0fb2769a1c196eef80f7cec3fa6c7333d7af36618d614b44a68aed56fb4c6d37bab10dbeb6f1f721bd",
+      "tip": "79bb4aacc87d192bf7a44be45f487272a9000a6f28618fb485403b065e6223719b1161e1459a1711591a206f578422bc:d7e04993dd40681a9da2b2ebad0b37e313aec6deb2252d4e0f7c025037bb5e49a689cc22813d9060afea34197281735e",
+      "transactions": [
+        {
+          "action": "set_recovery",
+          "actor": "worker-0",
+          "fee": 0,
+          "id": "a13f420bfdb05537dfed508247bcd3d9f9471c5d670712693fbd3ca691413764"
+        }
+      ]
+    },
+    {
+      "account_total": 240547,
+      "conditional_holds": {
+        "worker-0": 550
+      },
+      "cumulative_fees": 3697,
+      "deltas": {},
+      "height": 18,
+      "outstanding": 0,
+      "root": "8eff3c73c1468e5b54adccdf657306545747bfe4968b5ae346229f196263bf98894899a5cb35bf2bc26235351b1e2f5f:6501ee968cb49969f88ab2322221f80975ba2b80e2daeaba09eeb7f58c5f1296fb744ecd1ace072bbaf205e7557ae5a3",
+      "tip": "de5759fb4b4f0c79e6b3c78474b9a6dd299f149f67ed2bea361884652c99d210e3a7cf9612fa79a116a0c536327835a9:cb0bf07ba91bba3255ad1fd283129ff5b74bda542bded64b36081a2681e0cdb0ef60acf87ef8d015e2c13d4d743527fc",
+      "transactions": [
+        {
+          "action": "recover",
+          "actor": "worker-0",
+          "fee": 0,
+          "id": "2ddb2e2e063c9dee92d1f7953b21983bc05e4ae9fdf71d167791ca34e91880c7"
+        }
+      ]
+    },
+    {
+      "account_total": 240547,
+      "conditional_holds": {
+        "worker-0": 550
+      },
+      "cumulative_fees": 3697,
+      "deltas": {},
+      "height": 19,
+      "outstanding": 0,
+      "root": "34dbaa4ca119a45687e324b4888889547f93623bdf4cd2ad51e206b3cb6d5de40b34e94f4db9e00930759847715a4131:1b355ff51940a4decb85bfa59fde91c52285c7e5e3ea72d96feb9f6b802a12ed48d1339173474be5658cc8088c73cc28",
+      "tip": "3088de04d910a8cda8848209bd06f1d8a7e5b9aebd4262bd9dd775b77d1a7c2a277ac8c33fd8b08bec7ca5168da1bef0:3a4d25c3064c951214c8693a10c9932ed17b3472d24621ab7614468ef89fd4516c6fccd3aade29cf27f0eeb58df4215f",
+      "transactions": [
+        {
+          "action": "replace_validator",
+          "actor": "governance",
+          "fee": 0,
+          "id": "535e50fa88c8826e0ce6e97b67725a9a6ab4a3e85d3dbc87414db18be7e78bd0"
+        }
+      ]
+    },
+    {
+      "account_total": 240547,
+      "conditional_holds": {
+        "worker-0": 550
+      },
+      "cumulative_fees": 3700,
+      "deltas": {
+        "collector": 3,
+        "worker-0": -3
+      },
+      "height": 20,
+      "outstanding": 0,
+      "root": "95132c8d1d56e202aff1843152cd22e2bacd310f3857095e40347ec5785434aaccfaa570bdb1e32f5748043b34a6f847:c2f5f4b8c45dde322c3d1cdb782a0fe6bc9a39f4c7e621b983c2d76279b84d47285a70b5e45b516247ee2ddd8f225f04",
+      "tip": "393b7f1ff01c8c0fabb0e68178c613f54c62e410f13858ce24e08b33ce939d79cd4d51370159c3d3d1052f55afbd6f3c:e019df8e16d8cb07b00850cb3846842f7dddbcff9c16b125d974b18513215a2e0c8f8eb67b432b39faba1f3509e55545",
+      "transactions": [
+        {
+          "action": "omega_quote_licence",
+          "actor": "worker-0",
+          "fee": 3,
+          "id": "5b604c95dfec94e24af8d1224a1b77f1e73f7c0cb5298eec594327878e53ab93",
+          "payer": "worker-0",
+          "status": "committed"
+        }
+      ]
+    },
+    {
+      "account_total": 240547,
+      "conditional_holds": {
+        "worker-0": 550
+      },
+      "cumulative_fees": 4903,
+      "deltas": {
+        "collector": 1203,
+        "sponsor-3": -7603,
+        "worker-0": 6400
+      },
+      "height": 21,
+      "outstanding": 0,
+      "root": "c5e2bdc199dfff4aa50e7b27c8d915ada4518869bbd4e20dc9f0cd11f83664d006d2562c44f77a61c1f38a446711acff:4e1669ed74e394fe2f87623d1ac632d3de9e2f5de2f3de07e24ebf893625d3e8967e9502d91e7b547f038b5cdaf72695",
+      "tip": "6f2d78f1b94fe4519771919e0ef3e4fe20fdcc13870889ac7f57807aeeffb68bfaf064695bc7a7ccf0f0b0e7e089133c:acfc2fdef5ed845656fa20c9777a43bec2b6f0aea46bcc3f1233e3cfd12c88165204bacd10fba40c8197d740f3dcb333",
+      "transactions": [
+        {
+          "action": "omega_buy_licence",
+          "actor": "sponsor-3",
+          "buyer": "sponsor-3",
+          "contract": 1,
+          "fee": 1203,
+          "free_before": 3036,
+          "gross": 6400,
+          "id": "e402a26eb763c1763d85649f3eea352842030daf2a79e845aaf11b48fdd9acff",
+          "payer": "sponsor-3",
+          "pre_sale_balance": 3586,
+          "prior_holdbacks": 550,
+          "sale_height": 21,
+          "seller": "worker-0",
+          "seller_fee": 0,
+          "status": "committed"
+        }
+      ]
+    },
+    {
+      "account_total": 240547,
+      "conditional_holds": {
+        "worker-0": 550
+      },
+      "cumulative_fees": 6106,
+      "deltas": {
+        "collector": 1203,
+        "sponsor-3": -1203
+      },
+      "height": 22,
+      "outstanding": 0,
+      "root": "41ab54a5becec5bd5bcee655e5327a6cb7bd0daf12eb239ffd580c011cc59e843d53d186fd484cbaf967c20e90f259d2:84deefbcfe74c77d97bc3105a8f51354a243167044bfa518717acd04ee6dd77e599b32e7cdbc1fa99d2c69c787d3dd64",
+      "tip": "eb0f252cb19e34576c28aff0433060b324d5b088dcac537959dc170b211bdf083052f248b854f531881a973c2b88aef0:792ff914d3872bea90fcbd11e84de8119d389da2d5b0d09d7b15654a00a586da4b8481b7a36d5d644a4241f0cbf22761",
+      "transactions": [
+        {
+          "action": "invoke",
+          "actor": "sponsor-3",
+          "fee": 1203,
+          "id": "84ef9723fdf5d1fbed273cbe81cbeff26e474eae6aacb4b665d7cf09c9af19b8",
+          "payer": "sponsor-3",
+          "status": "committed"
+        }
+      ]
+    },
+    {
+      "account_total": 237047,
+      "conditional_holds": {
+        "worker-0": 1100
+      },
+      "cumulative_fees": 6109,
+      "deltas": {
+        "collector": 3,
+        "sponsor-3": 50,
+        "worker-0": -3553
+      },
+      "height": 23,
+      "outstanding": 3500,
+      "root": "7cd7839ec5cdf57c40adc4fffc126dc2ec697a39521c60558fdbaa674888874989a3b4733df4dc7cb0de7fb50a98bdce:1410c0f61ae3c8292589dec0ee4e405ded72f857cc12f6cbf4ba7cbec0d796aa183a9e505db312c95879f7541d6b850a",
+      "tip": "27d83b0ddc9d807878a2aa158b80cf0547bb0e17a333ad7d016d74478c7aa9bbb35ececfe373445a301558fab9693ce8:7c23798fc2cee378a08f42138517814d6c77106fa47120c97319b74d31c48e3917dd046e082bee32768dfa6f2f931f56",
+      "transactions": [
+        {
+          "action": "capital_reinvest",
+          "actor": "worker-0",
+          "fee": 3,
+          "id": "9d28c8f4737c96d65e4a4505f17dd42849a4bf3b3f0cfd1153b0956ede47688f",
+          "payer": "worker-0",
+          "purchase": "e402a26eb763c1763d85649f3eea352842030daf2a79e845aaf11b48fdd9acff",
+          "refund": 50,
+          "reserved": {
+            "capital.4qbke3vxmpaxmpmfmspt52rvfbbagdnpfj46qrnk6enur7ozvt7q": 3500
+          },
+          "status": "committed"
+        }
+      ]
+    },
+    {
+      "account_total": 237047,
+      "conditional_holds": {
+        "worker-0": 1100
+      },
+      "cumulative_fees": 6112,
+      "deltas": {
+        "collector": 3,
+        "worker-1": -3
+      },
+      "height": 24,
+      "outstanding": 3500,
+      "root": "869d691da9558ead6c47155273545f632e0fe9ef4dd516d8fdc445e23d94551bedb522eb3945f4869380f4ae7d4aba67:16f303b4329f2ea4adbed90aec3dc3b35a169f6165fdcdfb38be4bcb2f25cc43332f13861d44115122edfcb01313e4c2",
+      "tip": "9823d83799888f3ae19b02c27a20d976539e6b2e11cb571985505ab6f2c94886e11b01e6e35ca6aebc0c6c6443df1835:3b8e51c4c22b99364534e20b6f17dda718500a1c1739bddfd5f4d676fd2256366a642f83bfa21996f19bf14494708eb9",
+      "transactions": [
+        {
+          "action": "economic_grant",
+          "actor": "worker-1",
+          "fee": 3,
+          "grant": "ed.zrgqw5iy4rgqjufkc6zq53pysb6rktk6kfv55z6ohaqqdztlzh4a",
+          "id": "607d5430395711ed1bc5edd23ce6c2018d3974479746f3aee43f01e19b9f0493",
+          "payer": "worker-1",
+          "status": "committed"
+        }
+      ]
+    },
+    {
+      "account_total": 237047,
+      "conditional_holds": {
+        "worker-0": 1100
+      },
+      "cumulative_fees": 6115,
+      "deltas": {
+        "collector": 3,
+        "worker-2": -3
+      },
+      "height": 25,
+      "outstanding": 3500,
+      "root": "b051374fabe8d6f75cd12adcb536ba241d8e53927ef369dc43ce3b10cf7268eb3cc59568cd28d2e64c9d6f9284bfff91:83c2668fefc28dbd0428281dcf320392e1a695a3fc3a140bbfcab342874fd39b4207751d1a09f6a0f6e800f859452189",
+      "tip": "435c793c5b1f36a609c899878ffef09dbd94599b68865ac8c28c58c499fe26d32f7740ef3894c5bd809645d32f17e5fc:46c6f68d397b0e48958d13e2fb6f57c60d1231cebc79487226b9cef8123689f0fb9b01021148dc9aa69f60216788753c",
+      "transactions": [
+        {
+          "action": "economic_act",
+          "actor": "worker-2",
+          "fee": 3,
+          "grant": "ed.zrgqw5iy4rgqjufkc6zq53pysb6rktk6kfv55z6ohaqqdztlzh4a",
+          "id": "137b7bd57e870e1fae20b816448e6393ae8869090475c4efde89508c9596c939",
+          "job": "capital.4qbke3vxmpaxmpmfmspt52rvfbbagdnpfj46qrnk6enur7ozvt7q",
+          "payer": "worker-2",
+          "status": "committed"
+        }
+      ]
+    },
+    {
+      "account_total": 237047,
+      "conditional_holds": {
+        "worker-0": 1100
+      },
+      "cumulative_fees": 6118,
+      "deltas": {
+        "collector": 3,
+        "worker-1": -3
+      },
+      "height": 26,
+      "outstanding": 3500,
+      "root": "897786a6f30afbfc95beb8b7df547d5823ce6dde8a26c92b1565e6a26449873fb249f8a01f7b070b337dac8e0619ef09:1c354bbcd2a1d3c071a866d56de0bc1e8d790f251ed7ae882323263433a062030ef8bb27b00797a48508ea19cfb1b7a2",
+      "tip": "e6a837f422d0091775fd1dfa997f5ed4f74990839836e4ff4b75d8d214c105bd85e723f2b043d4b27b7730f6dfba6c4d:5bac26d275d17d6fdb2165b55c7a2ff3593d929554e639562242da7fe5bc7d9ef9ce9d83b481efbf651814fd5ab8a873",
+      "transactions": [
+        {
+          "action": "economic_revoke",
+          "actor": "worker-1",
+          "fee": 3,
+          "grant": "ed.zrgqw5iy4rgqjufkc6zq53pysb6rktk6kfv55z6ohaqqdztlzh4a",
+          "id": "ba5fef5cc1569e701dc2337627c0a3433d84f6c41aae4114c5ce277e6f75b618",
+          "payer": "worker-1",
+          "status": "committed"
+        }
+      ]
+    },
+    {
+      "account_total": 237047,
+      "conditional_holds": {
+        "worker-0": 1100
+      },
+      "cumulative_fees": 6121,
+      "deltas": {
+        "collector": 3,
+        "reviewer-3": -3
+      },
+      "height": 27,
+      "outstanding": 3500,
+      "root": "dfc39bdc54f002f1d55680ce520ed61d934ed2815a820f63c6ff710a9d61b7cbdd5909090fbe0d90dc69fe64dae2cfeb:16fd3969e37456d1d1c6ec3ccac44c9d8c8f25e4de6c0e0e395987ddf3bf2200288ca72af3ffe3de59ac5b1f173c0028",
+      "tip": "2a507ebabab93dfcb1609b8e498e34dc8d7c50d349fb305ee452eece521113f8cf3c1895b4935a08bd919356b658c26b:503d1422e23bd6f4abb6b20703498ee6ad81989ea3061f252acc6648bd05d1eec717826473151fce323d30c8f2dff3f4",
+      "transactions": [
+        {
+          "action": "job_review",
+          "actor": "reviewer-3",
+          "fee": 3,
+          "id": "3f74948183d4275a3eb851e243c001725a5f83a8b661a0e76836b5d44cc7d1bf",
+          "job": "capital.4qbke3vxmpaxmpmfmspt52rvfbbagdnpfj46qrnk6enur7ozvt7q",
+          "payer": "reviewer-3",
+          "status": "committed"
+        }
+      ]
+    },
+    {
+      "account_total": 237047,
+      "conditional_holds": {
+        "worker-0": 1100
+      },
+      "cumulative_fees": 6124,
+      "deltas": {
+        "collector": 3,
+        "worker-0": -3
+      },
+      "height": 28,
+      "outstanding": 3500,
+      "root": "384335a8805c2e565d1cd1c048082bb6943729906385dcfd3c22a01faf315ea772367dffa26df66ef5d2eff1fe1c739d:f62daf4ceff8d7a9f67ec3cd00d61af6956570729e4e4ec7575635fed70f5ea92189a98020914e8a250294663a7d2429",
+      "tip": "860914fe66fb81359cf572053bff8d6bd789ca5d88d7be817b8dcfac715f447c5a8bb1055ce3147b8243759423c6e623:6bb1e28cbcd318ce333bfaab3da6ac4e1fd7ba90d6c7e227a43f24ca3d4bce654812bb7f2fdc3e9d508097c304065b11",
+      "transactions": [
+        {
+          "action": "job_accept",
+          "actor": "worker-0",
+          "fee": 3,
+          "id": "2aa6fe6e873955dd7bfc29091a9d12f93285122235fe29bd6a53e58232028451",
+          "job": "capital.4qbke3vxmpaxmpmfmspt52rvfbbagdnpfj46qrnk6enur7ozvt7q",
+          "payer": "worker-0",
+          "status": "committed"
+        }
+      ]
+    },
+    {
+      "account_total": 240547,
+      "conditional_holds": {
+        "worker-0": 1100
+      },
+      "cumulative_fees": 6127,
+      "deltas": {
+        "collector": 3,
+        "worker-1": 3497
+      },
+      "height": 29,
+      "outstanding": 0,
+      "root": "656a16a01db16ca71e382980008ce728d36963ef239a01c5e3531a32fa5fe0d1a080fbaca7958098308bea6b9dc8ed10:c60e3aa90fb6b39a8a076da6f06127d403d85cb504047e13d179b7b2ac647de08c62da6f7da802498d93fc42df5ec9d6",
+      "tip": "e7da9a662e4f498acdb29c9ae26d73ccf3106e7864dd2cda73b0b1170cee3ce651469df667674158e0ae5d19be9aeb31:46d496b6d4fcb8835e47d5e1494186ee454e64a6b4ed8ff80527cc372a835e5fb1812a7dee9c7996cf168818f9f0d372",
+      "transactions": [
+        {
+          "action": "job_settle",
+          "actor": "worker-1",
+          "amount": 3500,
+          "fee": 3,
+          "id": "4c489cf37ff198951b053bdc38e003ecfaa7d2c4adf3e7519b08acd626e681b9",
+          "job": "capital.4qbke3vxmpaxmpmfmspt52rvfbbagdnpfj46qrnk6enur7ozvt7q",
+          "payer": "worker-1",
+          "recipient": "worker-1",
+          "status": "committed"
+        }
+      ]
+    },
+    {
+      "account_total": 240437,
+      "conditional_holds": {
+        "worker-0": 1100
+      },
+      "cumulative_fees": 6133,
+      "deltas": {
+        "collector": 6,
+        "sponsor-1": -116
+      },
+      "height": 30,
+      "outstanding": 110,
+      "root": "70321d14e0cef1bac3c1fdbedb00f68bd407903d79697a666868c46f2977d90b900e7e653ff0ec4fdcb6bed689983b8a:46f4e1571bb0b9d7cd3c511ba16c9a51c20eb7af500f1ce7f7e1d293bb0b8dce5042f5a631ad5772c6bd1fc420a5a8ed",
+      "tip": "dd5813a0055e6beb6318abb657b8e07c49f36716cad7a9eea5dba51c58c1096b683af6d70cdc0f4be74b8d605db6faea:c1f9caf02b6075fde7893e26c1e75375824e0a09d3b3dfe752c6ad415affe27ac132553cb55fc2e475b64d7e4c8833a3",
+      "transactions": [
+        {
+          "action": "job_milestones",
+          "actor": "sponsor-1",
+          "fee": 6,
+          "id": "dd230cd0bc7b677ebdff9d102496ee235fbee105074025b95a8fc68b7b9b4e4e",
+          "payer": "sponsor-1",
+          "reserved": {
+            "cancel": 70,
+            "downstream": 40
+          },
+          "status": "committed"
+        }
+      ]
+    },
+    {
+      "account_total": 240407,
+      "conditional_holds": {
+        "worker-0": 1100
+      },
+      "cumulative_fees": 6136,
+      "deltas": {
+        "collector": 3,
+        "sponsor-1": -33
+      },
+      "height": 31,
+      "outstanding": 140,
+      "root": "e93bd199de6f88b6f1d40ef1e632b62fa04bb61f4422ffe2354ec9207fa60cff57e6bae67fc48a8eb6667c60b04adecc:10f81ded60878e6c9fe522f75b42e1ae44bf896d69dcb03f80905745cd97f20533d6302e3f56fea47a22485163979766",
+      "tip": "b0892d4cf70df1c36ad232531912124528d525e5d71a09a55ce94bc528aeb5dcaa54df5c9ec2b8ae742fa23771fc129e:af3b8d7b5b7796a5c55c8c9c044529940b6b77712d196e7b92d5b8ec748eb0566aa9eba5c448ec3d38adb73762c76b2d",
+      "transactions": [
+        {
+          "action": "job_commission",
+          "actor": "sponsor-1",
+          "fee": 3,
+          "id": "dcc439dc09a29de386b7868faf3daec4a754febfc1dfa681537db83ce8ff6c8f",
+          "payer": "sponsor-1",
+          "reserved": {
+            "failure": 30
+          },
+          "status": "committed"
+        }
+      ]
+    },
+    {
+      "account_total": 240407,
+      "conditional_holds": {
+        "worker-0": 1100
+      },
+      "cumulative_fees": 6139,
+      "deltas": {
+        "collector": 3,
+        "worker-3": -3
+      },
+      "height": 32,
+      "outstanding": 140,
+      "root": "d4111fdc0c38278317662de8bc610f5cf96ee8a19e7c328f7499b2beeba1feac3743a3db2e5937c3ff566d041dcfa797:c8d560df583900b7eced4b37fa9112e8f895be3862e20a305d0c6a28d0690ededb19682acd6980e83a3b8e90cbf1147f",
+      "tip": "a713bbcaccffa77491ec20b89ed356148f78445e7951b01b9a1e99f2a2e0fe0405f054d097d0845b8fd2d0cef040c8f4:f241c9a11922055ac21938590c3f915ebb0790c22af940c1b82f981f7be9b9dc571861d6b4f9d6be57dbf5b32339cadf",
+      "transactions": [
+        {
+          "action": "job_submit",
+          "actor": "worker-3",
+          "fee": 3,
+          "id": "b3d1e7a5afd4fb859551e08c43d0325b937fb368ca788ab885067a3a786e1166",
+          "job": "failure",
+          "payer": "worker-3",
+          "status": "committed"
+        }
+      ]
+    },
+    {
+      "account_total": 240407,
+      "conditional_holds": {
+        "worker-0": 1100
+      },
+      "cumulative_fees": 6142,
+      "deltas": {
+        "collector": 3,
+        "reviewer-1": -3
+      },
+      "height": 33,
+      "outstanding": 140,
+      "root": "eebd371f947c1d7427460a4967f727d9f00ed12fc994dc949d82a327f2ba2ccac82011342760a0a139f9b421fe70171b:166070c841be9afe677b08b6df303e3cb72a9e4e2559af38a6d821dbe29fd1f3a0aa9a8f8ff7ec58e1df40a87751ed10",
+      "tip": "f2d98a45c3bbbeca5e99bd259ca4e1e3f94b9c8631d88c5c80856713297471e91140dfe7b2bea4eacd28cf4383ee2978:434d640aac758ae29c36bc5e6f11a48003b4f8230ac8f6c4d2e1ef55089a578ca8a451c1248af62b2ee0621358a8e72e",
+      "transactions": [
+        {
+          "action": "job_review",
+          "actor": "reviewer-1",
+          "fee": 3,
+          "id": "2726c64b2273d32307ef3f6bb887d8c41ada5c538ce0b02a3e9d2db120f1f0b3",
+          "job": "failure",
+          "payer": "reviewer-1",
+          "status": "committed"
+        }
+      ]
+    },
+    {
+      "account_total": 240407,
+      "conditional_holds": {
+        "worker-0": 1100
+      },
+      "cumulative_fees": 6145,
+      "deltas": {
+        "collector": 3,
+        "worker-3": -3
+      },
+      "height": 34,
+      "outstanding": 140,
+      "root": "920e75dfc236313ea94beb98e4236cf747b1f0a055e25de7fb233629440174d6f4281c49fec2d2b44d217076c695ceef:91b3d27f5d16798b45ef00147cab2196f714fd3a01b9ac6376d9000e8e37974ef5074b876425735c46ac39e5cf0433ad",
+      "tip": "2be55762d7df0a46ff484219fd5d08eabd13d5b5c42d78658a7b839da2c1b69e268d17f15f2da67fab038fda074a389a:18bfe2a6aa2202bb51bff3054613262df79494cb5514e9d198c273e5fc18622f7c688590b93c61936da663cba6704a03",
+      "transactions": [
+        {
+          "action": "job_dispute",
+          "actor": "worker-3",
+          "fee": 3,
+          "id": "8e7da3dbf3c408ad14e945e3270be669e5e13ab688838993422829693b61bc45",
+          "job": "failure",
+          "payer": "worker-3",
+          "status": "committed"
+        }
+      ]
+    },
+    {
+      "account_total": 240407,
+      "conditional_holds": {
+        "worker-0": 1100
+      },
+      "cumulative_fees": 6148,
+      "deltas": {
+        "arbiter": -3,
+        "collector": 3
+      },
+      "height": 35,
+      "outstanding": 140,
+      "root": "c216bc752d232fb72acdaa7b38be697dafe552686ffb71646ede323b47173db45ccddc5d88b80df8e9379a2000281623:4888935d833e7901f8c066f9dcbc57dbbd5fa5c61ef55454f280bc1fda749fdfcb269ad431e425738ed0fe55832a4991",
+      "tip": "1edbcf84a8aadf93f645a0184515cbe725e25160e7b2406f3b7f5d2b2cb40a45cc08d283de58a6ac36fb58dccdce869a:f80ec9c7e0334ade12d708ba57ceb7c44cdd3a43b92665921eb470166629c3594b2e53ce471b28eab21fad9c4544281f",
+      "transactions": [
+        {
+          "action": "job_review",
+          "actor": "arbiter",
+          "fee": 3,
+          "id": "89d31d9d2270a6e924082cdabe2e2b23399c3b3acc1424da579ace2c14f58598",
+          "job": "failure",
+          "payer": "arbiter",
+          "status": "committed"
+        }
+      ]
+    },
+    {
+      "account_total": 240382,
+      "conditional_holds": {
+        "worker-0": 1100
+      },
+      "cumulative_fees": 6151,
+      "deltas": {
+        "collector": 3,
+        "sponsor-1": -28
+      },
+      "height": 36,
+      "outstanding": 165,
+      "root": "24a7c93de57fc38ed74bc7644c6c6d608c57c1105f3ebf8395e2f5cb2d04ce691dc8359e4e9e629b2256e9965e5f8598:b91a6e31db4e846dec99ae9d440a4b222f837a682e4c5418c7a0367f0caaac15028b34dcfbd39ebe47819a62d40de5c3",
+      "tip": "8d792675826961d70acf6389a99e1e65436a8c927585e716af4a8248f7f1521b5fac83c8f1896ed43f3223ef887592b3:761d2c4c765043e29e118e27310ad90fe660a6bb1152804b4d3fa90f5af8d60db0e8123e9f9f7865c22ab9015679f65b",
+      "transactions": [
+        {
+          "action": "job_commission",
+          "actor": "sponsor-1",
+          "fee": 3,
+          "id": "32aab4ec3a5670001dccc30fcf578c50a52db0f05eb5d3d873e049bb7f504ea8",
+          "payer": "sponsor-1",
+          "reserved": {
+            "withheld": 25
+          },
+          "status": "committed"
+        }
+      ]
+    },
+    {
+      "account_total": 240382,
+      "conditional_holds": {
+        "worker-0": 1100
+      },
+      "cumulative_fees": 6154,
+      "deltas": {
+        "collector": 3,
+        "worker-3": -3
+      },
+      "height": 37,
+      "outstanding": 165,
+      "root": "7f7bf7130cadf5931a43cf2e69e4c87518cc73b2551bc8ecbfd150b36182790ffe30d918231ce04b1fba5a4c2ce86cfa:0a8e9b6de405d3589d581aff4290844c4688ad19d9ea0de8be12561f1385ed8442a5ff176c8882bbbd4068f1e04aa527",
+      "tip": "4a5be09b12ebf7df495e34375aabb41fe76da1e8655e0f76669dfe67d5571c35ea097ceb510950b10414a69889708dcd:efb166aa536d6d374e47380b33f3c12f399fa78b148b9677bad2a9cbe3273a4f01a54f6924ebcd77359db908df27e979",
+      "transactions": [
+        {
+          "action": "job_submit",
+          "actor": "worker-3",
+          "fee": 3,
+          "id": "6bb3b901011d71429167896fdbb0c4cc160ab5adc2476aafbee3634f2839e03d",
+          "job": "withheld",
+          "payer": "worker-3",
+          "status": "committed"
+        }
+      ]
+    },
+    {
+      "account_total": 240382,
+      "conditional_holds": {
+        "worker-0": 1100
+      },
+      "cumulative_fees": 6157,
+      "deltas": {
+        "collector": 3,
+        "reviewer-1": -3
+      },
+      "height": 38,
+      "outstanding": 165,
+      "root": "eb398b0d2b1ddfb2aca33a057a4d4185bf873d5cb312fa68e71cc84415ba96698f279f0f6c7def9a9eaffb45c27db68a:ada17bc888b0ea762192dd6381f93ee242c9ea19ed7b426ddf317797da539b10ae053c71e3694e85e579e0fbba46b012",
+      "tip": "2cefd4a6e1136d5d70e230c6614f6a0623107fe66e631b2379bd306cee383162dbceac4e3ac75e60c0b9fe567bb85dca:bdd3520205196a40e225a7d06b9f6f09e4689fff3a805524cf029bc21f3e7de4a62b385f6569d1ea9765d19d334c2477",
+      "transactions": [
+        {
+          "action": "job_review",
+          "actor": "reviewer-1",
+          "fee": 3,
+          "id": "510297336b90fd03ad2c7cc1d324a8f4ccdefcfe207135ed2c159958e8cd0e1d",
+          "job": "withheld",
+          "payer": "reviewer-1",
+          "status": "committed"
+        }
+      ]
+    },
+    {
+      "account_total": 240452,
+      "conditional_holds": {
+        "worker-0": 1100
+      },
+      "cumulative_fees": 6160,
+      "deltas": {
+        "collector": 3,
+        "sponsor-1": 70,
+        "worker-3": -3
+      },
+      "height": 39,
+      "outstanding": 95,
+      "root": "3a05148183430acc8598c28297e550810716b19667ca77592f6e101e2b3a8c4c1ad5ab993aa3097b193ff1e01edeb5e3:cea7066fa8e59d4a8668e1b39cba33813f20772d1d5e5b5aa87f3c4d7d99adcbc87a072ea8f5fc80c056f86a19526b80",
+      "tip": "d666debf360ffe442bf8c3e8dd370f7a55336eb6a16e351e979de8ffe6ad9f78164e4949cd771a65f170ab0ac78f1ce1:04b33728318daa27f65c9e6bc41c1707a01dd9f35a4080319a693f118b424e44493ced3f1b72d9774ecb8482c79f7ca3",
+      "transactions": [
+        {
+          "action": "job_cancel",
+          "actor": "worker-3",
+          "amount": 70,
+          "fee": 3,
+          "id": "94302519b2061aee23d176e78e6bc63fc2da0d1e70ef3f8a8c07ce96f0ddcc41",
+          "job": "cancel",
+          "payer": "worker-3",
+          "recipient": "sponsor-1",
+          "status": "committed"
+        }
+      ]
+    },
+    {
+      "account_total": 240492,
+      "conditional_holds": {
+        "worker-0": 1100
+      },
+      "cumulative_fees": 6163,
+      "deltas": {
+        "collector": 3,
+        "sponsor-1": 37
+      },
+      "height": 40,
+      "outstanding": 55,
+      "root": "ffb9a5f5fbb2339b984bba69913cb68a27859cc4c1e442514254bfa1e7e414aed3d315fb846033d821a86bdfec816760:5d89487da72670b62c8969869e174441f5b58dd21dd69de191ed45c3703925ab419f476e19632e10c33db6a3597133ee",
+      "tip": "8f107056a701fe710d66a8ce5eefb178d68920418d5379aa2222c9ae7843172d2bf431598ed6aae144f62b4ba5f1892b:2a184bc2a72f25554523aa99bff09cf5bedfbf43b02fef21315bf0f5809a474fd4c6be18252d5c84415e6db2a9627ba4",
+      "transactions": [
+        {
+          "action": "job_refund",
+          "actor": "sponsor-1",
+          "amount": 40,
+          "fee": 3,
+          "id": "175bdbe9bb1defc05b8fbe96a9e9e362fc038240979f125e38b356ec9bf72d11",
+          "job": "downstream",
+          "payer": "sponsor-1",
+          "recipient": "sponsor-1",
+          "status": "committed"
+        }
+      ]
+    },
+    {
+      "account_total": 240522,
+      "conditional_holds": {
+        "worker-0": 1100
+      },
+      "cumulative_fees": 6166,
+      "deltas": {
+        "collector": 3,
+        "sponsor-1": 27
+      },
+      "height": 41,
+      "outstanding": 25,
+      "root": "9d72bd80a2c467a69e888702a7fc4b2abc790e20a99bbd67dfea36ffa73188b3bcfbcf661564bce5d7ba36c2ce085d4f:7b4cce192191d5914fcda0103f07ad2d07adc4d0599e68e6fd127d55d00fc774e754624b61c0134769b6fa4bf18bb1a6",
+      "tip": "ef99d4b0010c6051443f24cff347b3b58a24e8446ed9c3b65597071f7745d1031851a26441050cd8b5a28af84c609ac4:a718a71fc1c825cc95247dd72ed4853ef77800e826f46f26d76531623938682ba550588b516b1babc9c952d6347ef082",
+      "transactions": [
+        {
+          "action": "job_refund",
+          "actor": "sponsor-1",
+          "amount": 30,
+          "fee": 3,
+          "id": "3025bc1646f7a0706ba04ea276d3ed099166d3966843afb1587ec0ba3ecdf111",
+          "job": "failure",
+          "payer": "sponsor-1",
+          "recipient": "sponsor-1",
+          "status": "committed"
+        }
+      ]
+    },
+    {
+      "account_total": 240547,
+      "conditional_holds": {
+        "worker-0": 1100
+      },
+      "cumulative_fees": 6169,
+      "deltas": {
+        "collector": 3,
+        "sponsor-1": 22
+      },
+      "height": 42,
+      "outstanding": 0,
+      "root": "0e12acebc2c9039f34088d6c90f6996afd1afef172afe8b9dd33761bd03905df5ec99688fbfebcedcb5e0edddb031c50:df348a48d140eef28a69d34a319a74c4f8a45d1699c4b40fde4d432784aba8e0e116f49d477d422254016e3baba7133f",
+      "tip": "3a890bd10bd179606a23f79a288592f31290859df17ef6e7536a8d398283876367142af34249ea8400f1ba0416423e19:d6ef758a1e9a874245d1829e1a5858fb81f0f6131a0419e2d547c60441c07c8cae3d818c066bb8949a6e82951ada1b30",
+      "transactions": [
+        {
+          "action": "job_refund",
+          "actor": "sponsor-1",
+          "amount": 25,
+          "fee": 3,
+          "id": "fd4e6f2803c4f4e3429c8b4ff0faec75173394a073c60d00a44f562e27ade7e7",
+          "job": "withheld",
+          "payer": "sponsor-1",
+          "recipient": "sponsor-1",
+          "status": "committed"
+        }
+      ]
+    }
+  ],
+  "initial": {
+    "arbiter": 20000,
+    "clock-0": 0,
+    "clock-1": 0,
+    "clock-2": 0,
+    "clock-3": 0,
+    "collector": 97,
+    "endowment": 301,
+    "field-budget": 63,
+    "program-cash": 0,
+    "reviewer-0": 20000,
+    "reviewer-1": 20000,
+    "reviewer-2": 20000,
+    "reviewer-3": 20000,
+    "sponsor-0": 20000,
+    "sponsor-1": 20000,
+    "sponsor-2": 20000,
+    "sponsor-3": 20000,
+    "test-vesting": 83,
+    "worker-0": 3,
+    "worker-1": 20000,
+    "worker-2": 20000,
+    "worker-3": 20000
+  },
+  "jobs": {
+    "@fc.ctosk7n336wstboch2zwjzzobibq7zdksabiggqij3rlfszcokaa": {
+      "amount": 2000,
+      "closed_height": 5,
+      "escrow": 0,
+      "opened_height": 1,
+      "payment": "728e8ca76913a15da450848b166f10a9319ff11fa5bdfc7132c5c6764e539b48",
+      "reservation": "4e83bf47c4663b4a7c605e09ebf751929f611a5ac64ac6ccdc92ac99bfb9d3fa",
+      "resolution": "job_settle",
+      "sponsor": "sponsor-0",
+      "status": "settled",
+      "worker": "worker-0"
+    },
+    "cancel": {
+      "amount": 70,
+      "closed_height": 39,
+      "escrow": 0,
+      "opened_height": 30,
+      "payment": "94302519b2061aee23d176e78e6bc63fc2da0d1e70ef3f8a8c07ce96f0ddcc41",
+      "reservation": "dd230cd0bc7b677ebdff9d102496ee235fbee105074025b95a8fc68b7b9b4e4e",
+      "resolution": "job_cancel",
+      "sponsor": "sponsor-1",
+      "status": "refunded",
+      "worker": "worker-3"
+    },
+    "capital.4qbke3vxmpaxmpmfmspt52rvfbbagdnpfj46qrnk6enur7ozvt7q": {
+      "amount": 3500,
+      "closed_height": 29,
+      "escrow": 0,
+      "opened_height": 23,
+      "payment": "4c489cf37ff198951b053bdc38e003ecfaa7d2c4adf3e7519b08acd626e681b9",
+      "reservation": "9d28c8f4737c96d65e4a4505f17dd42849a4bf3b3f0cfd1153b0956ede47688f",
+      "resolution": "job_settle",
+      "sponsor": "worker-0",
+      "status": "settled",
+      "worker": "worker-1"
+    },
+    "capital.j25mcavvq7cdspfmgdba3pbwmiu7cxlglna4scr6cdupcaaa24ba": {
+      "amount": 3500,
+      "closed_height": 16,
+      "escrow": 0,
+      "opened_height": 10,
+      "payment": "10689914c13bd6f36c405228b97ff445a111922f0c9276efe461830284809531",
+      "reservation": "a04ce5e962f0265423035772d189e26891ff5696377204d092563d1668edfd2b",
+      "resolution": "job_settle",
+      "sponsor": "worker-0",
+      "status": "settled",
+      "worker": "worker-1"
+    },
+    "downstream": {
+      "amount": 40,
+      "closed_height": 40,
+      "escrow": 0,
+      "opened_height": 30,
+      "payment": "175bdbe9bb1defc05b8fbe96a9e9e362fc038240979f125e38b356ec9bf72d11",
+      "reservation": "dd230cd0bc7b677ebdff9d102496ee235fbee105074025b95a8fc68b7b9b4e4e",
+      "resolution": "job_refund",
+      "sponsor": "sponsor-1",
+      "status": "refunded",
+      "worker": "worker-3"
+    },
+    "failure": {
+      "amount": 30,
+      "closed_height": 41,
+      "escrow": 0,
+      "opened_height": 31,
+      "payment": "3025bc1646f7a0706ba04ea276d3ed099166d3966843afb1587ec0ba3ecdf111",
+      "reservation": "dcc439dc09a29de386b7868faf3daec4a754febfc1dfa681537db83ce8ff6c8f",
+      "resolution": "job_refund",
+      "sponsor": "sponsor-1",
+      "status": "refunded",
+      "worker": "worker-3"
+    },
+    "withheld": {
+      "amount": 25,
+      "closed_height": 42,
+      "escrow": 0,
+      "opened_height": 36,
+      "payment": "fd4e6f2803c4f4e3429c8b4ff0faec75173394a073c60d00a44f562e27ade7e7",
+      "reservation": "32aab4ec3a5670001dccc30fcf578c50a52db0f05eb5d3d873e049bb7f504ea8",
+      "resolution": "job_refund",
+      "sponsor": "sponsor-1",
+      "status": "refunded",
+      "worker": "worker-3"
+    }
+  },
+  "outstanding": 0,
+  "pin": {
+    "chain_id": "7e9dcd8b972f52b42300fcaf09d40e5c070dea63b8ec161a0343786466ce32cc4b05923f7cf9bf625d20df02cd1bc7be:7423fcfa3bcf7126b707ccfd8c654788a7f05cc3170236e6b475ad8c49660adbe6cf0867bc44ca878a39dafad3d7aaed",
+    "height": 42,
+    "root": "0e12acebc2c9039f34088d6c90f6996afd1afef172afe8b9dd33761bd03905df5ec99688fbfebcedcb5e0edddb031c50:df348a48d140eef28a69d34a319a74c4f8a45d1699c4b40fde4d432784aba8e0e116f49d477d422254016e3baba7133f",
+    "tip": "3a890bd10bd179606a23f79a288592f31290859df17ef6e7536a8d398283876367142af34249ea8400f1ba0416423e19:d6ef758a1e9a874245d1829e1a5858fb81f0f6131a0419e2d547c60441c07c8cae3d818c066bb8949a6e82951ada1b30"
+  },
+  "remaining_budget": {
+    "arbiter": 27,
+    "reviewer-0": 27,
+    "reviewer-1": 24,
+    "reviewer-2": 27,
+    "reviewer-3": 27,
+    "sponsor-0": 291,
+    "sponsor-1": 314,
+    "sponsor-2": 194,
+    "sponsor-3": 194,
+    "worker-0": 3627,
+    "worker-1": 22,
+    "worker-2": 24,
+    "worker-3": 18
+  },
+  "scope": "Keyless replay of one isolated TEST history. Declared reserves are not escrow.",
+  "status": "PASS",
+  "supply": 240547,
+  "totals": {
+    "buyer_refunds": 100,
+    "committed_from_sales": 7000,
+    "declared_expenses": 700,
+    "declared_reserve": 400,
+    "fees": 6169,
+    "job_refunds": 165,
+    "licence_sales": 12800,
+    "reserved": 9165,
+    "settled": 9000
+  },
+  "unassigned_purchases": [],
+  "unique_transactions": 42
+}

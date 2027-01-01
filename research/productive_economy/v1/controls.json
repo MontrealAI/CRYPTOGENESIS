@@ -1,0 +1,170 @@
+{
+ "batches": {
+  "H05": {
+   "direct_redownload_max": 110486,
+   "direct_redownload_min": 55137,
+   "methods": {
+    "bz2_height": {
+     "bytes": 676170,
+     "compression_cpu_ns": 194516408,
+     "sha256": "e790e7dababc25654a929e37ff350b34900a62b9faf4289085a586647cb8ba12"
+    },
+    "bz2_name": {
+     "bytes": 676202,
+     "compression_cpu_ns": 359796309,
+     "sha256": "da2de81705c383b54a9584587580c602c6374ef8ef19c58aa31b5d6f76369923"
+    },
+    "xz6_height": {
+     "bytes": 675856,
+     "compression_cpu_ns": 2065684135,
+     "sha256": "2d344142e923839bd8f2fb86338bc979c7681bd5599500ebdfc78e3bd052c505"
+    },
+    "xz6_name": {
+     "bytes": 676028,
+     "compression_cpu_ns": 975017861,
+     "sha256": "4f31d8826cab269d32ff5c71a59354e792e21fa81bc48702e3ecc311dd6d1d91"
+    },
+    "xz6e_height": {
+     "bytes": 676024,
+     "compression_cpu_ns": 718755524,
+     "sha256": "7977d2a97075739503c3750081de0f56a409afd8e4acccac6f8868d014824ba2"
+    },
+    "xz6e_name": {
+     "bytes": 676012,
+     "compression_cpu_ns": 334037601,
+     "sha256": "a52670930f4c0b8181b38874eaa78b5b05c2e460fc72b372040a41b96751755c"
+    },
+    "zstd19_height": {
+     "bytes": 667503,
+     "compression_cpu_ns": 916757354,
+     "sha256": "a735d07c98d745d8ada0dbdb78eac2b89af72b587f08342515704bbb24388cb9"
+    },
+    "zstd19_name": {
+     "bytes": 665424,
+     "compression_cpu_ns": 829428350,
+     "sha256": "ee56774d4fe05f06c6a5ff207c1a746981cdd85062fcd97ff45c37b97019da4f"
+    }
+   },
+   "one_redownload_strictly_cheaper": 10,
+   "records": 11,
+   "recovery_bytes": 110486,
+   "source_bytes": 903965
+  },
+  "H10": {
+   "direct_redownload_max": 111424,
+   "direct_redownload_min": 55137,
+   "methods": {
+    "bz2_height": {
+     "bytes": 622578,
+     "compression_cpu_ns": 308251637,
+     "sha256": "d206323b878ce70b97bd9bb084465ff7695f0d8940b7861d477153c76d917b0c"
+    },
+    "bz2_name": {
+     "bytes": 622634,
+     "compression_cpu_ns": 269683567,
+     "sha256": "17b22f54c910533c94ca19f0b81c5ea04e521bd1b67281dce930ee6a3e90d72c"
+    },
+    "xz6_height": {
+     "bytes": 623592,
+     "compression_cpu_ns": 454448486,
+     "sha256": "0fd3ca29510344b7c31f791004c95d34e0629c84a45619c454bdad772b2146fd"
+    },
+    "xz6_name": {
+     "bytes": 623532,
+     "compression_cpu_ns": 402607531,
+     "sha256": "1e6a76518bacb5ae1ed318d8cb8ab3e616df0f2c68cab253ee2afd4fb07a37d1"
+    },
+    "xz6e_height": {
+     "bytes": 623588,
+     "compression_cpu_ns": 882159592,
+     "sha256": "29ac381657803c8ab24dbb2ade9f0ac3d491f814d078f0cb3de0ea84ed7d2e3d"
+    },
+    "xz6e_name": {
+     "bytes": 623556,
+     "compression_cpu_ns": 466514775,
+     "sha256": "257b5047afe57ef0ce3f7093c8cd17bc66e7fd5645a296d28f466a3c09ca28e0"
+    },
+    "zstd19_height": {
+     "bytes": 613900,
+     "compression_cpu_ns": 1960085605,
+     "sha256": "2203f907935f1b95d5e4f7bb3e14d5f54a1a86b4a3745be99026aa17bc8d9233"
+    },
+    "zstd19_name": {
+     "bytes": 613605,
+     "compression_cpu_ns": 1420214808,
+     "sha256": "946b6c5dc77d11d81fef23b08f95e316d7e200472585bdc64ec0aee554a13270"
+    }
+   },
+   "one_redownload_strictly_cheaper": 9,
+   "records": 10,
+   "recovery_bytes": 111424,
+   "source_bytes": 828616
+  },
+  "H15": {
+   "direct_redownload_max": 110377,
+   "direct_redownload_min": 55138,
+   "methods": {
+    "bz2_height": {
+     "bytes": 621906,
+     "compression_cpu_ns": 876973699,
+     "sha256": "098f04f67486060078c74a22e1559441e96130e0e77224abebbadff646e0b467"
+    },
+    "bz2_name": {
+     "bytes": 621691,
+     "compression_cpu_ns": 746636206,
+     "sha256": "0b9a48c7d5a695bc5fae3f2a5a99ce0652eb71640964f8f940348d4b4958829c"
+    },
+    "xz6_height": {
+     "bytes": 622820,
+     "compression_cpu_ns": 729110407,
+     "sha256": "480995b75cb909374a722429c3064edfb4eb1ed4ace21f21175c249c2d757d97"
+    },
+    "xz6_name": {
+     "bytes": 622816,
+     "compression_cpu_ns": 1129593664,
+     "sha256": "7051ca047ffe73e282adff7d6863e109c97c38bb7c2c0f897f164b6fbf8b6fae"
+    },
+    "xz6e_height": {
+     "bytes": 622836,
+     "compression_cpu_ns": 478220933,
+     "sha256": "bab35b8e4157f7292177c9e92c5113b3ac0a8e4fd8c9a692ef883dcc10cbd95a"
+    },
+    "xz6e_name": {
+     "bytes": 622776,
+     "compression_cpu_ns": 2350188223,
+     "sha256": "c857287196df8065f5689263f160cdd5a532f8db11d130a78d4f822ff990a557"
+    },
+    "zstd19_height": {
+     "bytes": 613025,
+     "compression_cpu_ns": 2960228405,
+     "sha256": "e14a9941050fadbbb38fadcaef0f15ed6eb7b14ac8735c5c983e79fa4de4198a"
+    },
+    "zstd19_name": {
+     "bytes": 612724,
+     "compression_cpu_ns": 3289058131,
+     "sha256": "405f48bfeb9d854d32f0b6db5ea202db9de93f366ea10ffcbdce91b7e272acb8"
+    }
+   },
+   "one_redownload_strictly_cheaper": 9,
+   "records": 10,
+   "recovery_bytes": 110377,
+   "source_bytes": 826659
+  }
+ },
+ "bytes_per_method": {
+  "bz2_height": 1920654,
+  "bz2_name": 1920527,
+  "xz6_height": 1922268,
+  "xz6_name": 1922376,
+  "xz6e_height": 1922448,
+  "xz6e_name": 1922344,
+  "zstd19_height": 1894428,
+  "zstd19_name": 1891753
+ },
+ "direct_strictly_cheaper": 28,
+ "max_extra_bytes_vs_one_smallest_retrieval": 166875,
+ "scope": "Retrospective controls, no alteration of frozen acceptance, no financial or operational authority.",
+ "smallest_fixed": "zstd19_name",
+ "smallest_xz": "xz6_height",
+ "zstd": "*** Zstandard CLI (64-bit) v1.5.7, by Yann Collet ***"
+}

@@ -1,0 +1,60 @@
+# Can another order pay for better tools?
+
+**Decline on the original assumptions.** Across 48 disjoint test paths, ordinary operation earned 14,113 modeled units (MU), collected 10,917, retained 3,196 in receivables, incurred 18,159 of costs and lost 4,046. The 1,571 of returned buyer escrow never entered revenue. Only 27 orders passed. Forty-seven paths lost money. No unrestricted earnings financed expansion. Foregoing procurement returned zero. A socially useful project can still fail this private test.
+
+These are conditional calculations for a prospective evidence-processing service. No path is a client account, test-chain transfer, external sale, cash balance, price quote or authorization. All dollar figures belong to a distinct capacity stress test. Neither model reads or modifies any wallet. No path rolls over old claims. No enterprise can spend the sum across paths.
+
+## Replay in this directory
+
+Use Python 3.12 or newer with assertions enabled and no third-party packages. Each command checks saved results and fails on a mismatch. The programs require no network.
+
+```sh
+python3 -B study.py
+python3 -B scenarios.py
+python3 -B verify.py
+python3 -B incentives.py
+python3 -B scaling.py
+python3 -B check_scale.py
+```
+
+The two gzip files contain UTF-8 JSON lines, one environment per line, including all inquiries, quotes, hidden failure draws, policy decisions and collections. Inspect one with `python3 -m gzip -dc paths.ndjson.gz | head -n 1`. SHA-256 in each summary covers uncompressed bytes. To regenerate the files in a disposable directory use the commands above with `--write` except on check_scale.py. The compressed headers can vary by Python version.
+
+The protocol is in [design.md](design.md). The first result was preserved before declaring [the sensitivity](sensitivity.md). The environments are deterministic synthetic draws. Eight development paths select a rule by pooled profit, then 48 held-out paths compare all ten rules, including abstention. The sensitivity uses separate seeds and reuses the same draws across price shifts. Equal replication gives each environment the same weight, with no probability interpretation. The one host and the same study author preclude independent field validation. An initial checking run charged the lead twice in its own cash reconstruction. The checker now deducts lead costs once. Neither the recorded path nor the policy changed.
+
+## What a modeled period does
+
+1. Collect maturing invoices. Set aside 80 of the starting 1,100 MU throughout, or 80 of 530 under liquidity pressure. Prospecting costs 3 per inquiry, or 18 in acquisition stress. Seek up to three proof-indexing, replay or reconciliation jobs. Prices must beat a hypothetical substitute ceiling strictly. Both rights and full sponsor funding must precede delivery. Missed inquiries expire. Lower price competition, fewer buyers, review scarcity, common control, correlated funding failures and slower collection appear in separate environments. The failure field is read only after selection.
+2. Use the prospectively posted four-worker game documented in the [pinned study](design.md). Screen seven records for availability, distinct controllers and domains per quartet, working capital and adaptive wage floors. The assignment is a spot service, with separate work completed in sequence and each worker paid before any subsequent assignment. Worker characteristics and capacity renew by period. No worker is a validator or replaced incumbent. Controllers, service quality, reviewer independence and access to outside alternatives are assumptions.
+3. Price every eligible quartet. Individual, pair and triple necessary inequalities bound total compensation. A feasible vector attaining that bound proves the posted minimum. The checker independently scores all 1,295 nonhonest profiles per distinct game using honest service, refusal, shirking, fabrication, censorship or an alias. The 153 premium applies to three or more censoring workers. At least two fabricators earn the modeled cartel premium. A worker can avoid 6 in fees on deviation except for aliases. Repeated profiles across shifted conditions are counted once.
+4. Add 18 to pay a separate reviewer on either verdict and 36 for payer and reviewer fees. Workers pay a further 24 from their gross wages. Count those fees once. Other firm costs include onboarding 6, human effort 8, inference 12, infrastructure 6, energy 3, production 37 plus load of 0–30, maintenance 4, support 6 and capital 2 per collection period. This illustrative envelope buys a qualified use and assumes prior development amortization in production. Include the entire 60 in the buyer value test. For resource surplus replace wages and review transfers with worker costs plus outside options and 14 of review resources. Replace service fees with network costs of 40 per award plus 63 per period, including idle periods. Network coverage is separate from the firm's budget. A negative coverage balance is an unfunded requirement, never financed implicitly by the company.
+5. At most three jobs compete for production slots, independent review slots and working cash. Reserve full cost plus 18 for a retry or remediation on every award. On failure earn zero, charge all costs including the 18, and return the entire buyer escrow. Otherwise earn the offered price, collectible in one to two periods or three to five under delay. Settle no amount twice. The model assumes release on documented acceptance and no bad debt beyond recorded nonacceptance. It does not prove enforceability. Withheld disputed money is unavailable.
+6. The exact subset search maximizes immediate posted margin, then resource surplus, then prefers smaller identifiers. A second implementation uses dynamic programming to match the score and choice. The rule cannot see failures or future inquiries. Greedy selection by margin ties the corresponding joint rule on these paths. No result establishes unique or dynamic optimality. Ordinary operation retains one slot. Commerce adds a slot for 110. A tool costs 95 for research and adaptation, saves 30 in future production and adds 3 maintenance. Joint buys the tool first. Fixed90 makes 90% of eligible cash available at each decision. Adaptive requires two prior successes through period five for the tool and observed excess demand for a slot. Investment is voluntary and never made in the final period. The price-first rule minimizes worker pay, while the resource and first controls order qualified quotes by worker resources and original floor respectively before portfolio budgeting. The separate one-order cash grid below screens the entire menu against each budget.
+7. Spendable retained earnings equal realized collections less all expenses paid so far including earlier reinvestment, floored at zero and capped by unrestricted cash. No repayment to a seed provider occurs. Uncollected invoices, customer escrow, commitments and restricted funds never qualify. The tool has no terminal resale value. These cases hypothesize ordinary capability acquisition. They offer no evidence of an improving invention process.
+
+## Economic decisions
+
+All numbers below are sums of profit over matched 48-path comparisons. Each price shift changes buyer value and the competitive ceiling by the same amount. A favorable shift requires a different market. It cannot be obtained by billing the same customer more.
+
+| MU per inquiry | Ordinary | Commerce | Tool | Joint | Fixed90 | Adaptive | Selected in development |
+|---|---:|---:|---:|---:|---:|---:|---|
+| Original | −4,046 | −4,046 | −4,046 | −4,046 | −4,046 | −4,046 | Abstain |
+| Fresh −100 | −3,069 | −3,069 | −3,069 | −3,069 | −3,069 | −3,069 | Abstain |
+| Fresh 0 | −3,721 | −3,721 | −3,721 | −3,721 | −3,721 | −3,721 | Abstain |
+| Fresh +200 | 13,055 | 9,740 | 11,761 | 9,974 | 10,193 | 12,551 | Fixed90 |
+| Fresh +400 | 45,691 | 46,979 | 44,242 | 45,337 | 45,447 | 47,926 | Fixed90 |
+
+The test winner changed with price. The fitting winner lost at both favorable levels. At +400 the adaptive rule reinvested 3,235 and incurred 10 losing paths. Its 148,536 in recognized sales included 29,353 awaiting collection. Commerce-only delivered higher total resource surplus, 86,184 versus adaptive at 81,366. None covered the full security cost from fees alone. Under the stated budget a working settlement network requires other covered demand or different costs. [Base](summary.json) and [sensitivity](sensitivity.json) retain every environment, loss count, fee shortfall and maximum regret relative to the best tested policy for each path.
+
+[Checks](checks.json) aggregate 2,800 policy trajectories including fitting and repeated sensitivities, 22,400 periods, 4,475 awards and 352 full refunds. Independent code certified 4,984 distinct games and 6,454,280 deviations. Minimum honest worker surplus was 35 MU and worst modeled deviation lost 1. The [mechanism register](register.csv) and [counterexamples](deviations.json) identify why this model result cannot replace independent review or establish general coalition resistance. Detection, affiliation and hidden prices matter.
+
+## Handoff to the long-horizon study
+
+[Scaling inputs and results](scaling.json) describe one hypothetical enterprise service, with its own conditional dollar costs. This is a short capacity envelope. The verified archive batches supply no observed commercial conversion rates, field throughput or licensed enterprise demand. [AI 2027](https://ai-2027.com/) and [Situational Awareness](https://situational-awareness.ai/from-gpt-4-to-agi/) motivate fast capability changes and compute constraints. The dates, prices and limits are stress assumptions. The [inherited reference](https://github.com/MontrealAI/CRYPTOGENESIS/blob/ad3d11c4138182a0e8a56f9d31ce876d1a53f449/research/tokenogenesis_omega/frontier.md) uses US$128 trillion per year for the base world. The factor of a million and the US$15 quadrillion opportunity are hypothetical.
+
+Begin with US$50,000 and charge a standing US$12,000 annually while affordable. The adverse case closes once cash cannot cover standing costs. One conservative batch each year must fit demand, rights, physical capacity, kWh, reviews, native operation capacity and free cash. Enumerate every feasible start count, charge failures, and collect only after the entire year's expense. All residual cash remains available next year. A second implementation optimizes by completions. Posted terms assume repeat customers, funded orders and appropriate legal rights. None has been established.
+
+FAST assumes AGI in 2027 and ASI in 2029. AGI-only net of US$13,940 through 2028 divided by the cumulative opportunity is 9.2933 × 10⁻¹³. In 2034 the binding 900 reviews and 5,400 operations admit 900 starts, 855 completions, US$230,850 sales, US$174,000 complete costs and US$56,850 profit. Net divided by that year's US$128 quintillion benchmark is 4.4414 × 10⁻¹⁶. These are ratios, not percentages. The annual numerator includes a security service expense once. No network fee is added to profit. At those unchanged terms, reaching US$3 billion would require at least 39,215,846 attempts in a year. This volume ignores physical limits solely to calculate a necessary scale. The bounded model cannot reach it. Later 2030/2034 and 2033/2045 dates yield 2034 profits of US$8,970 and −US$5,440 respectively. No transition yields −US$8,760. The adverse closure yields zero final-year activity after US$48,000 losses. No launch condition follows from this comparison.
+
+### Buyer eligibility sensitivity
+
+The feasibility screen requires modeled value to exceed the buyer total by more than 24 units. This is a conservative eligibility margin. Gross wages already cover the 24 paid in worker fees. The margin is never charged a second time. Independent removal of this margin changed eligibility for 6 of 7,886 primary and 15 of 30,080 sensitivity quote checks. It changed no recorded path's profit, accepted count, resource surplus or collections.

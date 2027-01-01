@@ -467,6 +467,49 @@ def century_exercise(site, language, width, offline=False, frozen=False):
         print("Observatory primary and transfer PASS",trail,flush=True)
 
 
+
+def productive_readers(root, lang, width):
+    """Use the actual published controls in a clean browser without a wallet."""
+    from urllib.parse import urljoin
+    page = "index.html" if lang == "en" else "fr.html"
+    locale = "en" if lang == "en" else "fr-CA"
+    with chrome(width) as request:
+        def read(script):
+            return request("POST", "/execute/sync", {"script": script, "args": []})
+
+        def key(value):
+            request("POST", "/actions", {"actions": [{"type": "key", "id": "keyboard",
+                    "actions": [{"type": k, "value": value} for k in ("keyDown", "keyUp")]}]})
+
+        def open_reader(path):
+            request("POST", "/url", {"url": urljoin(root, "../" + path)})
+            require(read("return document.documentElement.lang") == locale, "reader language")
+            require(read("return document.documentElement.scrollWidth <= document.documentElement.clientWidth"),
+                    "reader overflow " + path)
+            key("\ue004")
+            require(read("return document.activeElement.id === 'skip' && document.activeElement.getBoundingClientRect().top >= 0"),
+                    "first tab must expose skip link")
+            key("\ue007")
+            wait(lambda: read("return document.activeElement.id === 'main'"), "skip navigation")
+
+        open_reader("productive-economy/" + page)
+        read("document.querySelector('button.range[data-id=\"1\"]').focus()")
+        key("\ue00d")
+        require(read("""return document.activeElement.matches('button.range[aria-pressed=true][data-id="1"]')
+                       && document.querySelector('#receipt .order[aria-pressed=true]').dataset.id === '1'"""),
+                "keyboard order selection and focus")
+        read("""const q=document.querySelector('#search'); q.value='H42'; q.dispatchEvent(new Event('input'))""")
+        require(read("return document.querySelectorAll('#matches details').length") == 1, "H42 lookup")
+        repair = read("return document.querySelector('#batch a').getAttribute('href')")
+        require(repair == "Restore-H15.html" + ("#fr" if lang == "fr" else ""), "repair language")
+        open_reader("productive-economy/" + repair)
+        read("""document.querySelector('button[data-batch="H15"]').focus()""")
+        key("\ue007")
+        require(read("""return document.activeElement.matches('button[data-batch="H15"][aria-pressed=true]')"""),
+                "repair range and keyboard focus")
+        print("Productive economy H42 and H15 PASS", lang, width, flush=True)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("site", choices=ROOTS)
@@ -487,3 +530,6 @@ if __name__ == "__main__":
         run([sys.executable, "-IB", "research/node_continuity/qualification/check_staged.py"], check=True)
         run([sys.executable, "-IB", "research/node_internet/checks/edition.py", "--staged"], check=True)
         run([sys.executable, "-IB", "research/node_internet/checks/ui.py"], check=True)
+
+    productive_readers(root, "en", 1200)
+    productive_readers(root, "fr", 375)
