@@ -1,0 +1,46 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#100d18"><title>MILLENNIUM Ω · Galerie / Gallery</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#100d18;color:#fdf5e7;font:16px/1.55 system-ui,sans-serif}main{min-height:100svh;display:flex;flex-direction:column}nav,footer,section,.bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:space-between}nav,footer{padding:14px 4vw}a,button{font:inherit;color:inherit;text-decoration:none}a{color:#f5d49c}button{border:1px solid #f1dcb866;border-radius:60px;min-width:44px;min-height:44px;padding:7px 14px;background:#19141f;cursor:pointer}button:hover,button[aria-pressed=true]{background:#f6d29d;color:#1b0e1d}button:focus-visible,a:focus-visible{outline:3px solid #ffdc88;outline-offset:3px}#surface{position:relative;overflow:hidden;min-height:45vh;flex:1;display:grid;place-items:center;background:#08050d;touch-action:pan-y}#art{position:absolute;width:100%;height:100%;object-fit:contain;inset:0}#surface.zoom #art{object-fit:cover;cursor:crosshair}section{padding:24px 4vw;gap:26px;background:linear-gradient(120deg,#211628,#120f19)}section>div{flex:1 1 320px}h1{font:400 clamp(32px,3.9vw,72px)/1 Georgia,serif;letter-spacing:-.04em;margin:.23em 0}p{margin:0;max-width:52ch;color:#dfd6e8;flex:1 1 290px}small{color:#f3cb91;letter-spacing:.16em;font-size:12px}#list{gap:6px}#list button{padding:6px}#caption{font-size:clamp(15px,1.2vw,19px)}#surface:fullscreen{height:100vh;width:100vw}#surface:fullscreen #art{background:#08050e}#return{position:absolute;bottom:16px;right:16px;display:none}#surface:fullscreen #return{display:block}@media(max-width:720px){section{gap:8px}#surface{min-height:39svh}nav,footer{gap:8px}.bar{gap:6px}small{letter-spacing:.1em}#list{max-width:202px}button{font-size:14px}nav a{font-size:14px}}
+</style>
+<main><nav><a href="index.html" id="home">← MILLENNIUM Ω</a><div class="bar"><button id="view"></button><button id="zoom" aria-pressed="false"></button><button id="switch"></button></div></nav>
+<div id="surface"><img id="art" alt=""><button id="return">×</button></div>
+<section aria-live="polite"><div><small id="number"></small><h1 id="title"></h1></div><p id="caption"></p><div class="bar"><button id="prev">←</button><button id="next">→</button></div></section>
+<footer><div id="list" class="bar"></div><a id="original" download></a><a id="research"></a></footer></main>
+<script>
+const plates=@plates@;
+const story=[
+['A city in one hand|Une ville au creux de la main','An archivist holds a golden leaf. On it, a city. Follow one payment as the institutions around it change.|Un archiviste tient une feuille d’or. Sur la feuille, une ville. Suivez un paiement à mesure que les institutions se transforment.','proof'],
+['The first record|La première trace','A ginkgo leaf is sealed in violet glass. In the TEST experiment, the receipt at block 8 still identifies a single payment after a restart.|Une feuille de ginkgo repose sous un verre violet. Dans l’essai TEST, le reçu du bloc 8 désigne toujours un seul paiement après le redémarrage.','proof'],
+['The pocket archive|Les archives de poche','A droplet holds the reflection of a city. A copy can travel. Who can prove that it belongs to the same history?|Une goutte reflète la ville. Une copie peut voyager. Qui peut prouver qu’elle appartient au même historique?','ginkgo'],
+['The city of dawn|La ville de l’aube','Towers rise through a sea of clouds. In the laboratory, an idea still has to pass a test, reach a buyer and pay for the next experiment.|Des tours percent une mer de nuages. Au laboratoire, il faut encore éprouver l’idée, trouver preneur et financer l’expérience suivante.','shared'],
+['The orchard railway|Le chemin de fer des vergers','A railway crosses a luminous valley. A design can change overnight. Building the route still takes materials, power and time.|Une voie ferrée traverse une vallée lumineuse. Un plan peut changer en une nuit. Le chantier, lui, exige des matériaux, de l’énergie et du temps.','frontier'],
+['A continent in bloom|Un continent en fleurs','From orbit, the lights trace a continent. The economic ledger counts fulfilled work separately from the capacity to do it.|Depuis l’orbite, les lumières dessinent un continent. Le modèle distingue les travaux livrés de la capacité de les réaliser.','lab'],
+['The orchard of the Sun|Le verger du Soleil','A glass vault opens onto a star. The power that reaches a collector is only the beginning. How much can be converted, carried and put to use?|La voûte de verre s’ouvre sur une étoile. La lumière reçue par un capteur marque le début du parcours. Quelle part peut-on convertir, transporter et utiliser?','scale'],
+['The last keeper|Le dernier gardien','An orbital garden echoes the first leaf. Could the person who kept the receipt still verify it without asking the city’s permission?|Un jardin orbital reprend la forme de la première feuille. La personne qui a gardé son reçu pourrait-elle encore le vérifier sans demander la permission à la ville?','proof']];
+const el=id=>document.getElementById(id),surface=el('surface'),art=el('art');
+let i=0,fr=location.hash==='#fr',z=false,start=null;
+const tr=s=>s.split('|')[+fr];
+function draw(){
+ document.documentElement.lang=fr?'fr-CA':'en'; const target=fr?'fr.html':'index.html';
+ el('home').href=target;el('switch').textContent=fr?'English':'Français';
+ el('view').textContent=tr('Full screen|Plein écran');el('view').hidden=!document.fullscreenEnabled;
+ el('return').ariaLabel=tr('Close|Fermer');el('zoom').textContent=tr('Detail|Détail');el('zoom').setAttribute('aria-pressed',z);
+ el('prev').ariaLabel=tr('Previous plate|Planche précédente');el('next').ariaLabel=tr('Next plate|Planche suivante');
+ el('number').textContent='0'+(i+1)+'  /  08   ·   '+tr('CONCEPT ART|ILLUSTRATION');
+ el('title').textContent=tr(story[i][0]);el('caption').textContent=tr(story[i][1]);
+ art.alt=tr(story[i][1]);art.src=plates[i][1];art.style.objectPosition='50% 50%';surface.classList.toggle('zoom',z);
+ el('original').href=plates[i][1];el('original').download=plates[i][0];el('original').textContent=tr('Save original PNG ↓|Enregistrer le PNG original ↓');
+ el('research').href=target+'#'+story[i][2];el('research').textContent=tr('Explore the research →|Explorer la recherche →');
+ [...el('list').children].forEach((b,k)=>{b.setAttribute('aria-pressed',i===k);b.ariaLabel=tr(story[k][0])});
+}
+function move(j){i=(j+8)%8;draw()}
+story.forEach((s,j)=>{const b=document.createElement('button');b.textContent='0'+(j+1);b.onclick=()=>move(j);el('list').append(b)});
+el('next').onclick=()=>move(i+1);el('prev').onclick=()=>move(i-1);
+el('switch').onclick=()=>{fr=!fr;draw()};el('zoom').onclick=()=>{z=!z;draw()};
+el('view').onclick=()=>surface.requestFullscreen();el('return').onclick=()=>document.exitFullscreen();
+document.onkeydown=e=>{if(e.altKey||e.ctrlKey||e.metaKey)return;if(e.key==='ArrowRight')move(i+1);if(e.key==='ArrowLeft')move(i-1);if(e.key==='Home')move(0);if(e.key==='End')move(7)};
+surface.onpointerdown=e=>{start=e.clientX};surface.onpointercancel=()=>start=null;
+surface.onpointerup=e=>{if(start!==null&&Math.abs(start-e.clientX)>55)move(i+(start>e.clientX?1:-1));start=null};
+art.onpointermove=e=>{if(z)art.style.objectPosition=(100*e.offsetX/art.clientWidth)+'% '+(100*e.offsetY/art.clientHeight)+'%'};
+draw();
+</script></html>

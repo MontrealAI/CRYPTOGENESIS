@@ -1,0 +1,14 @@
+{
+  "kit/research/century/model.js": "5c003f7e2f26db3e3471a65185f8b613a7632c5e8b525a12dbfa4017c704e64e",
+  "kit/research/century/games/policy.js": "4b41004bd658719178c08d7ffe7adf5deb2d67f55bc7364bf65b848e97a48713",
+  "kit/research/horizon.js": "2ac8bf2dd31fe7d0bc2a0a50a1aca0495a3b9594f4528da421845f6e4fb18c55",
+  "kit/audit/check.py": "af50f19b9a6188e718fad78c5961211607c83f7cb45ca63f3cd08e9eed75118b",
+  "kit/research/data/summary.csv": "42569f4814f26ea7c98529e4c75e042e9320db59925efdc949ade45fb52e5cfe",
+  "kit/research/data/inputs.json": "89e83a85e621c0812ba92fe43b3ed82064239a7ee4c985c8b0554d619a774d55",
+  "kit/Millennium-Omega.html": "4435a02da31a27976a2b4551a5d41ddbed5d86b852501de31ad202071720cd76",
+  "kit/design/pack.py": "d61ad83df6c8e831c19f22bfecb337a8e5c17a62cb549b781ac4207da126079e",
+  "century/frame.py": "b94c570af56873b764204de6e7cf8623b1c52f320456c5893565129191e7c4b0",
+  "century/constrained/wire.csv": "cd42536735280058c00407e8bc56ff2ddd8ca1fa3bb14afc42488f267d47d145",
+  "century/frame.json": "6bdc9d67f7215686e209fa23e82f5c890b5f25d8f51149a98c3a581fe52353cf",
+  "century/wire/proof/measurement.json": "3f4c9df51256050f710df5f51c0a52cf81101759a5d228a84b67cbbd4ad1c12f"
+}

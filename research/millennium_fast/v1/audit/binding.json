@@ -1,0 +1,110 @@
+{
+  "abundant": {
+    "compute": 65,
+    "demand": 2768,
+    "energy": 6277,
+    "feedstock": 1536,
+    "outage": 6,
+    "plants": 83,
+    "review_or_governance": 38,
+    "risk": 3,
+    "robotics": 12,
+    "transport": 12
+  },
+  "correlated": {
+    "compute": 57,
+    "demand": 965,
+    "energy": 8473,
+    "feedstock": 1161,
+    "outage": 6,
+    "plants": 73,
+    "review_or_governance": 38,
+    "risk": 3,
+    "robotics": 12,
+    "transport": 12
+  },
+  "decline": {
+    "demand": 575,
+    "energy": 9927,
+    "feedstock": 45,
+    "margin": 180,
+    "outage": 6,
+    "plants": 14,
+    "review_or_governance": 38,
+    "risk": 3,
+    "robotics": 12
+  },
+  "earlier": {
+    "compute": 38,
+    "demand": 984,
+    "energy": 8384,
+    "feedstock": 1232,
+    "outage": 6,
+    "plants": 91,
+    "review_or_governance": 38,
+    "risk": 3,
+    "robotics": 12,
+    "transport": 12
+  },
+  "empty": {
+    "demand": 10755,
+    "outage": 6,
+    "review_or_governance": 36,
+    "risk": 3
+  },
+  "fast": {
+    "compute": 53,
+    "demand": 965,
+    "energy": 8473,
+    "feedstock": 1155,
+    "outage": 6,
+    "plants": 83,
+    "review_or_governance": 38,
+    "risk": 3,
+    "robotics": 12,
+    "transport": 12
+  },
+  "interrupted": {
+    "compute": 108,
+    "demand": 899,
+    "energy": 7510,
+    "feedstock": 1030,
+    "outage": 1080,
+    "plants": 111,
+    "review_or_governance": 38,
+    "robotics": 12,
+    "transport": 12
+  },
+  "loss": {
+    "compute": 1,
+    "demand": 6,
+    "energy": 1888,
+    "feedstock": 9,
+    "outage": 8880,
+    "plants": 1,
+    "risk": 3,
+    "robotics": 12
+  },
+  "noASI": {
+    "demand": 139,
+    "energy": 10542,
+    "feedstock": 48,
+    "outage": 6,
+    "review_or_governance": 38,
+    "risk": 3,
+    "robotics": 12,
+    "transport": 12
+  },
+  "slow": {
+    "compute": 41,
+    "demand": 824,
+    "energy": 8908,
+    "feedstock": 881,
+    "outage": 6,
+    "plants": 75,
+    "review_or_governance": 38,
+    "risk": 3,
+    "robotics": 12,
+    "transport": 12
+  }
+}

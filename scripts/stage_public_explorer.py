@@ -24,6 +24,7 @@ import film_editions
 import governance_companion
 import millennium_milestone
 import committee_milestone
+import millennium_fast
 import public_edition
 import public_gateway
 from verify_explorer_snapshot import FILES as ROOT_FILES, Page, verify as verify_snapshot
@@ -81,6 +82,7 @@ GENESIS = ('index.html', 'fr.html', 'theme.css', 'home.css', 'manifesto-en.txt',
 GENESIS_SOURCE = 'docs/genesis-premier/'
 DEVELOPERS = ('index.html', 'fr.html', 'developer.css')
 SECTIONS = {'test-y': test_y_portal.FILES, 'developers': DEVELOPERS, 'stellar': MODELS, 'tokenogenesis': ECONOMIC, 'validation': VALIDATION, 'discovery': DISCOVERY, 'genesis': GENESIS, 'ecosystem': public_gateway.FILES, 'constitution': constitution_editions.STATIC, 'encyclopedia': encyclopedia_edition10.roster(), 'film': film_editions.STATIC, 'governance': governance_companion.STATIC}
+SECTIONS[millennium_fast.ROUTE] = millennium_fast.STATIC
 CENTURY_SOURCE = 'research/century_fast/v1/'
 CENTURY_PINS = {
     'Century-Fast-Verification-v1.zip': 'c00625e77bc12135ad2f056fd16274bbc57f9be2cc172a23920ec8fa75a5dc4b',
@@ -607,6 +609,12 @@ def continuity_pages(root):
 
 
 def expected(root=ROOT):
+    files = _without_millennium_fast(root)
+    millennium_fast.publish(Path(root), read_file, files)
+    return files
+
+
+def _without_millennium_fast(root=ROOT):
     root = Path(root)
     files = {name: read_file(root, 'explorer/' + name) for name in ROOT_FILES}
     state, release, atlas = public_gateway.load(root, read_file)
@@ -1041,6 +1049,7 @@ def current_inputs(root, previous, candidate):
              encyclopedia_edition10.SOURCE, 'scripts/encyclopedia_edition10.py', film_editions.SOURCE, 'scripts/film_editions.py', governance_companion.SOURCE, 'scripts/governance_companion.py', 'scripts/millennium_milestone.py', 'scripts/committee_milestone.py', CONTINUITY_SOURCE, 'scripts/portable_test.py', 'scripts/stage_public_explorer.py', 'scripts/verify_explorer_snapshot.py',
              'qualification/tokenogenesis', 'docs/evidence/tokenogenesis', VALIDATION_SOURCE, DISCOVERY_SOURCE, GENESIS_SOURCE,
              *public_gateway.INPUTS, public_gateway.READBACK, *sorted(set(MODELS.values()))]
+    paths += [millennium_fast.SOURCE, 'scripts/millennium_fast.py']
     return subprocess.run(['git','-C',str(root),'diff','--quiet',previous,candidate,'--',*paths], check=False).returncode
 
 

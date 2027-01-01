@@ -1,0 +1,240 @@
+[
+  {
+    "sha": "a9eabc2aef3b5f93e82190b9aa3057dbee5cc1ad",
+    "observed": "2026-12-26T06:54:48Z",
+    "previous": "0000000000000000000000000000000000000000000000000000000000000000",
+    "source_sha256": "ba16e43fc1e3045eb07f81e0e1fe4d129cc2e39fd2d7aacf74c76914cde234cf",
+    "blob": "e304c6caea8a787f516937754197cd8fcefb121a",
+    "policy": "ee2d08580578eef0b6042d8393e8376df99952f6",
+    "holds_sha256": "f297845f97eef90f7450a80e855a515d90f50a4112ccebaf2665689f2e3bd72f",
+    "parser_sha256": "8df81c288e717d12ffc97657001c05e181bdd8f4452992a5666dfa9a553c8513",
+    "streams": {
+      "living-possibility-watch": [
+        "2612.27619v1",
+        "2612.28558v1",
+        "2612.28716v1",
+        "2612.28969v1"
+      ],
+      "possible-now": [
+        "2612.29410v1",
+        "2612.30761v1",
+        "2612.31313v1"
+      ],
+      "verified-invention-watch": []
+    },
+    "decisions": {
+      "2612.27619v1": "watch",
+      "2612.28558v1": "watch",
+      "2612.28716v1": "watch",
+      "2612.28969v1": "watch",
+      "2612.29410v1": "watch",
+      "2612.30761v1": "watch",
+      "2612.31313v1": "watch"
+    },
+    "digest": "d18f3c5d87d57b51ed1110febf1871a76bd730c042e9acac05bdbab8058c2928"
+  },
+  {
+    "sha": "fc9f54434a74e784e5e75f8be41d0bbe7d5a624b",
+    "observed": "2026-12-26T18:56:36Z",
+    "previous": "d18f3c5d87d57b51ed1110febf1871a76bd730c042e9acac05bdbab8058c2928",
+    "source_sha256": "6ac6e6eb7f31e5bfc0d326071da5318b5e59f56529d04bcf98258e07d458641e",
+    "blob": "1b02dfd95c53ac2a84d601253faa8285566a9d4f",
+    "policy": "ee2d08580578eef0b6042d8393e8376df99952f6",
+    "holds_sha256": "f297845f97eef90f7450a80e855a515d90f50a4112ccebaf2665689f2e3bd72f",
+    "parser_sha256": "8df81c288e717d12ffc97657001c05e181bdd8f4452992a5666dfa9a553c8513",
+    "streams": {
+      "living-possibility-watch": [
+        "2612.27619v1",
+        "2612.28558v1",
+        "2612.28716v1",
+        "2612.28969v1"
+      ],
+      "possible-now": [
+        "2612.29410v1",
+        "2612.30761v1",
+        "2612.31313v1"
+      ],
+      "verified-invention-watch": []
+    },
+    "decisions": {
+      "2612.27619v1": "watch",
+      "2612.28558v1": "watch",
+      "2612.28716v1": "watch",
+      "2612.28969v1": "watch",
+      "2612.29410v1": "watch",
+      "2612.30761v1": "watch",
+      "2612.31313v1": "watch"
+    },
+    "digest": "9c9b976a8c10d47d28f6deb78aeacab5001b9a96a9d47fab69788d25d1f3828e"
+  },
+  {
+    "sha": "8ffab5479411f4c6a2eef456f4de6a3d7de298b7",
+    "observed": "2026-12-27T00:52:22Z",
+    "previous": "9c9b976a8c10d47d28f6deb78aeacab5001b9a96a9d47fab69788d25d1f3828e",
+    "source_sha256": "44a42e75cb71ce3d0b7e62d6a61d6c92895fe97ea328a252ccabf7b7adb6b496",
+    "blob": "3d85bc458f257c10f1b9a0c99ad190d9603ac16a",
+    "policy": "ee2d08580578eef0b6042d8393e8376df99952f6",
+    "holds_sha256": "f297845f97eef90f7450a80e855a515d90f50a4112ccebaf2665689f2e3bd72f",
+    "parser_sha256": "8df81c288e717d12ffc97657001c05e181bdd8f4452992a5666dfa9a553c8513",
+    "streams": {
+      "living-possibility-watch": [
+        "2612.27619v1",
+        "2612.28558v1",
+        "2612.28716v1",
+        "2612.28969v1"
+      ],
+      "possible-now": [
+        "2612.29410v1",
+        "2612.30761v1",
+        "2612.31313v1"
+      ],
+      "verified-invention-watch": []
+    },
+    "decisions": {
+      "2612.27619v1": "watch",
+      "2612.28558v1": "watch",
+      "2612.28716v1": "watch",
+      "2612.28969v1": "watch",
+      "2612.29410v1": "watch",
+      "2612.30761v1": "watch",
+      "2612.31313v1": "watch"
+    },
+    "digest": "be9244ff2b13e84d154cc913a2015e2db8d40a3aa40e57ce8d0188e7b771e9c2"
+  },
+  {
+    "sha": "64645dfbb2e6847e26770e5c6dab0ab85033ad01",
+    "observed": "2026-12-27T06:52:42Z",
+    "previous": "be9244ff2b13e84d154cc913a2015e2db8d40a3aa40e57ce8d0188e7b771e9c2",
+    "source_sha256": "202e95fab23938d82fa37d7e5b31f5e16ed4138f7c1cd35d4bb014da0a6ad513",
+    "blob": "6ae55a5616582d7f02de1e659df21234ebd860e8",
+    "policy": "ee2d08580578eef0b6042d8393e8376df99952f6",
+    "holds_sha256": "f297845f97eef90f7450a80e855a515d90f50a4112ccebaf2665689f2e3bd72f",
+    "parser_sha256": "8df81c288e717d12ffc97657001c05e181bdd8f4452992a5666dfa9a553c8513",
+    "streams": {
+      "living-possibility-watch": [
+        "2612.27619v1",
+        "2612.28558v1",
+        "2612.28716v1",
+        "2612.28969v1"
+      ],
+      "possible-now": [
+        "2612.29410v1",
+        "2612.30761v1",
+        "2612.31313v1"
+      ],
+      "verified-invention-watch": []
+    },
+    "decisions": {
+      "2612.27619v1": "watch",
+      "2612.28558v1": "watch",
+      "2612.28716v1": "watch",
+      "2612.28969v1": "watch",
+      "2612.29410v1": "watch",
+      "2612.30761v1": "watch",
+      "2612.31313v1": "watch"
+    },
+    "digest": "462782d854869696ae6085e0b3950f07af99094134f69ce8a1c7a8d9df7c402f"
+  },
+  {
+    "sha": "c253ddc55de74d3201217f6b1d65079edf83ff6a",
+    "observed": "2026-12-30T00:56:14Z",
+    "previous": "462782d854869696ae6085e0b3950f07af99094134f69ce8a1c7a8d9df7c402f",
+    "source_sha256": "55fa0ba3ec69501008cc57d552bacc1557ff460770e6cff8ffa87fc3239ff67f",
+    "blob": "95fbaf4fc37891f069266539625ef49ed9e83d34",
+    "policy": "ee2d08580578eef0b6042d8393e8376df99952f6",
+    "holds_sha256": "f297845f97eef90f7450a80e855a515d90f50a4112ccebaf2665689f2e3bd72f",
+    "parser_sha256": "8df81c288e717d12ffc97657001c05e181bdd8f4452992a5666dfa9a553c8513",
+    "streams": {
+      "living-possibility-watch": [
+        "2612.27619v1",
+        "2612.28558v1",
+        "2612.28716v1",
+        "2612.28969v1"
+      ],
+      "possible-now": [
+        "2612.29410v1",
+        "2612.30761v1",
+        "2612.31313v1"
+      ],
+      "verified-invention-watch": []
+    },
+    "decisions": {
+      "2612.27619v1": "watch",
+      "2612.28558v1": "watch",
+      "2612.28716v1": "watch",
+      "2612.28969v1": "watch",
+      "2612.29410v1": "watch",
+      "2612.30761v1": "watch",
+      "2612.31313v1": "watch"
+    },
+    "digest": "ead53d0e950f885c57cdc0a18185b668cdfd081bf94952a5245ad4e82bac2709"
+  },
+  {
+    "sha": "2c4cbb39cff6b111787c6b632817d44a5584aad0",
+    "observed": "2026-12-31T00:53:05Z",
+    "previous": "ead53d0e950f885c57cdc0a18185b668cdfd081bf94952a5245ad4e82bac2709",
+    "source_sha256": "5a9e34fd73b05a7803c454f5a0e5c1306e29fec6dbac920c95d1227e49494ab0",
+    "blob": "63849e998bbed2374f78c28f7272360751bd4a64",
+    "policy": "ee2d08580578eef0b6042d8393e8376df99952f6",
+    "holds_sha256": "f297845f97eef90f7450a80e855a515d90f50a4112ccebaf2665689f2e3bd72f",
+    "parser_sha256": "8df81c288e717d12ffc97657001c05e181bdd8f4452992a5666dfa9a553c8513",
+    "streams": {
+      "living-possibility-watch": [
+        "2612.27619v1",
+        "2612.28558v1",
+        "2612.28716v1",
+        "2612.28969v1"
+      ],
+      "possible-now": [
+        "2612.29410v1",
+        "2612.30761v1",
+        "2612.31313v1"
+      ],
+      "verified-invention-watch": []
+    },
+    "decisions": {
+      "2612.27619v1": "watch",
+      "2612.28558v1": "watch",
+      "2612.28716v1": "watch",
+      "2612.28969v1": "watch",
+      "2612.29410v1": "watch",
+      "2612.30761v1": "watch",
+      "2612.31313v1": "watch"
+    },
+    "digest": "6c98c431f4fbb1491bb4259e1b2e20907831282261d267d62773d5c31bc00820"
+  },
+  {
+    "sha": "cda2056fb948b9a0917577593b343310579344ad",
+    "observed": "2026-12-31T06:59:34Z",
+    "previous": "6c98c431f4fbb1491bb4259e1b2e20907831282261d267d62773d5c31bc00820",
+    "source_sha256": "9b1b65eedf0805789b34a4b621f75b15f65d65b7cebd0c6235ce81fa2adef0d3",
+    "blob": "619c3c0c6cd7be86a87dd99088b3b81cd9b77ac4",
+    "policy": "ee2d08580578eef0b6042d8393e8376df99952f6",
+    "holds_sha256": "f297845f97eef90f7450a80e855a515d90f50a4112ccebaf2665689f2e3bd72f",
+    "parser_sha256": "8df81c288e717d12ffc97657001c05e181bdd8f4452992a5666dfa9a553c8513",
+    "streams": {
+      "living-possibility-watch": [
+        "2612.27619v1",
+        "2612.28558v1",
+        "2612.28716v1",
+        "2612.28969v1"
+      ],
+      "possible-now": [
+        "2612.31313v1",
+        "2612.46084v1",
+        "2612.46850v1"
+      ],
+      "verified-invention-watch": []
+    },
+    "decisions": {
+      "2612.27619v1": "watch",
+      "2612.28558v1": "watch",
+      "2612.28716v1": "watch",
+      "2612.28969v1": "watch",
+      "2612.31313v1": "watch",
+      "2612.46084v1": "watch",
+      "2612.46850v1": "watch"
+    },
+    "digest": "1ad98778e4d71273cca4326973a819b797deda6f92a8d7cbceead2e8fb3c8a47"
+  }
+]

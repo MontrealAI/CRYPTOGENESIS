@@ -1,0 +1,56 @@
+{
+  "id": "mlperf-xeon-6-1",
+  "checkedAt": "2026-12-31T15:43:19Z",
+  "sources": [
+    {
+      "file": "6.0-Intel-Offline.txt",
+      "url": "https://github.com/mlcommons/inference_results_v6.0/blob/4d3916ac9cf474b679cdfcf492d43a0559418ad1/closed/Intel/results/1-node-2S-GNR_128C/llama3_1-8b/Offline/performance/run_1/mlperf_log_summary.txt",
+      "sha256": "358a229cf389c27a4c2cc232caea28cd0ac1cd405f01aef89be79f70d6b6bd0f"
+    },
+    {
+      "file": "6.0-Intel-Server.txt",
+      "url": "https://github.com/mlcommons/inference_results_v6.0/blob/4d3916ac9cf474b679cdfcf492d43a0559418ad1/closed/Intel/results/1-node-2S-GNR_128C/llama3_1-8b/Server/performance/run_1/mlperf_log_summary.txt",
+      "sha256": "3c86046668bfae51a4b3331a0e7a0a4fe232ee89936707bec9ed0dab8dd65509"
+    },
+    {
+      "file": "6.0-Supermicro-Offline.txt",
+      "url": "https://github.com/mlcommons/inference_results_v6.0/blob/4d3916ac9cf474b679cdfcf492d43a0559418ad1/closed/Supermicro/results/1-node-2S-GNR_128C/llama3_1-8b/Offline/performance/run_1/mlperf_log_summary.txt",
+      "sha256": "a778193b92ef333ac3ac528fb9ed1af5fdd0c1a79820ba30b7921e11cd659ab5"
+    },
+    {
+      "file": "6.0-Supermicro-Server.txt",
+      "url": "https://github.com/mlcommons/inference_results_v6.0/blob/4d3916ac9cf474b679cdfcf492d43a0559418ad1/closed/Supermicro/results/1-node-2S-GNR_128C/llama3_1-8b/Server/performance/run_1/mlperf_log_summary.txt",
+      "sha256": "506d3dcfa4381e49c0120ad9467f234a70459af78e701df0ddfa1574c399e5e5"
+    },
+    {
+      "file": "6.1-Intel-Offline.txt",
+      "url": "https://github.com/mlcommons/inference_results_v6.1/blob/6623c6c8bac460c46a8768ac261bc0889c9c7f13/closed/Intel/results/1-node-2S-GNR_128C/llama3_1-8b/Offline/performance/run_1/mlperf_log_summary.txt",
+      "sha256": "ff53cbe92d2344bdc45fd8a6e192ebc3a6d89971b4840e96bdae837bf597dc3b"
+    },
+    {
+      "file": "6.1-Intel-Server.txt",
+      "url": "https://github.com/mlcommons/inference_results_v6.1/blob/6623c6c8bac460c46a8768ac261bc0889c9c7f13/closed/Intel/results/1-node-2S-GNR_128C/llama3_1-8b/Server/performance/run_1/mlperf_log_summary.txt",
+      "sha256": "5b4979e91c0124cd94cee851e3449a57bedccc0b8adafc9579c6cc0cbcf614f9"
+    },
+    {
+      "file": "6.1-Supermicro-Offline.txt",
+      "url": "https://github.com/mlcommons/inference_results_v6.1/blob/6623c6c8bac460c46a8768ac261bc0889c9c7f13/closed/Supermicro/results/1-node-2S-GNR_128C/llama3_1-8b/Offline/performance/run_1/mlperf_log_summary.txt",
+      "sha256": "4604d32e487e078ddf545b615c6da5b8f94380a04becec0b3ca6a57617f8df32"
+    },
+    {
+      "file": "6.1-Supermicro-Server.txt",
+      "url": "https://github.com/mlcommons/inference_results_v6.1/blob/6623c6c8bac460c46a8768ac261bc0889c9c7f13/closed/Supermicro/results/1-node-2S-GNR_128C/llama3_1-8b/Server/performance/run_1/mlperf_log_summary.txt",
+      "sha256": "cde8d74778d092d2075d40ef38d4da07aa56a677943f03c239014fb54efa2099"
+    },
+    {
+      "file": "summary.csv",
+      "url": "https://github.com/mlcommons/inference_results_v6.1/blob/6623c6c8bac460c46a8768ac261bc0889c9c7f13/summary.csv",
+      "sha256": "87980a2dfba85139ca806b63634305bcbc4ad6803bf2d520351e022ba905065a"
+    },
+    {
+      "file": "summary_results.json",
+      "url": "https://github.com/mlcommons/inference_results_v6.0/blob/4d3916ac9cf474b679cdfcf492d43a0559418ad1/summary_results.json",
+      "sha256": "52fa813a27834e8de38eca9fd381688df1cf9cd95020d2bd9e951f6cc16384ae"
+    }
+  ]
+}

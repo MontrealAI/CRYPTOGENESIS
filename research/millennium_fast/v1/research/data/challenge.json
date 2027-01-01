@@ -1,0 +1,39 @@
+{
+  "extra": {
+    "single": {
+      "batch": 1
+    },
+    "pair": {
+      "batch": 2
+    },
+    "eight": {
+      "batch": 8
+    },
+    "sixteen": {
+      "batch": 16
+    },
+    "thirtyTwo": {
+      "batch": 32
+    }
+  },
+  "fresh": {
+    "ration": {
+      "ore": 700000000000,
+      "trend": 300,
+      "security": 115,
+      "wait": 2
+    },
+    "bottleneck": {
+      "delay": 4,
+      "contest": 95,
+      "grid": 80
+    },
+    "thin": {
+      "purchase": 65,
+      "trend": -30,
+      "security": 150,
+      "domains": 1,
+      "wait": 1
+    }
+  }
+}

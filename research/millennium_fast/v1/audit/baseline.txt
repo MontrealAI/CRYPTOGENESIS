@@ -1,0 +1,3 @@
+PASS 29 × 1200 monthly rows identical to Century-Fast-v1 pins, exact scorecard
+PASS exact 17-way sensitivity replay, #449 batch + selection byte replays
+PASS #449 funding table reconciliation (orders, covered orders, fee-only paths) {'fixed': [352, 343, 2], 'choice': [428, 426, 2]}

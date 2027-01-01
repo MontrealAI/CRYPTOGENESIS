@@ -1,0 +1,98 @@
+{
+  "designs": {
+    "reference": {},
+    "centuryJoint": {
+      "batch": 512,
+      "reinvest": 100
+    },
+    "fixed65": {
+      "batch": 128,
+      "reinvest": 65
+    },
+    "adaptive": {
+      "batch": 512,
+      "reinvest": 85,
+      "elastic": 1
+    },
+    "lean": {
+      "batch": 256,
+      "reinvest": 25,
+      "elastic": 1
+    },
+    "restraint": {
+      "batch": 64,
+      "reinvest": 10
+    },
+    "legacy": {
+      "mode": "fixed49"
+    },
+    "all": {
+      "mode": "all"
+    }
+  },
+  "training": {
+    "base": {},
+    "delay": {
+      "delay": 2,
+      "wait": 1
+    },
+    "cost": {
+      "security": 300,
+      "scarcity": 120,
+      "wait": 0
+    }
+  },
+  "held": {
+    "resource": {
+      "ore": 500000000000,
+      "grid": 75,
+      "wait": 3
+    },
+    "price": {
+      "contest": 80,
+      "purchase": 85,
+      "wait": 0
+    },
+    "correlated": {
+      "domains": 1,
+      "scarcity": 120,
+      "delay": 3,
+      "wait": 2
+    }
+  },
+  "interventions": {
+    "noBuild": {
+      "reinvest": 0
+    },
+    "noScience": {
+      "science": 0
+    },
+    "noOrbit": {
+      "orbit": 0
+    },
+    "noShock": {
+      "shock": 0
+    },
+    "noRepair": {
+      "repair": 0
+    },
+    "gridDisruption": {
+      "grid": 45
+    },
+    "noCashBid": {
+      "purchase": 0
+    },
+    "unbatched": {
+      "batch": 1
+    },
+    "shockCommon": {
+      "coalition": 1
+    },
+    "securityUnfunded": {
+      "security": 20000000000
+    },
+    "depleted": {
+      "ore": 200000000000
+    }
+  }
+}

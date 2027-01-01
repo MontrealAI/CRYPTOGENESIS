@@ -1,0 +1,209 @@
+{
+  "status": "PASS",
+  "scope": "CENTURY \u00b7 ex post \u00b7 2027-01 / 3026-12",
+  "rowsChecked": 48000,
+  "realCashObserved": false,
+  "authorityAssessed": false,
+  "scenarios": {
+    "F0": {
+      "csvSHA256": "b1f752df542aeb00679ae378be7cb8937a6ed25ad8568948095bebd8ccf61ba4",
+      "lastAcceptance": {
+        "month": "2574-09",
+        "retainedCashUSD": 2117225070591167,
+        "buyersUSD": 26904,
+        "escrowUSD": 62770,
+        "paidWorkInProgressUSD": 0,
+        "treasuryAtoms": 97800000000000000,
+        "securityAtoms": 199999228464000000
+      },
+      "remainingMonths": 5427,
+      "counts": {
+        "verified": 5427,
+        "frameBlocked": 0,
+        "attempts": 10854,
+        "accepted": 0,
+        "disputed": 10854,
+        "onchain": 0
+      },
+      "simulatedUSD": {
+        "collections": 0,
+        "securityNeed": 16962568743,
+        "securityUSD": 16962568743,
+        "variable": 208830960,
+        "restoreUSD": 0,
+        "evidenceUSD": 0,
+        "opex": 17171399703,
+        "capex": 0,
+        "net": -17171399703,
+        "participants": 0,
+        "ecosystem": 0,
+        "alphaNet": -17171399703
+      },
+      "debitThroughEndUSD": 17171399703,
+      "fullQuoteSensitivityUSD": 17171399703,
+      "fullQuoteCashRemainingUSD": 2117207899191464,
+      "fullQuoteLessOpeningCapitalRemainingUSD": 2117206899191464,
+      "closed": {
+        "month": "3026-12",
+        "retainedCashUSD": 2117207899191464,
+        "escrowRefundDueUSD": 62424,
+        "buyersAfterRefundUSD": 89674,
+        "paidWorkInProgressUSD": 0,
+        "treasuryAtoms": 97800000000000000,
+        "securityAtoms": 199999155405000000
+      },
+      "incrementalFeesAtoms": 0,
+      "securityToDutyAtoms": 73059000000
+    },
+    "F2": {
+      "csvSHA256": "db83dc2cd1aab8878bf39cc748967a785e6cf6552e97a1704f90390834ec7723",
+      "lastAcceptance": {
+        "month": "3024-06",
+        "retainedCashUSD": 22705591508626,
+        "buyersUSD": 5931529952329143,
+        "escrowUSD": 3718410408,
+        "paidWorkInProgressUSD": 33598800,
+        "treasuryAtoms": 97800000000000000,
+        "securityAtoms": 199999968449000000
+      },
+      "remainingMonths": 30,
+      "counts": {
+        "verified": 0,
+        "frameBlocked": 30,
+        "attempts": 0,
+        "accepted": 0,
+        "disputed": 0,
+        "onchain": 0
+      },
+      "simulatedUSD": {
+        "collections": 0,
+        "securityNeed": 49612752,
+        "securityUSD": 0,
+        "variable": 0,
+        "restoreUSD": 0,
+        "evidenceUSD": 0,
+        "opex": 0,
+        "capex": 0,
+        "net": 0,
+        "participants": 0,
+        "ecosystem": 0,
+        "alphaNet": 0
+      },
+      "debitThroughEndUSD": 0,
+      "fullQuoteSensitivityUSD": 49612752,
+      "fullQuoteCashRemainingUSD": 22705541895874,
+      "fullQuoteLessOpeningCapitalRemainingUSD": 22704541895874,
+      "closed": {
+        "month": "3026-12",
+        "retainedCashUSD": 22705591508626,
+        "escrowRefundDueUSD": 0,
+        "buyersAfterRefundUSD": 5931533670739551,
+        "paidWorkInProgressUSD": 0,
+        "treasuryAtoms": 97800000000000000,
+        "securityAtoms": 199999968449000000
+      },
+      "incrementalFeesAtoms": 0,
+      "securityToDutyAtoms": 0
+    },
+    "H5": {
+      "csvSHA256": "40a5619c92f72d8e3f0957f3b840bf56e6d631d3ac9ec0c1b551e8330045a258",
+      "lastAcceptance": {
+        "month": "2574-09",
+        "retainedCashUSD": 2117222440161167,
+        "buyersUSD": 26904,
+        "escrowUSD": 62770,
+        "paidWorkInProgressUSD": 0,
+        "treasuryAtoms": 97800000000000000,
+        "securityAtoms": 199999228464000000
+      },
+      "remainingMonths": 5427,
+      "counts": {
+        "verified": 5427,
+        "frameBlocked": 0,
+        "attempts": 10854,
+        "accepted": 0,
+        "disputed": 10854,
+        "onchain": 0
+      },
+      "simulatedUSD": {
+        "collections": 0,
+        "securityNeed": 21447582645,
+        "securityUSD": 21447582645,
+        "variable": 208830960,
+        "restoreUSD": 0,
+        "evidenceUSD": 0,
+        "opex": 21656413605,
+        "capex": 0,
+        "net": -21656413605,
+        "participants": 0,
+        "ecosystem": 0,
+        "alphaNet": -21656413605
+      },
+      "debitThroughEndUSD": 21656413605,
+      "fullQuoteSensitivityUSD": 21656413605,
+      "fullQuoteCashRemainingUSD": 2117200783747562,
+      "fullQuoteLessOpeningCapitalRemainingUSD": 2117199783747562,
+      "closed": {
+        "month": "3026-12",
+        "retainedCashUSD": 2117200783747562,
+        "escrowRefundDueUSD": 62424,
+        "buyersAfterRefundUSD": 89674,
+        "paidWorkInProgressUSD": 0,
+        "treasuryAtoms": 97800000000000000,
+        "securityAtoms": 199999155405000000
+      },
+      "incrementalFeesAtoms": 0,
+      "securityToDutyAtoms": 73059000000
+    },
+    "H6": {
+      "csvSHA256": "1f114ab06df31e6b154d934beb71eb82e80637d50406e1eb6eb22a12dfe48044",
+      "lastAcceptance": {
+        "month": "2575-11",
+        "retainedCashUSD": 2099868076423248,
+        "buyersUSD": 19588,
+        "escrowUSD": 62768,
+        "paidWorkInProgressUSD": 0,
+        "treasuryAtoms": 97800000000000000,
+        "securityAtoms": 199999226824000000
+      },
+      "remainingMonths": 5413,
+      "counts": {
+        "verified": 5413,
+        "frameBlocked": 0,
+        "attempts": 10826,
+        "accepted": 0,
+        "disputed": 10826,
+        "onchain": 0
+      },
+      "simulatedUSD": {
+        "collections": 0,
+        "securityNeed": 24449158036412,
+        "securityUSD": 24449158036412,
+        "variable": 208292240,
+        "restoreUSD": 0,
+        "evidenceUSD": 0,
+        "opex": 24449366328652,
+        "capex": 0,
+        "net": -24449366328652,
+        "participants": 0,
+        "ecosystem": 0,
+        "alphaNet": -24449366328652
+      },
+      "debitThroughEndUSD": 24449366328652,
+      "fullQuoteSensitivityUSD": 24449366328652,
+      "fullQuoteCashRemainingUSD": 2075418710094596,
+      "fullQuoteLessOpeningCapitalRemainingUSD": 2075417710094596,
+      "closed": {
+        "month": "3026-12",
+        "retainedCashUSD": 2075418710094596,
+        "escrowRefundDueUSD": 62424,
+        "buyersAfterRefundUSD": 82356,
+        "paidWorkInProgressUSD": 0,
+        "treasuryAtoms": 97800000000000000,
+        "securityAtoms": 199999153938000000
+      },
+      "incrementalFeesAtoms": 0,
+      "securityToDutyAtoms": 72886000000
+    }
+  }
+}

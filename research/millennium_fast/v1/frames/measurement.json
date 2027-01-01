@@ -1,0 +1,38 @@
+{
+  "scope": "Independent transcript and byte count, OpenSSL CLI",
+  "message_sha256": "58343cc149391552a31c6f363eb8344fa33a048ca0a9ab12838b039fc9b81577",
+  "accepted": 154,
+  "altered_refused": 154,
+  "rows": [
+    {
+      "q": 3,
+      "bytes": 81724,
+      "headroom": 2015428,
+      "sha256": "6712cc5533948feb135dbe6603e3f9c671f56789908897af321375ec6c04945c"
+    },
+    {
+      "q": 33,
+      "bytes": 898978,
+      "headroom": 1198174,
+      "sha256": "3b6713bb13d9d159326097410c7f1701a07742aa4f7314dcbe1c0a600357350d"
+    },
+    {
+      "q": 75,
+      "bytes": 2043142,
+      "headroom": 54010,
+      "sha256": "7c5019ab7d46ab9d7e0f053cf0d6c6fb071d6ff347f2373fb7c4d612c72bed56"
+    },
+    {
+      "q": 76,
+      "bytes": 2070384,
+      "headroom": 26768,
+      "sha256": "628576e2a678bb3074392113224f69b6e1809e76be452b518b7af831ac46b364"
+    },
+    {
+      "q": 77,
+      "bytes": 2097626,
+      "headroom": -474,
+      "sha256": "b5359f93067b9084b497b810848166496a9d35615fa08f2a6814b684c06dfd74"
+    }
+  ]
+}

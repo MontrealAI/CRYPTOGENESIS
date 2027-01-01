@@ -1,0 +1,1054 @@
+{
+  "profile": "Common-controller native TEST, direct certificates and witnessed checkpoints, modeled dates",
+  "origin": "73cbc950ec6480115342d2ed7ccae2cf98952a40bf83e9a454f2c93051de4da4e94ec8e395856bbe601cc54ee2fcf9d4:c3c8c879ae005214b11b598df6e991ff1f02271e81a212c472b445eef5c897cfee8859c2d2b34bde078a6492e8df7dd7",
+  "tip": "502409e3973e97e24449f0c5a7dac05d8f384ecab4e896d8a61d32cc7fa8ce6a10e7c79a24fb0b49e78b51fa27187512:460f14f6a2050acff25d36a71d4befc3a6535d585f61d9f53a2c11f95811cd85fe07fc808f9f37e00e384393182b64d8",
+  "height": 50,
+  "edition": "ec014c285cc6d027032bebac26a2057db791bb56eba25cd7014383c3a7e3b843",
+  "first_payment_tip": "8adc10afd0189b1fa02d2ed55f83d63d36e611b1c519f5bc4d6876870b4aa6eea158228732af000911df76f77d482e41:c0b7279f708af0ae1cda82321b693f7e611e8a5801b360b7f8086b8205058a88004856bb08cdbc24b3ade2ce00dca2c9",
+  "projection_sha256": "138b9602bd280894aa0c2e91a0747d52d86db4cd5625c1ce3964037824e9ed3c",
+  "projection": {
+    "samples": [
+      {
+        "t": 0,
+        "first": 1,
+        "accepted": 528,
+        "onchain": 423,
+        "unitAtoms": 1000,
+        "feeAtoms": 9,
+        "date": "2027-01",
+        "event": ""
+      },
+      {
+        "t": 6,
+        "first": 3944,
+        "accepted": 907,
+        "onchain": 726,
+        "unitAtoms": 1000,
+        "feeAtoms": 9,
+        "date": "2027-07",
+        "event": "AGI"
+      },
+      {
+        "t": 36,
+        "first": 81314,
+        "accepted": 6010,
+        "onchain": 4808,
+        "unitAtoms": 1000,
+        "feeAtoms": 9,
+        "date": "2030-01",
+        "event": "ASI"
+      },
+      {
+        "t": 480,
+        "first": 6361612253,
+        "accepted": 0,
+        "onchain": 0,
+        "unitAtoms": 1000,
+        "feeAtoms": 9,
+        "date": "2067-01",
+        "event": "site-loss"
+      },
+      {
+        "t": 481,
+        "first": 6361612253,
+        "accepted": 23828058,
+        "onchain": 19062446,
+        "unitAtoms": 1000,
+        "feeAtoms": 9,
+        "date": "2067-02",
+        "event": "archive-restored"
+      },
+      {
+        "t": 1199,
+        "first": 25907924842,
+        "accepted": 27940832,
+        "onchain": 22352666,
+        "unitAtoms": 1000,
+        "feeAtoms": 9,
+        "date": "2126-12",
+        "event": ""
+      },
+      {
+        "t": 1200,
+        "first": 25936147906,
+        "accepted": 27884950,
+        "onchain": 22307960,
+        "unitAtoms": 1000,
+        "feeAtoms": 9,
+        "date": "2127-01",
+        "event": "rollover"
+      },
+      {
+        "t": 1919,
+        "first": 48826188903,
+        "accepted": 36672604,
+        "onchain": 29338083,
+        "unitAtoms": 1000,
+        "feeAtoms": 9,
+        "date": "2186-12",
+        "event": ""
+      },
+      {
+        "t": 1920,
+        "first": 48863198294,
+        "accepted": 0,
+        "onchain": 0,
+        "unitAtoms": 1000,
+        "feeAtoms": 9,
+        "date": "2187-01",
+        "event": "partition"
+      },
+      {
+        "t": 1923,
+        "first": 48863198294,
+        "accepted": 34128910,
+        "onchain": 27303128,
+        "unitAtoms": 1000,
+        "feeAtoms": 9,
+        "date": "2187-04",
+        "event": ""
+      },
+      {
+        "t": 2280,
+        "first": 62286026695,
+        "accepted": 39104395,
+        "onchain": 31283516,
+        "unitAtoms": 1000,
+        "feeAtoms": 9,
+        "date": "2217-01",
+        "event": "device-recovery"
+      },
+      {
+        "t": 2760,
+        "first": 83067103685,
+        "accepted": 45194029,
+        "onchain": 36155223,
+        "unitAtoms": 1000,
+        "feeAtoms": 9,
+        "date": "2257-01",
+        "event": "validator-fenced"
+      },
+      {
+        "t": 3120,
+        "first": 100516849387,
+        "accepted": 0,
+        "onchain": 0,
+        "unitAtoms": 1000,
+        "feeAtoms": 9,
+        "date": "2287-01",
+        "event": "archive-loss"
+      },
+      {
+        "t": 3126,
+        "first": 100516849387,
+        "accepted": 41699879,
+        "onchain": 33359903,
+        "unitAtoms": 1000,
+        "feeAtoms": 9,
+        "date": "2287-07",
+        "event": "archive-restored"
+      },
+      {
+        "t": 3600,
+        "first": 124784533367,
+        "accepted": 0,
+        "onchain": 0,
+        "unitAtoms": 1000,
+        "feeAtoms": 9,
+        "date": "2327-01",
+        "event": "proof-renewal|two-vacancies"
+      },
+      {
+        "t": 3601,
+        "first": 124784533367,
+        "accepted": 0,
+        "onchain": 0,
+        "unitAtoms": 1000,
+        "feeAtoms": 9,
+        "date": "2327-02",
+        "event": "roster-repaired"
+      },
+      {
+        "t": 3602,
+        "first": 124784533367,
+        "accepted": 51440460,
+        "onchain": 41152368,
+        "unitAtoms": 1000,
+        "feeAtoms": 9,
+        "date": "2327-03",
+        "event": "fresh-vote"
+      },
+      {
+        "t": 5880,
+        "first": 239764068257,
+        "accepted": 0,
+        "onchain": 0,
+        "unitAtoms": 1000,
+        "feeAtoms": 9,
+        "date": "2517-01",
+        "event": "evaluator-loss"
+      },
+      {
+        "t": 5892,
+        "first": 239764068257,
+        "accepted": 45771961,
+        "onchain": 36617568,
+        "unitAtoms": 1000,
+        "feeAtoms": 9,
+        "date": "2518-01",
+        "event": ""
+      },
+      {
+        "t": 8400,
+        "first": 343718861718,
+        "accepted": 10257482,
+        "onchain": 8205986,
+        "unitAtoms": 1000,
+        "feeAtoms": 9,
+        "date": "2727-01",
+        "event": "grid-shock|proof-renewal"
+      },
+      {
+        "t": 10440,
+        "first": 401967534184,
+        "accepted": 24915645,
+        "onchain": 19932516,
+        "unitAtoms": 1000,
+        "feeAtoms": 9,
+        "date": "2897-01",
+        "event": "diversion-refused"
+      },
+      {
+        "t": 11999,
+        "first": 436708087530,
+        "accepted": 19659492,
+        "onchain": 15727594,
+        "unitAtoms": 1000,
+        "feeAtoms": 9,
+        "date": "3026-12",
+        "event": ""
+      }
+    ],
+    "delegation": 19,
+    "historical_report_sha256": "3cb6985f1163dc4357cb58a09f72a5dd62ec4db613d127769ee367504699a852",
+    "rule": "one first accepted on-chain order per nonempty selected month"
+  },
+  "application": {
+    "chain_id": "73cbc950ec6480115342d2ed7ccae2cf98952a40bf83e9a454f2c93051de4da4e94ec8e395856bbe601cc54ee2fcf9d4:c3c8c879ae005214b11b598df6e991ff1f02271e81a212c472b445eef5c897cfee8859c2d2b34bde078a6492e8df7dd7",
+    "contract": 1,
+    "code": "a75be451391ea4502dd226725bad4ddacb4ce891e6bf3f6653ac094677338dcafe2b91e2991bfeaef25146e037ba775f:a3861747630ea174eb0d87e9b4ee388156b4c4bfae7a83c592a72c7d940187339e85c6024951828075a0b5d47b9793b9",
+    "runtime": "native-wasm",
+    "receipts": [
+      {
+        "operation": "deploy",
+        "asset": null,
+        "id": "aa9cf8eca64954753f3cba3e2a754b6a652ef3503cd7b9ab99bc944ea2b1b656",
+        "block": "086c87806b9969951ad16ff535281b7c8f2c9184c5def3b4c13a78411011fc878193b478e125e837e65f363b838bfc0f:5f0fdde06e37b4e8ea3c03edd94b14532a476f675831335bffde078f3ea9b2f2bdf374e4fc883d5cef053d43f2d2d0b1",
+        "state_root": "625cc56c3e2785933543fe8a77dccc1911c43a45010aafe63902b44c03643deef54b7f94f53f452591fba6b97e3bc80d:706d5c369f3f3184f3293c565ef7a791d437d7b1f787af637b40378c522fd809cf3462b2125f1a228323ed7305b34c23",
+        "height": 15,
+        "action": "deploy",
+        "status": "committed",
+        "fee": 998,
+        "result": 0,
+        "fuel_used": 0,
+        "events": []
+      },
+      {
+        "operation": "define",
+        "asset": 1,
+        "id": "cc4f781a18c291633dda5e610fd6f5b2b230decdbf51bb2692b97478700cb8b5",
+        "block": "4a7fbaed9a88c7df5c2d643b760e2601b922e9d1c1f224bccbae36dc269df993184c5ee2fe69caf029d2c42e943d70a5:1dc55d0b9b77508bb7729bb5964c7f6b0f77344ddfb1bebaa1b5d1d941838ba76f85363e12ea3b72c445c5b820f74824",
+        "state_root": "250f90d49b58530cd05f4e976da9fb2ea86ab70a1db07820075c3b914abeb1855c2c32fffb51e44a42bf3afac14f7418:9edef40d1467266ac5fce6d15c8dadfcc24233e9a89b4de2c85006ea284180783ffa9c1c253cd56066a78cd07447f8e0",
+        "height": 16,
+        "action": "invoke",
+        "status": "committed",
+        "fee": 503,
+        "result": 1,
+        "fuel_used": 144,
+        "events": [
+          {
+            "contract": 1,
+            "kind": 1,
+            "values": [
+              1,
+              1
+            ]
+          }
+        ]
+      },
+      {
+        "operation": "mint",
+        "asset": 1,
+        "id": "98813db7b223385d13979bfc4bf170956cd0639c69a69ca65dda62634c905585",
+        "block": "6b859f3efc19dfe95bf9f18db94a1488bb0c9b3a26cdd0551b1ce7a8e3d4cce270980b313e987e3dce119785dfd0aabc:73d52bd724350f51fee0ebd0864c2e773bcf4bf202f0b46fd2527f98ef4e5d9180e8aef1f991d9677468b5c86e57f7fb",
+        "state_root": "25e7a4933e4930f0c627756786fa8b6e571d4d14095149f0798f392a384669cc0db93fac74c11723d8afa9d7cf3f31a8:76f019370518c5c9f867cd3e1a40db23db89e38432ad383a930dcbc9508de0ef584b8dd5ebb2e0395f621db224a900a6",
+        "height": 17,
+        "action": "invoke",
+        "status": "committed",
+        "fee": 503,
+        "result": 1,
+        "fuel_used": 286,
+        "events": [
+          {
+            "contract": 1,
+            "kind": 2,
+            "values": [
+              1,
+              9
+            ]
+          }
+        ]
+      },
+      {
+        "operation": "transfer",
+        "asset": 1,
+        "id": "f7963b7abc911cb725fc4de9436bb3a5cf42bd3c0a713934d2c080551cd85f50",
+        "block": "4fdfcd05d67be86fc6f93dc28e186b19632f6be9e4bc18193f8eff680d37402caf1f0c87a82e52c656ad89584d0c91cb:a08ab55df0e06a2c65159f9f53e622f0ed5928f4f7eb0d217ee897f0cd6c91ecf093da2fe87a3e147e91e36c578bb10d",
+        "state_root": "c081fb0410b3636d6f6d8b3eb1a72a458233d12a4352c7eead7d522be049598ca3c06ee4f6c4a1a85479dfb923e47182:327c3c72a8f616340485514aa692eed9808e7ac13e0eb7dfee90b2a330f8ddf4a38280ed8afecc9279ddf483d3f33d40",
+        "height": 18,
+        "action": "invoke",
+        "status": "committed",
+        "fee": 503,
+        "result": 1,
+        "fuel_used": 250,
+        "events": [
+          {
+            "contract": 1,
+            "kind": 3,
+            "values": [
+              1,
+              8
+            ]
+          }
+        ]
+      },
+      {
+        "operation": "define",
+        "asset": 2,
+        "id": "cc610df23c9946d1c67a34cb91ebe11396cd9155c6e08db9c40c9d4c7815d39c",
+        "block": "116da24bc9cba860881ddda9fb49ef953fa92c4219b21bce2143da303044a1781865f059462cc0a29b7888f4ca82d7dc:22e7d40f7d08ae46ad7e2267bc67f88bcdd0c2fc272ab777c64853157dae0d3dd13108ad15ba978283906a3d4111648f",
+        "state_root": "b8f901cdbfb6c817a805784d3628012ff8461d64e02003b0a91bb6abb35cf1802228f3b86ab79072648164555e1b2ff6:0dc86d82a4e3bffbcc633a5c286200c0f28b66c64371e6946c268439e49e43531ede79faa6d8531db3b0e158e163300c",
+        "height": 19,
+        "action": "invoke",
+        "status": "committed",
+        "fee": 503,
+        "result": 1,
+        "fuel_used": 144,
+        "events": [
+          {
+            "contract": 1,
+            "kind": 1,
+            "values": [
+              2,
+              2
+            ]
+          }
+        ]
+      },
+      {
+        "operation": "mint",
+        "asset": 2,
+        "id": "585fc876cfa12ba644a5d8b555a834da735474576805fd04ffb4d85968f997c1",
+        "block": "f787c4481e9676e45a91af4cd7b2384399cb5f18f3005c9a58b4bf847deb02f3fc73dc3417832b9ec455909cd57880db:c0db89bebcbd5e75043f4ed01d3ea9041a6ee91bbf71288aeb4161d6750f1e21bad331e05d0f8158111f9dbb138afe1c",
+        "state_root": "fbcfe80fc29ae706c8da2663679eec74bdfe2940f18a0327ed674e7009f4fd01af641c48e07d316ef703f3118937fb96:7b6ab6631c233278018164b8a174110367db58d6e217a6d7c93da685ceb2d404671b563b1079e28aa5b442e023e00dc5",
+        "height": 20,
+        "action": "invoke",
+        "status": "committed",
+        "fee": 503,
+        "result": 1,
+        "fuel_used": 286,
+        "events": [
+          {
+            "contract": 1,
+            "kind": 2,
+            "values": [
+              2,
+              9
+            ]
+          }
+        ]
+      },
+      {
+        "operation": "transfer",
+        "asset": 2,
+        "id": "a75366eaa6d80c5625087238b221a46758437d19a99159d771d704e7b65ea99b",
+        "block": "9a2b72f7a187d87de19f3af3e98cb318ef852a546488218f8dc474960e66654f934ec4e251b3b6c4478e633ba42bc437:04a3ece56bb3a0e4f853d10aca3b55ac58a9b6c5fb85a8a824f720621739d64d2a69af4a78560b218b9c7f4aea3ef683",
+        "state_root": "c99d36e23fac906954c96066654ee6f93d1b52d3fb57f2d6c3465fce1ec897936dadc36ce2a81bc382067688e1c46df0:af9c8cefcee84b6b667bec817ab0f6787fc54acf35db131f18805eb66ef6bab8bb24d1d65754ca9464452eccf2187b7b",
+        "height": 21,
+        "action": "invoke",
+        "status": "committed",
+        "fee": 503,
+        "result": 1,
+        "fuel_used": 250,
+        "events": [
+          {
+            "contract": 1,
+            "kind": 3,
+            "values": [
+              2,
+              8
+            ]
+          }
+        ]
+      }
+    ],
+    "balances": {
+      "lot": {
+        "issued": 1000,
+        "actor": 963,
+        "recipient": 37
+      },
+      "unique": {
+        "issued": 1,
+        "actor": 0,
+        "recipient": 1
+      }
+    },
+    "fees_atoms": 4016,
+    "supply_atoms": "1000000000000000000",
+    "refused_simulations": [
+      "second-unique-issuance",
+      "overdrawn-transfer"
+    ]
+  },
+  "observations": [
+    {
+      "height": 1,
+      "month": 0,
+      "action": "owner",
+      "block_bytes": 110807,
+      "proof_bytes": 166637,
+      "certificate_bytes": 81724,
+      "checkpoint_bytes": 55348,
+      "certification_us": 1380098
+    },
+    {
+      "height": 2,
+      "month": 0,
+      "action": "sponsor_account",
+      "block_bytes": 140094,
+      "proof_bytes": 195924,
+      "certificate_bytes": 81724,
+      "checkpoint_bytes": 55348,
+      "certification_us": 1569882
+    },
+    {
+      "height": 3,
+      "month": 0,
+      "action": "sponsor_account",
+      "block_bytes": 140091,
+      "proof_bytes": 195921,
+      "certificate_bytes": 81724,
+      "checkpoint_bytes": 55348,
+      "certification_us": 520674
+    },
+    {
+      "height": 4,
+      "month": 0,
+      "action": "transfer",
+      "block_bytes": 110061,
+      "proof_bytes": 165891,
+      "certificate_bytes": 81724,
+      "checkpoint_bytes": 55348,
+      "certification_us": 526465
+    },
+    {
+      "height": 5,
+      "month": 6,
+      "action": "transfer",
+      "block_bytes": 110061,
+      "proof_bytes": 165891,
+      "certificate_bytes": 81724,
+      "checkpoint_bytes": 55348,
+      "certification_us": 654047
+    },
+    {
+      "height": 6,
+      "month": 19,
+      "action": "appoint",
+      "block_bytes": 222540,
+      "proof_bytes": 278370,
+      "certificate_bytes": 81724,
+      "checkpoint_bytes": 55348,
+      "certification_us": 3392021
+    },
+    {
+      "height": 7,
+      "month": 19,
+      "action": "appoint",
+      "block_bytes": 222540,
+      "proof_bytes": 278370,
+      "certificate_bytes": 81724,
+      "checkpoint_bytes": 55348,
+      "certification_us": 4161854
+    },
+    {
+      "height": 8,
+      "month": 19,
+      "action": "appoint",
+      "block_bytes": 222540,
+      "proof_bytes": 278370,
+      "certificate_bytes": 81724,
+      "checkpoint_bytes": 55348,
+      "certification_us": 5406041
+    },
+    {
+      "height": 9,
+      "month": 19,
+      "action": "appoint",
+      "block_bytes": 277075,
+      "proof_bytes": 332905,
+      "certificate_bytes": 81724,
+      "checkpoint_bytes": 55348,
+      "certification_us": 2420418
+    },
+    {
+      "height": 10,
+      "month": 36,
+      "action": "transfer",
+      "block_bytes": 110062,
+      "proof_bytes": 165894,
+      "certificate_bytes": 81724,
+      "checkpoint_bytes": 55349,
+      "certification_us": 753174
+    },
+    {
+      "height": 11,
+      "month": 36,
+      "action": "set_recovery",
+      "block_bytes": 140047,
+      "proof_bytes": 195879,
+      "certificate_bytes": 81724,
+      "checkpoint_bytes": 55349,
+      "certification_us": 652293
+    },
+    {
+      "height": 12,
+      "month": 481,
+      "action": "transfer",
+      "block_bytes": 110062,
+      "proof_bytes": 165894,
+      "certificate_bytes": 81724,
+      "checkpoint_bytes": 55349,
+      "certification_us": 2109469
+    },
+    {
+      "height": 13,
+      "month": 1199,
+      "action": "transfer",
+      "block_bytes": 110062,
+      "proof_bytes": 165894,
+      "certificate_bytes": 81724,
+      "checkpoint_bytes": 55349,
+      "certification_us": 573010
+    },
+    {
+      "height": 14,
+      "month": 1200,
+      "action": "transfer",
+      "block_bytes": 110062,
+      "proof_bytes": 165894,
+      "certificate_bytes": 81724,
+      "checkpoint_bytes": 55349,
+      "certification_us": 1247584
+    },
+    {
+      "height": 15,
+      "month": 1200,
+      "action": "compute",
+      "block_bytes": 111416,
+      "proof_bytes": 167248,
+      "certificate_bytes": 81724,
+      "checkpoint_bytes": 55349,
+      "certification_us": 1147414
+    },
+    {
+      "height": 16,
+      "month": 1200,
+      "action": "compute",
+      "block_bytes": 110369,
+      "proof_bytes": 166201,
+      "certificate_bytes": 81724,
+      "checkpoint_bytes": 55349,
+      "certification_us": 1150206
+    },
+    {
+      "height": 17,
+      "month": 1200,
+      "action": "compute",
+      "block_bytes": 110369,
+      "proof_bytes": 166201,
+      "certificate_bytes": 81724,
+      "checkpoint_bytes": 55349,
+      "certification_us": 1800208
+    },
+    {
+      "height": 18,
+      "month": 1200,
+      "action": "compute",
+      "block_bytes": 110367,
+      "proof_bytes": 166199,
+      "certificate_bytes": 81724,
+      "checkpoint_bytes": 55349,
+      "certification_us": 1038343
+    },
+    {
+      "height": 19,
+      "month": 1200,
+      "action": "compute",
+      "block_bytes": 110366,
+      "proof_bytes": 166198,
+      "certificate_bytes": 81724,
+      "checkpoint_bytes": 55349,
+      "certification_us": 1410591
+    },
+    {
+      "height": 20,
+      "month": 1200,
+      "action": "compute",
+      "block_bytes": 110366,
+      "proof_bytes": 166198,
+      "certificate_bytes": 81724,
+      "checkpoint_bytes": 55349,
+      "certification_us": 856347
+    },
+    {
+      "height": 21,
+      "month": 1200,
+      "action": "compute",
+      "block_bytes": 110366,
+      "proof_bytes": 166198,
+      "certificate_bytes": 81724,
+      "checkpoint_bytes": 55349,
+      "certification_us": 2130790
+    },
+    {
+      "height": 22,
+      "month": 1919,
+      "action": "transfer",
+      "block_bytes": 110062,
+      "proof_bytes": 165894,
+      "certificate_bytes": 81724,
+      "checkpoint_bytes": 55349,
+      "certification_us": 716854
+    },
+    {
+      "height": 23,
+      "month": 1923,
+      "action": "transfer",
+      "block_bytes": 110062,
+      "proof_bytes": 165894,
+      "certificate_bytes": 81724,
+      "checkpoint_bytes": 55349,
+      "certification_us": 1486052
+    },
+    {
+      "height": 24,
+      "month": 2280,
+      "action": "recover",
+      "block_bytes": 140042,
+      "proof_bytes": 195874,
+      "certificate_bytes": 81724,
+      "checkpoint_bytes": 55349,
+      "certification_us": 1339507
+    },
+    {
+      "height": 25,
+      "month": 2280,
+      "action": "transfer",
+      "block_bytes": 110063,
+      "proof_bytes": 165895,
+      "certificate_bytes": 81724,
+      "checkpoint_bytes": 55349,
+      "certification_us": 1434834
+    },
+    {
+      "height": 26,
+      "month": 2760,
+      "action": "validatorhandoff",
+      "block_bytes": 359629,
+      "proof_bytes": 415461,
+      "certificate_bytes": 81724,
+      "checkpoint_bytes": 55349,
+      "certification_us": 1429288
+    },
+    {
+      "height": 27,
+      "month": 2760,
+      "action": "transfer",
+      "block_bytes": 110063,
+      "proof_bytes": 165895,
+      "certificate_bytes": 81724,
+      "checkpoint_bytes": 55349,
+      "certification_us": 308392
+    },
+    {
+      "height": 28,
+      "month": 3126,
+      "action": "transfer",
+      "block_bytes": 110063,
+      "proof_bytes": 165895,
+      "certificate_bytes": 81724,
+      "checkpoint_bytes": 55349,
+      "certification_us": 570086
+    },
+    {
+      "height": 29,
+      "month": 3126,
+      "action": "freeze",
+      "block_bytes": 301481,
+      "proof_bytes": 357313,
+      "certificate_bytes": 81724,
+      "checkpoint_bytes": 55349,
+      "certification_us": 4387498
+    },
+    {
+      "height": 30,
+      "month": 3126,
+      "action": "loss",
+      "block_bytes": 219727,
+      "proof_bytes": 275559,
+      "certificate_bytes": 81724,
+      "checkpoint_bytes": 55349,
+      "certification_us": 5421049
+    },
+    {
+      "height": 31,
+      "month": 3126,
+      "action": "return",
+      "block_bytes": 274225,
+      "proof_bytes": 330057,
+      "certificate_bytes": 81724,
+      "checkpoint_bytes": 55349,
+      "certification_us": 3997927
+    },
+    {
+      "height": 32,
+      "month": 3126,
+      "action": "restore",
+      "block_bytes": 331543,
+      "proof_bytes": 387375,
+      "certificate_bytes": 81724,
+      "checkpoint_bytes": 55349,
+      "certification_us": 929365
+    },
+    {
+      "height": 33,
+      "month": 3126,
+      "action": "restore",
+      "block_bytes": 386074,
+      "proof_bytes": 441906,
+      "certificate_bytes": 81724,
+      "checkpoint_bytes": 55349,
+      "certification_us": 3325722
+    },
+    {
+      "height": 34,
+      "month": 3126,
+      "action": "restore",
+      "block_bytes": 386074,
+      "proof_bytes": 441906,
+      "certificate_bytes": 81724,
+      "checkpoint_bytes": 55349,
+      "certification_us": 2380615
+    },
+    {
+      "height": 35,
+      "month": 3126,
+      "action": "restore",
+      "block_bytes": 386077,
+      "proof_bytes": 441909,
+      "certificate_bytes": 81724,
+      "checkpoint_bytes": 55349,
+      "certification_us": 5599088
+    },
+    {
+      "height": 36,
+      "month": 3126,
+      "action": "restore",
+      "block_bytes": 386075,
+      "proof_bytes": 441907,
+      "certificate_bytes": 81724,
+      "checkpoint_bytes": 55349,
+      "certification_us": 5497264
+    },
+    {
+      "height": 37,
+      "month": 3126,
+      "action": "restore",
+      "block_bytes": 386075,
+      "proof_bytes": 441907,
+      "certificate_bytes": 81724,
+      "checkpoint_bytes": 55349,
+      "certification_us": 4050309
+    },
+    {
+      "height": 38,
+      "month": 3126,
+      "action": "renew",
+      "block_bytes": 751676,
+      "proof_bytes": 807508,
+      "certificate_bytes": 81724,
+      "checkpoint_bytes": 55349,
+      "certification_us": 3910583
+    },
+    {
+      "height": 39,
+      "month": 3599,
+      "action": "mandate",
+      "block_bytes": 356136,
+      "proof_bytes": 411968,
+      "certificate_bytes": 81724,
+      "checkpoint_bytes": 55349,
+      "certification_us": 2260937
+    },
+    {
+      "height": 40,
+      "month": 3599,
+      "action": "authorize",
+      "block_bytes": 356265,
+      "proof_bytes": 412097,
+      "certificate_bytes": 81724,
+      "checkpoint_bytes": 55349,
+      "certification_us": 2503417
+    },
+    {
+      "height": 41,
+      "month": 3599,
+      "action": "earn",
+      "block_bytes": 165549,
+      "proof_bytes": 221381,
+      "certificate_bytes": 81724,
+      "checkpoint_bytes": 55349,
+      "certification_us": 1571858
+    },
+    {
+      "height": 42,
+      "month": 3600,
+      "action": "loss",
+      "block_bytes": 219728,
+      "proof_bytes": 275560,
+      "certificate_bytes": 81724,
+      "checkpoint_bytes": 55349,
+      "certification_us": 3421999
+    },
+    {
+      "height": 43,
+      "month": 3600,
+      "action": "settle",
+      "block_bytes": 138510,
+      "proof_bytes": 194342,
+      "certificate_bytes": 81724,
+      "checkpoint_bytes": 55349,
+      "certification_us": 2089959
+    },
+    {
+      "height": 44,
+      "month": 3601,
+      "action": "return",
+      "block_bytes": 274226,
+      "proof_bytes": 330058,
+      "certificate_bytes": 81724,
+      "checkpoint_bytes": 55349,
+      "certification_us": 1807094
+    },
+    {
+      "height": 45,
+      "month": 3602,
+      "action": "transfer",
+      "block_bytes": 110063,
+      "proof_bytes": 165895,
+      "certificate_bytes": 81724,
+      "checkpoint_bytes": 55349,
+      "certification_us": 241269
+    },
+    {
+      "height": 46,
+      "month": 5892,
+      "action": "transfer",
+      "block_bytes": 110063,
+      "proof_bytes": 165895,
+      "certificate_bytes": 81724,
+      "checkpoint_bytes": 55349,
+      "certification_us": 200243
+    },
+    {
+      "height": 47,
+      "month": 8400,
+      "action": "transfer",
+      "block_bytes": 110063,
+      "proof_bytes": 165895,
+      "certificate_bytes": 81724,
+      "checkpoint_bytes": 55349,
+      "certification_us": 223031
+    },
+    {
+      "height": 48,
+      "month": 10440,
+      "action": "transfer",
+      "block_bytes": 110063,
+      "proof_bytes": 165895,
+      "certificate_bytes": 81724,
+      "checkpoint_bytes": 55349,
+      "certification_us": 264375
+    },
+    {
+      "height": 49,
+      "month": 11999,
+      "action": "transfer",
+      "block_bytes": 110063,
+      "proof_bytes": 165895,
+      "certificate_bytes": 81724,
+      "checkpoint_bytes": 55349,
+      "certification_us": 320572
+    },
+    {
+      "height": 50,
+      "month": 12000,
+      "action": "observe",
+      "block_bytes": 110701,
+      "proof_bytes": 166533,
+      "certificate_bytes": 81724,
+      "checkpoint_bytes": 55349,
+      "certification_us": 1301732
+    }
+  ],
+  "refusals": [
+    {
+      "height": 5,
+      "test": "linked appointment",
+      "reason": "NOT_PURE_ADDITION"
+    },
+    {
+      "height": 8,
+      "test": "cannot delay qualified appointment",
+      "reason": "READINESS_MISMATCH"
+    },
+    {
+      "height": 8,
+      "test": "missing readiness witness",
+      "reason": "MISSING_OR_UNEXPECTED_CAPACITY"
+    },
+    {
+      "height": 8,
+      "test": "two votes refused",
+      "reason": "3 distinct validator approvals are required"
+    },
+    {
+      "height": 9,
+      "test": "retired mandate cannot resume",
+      "reason": "ALREADY_RETIRED"
+    },
+    {
+      "height": 10,
+      "test": "missing backup proof",
+      "reason": "proof of possession requires every new key"
+    },
+    {
+      "height": 11,
+      "test": "two votes refused",
+      "reason": "3 distinct validator approvals are required"
+    },
+    {
+      "height": 22,
+      "test": "two votes refused",
+      "reason": "3 distinct validator approvals are required"
+    },
+    {
+      "height": 24,
+      "test": "replaced buyer credential",
+      "reason": "invalid cryptographic signature"
+    },
+    {
+      "height": 25,
+      "test": "missing incoming approval",
+      "reason": "MISSING_OR_UNEXPECTED_CAPACITY"
+    },
+    {
+      "height": 25,
+      "test": "missing founder approval",
+      "reason": "MISSING_OR_UNEXPECTED_CAPACITY"
+    },
+    {
+      "height": 25,
+      "test": "missing review1 approval",
+      "reason": "QUORUM_MISSING_review"
+    },
+    {
+      "height": 25,
+      "test": "two votes refused",
+      "reason": "3 distinct validator approvals are required"
+    },
+    {
+      "height": 27,
+      "test": "two votes refused",
+      "reason": "3 distinct validator approvals are required"
+    },
+    {
+      "height": 28,
+      "test": "previously certified payment replay",
+      "reason": "stale account nonce or policy version"
+    },
+    {
+      "height": 28,
+      "test": "previously certified payment replay",
+      "reason": "stale account nonce or policy version"
+    },
+    {
+      "height": 28,
+      "test": "missing witness infrastructure",
+      "reason": "MISSING_OR_UNEXPECTED_CAPACITY"
+    },
+    {
+      "height": 30,
+      "test": "unavailable quorum",
+      "reason": "NO_AUTHORITY"
+    },
+    {
+      "height": 30,
+      "test": "no mandate revival",
+      "reason": "MISSING_OR_UNEXPECTED_CAPACITY"
+    },
+    {
+      "height": 35,
+      "test": "missing owner policy infrastructure",
+      "reason": "MISSING_OR_UNEXPECTED_CAPACITY"
+    },
+    {
+      "height": 37,
+      "test": "coverage consumed infrastructure",
+      "reason": "CASE_REUSE_OR_UNRENEWED"
+    },
+    {
+      "height": 37,
+      "test": "obsolete Founder keys infrastructure",
+      "reason": "invalid cryptographic signature"
+    },
+    {
+      "height": 42,
+      "test": "absence not permanent vacancy",
+      "reason": "object has missing or unexpected fields"
+    },
+    {
+      "height": 42,
+      "test": "founding retirement survives loss",
+      "reason": "ALREADY_RETIRED"
+    },
+    {
+      "height": 43,
+      "test": "duplicate prior obligation",
+      "reason": "NOT_DUE_OR_OUT_OF_ORDER"
+    },
+    {
+      "height": 47,
+      "test": "direct reserve debit",
+      "reason": "PROTECTED_CONSTITUTIONAL_ACTOR"
+    },
+    {
+      "height": 50,
+      "test": "first payment after millennium",
+      "reason": "stale account nonce or policy version"
+    }
+  ],
+  "proof_sha256": "ca417575e59629c3c1f11e5533c5dc76956e8e20926b6ab208042b20d86e957b"
+}
