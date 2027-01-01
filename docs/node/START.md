@@ -1,0 +1,23 @@
+# SOVEREIGN Ω NODE v8.8.8 ∞ · TEST-Y H15
+
+**EN** · Private read-only observer. Authenticate the outer file against an independently obtained SHA-256 before opening. Compare the Genesis below. Extract into a new personal directory. For the portable ZIP, open NODE.html in a modern browser. For the headless ZIP, see the commands below. Choose Français for French. Allow local scripts and workers in a trusted browser. No account, extension, wallet, terminal or server is required. Nothing signs or submits. Every launch replays the same public evidence. The portable observer has no private identity to restore.
+
+If verification stops, close the file. Keep the original receipt. Reopen a trusted copy and compare its entire digest. Keep a second authenticated copy on another device. Install an upgrade alongside it. Compare the network, witness, height and original receipt before retiring the older copy. For rollback reopen the previous copy only as history. Never downgrade a signing node or its high-water mark. Uninstall by removing the extracted folder after verifying the backup. No system service, telemetry or browser persistence.
+
+**FR** · Observateur en lecture seule. Avant d’ouvrir le fichier, comparez son empreinte SHA-256 à une valeur obtenue par une voie indépendante. Vérifiez l’empreinte de la Genèse ci-dessous. Décompressez l’archive dans un nouveau dossier personnel. Pour la trousse portative, ouvrez NODE.html dans un navigateur récent et choisissez Français. Pour la trousse en ligne de commande, consultez les exemples ci-dessous. Les scripts et les tâches d’arrière-plan doivent fonctionner en mode local. Aucun compte, portefeuille, terminal, serveur ou module complémentaire requis. Chaque ouverture relit les mêmes preuves publiques. Aucune signature ni transmission. Aucune identité privée à restaurer.
+
+Si la vérification s’arrête, fermez le fichier et conservez le reçu. Rouvrez une copie de confiance après en avoir comparé l’empreinte intégrale. Gardez une deuxième copie authentifiée sur un autre appareil. Installez les mises à jour à part. Comparez le réseau, l’attestation, la hauteur et le reçu avant de retirer l’ancienne copie. Réservez celle-ci à la consultation de l’historique. Ne restaurez jamais un ancien état de signature. Pour désinstaller le logiciel, vérifiez la sauvegarde, puis supprimez le dossier extrait. Aucun service système, témoin de suivi ni stockage persistant du navigateur.
+
+Genesis / Genèse · 49ce73f064d7d091480c608ddfe9df3eef92f33809baa9b979b5b449544f89a8
+Archive · c346da8b70b52ff577244aa67aab0d0d9f5f8e8a547bef4c131b8a5d62b5b32d
+
+## Optional · Node.js 24 / Facultatif · Node.js 24
+
+    node observer.cjs
+    node observer.cjs --receipt 352e91686ddb0ad244e843b8bdd6f6845e6d88862f69e4b0cd750287987f31a0
+    node observer.cjs --replicate ./replica ./TEST-Y-H15.zip
+    node observer.cjs --replicate ./replica
+
+Use a new private directory under your control. Optional sources after --replicate DIR are local ZIP paths or approved HTTPS URLs serving exact byte ranges. No redirects, credentials, query strings or automatic URL discovery. A URL contacts the specified server. Omit sources to use bundled evidence. Rerun after interruption. A corrupt final copy causes refusal. Preserve it and restore to a new directory. The CLI caches public fragments only. No signer, API listener or automatic transaction retry. Exit 0 for a verified prefix or matching transfer, 4 for unresolved, 2 for refusal. Check JSON status and identity too. The optional Containerfile takes a trusted, independently pinned Node 24 base via build argument NODE_BASE. Run without network and read-only. The recipe is unqualified.
+
+Choisissez un nouveau dossier privé sous votre contrôle. Les sources facultatives après --replicate DIR sont des fichiers ZIP locaux ou des adresses HTTPS approuvées qui servent les plages d’octets exactes. Aucun paramètre de requête, identifiant, renvoi ni repérage automatique d’adresse. Chaque adresse désignée entraîne une communication avec ce serveur. Sans adresse, la copie intégrée suffit. Relancez après une interruption. Conservez toute copie finale refusée et restaurez dans un dossier neuf. Seuls les fragments publics sont mis en cache. Aucune signature, écoute réseau ou reprise automatique de paiement. Codes de sortie 0 pour un historique vérifié ou un virement retrouvé, 4 pour une recherche sans résultat et 2 pour un refus. Vérifiez aussi l’état JSON et l’identité. La recette de conteneur, non qualifiée, exige une image de base Node 24 de confiance fixée par empreinte (argument NODE_BASE). Exécutez-la en lecture seule, sans réseau.
