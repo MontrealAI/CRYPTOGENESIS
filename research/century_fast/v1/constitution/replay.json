@@ -1,0 +1,27 @@
+{
+  "fixture": "conditional only",
+  "holds": 163,
+  "vectors": 29,
+  "rows": 1200,
+  "first": [
+    0,
+    1,
+    1000,
+    9
+  ],
+  "tip": "c0802d9e3a3da732b4f842250bec03625438ebc06f6a36570e43bd1aebfb4207",
+  "recovered": [
+    "frontier",
+    "security",
+    "ecosystem",
+    "treasury",
+    "founder",
+    "buyer",
+    "seller",
+    "fees",
+    "duty"
+  ],
+  "months_recovered": 480,
+  "duplicate_ranges": 0,
+  "changed_record_rejected": true
+}

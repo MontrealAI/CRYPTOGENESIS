@@ -1,0 +1,21 @@
+{
+  "scope": "Static sensitivity at the same modeled work, no economic rerun. Single-copy archival bytes, no replication.",
+  "signature_pair_raw_bytes": 20397,
+  "months_exceeding": 0,
+  "first_exceedance": null,
+  "compact_bytes": 13302995374328,
+  "with_pairs_bytes": 432491028598106,
+  "largest_deficit": null,
+  "terminal": {
+    "t": 1199,
+    "date": "2126-12",
+    "instructions": 22352666,
+    "blocks": 5458,
+    "compact": 14476450308,
+    "additional_pair_bytes": 456149982054,
+    "total_with_pairs": 470626432362,
+    "lanes": 192,
+    "retention_lanes_needed": 53,
+    "lanes_missing": 0
+  }
+}

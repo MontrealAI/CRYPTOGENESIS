@@ -1,0 +1,36 @@
+{
+  "accepted": {
+    "equation7": [
+      53248,
+      14668,
+      3374
+    ],
+    "hunt9": [
+      53248,
+      53248,
+      35752
+    ],
+    "cubic": [
+      53248,
+      53248,
+      53248
+    ]
+  },
+  "precise_worst_checks": 30,
+  "timing_audit": {
+    "timing.json": {
+      "zero_durations": 0,
+      "wins": 8,
+      "min_gap_ns": -319.6850891113281,
+      "max_gap_ns": 1290.3163146972656,
+      "build_break_even_calls_at_medians": 568331,
+      "restore_break_even_calls_at_medians": 396
+    },
+    "thread.json": {
+      "zero_durations": 15,
+      "wins": 10,
+      "min_gap_ns": -66.802978515625,
+      "max_gap_ns": 951.96533203125
+    }
+  }
+}
