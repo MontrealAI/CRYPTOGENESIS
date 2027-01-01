@@ -757,7 +757,7 @@ def expected(root=ROOT):
     for name in SECTIONS['productive-economy']:
         files['productive-economy/' + name] = read_file(root, 'docs/productive-economy/' + name)
     manifest = files['productive-economy/SHA256SUMS']
-    check(sha256(manifest).hexdigest() == '5dbb0c1f11d4cd1fcdc934dbde3e9e94fe060d3483bffea1a83ef269e6f0afd7', 'changed productive economy inventory')
+    check(sha256(manifest).hexdigest() == '416620c2d2e1bdce450d7a6b31ed8b671a362dd6ad1a9ecde754006cc125a561', 'changed productive economy inventory')
     for entry in manifest.decode('ascii').splitlines():
         digest, name = entry.split('  ')
         check(sha256(files['productive-economy/' + name]).hexdigest() == digest, f'changed productive economy file {name}')
