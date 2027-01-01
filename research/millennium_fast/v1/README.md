@@ -1,5 +1,5 @@
 # MILLENNIUM Ω × FAST TAKEOFF Ω
-### 2027 — 3027  ·  Édition 1.2  ·  SOVEREIGN Ω
+### 2027 — 3027  ·  Édition 1.3  ·  SOVEREIGN Ω
 
 ![MILLENNIUM Ω · One city, one leaf / Une ville, une feuille](frontier/art/keepsake.webp)
 
@@ -10,6 +10,22 @@
 *What if a civilization could evolve for a thousand years, without losing the sovereignty of a single individual?*
 
 *Et si une civilisation pouvait évoluer pendant mille ans sans que personne ne perde sa souveraineté?*
+
+## 1.3 · The cost of keeping a promise / Le coût d’une promesse tenue
+
+[Briefing](https://montrealai.github.io/CRYPTOGENESIS/millennium-v1/Briefing.html) · [Synthèse](https://montrealai.github.io/CRYPTOGENESIS/millennium-v1/Briefing.html#fr) · [Gallery / Galerie](https://montrealai.github.io/CRYPTOGENESIS/millennium-v1/Millennium-Gallery.html) · [Acceptance / Qualification](edition/Acceptance.md) · [Build guide / Guide](edition/Guide.md) · [Verification / Vérification](edition/Verify.py)
+
+The four source volumes, research and reports are frozen. The site offers a browser-assembled ZIP to avoid duplicating hundreds of megabytes on Pages. The browser checks each volume, all member hashes and the final ZIP against the detached manifest. For a source build in a fresh checkout run these commands from this directory. The output includes every advertised file alongside the archive. Compare the ZIP hash with the separate public manifest.
+
+Les quatre volumes sources, les recherches et les rapports sont préservés. Le navigateur assemble le ZIP à partir de fragments publics identifiés par révision et vérifie les empreintes des volumes, des fichiers et du ZIP. Pour reconstruire la collection dans une copie neuve du dépôt, exécutez les commandes suivantes à partir de ce répertoire. Les fichiers annoncés sont également écrits à côté de l’archive.
+
+~~~sh
+mkdir edition-output
+(cd edition-output && python3 -IB ../assemble.py && sha256sum -c Collection-SHA256.txt)
+python3 -IB edition/Verify.py edition-output
+~~~
+
+[Historical rebuild · Reconstitution historique](https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/53091838823/job/164404900944). The original source manifest below covers 1.2. The current download manifest is [here](https://montrealai.github.io/CRYPTOGENESIS/millennium-v1/Collection-SHA256.txt). Le manifeste source de la version 1.2 est conservé. La version 1.3 produit les deux noms de manifeste, dans l’archive et à côté de celle-ci.
 
 ## Living Frontier Observatory · Observatoire vivant des avancées
 
@@ -33,9 +49,9 @@ Use **frontier-kit** as the **frontier** working directory described in the extr
 
 ### Complete collection · Collection intégrale
 
-From this research directory in a checkout, run the [offline packager](assemble.py) in a fresh directory. It checks the four ZIPs and rebuilds the single collection with both languages, the earlier readers, all downloads and the public TEST evidence. The SHA-256 of the archive depends on the compression library. Each extracted file has an independent digest.
+From this research directory in a checkout, run the [offline packager](assemble.py) in a fresh directory. It checks the four ZIPs and rebuilds the single collection with both languages, the earlier readers, all downloads and the public TEST evidence. The successor uses fixed ZIP headers and stored entries. Each extracted file has an independent digest.
 
-Dans ce répertoire de recherche, lancez le [programme d’assemblage](assemble.py) dans un nouveau dossier. Il vérifie les quatre archives et produit la collection intégrale avec les deux langues, les lecteurs antérieurs, les téléchargements et les preuves TEST publiques. La bibliothèque de compression peut influer sur l’empreinte de l’archive. Chaque fichier extrait possède sa propre empreinte.
+Dans ce répertoire de recherche, lancez le [programme d’assemblage](assemble.py) dans un nouveau dossier. Il vérifie les quatre archives et produit la collection intégrale avec les deux langues, les lecteurs antérieurs, les téléchargements et les preuves TEST publiques. Les entrées du ZIP ont des en-têtes fixes et sont stockées sans recompression. Chaque fichier extrait possède sa propre empreinte.
 
 ~~~sh
 mkdir offline

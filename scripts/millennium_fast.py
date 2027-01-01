@@ -1,7 +1,9 @@
-"""Stage one pinned research edition. No ZIP extraction or execution."""
+"""Stage one pinned research edition. Read pinned ZIP members as data. Never execute the contents."""
+from base64 import b64encode
 from hashlib import sha256
 from io import BytesIO
-from zipfile import ZipFile
+from zipfile import ZIP_STORED, ZIP_DEFLATED, ZipFile, ZipInfo
+import json
 
 SOURCE = 'research/millennium_fast/v1/'
 ROUTE = 'millennium-v1'
@@ -18,8 +20,6 @@ NEW = ('Millennium-Live.html', 'Millennium-Live-EN.pdf', 'Millennium-Live-FR.pdf
        'Frontier-EN.pdf', 'Frontier-FR.pdf')
 MEMBERS = ('Millennium-EN.pdf', 'Millennium-FR.pdf', 'Millennium-Omega.html',
            'Audit-EN-FR.md', 'native/proof.zip', 'research/data/summary.csv')
-STATIC = ('index.html', 'fr.html', BUNDLE, FRAMES, READER, JOINT, LIVING, *NEW,
-          'SHA256SUMS.txt', *(p.split('/')[-1] for p in MEMBERS))
 
 
 def downloads(root, read_file):
@@ -60,8 +60,160 @@ def downloads(root, read_file):
     return data
 
 
+# Edition 1.3. Keep downloads() as the exact 1.2 reconstruction.
+
+VOLUMES = {BUNDLE: 16, FRAMES: 7, JOINT: 5, LIVING: 13}
+ARCHIVE = 'Millennium-Collection.zip'
+DETACHED = 'Collection-SHA256.txt'
+ALIAS = 'Frontier-SHA256.txt'
+SUMS = 'SHA256SUMS.txt'
+INTERNAL = 'Collection-files.sha256'
+V5 = 'Millennium-V5-Native-Supplement.json'
+OLDER = {'Millennium-Omega.html': BUNDLE, READER: FRAMES}
+EDITION_INPUTS = ('gallery.html', 'brief.html', 'arrival.html', 'arrival.css', 'arrival.js',
+                  'collection.html', 'download.js', 'Guide.md', 'Acceptance.md', 'Posts.md', 'Verify.py')
+STATIC = ('index.html', 'fr.html', *NEW, 'Millennium-EN.pdf', 'Millennium-FR.pdf',
+          'Audit-EN-FR.md', 'proof.zip', 'summary.csv', V5, 'Keepsake.png', 'Briefing.html',
+          'Millennium-Gallery.html', 'Acceptance.md', 'Posts.md', 'Verify.py', 'Edition-source.zip',
+          INTERNAL, ALIAS, SUMS, DETACHED, 'Collection.json')
+
+
+def b64(raw):
+    return b64encode(raw).decode('ascii')
+
+
+def manifest(files):
+    return ''.join(f'{sha256(files[k]).hexdigest()}  {k}\n' for k in sorted(files)).encode()
+
+
+def archive_bytes(files):
+    """Flat ZIP32, fixed headers, no host compression library dependency."""
+    out = BytesIO()
+    with ZipFile(out, 'w', compression=ZIP_STORED, allowZip64=False) as z:
+        for name in sorted(files):
+            info = ZipInfo(name, (2026, 12, 31, 23, 0, 0))
+            info.create_system = 3
+            info.external_attr = 0o100644 << 16
+            z.writestr(info, files[name])
+    return out.getvalue()
+
+
+def present(raw, source):
+    def part(name):
+        return source[SOURCE + 'edition/' + name].decode('utf-8')
+
+    with ZipFile(BytesIO(raw[LIVING])) as live, ZipFile(BytesIO(raw[BUNDLE])) as old:
+        plates = []
+        for name in ('keepsake', 'evidence', 'leaf', 'eclipse', 'transit', 'tide', 'harvest', 'orreries'):
+            kit = old if name in ('leaf', 'eclipse', 'tide', 'harvest') else live
+            png = kit.read('art/' + name + '.png')
+            if name == 'keepsake':
+                raw['Keepsake.png'] = png
+            plates.append([name + '.png', 'data:image/png;base64,' + b64(png)])
+        art = 'data:image/webp;base64,' + b64(live.read('art/keepsake.webp'))
+        results = json.loads(live.read('framing/five.json'))['results']
+    rows = []
+    for name in ('F0', 'F2', 'H5', 'H6'):
+        s = results[name]['millennium']
+        values = [s['verified'], s['securityUSD']/10**9, s['net']/10**9]
+        rows.append('<tr><th scope="row">' + name + '</th>' +
+                    ''.join(f'<td data-n="{v}">{v:,.3f}</td>' for v in values) + '</tr>')
+    raw['Briefing.html'] = part('brief.html').replace('@keepsake@', art).replace('@rows@', ''.join(rows)).encode()
+    raw['Millennium-Gallery.html'] = part('gallery.html').replace('@plates@', json.dumps(plates)).encode()
+    for name in ('Acceptance.md', 'Posts.md', 'Verify.py'):
+        raw[name] = part(name).encode()
+    raw['README.md'] = part('Guide.md').encode()
+
+    page = raw[NEW[0]].decode()
+    i = page.index('<div class="wrap opening">')
+    j = page.index('<main>', i) + len('<main>')
+    page = page[:i] + part('arrival.html') + page[j:]
+    page = page.replace('</style>', part('arrival.css') + '</style>', 1)
+    page = page.replace('</main>', part('collection.html') + '</main>', 1)
+    page = page.replace('</body>', '<script>' + part('arrival.js') + '\n' + part('download.js') + '</script></body>', 1)
+    page = page.replace('tree/research/millennium-fast-v1/research/', 'tree/main/research/')
+    page = page.replace('All files, data and replay kit', 'Original ten-path kit').replace(
+        'Dossier complet, données et outils de rejeu', 'Étude initiale à dix trajectoires')
+    for name in VOLUMES:
+        before = f'href="{name}"'
+        if before not in page:
+            raise ValueError('Missing volume link ' + name)
+        page = page.replace(before, f'href="#collection" data-volume="{name}"')
+    if page.count('id="voyage"') != 1 or page.count('id="save-book"') != 1:
+        raise ValueError('Incomplete observatory')
+    raw[NEW[0]] = raw['index.html'] = page.encode()
+    raw['fr.html'] = page.replace('<html lang="en">', '<html lang="fr-CA">', 1).encode()
+
+
+def recipe(archive, raw):
+    """Serve the canonical ZIP as headers and exact pinned content, without a second bulk copy."""
+    with ZipFile(BytesIO(archive)) as z:
+        table = {}
+        pos = 0
+        for info in z.infolist():
+            k = info.filename
+            end = info.header_offset + 30 + len(k.encode('ascii'))
+            if info.header_offset != pos or info.extra or info.compress_type != ZIP_STORED:
+                raise ValueError('Noncanonical header ' + k)
+            entry = {'header': b64(archive[pos:end])}
+            if k in VOLUMES:
+                entry['parts'] = VOLUMES[k]
+            elif k in OLDER:
+                with ZipFile(BytesIO(raw[OLDER[k]])) as vol:
+                    item = vol.getinfo(k)
+                    if item.compress_type not in (ZIP_DEFLATED, ZIP_STORED):
+                        raise ValueError('Unknown volume encoding')
+                    start = item.header_offset
+                    buf = raw[OLDER[k]]
+                    data = start + 30 + sum(int.from_bytes(buf[start+i:start+i+2], 'little') for i in (26, 28))
+                    entry.update(inside=OLDER[k], start=data, length=item.compress_size,
+                                 compressed=item.compress_type == ZIP_DEFLATED)
+            elif '/' in k:
+                entry['copy'] = k.split('/')[-1]
+            elif k == 'README.md':
+                entry['inline'] = b64(raw[k])
+            elif k not in STATIC:
+                raise ValueError('Missing hosted input ' + k)
+            table[k] = entry
+            pos = end + info.file_size
+        return json.dumps(dict(order=list(table), entries=table, end=b64(archive[pos:])),
+                          separators=(',', ':')).encode()
+
+
+def collection(root, read_file):
+    raw = downloads(root, read_file)
+    source = {path: read_file(root, path) for path in (
+        'scripts/millennium_fast.py', SOURCE + 'assemble.py', SOURCE + 'assemble_1_2.py',
+        SOURCE + SUMS, SOURCE + 'inventory.sha256', SOURCE + 'frames/inventory.sha256',
+        SOURCE + 'frontier/inventory.sha256', SOURCE + V5,
+        *(SOURCE + 'edition/' + k for k in EDITION_INPUTS))}
+    raw[V5] = source[SOURCE + V5]
+    if sha256(raw[V5]).hexdigest() != '37748dd3aee9ca98bca167e408d265031149063669dff22d7f2c19c3da701046':
+        raise ValueError('V5 replay record mismatch')
+    present(raw, source)
+    source[SUMS] = manifest(source)
+    raw['Edition-source.zip'] = archive_bytes(source)
+    raw['native/proof.zip'] = raw['proof.zip']
+    raw['research/data/summary.csv'] = raw['summary.csv']
+    raw[ALIAS] = raw[SUMS] = manifest(raw)
+    raw[INTERNAL] = manifest(raw)
+    archive = archive_bytes(raw)
+    detached = manifest(dict(raw, **{ARCHIVE: archive}))
+    return raw, archive, detached
+
+
+def staged(root, read_file):
+    raw, archive, detached = collection(root, read_file)
+    data = {k: raw[k] for k in STATIC if k in raw}
+    data[DETACHED] = detached
+    data['Collection.json'] = recipe(archive, raw)
+    if set(data) != set(STATIC):
+        raise ValueError('Incomplete MILLENNIUM staging')
+    return data
+
+
 def publish(root, read_file, files):
-    files.update({ROUTE + '/' + k: v for k, v in downloads(root, read_file).items()})
+    files.update({ROUTE + '/' + k: v for k, v in staged(root, read_file).items()})
     for home, suffix, label in (('index.html', '', 'Living Frontier Observatory'),
                                 ('fr.html', '-fr', 'Observatoire vivant des avancées')):
         title = 'MILLENNIUM Ω × FAST TAKEOFF Ω'
@@ -75,14 +227,11 @@ def publish(root, read_file, files):
                 f'{title} · {label}</a></div>').encode()
         paths = ['governance/' + home, f'governance/millennium{suffix}.html',
                  f'governance/committee{suffix}.html']
-        # The separate Century × FAST publication can land on either side of this change.
-        paths += [s + '/' + home for s in ('century', 'fast-takeoff', 'tokenogenesis')
+        # Preserve the exact CENTURY home pages and their existing checksums.
+        paths += [s + '/' + home for s in ('fast-takeoff', 'tokenogenesis')
                   if s + '/' + home in files]
         for key in paths:
             marker = b'</main>' if b'</main>' in files[key] else b'</body>'
             if marker not in files[key]:
                 raise ValueError('Missing research navigation anchor ' + key)
-            target = link
-            if key.startswith('century/'):
-                target = link.replace(route.encode(), (route + '#century').encode(), 1)
-            files[key] = files[key].replace(marker, target + marker, 1)
+            files[key] = files[key].replace(marker, link + marker, 1)

@@ -95,7 +95,7 @@ def original_collection():
     edition = repo / "research/millennium_fast/v1"
     with TemporaryDirectory() as scratch:
         folder = Path(scratch)
-        subprocess.run([sys.executable, "-IB", str(edition / "assemble.py")],
+        subprocess.run([sys.executable, "-IB", str(edition / "assemble_1_2.py")],
                        cwd=folder, check=True)
         archive = folder / "Millennium-Collection.zip"
         with archive.open("rb") as stream:
@@ -108,6 +108,121 @@ def original_collection():
             require("Frontier-SHA256.txt" not in contents.namelist()
                     and "SHA256SUMS.txt" in contents.namelist(), "unexpected original layout")
         print("Original ZIP and historical naming discrepancy reproduced", flush=True)
+
+
+def check_collection(site):
+    """Cross-check served bytes with the independent extractor and both static readers."""
+    import hashlib
+    import subprocess
+    import sys
+    from shutil import copyfile
+    from urllib.request import urlopen
+
+    root = Path(__file__).resolve().parents[1]
+    edition = root / 'research/millennium_fast/v1'
+    public = site.removesuffix('test-y/') + 'millennium-v1/'
+
+    def open_page(request, url):
+        request('POST', '/url', {'url': url})
+        require(request('GET', '/url') == url, 'reader destination')
+        return lambda js: request('POST', '/execute/sync', {'script': js, 'args': []})
+
+    def fit(run):
+        return run('return document.documentElement.scrollWidth <= document.documentElement.clientWidth')
+
+    def visit(base, offline):
+        for width, fr in [(320, False), (1280, True)]:
+            with chrome(width) as request:
+                run = open_page(request, base + ('fr.html' if fr else 'index.html'))
+                wait(lambda: run("return document.getElementById('j-check').dataset.state==='ok'"), 'shared edition')
+                require(fit(run), 'chronology layout')
+                result = run("""
+                    const e=id=>document.getElementById(id);
+                    const marks=[...e('stops').children];
+                    marks.at(-1).click();
+                    const end=e('voyage-data').textContent;
+                    marks[2].click();
+                    document.querySelector('[data-route="fast-framed"]').click();
+                    e('to-month').click();
+                    return [marks.length,end.startsWith('3026-12'),e('j-date').value,e('j-path').value,
+                        e('journey-frame').style.backgroundImage.length>1000,e('travel').getAttribute('aria-valuetext')!==null];
+                """)
+                require(result == [7, True, '2035-12', 'fast-framed', True, True], 'chronology ' + str(result))
+                for choice in ('fast-framed', 'fast-single', 'fast-measured'):
+                    if choice != 'fast-framed':
+                        run("document.querySelector('[data-route=\"" + choice + "\"]').click()")
+                    wait(lambda: run("return document.getElementById('j-check').dataset.state==='ok'"), choice)
+                run("document.getElementById('sooner').click()")
+                require(run("return document.getElementById('f-test').value") == 'earlier-monthly', 'physical case')
+                for trial in ('overlap', 'power'):
+                    run("document.querySelector('[data-trial=\"" + trial + "\"]').click()")
+                    wait(lambda: run("return document.getElementById('j-check').dataset.state==='ok'"), trial)
+                require(fit(run), 'counterfactual overflow')
+                if offline:
+                    targets = run("""return [...document.links].filter(a=>a.protocol==='file:'&&!a.hash)
+                                      .map(a=>decodeURIComponent(a.pathname))""")
+                    require(all(Path(p).is_file() for p in targets), 'offline links ' + str(
+                        [Path(p).name for p in targets if not Path(p).is_file()]))
+                run = open_page(request, base + 'Millennium-Gallery.html' + ('#fr' if fr else ''))
+                require(run("return document.documentElement.lang") == ('fr-CA' if fr else 'en'), 'gallery language')
+                for k in range(8):
+                    run("document.querySelectorAll('#list button')[" + str(k) + "].click()")
+                    wait(lambda: run("return document.getElementById('art').complete && document.getElementById('art').naturalWidth>800"), 'plate')
+                    require(fit(run), 'gallery overflow')
+                run("document.getElementById('switch').click();document.getElementById('zoom').click()")
+                request('POST', '/actions', {'actions': [{'type': 'key', 'id': 'keys', 'actions': [
+                    {'type': 'keyDown', 'value': '\ue014'}, {'type': 'keyUp', 'value': '\ue014'}]}]})
+                require(run("return document.getElementById('number').textContent.startsWith('01') && "
+                            "document.getElementById('zoom').getAttribute('aria-pressed')==='true'"), 'keyboard wrap')
+                run = open_page(request, base + 'Briefing.html' + ('#fr' if fr else ''))
+                require(fit(run) and run("return document.querySelectorAll('tbody tr').length") == 4, 'brief')
+                run("document.getElementById('language').click()")
+                require(fit(run), 'brief overflow')
+                print('Gallery, keyboard, chronology, briefing and counterfactuals PASS', width, offline, flush=True)
+
+    with TemporaryDirectory() as tmp:
+        folder = Path(tmp)
+        if site == ROOTS['staged']:
+            build = folder / 'build'
+            build.mkdir()
+            subprocess.run([sys.executable, '-IB', str(edition / 'assemble.py')], cwd=build, check=True)
+            unpacked = folder / 'unpacked'
+            unpacked.mkdir()
+            for name in ('Millennium-Collection.zip', 'Collection-SHA256.txt'):
+                copyfile(build / name, unpacked / name)
+            subprocess.run([sys.executable, '-IB', str(edition / 'edition/Verify.py'), str(unpacked)], check=True)
+            for place in (build, unpacked):
+                subprocess.run(['sha256sum', '--quiet', '-c', 'Collection-SHA256.txt'], cwd=place, check=True)
+            tail = subprocess.check_output([sys.executable, '-IB', str(edition / 'frontier/after/tail.py'),
+                                            str(unpacked / 'living-451'), str(unpacked / 'frontier/framing')])
+            require(loads(tail) == loads((edition / 'frontier/after/result.json').read_bytes()), 'after last sale')
+            print('After last sale 48000 rows PASS', flush=True)
+            visit(unpacked.as_uri() + '/', True)
+        visit(public, False)
+        with urlopen(public + 'Collection-SHA256.txt', timeout=30) as response:
+            detached = response.read()
+        if site == ROOTS['staged']:
+            require(detached == (build / 'Collection-SHA256.txt').read_bytes(), 'second assembly mismatch')
+        hashes = {line[66:]: line[:64] for line in detached.decode().splitlines()}
+        for name in ('index.html', 'fr.html', 'Millennium-Live.html', 'Millennium-Gallery.html',
+                     'Briefing.html', 'Millennium-Live-EN.pdf', 'Millennium-Live-FR.pdf',
+                     'Frontier-SHA256.txt', 'SHA256SUMS.txt', 'Keepsake.png', 'Acceptance.md'):
+            with urlopen(public + name, timeout=30) as response:
+                data = response.read()
+            require(hashlib.sha256(data).hexdigest() == hashes[name], name)
+            print('Manifest PASS', hashes[name], name, flush=True)
+        with chrome(1280) as request:
+            run = open_page(request, public + 'index.html')
+            run("document.getElementById('save-book').click()")
+            deadline = monotonic() + 180
+            while monotonic() < deadline:
+                result = run("const s=document.getElementById('build-status');return [s.dataset.state,s.textContent]")
+                if result[0] != 'loading':
+                    break
+                sleep(1)
+            require(result[0] == 'ok' and result[1].endswith(hashes['Millennium-Collection.zip']),
+                    'Browser ZIP ' + str(result))
+            print('Browser ZIP PASS', result[1], flush=True)
 
 
 def millennium_exercise(site, lang, width):
@@ -321,6 +436,7 @@ if __name__ == "__main__":
     exercise(root, "fr", 375)
     century_exercise(root, "en", 1200)
     century_exercise(root, "fr", 375)
+    check_collection(root)
     if root == ROOTS["staged"]:
         original_collection()
         century_exercise(root, "en", 375, offline=True, frozen=True)
