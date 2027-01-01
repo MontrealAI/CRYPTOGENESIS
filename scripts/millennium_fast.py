@@ -188,6 +188,10 @@ def collection(root, read_file):
         SOURCE + SUMS, SOURCE + 'inventory.sha256', SOURCE + 'frames/inventory.sha256',
         SOURCE + 'frontier/inventory.sha256', SOURCE + V5,
         *(SOURCE + 'edition/' + k for k in EDITION_INPUTS))}
+    # The 1.2 checksum table describes the unmodified readers. Keep that table
+    # in Edition-source.zip, never as a self-reference in the new manifest.
+    if raw.pop(SUMS) != source[SOURCE + SUMS]:
+        raise ValueError('Frozen download table mismatch')
     raw[V5] = source[SOURCE + V5]
     if sha256(raw[V5]).hexdigest() != '37748dd3aee9ca98bca167e408d265031149063669dff22d7f2c19c3da701046':
         raise ValueError('V5 replay record mismatch')

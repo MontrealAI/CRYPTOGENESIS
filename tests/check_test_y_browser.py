@@ -180,6 +180,17 @@ def check_collection(site):
                 require(fit(run), 'brief overflow')
                 print('Gallery, keyboard, chronology, briefing and counterfactuals PASS', width, offline, flush=True)
 
+    failures = []
+
+    @contextmanager
+    def checkpoint(label):
+        # Report independent failures in one run. Every failure still blocks publication.
+        try:
+            yield
+        except Exception as exc:
+            print(label, repr(exc), flush=True)
+            failures.append(exc)
+
     with TemporaryDirectory() as tmp:
         folder = Path(tmp)
         if site == ROOTS['staged']:
@@ -190,15 +201,19 @@ def check_collection(site):
             unpacked.mkdir()
             for name in ('Millennium-Collection.zip', 'Collection-SHA256.txt'):
                 copyfile(build / name, unpacked / name)
-            subprocess.run([sys.executable, '-IB', str(edition / 'edition/Verify.py'), str(unpacked)], check=True)
+            with checkpoint('Extracted manifests and prefixes'):
+                subprocess.run([sys.executable, '-IB', str(edition / 'edition/Verify.py'), str(unpacked)], check=True)
             for place in (build, unpacked):
                 subprocess.run(['sha256sum', '--quiet', '-c', 'Collection-SHA256.txt'], cwd=place, check=True)
-            tail = subprocess.check_output([sys.executable, '-IB', str(edition / 'frontier/after/tail.py'),
-                                            str(unpacked / 'living-451'), str(unpacked / 'frontier/framing')])
-            require(loads(tail) == loads((edition / 'frontier/after/result.json').read_bytes()), 'after last sale')
-            print('After last sale 48000 rows PASS', flush=True)
-            visit(unpacked.as_uri() + '/', True)
-        visit(public, False)
+            with checkpoint('After last sale'):
+                tail = subprocess.check_output([sys.executable, '-IB', str(edition / 'frontier/after/tail.py'),
+                                                str(unpacked / 'living-451'), str(unpacked / 'frontier/framing')])
+                require(loads(tail) == loads((edition / 'frontier/after/result.json').read_bytes()), 'after last sale')
+                print('After last sale 48000 rows PASS', flush=True)
+            with checkpoint('Offline journey'):
+                visit(unpacked.as_uri() + '/', True)
+        with checkpoint('Hosted journey'):
+            visit(public, False)
         with urlopen(public + 'Collection-SHA256.txt', timeout=30) as response:
             detached = response.read()
         if site == ROOTS['staged']:
@@ -223,6 +238,8 @@ def check_collection(site):
             require(result[0] == 'ok' and result[1].endswith(hashes['Millennium-Collection.zip']),
                     'Browser ZIP ' + str(result))
             print('Browser ZIP PASS', result[1], flush=True)
+        if failures:
+            raise ExceptionGroup('MILLENNIUM qualification failed', failures)
 
 
 def millennium_exercise(site, lang, width):
