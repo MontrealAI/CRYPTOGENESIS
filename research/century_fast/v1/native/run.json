@@ -1,0 +1,525 @@
+{
+  "profile": "Common-controller native TEST, direct certificates and witnessed checkpoints, modeled dates",
+  "origin": "40f543cb7619427c8bae1cec6970c842004be59db9ce877edd656ae9704c120c86a68ffe7343658391c5a513a990099b:b5c563f81502fe7895f20b33e5b3884572984eecebde4b1050ae3e4b00fb96b9e75b8b3f9918e250b55f32cec3282ba6",
+  "tip": "4571094122cbd349bf9afaf189cd7b423be44845c90604b26e764ab304433b2a93339a279b3878c115f08d998870c48b:3e33f91d4125d7ede3976eefd336a0710b7e31172a358488100f3292ebb50bfe683df8597dd0265da9406d5f1f942736",
+  "height": 33,
+  "edition": "ec014c285cc6d027032bebac26a2057db791bb56eba25cd7014383c3a7e3b843",
+  "first_payment_tip": "74dbfbfeed74ff9c39cb8e892345551d97e99fb8a2279f03bbe6d55418b89187332da0f2d8d080df604b9b2e1ed7f80d:72d6beb8e5aab9106018720686e3abcf68a77fbf97fc8e725ca4d651933a578173e4f85fd2a49716b5fcf9fc06a7e8b4",
+  "projection_sha256": "d1408eb71637a21f5713e9b5bd10003c958e7816a8062e68aa36096b0bc8e93c",
+  "projection": {
+    "samples": [
+      {
+        "t": 0,
+        "accepted": 528,
+        "onchain": 423,
+        "unitAtoms": 1000,
+        "feeAtoms": 9,
+        "date": "2027-01"
+      },
+      {
+        "t": 6,
+        "accepted": 907,
+        "onchain": 726,
+        "unitAtoms": 1000,
+        "feeAtoms": 9,
+        "date": "2027-07"
+      },
+      {
+        "t": 36,
+        "accepted": 6010,
+        "onchain": 4808,
+        "unitAtoms": 1000,
+        "feeAtoms": 9,
+        "date": "2030-01"
+      },
+      {
+        "t": 407,
+        "accepted": 23383435,
+        "onchain": 18706748,
+        "unitAtoms": 1000,
+        "feeAtoms": 9,
+        "date": "2060-12"
+      },
+      {
+        "t": 480,
+        "accepted": 0,
+        "onchain": 0,
+        "unitAtoms": 1000,
+        "feeAtoms": 9,
+        "date": "2067-01"
+      },
+      {
+        "t": 481,
+        "accepted": 23828058,
+        "onchain": 19062446,
+        "unitAtoms": 1000,
+        "feeAtoms": 9,
+        "date": "2067-02"
+      },
+      {
+        "t": 1199,
+        "accepted": 27940832,
+        "onchain": 22352666,
+        "unitAtoms": 1000,
+        "feeAtoms": 9,
+        "date": "2126-12"
+      }
+    ],
+    "delegation": 19
+  },
+  "observations": [
+    {
+      "height": 1,
+      "month": 0,
+      "action": "owner",
+      "block_bytes": 110806,
+      "proof_bytes": 166636,
+      "certificate_bytes": 81724,
+      "checkpoint_bytes": 55348,
+      "certification_us": 3913205
+    },
+    {
+      "height": 2,
+      "month": 0,
+      "action": "sponsor_account",
+      "block_bytes": 140093,
+      "proof_bytes": 195923,
+      "certificate_bytes": 81724,
+      "checkpoint_bytes": 55348,
+      "certification_us": 722063
+    },
+    {
+      "height": 3,
+      "month": 0,
+      "action": "sponsor_account",
+      "block_bytes": 140091,
+      "proof_bytes": 195921,
+      "certificate_bytes": 81724,
+      "checkpoint_bytes": 55348,
+      "certification_us": 2712402
+    },
+    {
+      "height": 4,
+      "month": 0,
+      "action": "transfer",
+      "block_bytes": 110061,
+      "proof_bytes": 165891,
+      "certificate_bytes": 81724,
+      "checkpoint_bytes": 55348,
+      "certification_us": 521360
+    },
+    {
+      "height": 5,
+      "month": 6,
+      "action": "transfer",
+      "block_bytes": 110061,
+      "proof_bytes": 165891,
+      "certificate_bytes": 81724,
+      "checkpoint_bytes": 55348,
+      "certification_us": 180948
+    },
+    {
+      "height": 6,
+      "month": 19,
+      "action": "appoint",
+      "block_bytes": 222540,
+      "proof_bytes": 278370,
+      "certificate_bytes": 81724,
+      "checkpoint_bytes": 55348,
+      "certification_us": 2949621
+    },
+    {
+      "height": 7,
+      "month": 19,
+      "action": "appoint",
+      "block_bytes": 222540,
+      "proof_bytes": 278370,
+      "certificate_bytes": 81724,
+      "checkpoint_bytes": 55348,
+      "certification_us": 3973172
+    },
+    {
+      "height": 8,
+      "month": 19,
+      "action": "appoint",
+      "block_bytes": 222540,
+      "proof_bytes": 278370,
+      "certificate_bytes": 81724,
+      "checkpoint_bytes": 55348,
+      "certification_us": 3999443
+    },
+    {
+      "height": 9,
+      "month": 19,
+      "action": "appoint",
+      "block_bytes": 277075,
+      "proof_bytes": 332905,
+      "certificate_bytes": 81724,
+      "checkpoint_bytes": 55348,
+      "certification_us": 3220408
+    },
+    {
+      "height": 10,
+      "month": 36,
+      "action": "transfer",
+      "block_bytes": 110062,
+      "proof_bytes": 165894,
+      "certificate_bytes": 81724,
+      "checkpoint_bytes": 55349,
+      "certification_us": 2028001
+    },
+    {
+      "height": 11,
+      "month": 36,
+      "action": "set_recovery",
+      "block_bytes": 140047,
+      "proof_bytes": 195879,
+      "certificate_bytes": 81724,
+      "checkpoint_bytes": 55349,
+      "certification_us": 503631
+    },
+    {
+      "height": 12,
+      "month": 96,
+      "action": "recover",
+      "block_bytes": 140042,
+      "proof_bytes": 195874,
+      "certificate_bytes": 81724,
+      "checkpoint_bytes": 55349,
+      "certification_us": 822125
+    },
+    {
+      "height": 13,
+      "month": 144,
+      "action": "validatorhandoff",
+      "block_bytes": 359629,
+      "proof_bytes": 415461,
+      "certificate_bytes": 81724,
+      "checkpoint_bytes": 55349,
+      "certification_us": 1564083
+    },
+    {
+      "height": 14,
+      "month": 407,
+      "action": "transfer",
+      "block_bytes": 110062,
+      "proof_bytes": 165894,
+      "certificate_bytes": 81724,
+      "checkpoint_bytes": 55349,
+      "certification_us": 898844
+    },
+    {
+      "height": 15,
+      "month": 481,
+      "action": "transfer",
+      "block_bytes": 110062,
+      "proof_bytes": 165894,
+      "certificate_bytes": 81724,
+      "checkpoint_bytes": 55349,
+      "certification_us": 1148239
+    },
+    {
+      "height": 16,
+      "month": 481,
+      "action": "mandate",
+      "block_bytes": 356134,
+      "proof_bytes": 411966,
+      "certificate_bytes": 81724,
+      "checkpoint_bytes": 55349,
+      "certification_us": 4152299
+    },
+    {
+      "height": 17,
+      "month": 481,
+      "action": "authorize",
+      "block_bytes": 356263,
+      "proof_bytes": 412095,
+      "certificate_bytes": 81724,
+      "checkpoint_bytes": 55349,
+      "certification_us": 3966410
+    },
+    {
+      "height": 18,
+      "month": 481,
+      "action": "earn",
+      "block_bytes": 165547,
+      "proof_bytes": 221379,
+      "certificate_bytes": 81724,
+      "checkpoint_bytes": 55349,
+      "certification_us": 3253672
+    },
+    {
+      "height": 19,
+      "month": 481,
+      "action": "loss",
+      "block_bytes": 219726,
+      "proof_bytes": 275558,
+      "certificate_bytes": 81724,
+      "checkpoint_bytes": 55349,
+      "certification_us": 4486297
+    },
+    {
+      "height": 20,
+      "month": 481,
+      "action": "settle",
+      "block_bytes": 138508,
+      "proof_bytes": 194340,
+      "certificate_bytes": 81724,
+      "checkpoint_bytes": 55349,
+      "certification_us": 3016524
+    },
+    {
+      "height": 21,
+      "month": 481,
+      "action": "return",
+      "block_bytes": 274224,
+      "proof_bytes": 330056,
+      "certificate_bytes": 81724,
+      "checkpoint_bytes": 55349,
+      "certification_us": 3078395
+    },
+    {
+      "height": 22,
+      "month": 481,
+      "action": "freeze",
+      "block_bytes": 301480,
+      "proof_bytes": 357312,
+      "certificate_bytes": 81724,
+      "checkpoint_bytes": 55349,
+      "certification_us": 3009668
+    },
+    {
+      "height": 23,
+      "month": 481,
+      "action": "loss",
+      "block_bytes": 219726,
+      "proof_bytes": 275558,
+      "certificate_bytes": 81724,
+      "checkpoint_bytes": 55349,
+      "certification_us": 2941822
+    },
+    {
+      "height": 24,
+      "month": 481,
+      "action": "return",
+      "block_bytes": 274224,
+      "proof_bytes": 330056,
+      "certificate_bytes": 81724,
+      "checkpoint_bytes": 55349,
+      "certification_us": 9306883
+    },
+    {
+      "height": 25,
+      "month": 481,
+      "action": "restore",
+      "block_bytes": 331542,
+      "proof_bytes": 387374,
+      "certificate_bytes": 81724,
+      "checkpoint_bytes": 55349,
+      "certification_us": 4932894
+    },
+    {
+      "height": 26,
+      "month": 481,
+      "action": "restore",
+      "block_bytes": 386073,
+      "proof_bytes": 441905,
+      "certificate_bytes": 81724,
+      "checkpoint_bytes": 55349,
+      "certification_us": 6070641
+    },
+    {
+      "height": 27,
+      "month": 481,
+      "action": "restore",
+      "block_bytes": 386074,
+      "proof_bytes": 441906,
+      "certificate_bytes": 81724,
+      "checkpoint_bytes": 55349,
+      "certification_us": 2867686
+    },
+    {
+      "height": 28,
+      "month": 481,
+      "action": "restore",
+      "block_bytes": 386077,
+      "proof_bytes": 441909,
+      "certificate_bytes": 81724,
+      "checkpoint_bytes": 55349,
+      "certification_us": 5477781
+    },
+    {
+      "height": 29,
+      "month": 481,
+      "action": "restore",
+      "block_bytes": 386074,
+      "proof_bytes": 441906,
+      "certificate_bytes": 81724,
+      "checkpoint_bytes": 55349,
+      "certification_us": 5360821
+    },
+    {
+      "height": 30,
+      "month": 481,
+      "action": "restore",
+      "block_bytes": 386074,
+      "proof_bytes": 441906,
+      "certificate_bytes": 81724,
+      "checkpoint_bytes": 55349,
+      "certification_us": 6255248
+    },
+    {
+      "height": 31,
+      "month": 481,
+      "action": "renew",
+      "block_bytes": 751675,
+      "proof_bytes": 807507,
+      "certificate_bytes": 81724,
+      "checkpoint_bytes": 55349,
+      "certification_us": 6757934
+    },
+    {
+      "height": 32,
+      "month": 1199,
+      "action": "transfer",
+      "block_bytes": 110062,
+      "proof_bytes": 165894,
+      "certificate_bytes": 81724,
+      "checkpoint_bytes": 55349,
+      "certification_us": 1599524
+    },
+    {
+      "height": 33,
+      "month": 1200,
+      "action": "observe",
+      "block_bytes": 110700,
+      "proof_bytes": 166532,
+      "certificate_bytes": 81724,
+      "checkpoint_bytes": 55349,
+      "certification_us": 5190539
+    }
+  ],
+  "refusals": [
+    {
+      "height": 5,
+      "test": "linked appointment",
+      "reason": "NOT_PURE_ADDITION"
+    },
+    {
+      "height": 8,
+      "test": "cannot delay qualified appointment",
+      "reason": "READINESS_MISMATCH"
+    },
+    {
+      "height": 8,
+      "test": "missing readiness witness",
+      "reason": "MISSING_OR_UNEXPECTED_CAPACITY"
+    },
+    {
+      "height": 8,
+      "test": "two votes refused",
+      "reason": "3 distinct validator approvals are required"
+    },
+    {
+      "height": 9,
+      "test": "retired mandate cannot resume",
+      "reason": "ALREADY_RETIRED"
+    },
+    {
+      "height": 10,
+      "test": "missing backup proof",
+      "reason": "proof of possession requires every new key"
+    },
+    {
+      "height": 12,
+      "test": "replaced buyer credential",
+      "reason": "invalid cryptographic signature"
+    },
+    {
+      "height": 12,
+      "test": "missing incoming approval",
+      "reason": "MISSING_OR_UNEXPECTED_CAPACITY"
+    },
+    {
+      "height": 12,
+      "test": "missing founder approval",
+      "reason": "MISSING_OR_UNEXPECTED_CAPACITY"
+    },
+    {
+      "height": 12,
+      "test": "missing review1 approval",
+      "reason": "QUORUM_MISSING_review"
+    },
+    {
+      "height": 12,
+      "test": "two votes refused",
+      "reason": "3 distinct validator approvals are required"
+    },
+    {
+      "height": 13,
+      "test": "direct reserve debit",
+      "reason": "PROTECTED_CONSTITUTIONAL_ACTOR"
+    },
+    {
+      "height": 14,
+      "test": "two votes refused",
+      "reason": "3 distinct validator approvals are required"
+    },
+    {
+      "height": 15,
+      "test": "previously certified payment replay",
+      "reason": "stale account nonce or policy version"
+    },
+    {
+      "height": 15,
+      "test": "previously certified payment replay",
+      "reason": "stale account nonce or policy version"
+    },
+    {
+      "height": 19,
+      "test": "absence not permanent vacancy",
+      "reason": "object has missing or unexpected fields"
+    },
+    {
+      "height": 19,
+      "test": "founding retirement survives loss",
+      "reason": "ALREADY_RETIRED"
+    },
+    {
+      "height": 20,
+      "test": "duplicate prior obligation",
+      "reason": "NOT_DUE_OR_OUT_OF_ORDER"
+    },
+    {
+      "height": 21,
+      "test": "missing witness infrastructure",
+      "reason": "MISSING_OR_UNEXPECTED_CAPACITY"
+    },
+    {
+      "height": 23,
+      "test": "unavailable quorum",
+      "reason": "NO_AUTHORITY"
+    },
+    {
+      "height": 23,
+      "test": "no mandate revival",
+      "reason": "MISSING_OR_UNEXPECTED_CAPACITY"
+    },
+    {
+      "height": 28,
+      "test": "missing owner policy infrastructure",
+      "reason": "MISSING_OR_UNEXPECTED_CAPACITY"
+    },
+    {
+      "height": 30,
+      "test": "coverage consumed infrastructure",
+      "reason": "CASE_REUSE_OR_UNRENEWED"
+    },
+    {
+      "height": 30,
+      "test": "obsolete Founder keys infrastructure",
+      "reason": "invalid cryptographic signature"
+    }
+  ],
+  "proof_sha256": "4a8b7c8554a82a064a841004f56e6714d1469ce03ca13a92ff396dba385b2c43"
+}

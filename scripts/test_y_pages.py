@@ -114,7 +114,11 @@ def render(lang, home, net):
 <input type="search" id="query" autocomplete="off" spellcheck="false" maxlength="128" placeholder="15 / d43b97d8…">
 <div class="actions"><button class="primary" id="recover">{t("Verify a payment", "Vérifier un paiement")}</button>
 <button id="example">{t("Try the lost response at block 13", "Essayer avec la réponse perdue au bloc 13")}</button></div>
-<p id="recovery" role="status" aria-live="polite"></p></div>
+<p id="recovery" role="status" aria-live="polite"></p>
+<div id="portable" hidden>
+<a id="saveReceipt" download>{t("Save this historical receipt", "Enregistrer ce reçu historique")} ↓ JSON</a>
+<p>{t("Keep the original ID separately. Open the offline wallet, verify the archive and enter that ID to compare this file. The receipt alone proves nothing about settlement.", "Conservez l’identifiant d’origine séparément. Ouvrez le portefeuille hors ligne, vérifiez l’archive et entrez cet identifiant pour comparer le fichier. Le reçu seul ne prouve pas le règlement.")} <a href="#wallet">WALLET ∞ ↓</a></p>
+</div></div>
 <p id="absent" hidden role="status">{t("No match in blocks 1–15. This does not prove rejection.", "Aucun résultat parmi les blocs 1 à 15. Cela ne prouve pas un rejet.")}</p>
 {''.join(row(r) for r in reversed(net['receipts']))}
 </section>

@@ -19,6 +19,16 @@ Ce portefeuille autonome permet de créer une identité locale TEST-Y, de la sau
 3. Sur un deuxième appareil de confiance, ouvrez une copie vérifiée du même fichier HTML dans un navigateur vierge. Choisissez **Récupérer**, sélectionnez la sauvegarde que vous venez de créer et entrez la phrase. Comparez toute l’empreinte et le compte. En cas d’écart, arrêtez. Aucune réinitialisation centrale n’est possible. Fermez la page après utilisation.
 4. Sélectionnez séparément `TEST-Y-H15.zip` sous **Vérifier un historique enregistré**. Après vérification des signatures, cherchez l’identifiant complet ci-dessous. Le paiement historique du visiteur est indépendant de votre nouvelle identité. Si le reçu manque, conservez l’identifiant d’origine et ne renvoyez rien.
 
+### Compare a receipt / Comparer un reçu
+
+In the block reader, enter the original payment ID under **Blocks** and choose **Verify a payment**. After verification, select **Save this historical receipt**. Keep the original ID separately. In the offline wallet, complete step 4 with that ID, then select the saved JSON file. No identity or backup is needed. The wallet compares every byte with a receipt reconstructed from the verified archive. A different original ID, a modified file or an unreadable copy cannot confirm the match. Preserve both files and the original ID. Never send again on this basis.
+
+Dans le lecteur de blocs, entrez l’identifiant du paiement d’origine sous **Blocs** et choisissez **Vérifier un paiement**. Après la vérification, choisissez **Enregistrer ce reçu historique**. Conservez l’identifiant d’origine séparément. Dans le portefeuille hors ligne, suivez l’étape 4 avec cet identifiant, puis sélectionnez le fichier JSON enregistré. Aucune identité ni sauvegarde n’est nécessaire. Le portefeuille compare chaque octet au reçu reconstitué à partir de l’archive vérifiée. Un autre identifiant, un fichier modifié ou une copie illisible empêchent de confirmer la correspondance. Conservez les deux fichiers et l’identifiant d’origine. Ne renvoyez pas le paiement.
+
+**H13 · Lost response / Réponse perdue · 250 atoms / atomes**
+
+`352e91686ddb0ad244e843b8bdd6f6845e6d88862f69e4b0cd750287987f31a0`
+
 **H15 · 888 atoms / atomes**
 
 `d43b97d82079469e4434f9414f0add0323fc5a53cf5c617be0abbbccb265899a`

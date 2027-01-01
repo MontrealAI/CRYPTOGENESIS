@@ -29,7 +29,16 @@ const rows = net.receipts.filter(row => row.kind === "transfer")
   .map(({ height, id, actor, to, amount, fee }) => ({ height, id, actor, to, amount, fee }));
 assert.equal(rows.length, 5);
 assert.equal(rows[2].id, "352e91686ddb0ad244e843b8bdd6f6845e6d88862f69e4b0cd750287987f31a0");
-assert.deepEqual(await verify(archive), ["sealed", { status: "verified", transfers: rows }]);
+const transfers = rows.map((payment) => {
+  const row = net.receipts[payment.height - 1];
+  const receipt = JSON.stringify({
+    schema: "sovereign.test-y.transfer-check.v1", genesis_sha256: net.genesis_sha256,
+    archive_sha256: net.downloads["TEST-Y-H15.zip"].sha256, through: 15, freshness: "UNKNOWN",
+    block: row.block, witness_sha256: row.witness_sha256, payment, permissions: [], retry: false,
+  }) + "\n";
+  return { ...payment, receipt };
+});
+assert.deepEqual(await verify(archive), ["sealed", { status: "verified", transfers }]);
 const changed = Buffer.from(archive);
 changed[changed.length - 1] ^= 1;
 assert.deepEqual(await verify(changed), ["rejected"]);
