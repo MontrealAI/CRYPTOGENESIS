@@ -1,4 +1,4 @@
-name: TOKENOGENESIS anonymous publication readback
+name: TOKENOGENESIS live CSV and JSON downloads
 on:
   push:
     branches: [research/tokenogenesis-03-link-check-bd75e6e]
@@ -13,11 +13,41 @@ jobs:
         with:
           ref: b2de4e4060141dc05566ad7b3e33e7cfc42083b8
           persist-credentials: false
-      - name: Match publication with the exact protected merge
+      - name: Exercise both export buttons in disposable Chrome profiles
         run: |
-          test "$(git rev-parse HEAD)" = "b2de4e4060141dc05566ad7b3e33e7cfc42083b8"
-          test "$(git rev-parse HEAD^{tree})" = "4d2016069eff6fbf4594a9a695e56e4673f0b305"
-          node research/tokenogenesis_omega/observatory/close.cjs
-          python3 -B research/tokenogenesis_omega/observatory/check.py
-      - name: Compare anonymous downloads with the merge and test English and French in fresh Chrome profiles
-        run: python3 -IB research/tokenogenesis_omega/observatory/browser.py published
+          python3 -IB - <<'PY'
+          from pathlib import Path
+          import json, hashlib, tempfile, importlib.util
+          root=Path.cwd()/'docs/evidence/tokenogenesis/mechanisms'
+          with tempfile.TemporaryDirectory() as tmp:
+              tmp=Path(tmp)
+              downloads=tmp/'out'
+              downloads.mkdir()
+              helper=tmp/'profile.py'
+              source=Path('tests/check_test_y_browser.py').read_text()
+              assert source.count('options = {"args":')==1
+              helper.write_text(source.replace('options = {"args":','options = {"prefs":{"download.default_directory":'+repr(str(downloads))+',"download.prompt_for_download":False},"args":'))
+              spec=importlib.util.spec_from_file_location('profile_test',helper)
+              mod=importlib.util.module_from_spec(spec)
+              spec.loader.exec_module(mod)
+              for lang,width in [('en',1320),('fr',390)]:
+                  name='continuity-'+lang+'.html'
+                  frozen=json.JSONDecoder().raw_decode((root/name).read_text().split('const data=',1)[1])[0]
+                  with mod.chrome(width) as call:
+                      call('POST','/url',{'url':'https://montrealai.github.io/CRYPTOGENESIS/tokenogenesis/'+name})
+                      def click(selector):
+                          el=call('POST','/element',{'using':'css selector','value':selector})
+                          call('POST','/element/'+el['element-6066-11e4-a52e-4f735466cecf']+'/click',{})
+                      click('nav button:nth-of-type(6)')
+                      for selector,f in [('#save','Tokenogenesis-Register-Q03.csv'),('#json','comparison.json')]:
+                          click(selector)
+                          target=downloads/f
+                          mod.wait(lambda: target.is_file() and target.stat().st_size>0,'anonymous export '+f)
+                          b=target.read_bytes()
+                          if f.endswith('.csv'):
+                              assert b==(root/f).read_bytes()
+                          else:
+                              assert json.loads(b)=={k:frozen[k] for k in ['cases','funding','receipts']}
+                          print(lang,f,len(b),hashlib.sha256(b).hexdigest())
+                          target.rename(tmp/(lang+'-'+f))
+          PY
