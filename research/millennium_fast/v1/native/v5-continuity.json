@@ -1,0 +1,13 @@
+{
+  "scope": "Private V5 history. Aggregate only. Signed link and disposition checks, separate from native replay.",
+  "original_payment_height": 8,
+  "amount_atoms": 888,
+  "successive_links_after_payment": 1945,
+  "balance_preserving_validator_handoffs": 34,
+  "balance_preserving_credentials": 198,
+  "complete_recovery_generations": 33,
+  "unique_settled_effects": 83,
+  "independent_during_loss": 42,
+  "dependent_after_return": 41,
+  "unpaid_at_close": 0
+}

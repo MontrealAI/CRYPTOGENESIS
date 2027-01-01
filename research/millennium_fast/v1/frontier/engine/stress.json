@@ -1,0 +1,16 @@
+[
+ {"id":"xeon-offline-transfer","frame":"none","changes":[
+  {"id":"offline-compute","effective":"2027-01","until":"2028-01","parameter":"computeBps","value":9104,"evidence":["mlperf-xeon-6-1"]}
+ ]},
+ {"id":"energy-headwind","frame":"none","changes":[
+  {"id":"energy-pressure","effective":"2027-01","until":"2040-01","parameter":"energyBps","value":11200,"evidence":["hypothetical-shock"]}
+ ]},
+ {"id":"earlier","frame":"none","changes":[
+  {"id":"general","effective":"2027-01","parameter":"agiMonth","value":1,"evidence":["century:v1:earlier"]},
+  {"id":"super","effective":"2027-01","parameter":"asiMonth","value":14,"evidence":["century:v1:earlier"]}
+ ]},
+ {"id":"earlier-monthly","frame":"monthly","changes":[
+  {"id":"general","effective":"2027-01","parameter":"agiMonth","value":1,"evidence":["century:v1:earlier"]},
+  {"id":"super","effective":"2027-01","parameter":"asiMonth","value":14,"evidence":["century:v1:earlier"]}
+ ]}
+]

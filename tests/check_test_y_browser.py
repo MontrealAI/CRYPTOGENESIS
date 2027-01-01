@@ -84,6 +84,230 @@ def chrome(width):
                 driver.wait()
 
 
+def original_collection():
+    """Reproduce #455 at 1b2aa4ce before testing any successor."""
+    import hashlib
+    import subprocess
+    import sys
+    import zipfile
+
+    repo = Path(__file__).resolve().parents[1]
+    edition = repo / "research/millennium_fast/v1"
+    with TemporaryDirectory() as scratch:
+        folder = Path(scratch)
+        subprocess.run([sys.executable, "-IB", str(edition / "assemble_1_2.py")],
+                       cwd=folder, check=True)
+        archive = folder / "Millennium-Collection.zip"
+        with archive.open("rb") as stream:
+            digest = hashlib.file_digest(stream, "sha256").hexdigest()
+        print("Original collection", digest, archive.stat().st_size, flush=True)
+        require(digest == "1db9bd701d5bc9f92006d8636903af52456d6e59be6b8e954f331f25e6e56978"
+                and archive.stat().st_size == 350780749, "wrong historical collection")
+        with zipfile.ZipFile(archive) as contents:
+            require(contents.testzip() is None, "historical ZIP failed CRC")
+            require("Frontier-SHA256.txt" not in contents.namelist()
+                    and "SHA256SUMS.txt" in contents.namelist(), "unexpected original layout")
+        print("Original ZIP and historical naming discrepancy reproduced", flush=True)
+
+
+def reader_route(url):
+    """Both entry points must reach the exact same immutable reader, in the selected language."""
+    path, mark, anchor = url.partition('#')
+    if path.endswith(('/index.html', '/fr.html')):
+        lang = 'fr-CA' if path.endswith('/fr.html') else 'en'
+        path = path.rsplit('/', 1)[0] + '/Millennium-Live.html?lang=' + lang
+    return path + mark + anchor
+
+
+def check_collection(site):
+    """Cross-check served bytes with the independent extractor and both static readers."""
+    import hashlib
+    import subprocess
+    import sys
+    from shutil import copyfile
+    from urllib.request import urlopen
+
+    root = Path(__file__).resolve().parents[1]
+    edition = root / 'research/millennium_fast/v1'
+    public = site.removesuffix('test-y/') + 'millennium-v1/'
+
+    def open_page(request, url):
+        request('POST', '/url', {'url': url})
+        wait(lambda: request('GET', '/url') == reader_route(url), 'exact reader destination')
+        return lambda js: request('POST', '/execute/sync', {'script': js, 'args': []})
+
+    def fit(run):
+        return run('return document.documentElement.scrollWidth <= document.documentElement.clientWidth')
+
+    def visit(base, offline):
+        for width, fr in [(320, False), (1280, True)]:
+            with chrome(width) as request:
+                run = open_page(request, base + ('fr.html' if fr else 'index.html') + '#voyage')
+                wait(lambda: run("return document.getElementById('j-check')?.dataset.state==='ok'"), 'shared edition')
+                require(fit(run), 'chronology layout')
+                result = run("""
+                    const e=id=>document.getElementById(id);
+                    const marks=[...e('stops').children];
+                    marks.at(-1).click();
+                    const end=e('voyage-data').textContent;
+                    marks[2].click();
+                    document.querySelector('[data-route="fast-framed"]').click();
+                    e('to-month').click();
+                    return [marks.length,end.startsWith('3026-12'),e('j-date').value,e('j-path').value,
+                        e('journey-frame').style.backgroundImage.length>1000,e('travel').getAttribute('aria-valuetext')!==null];
+                """)
+                require(result == [7, True, '2035-12', 'fast-framed', True, True], 'chronology ' + str(result))
+                for choice in ('fast-framed', 'fast-single', 'fast-measured'):
+                    if choice != 'fast-framed':
+                        run("document.querySelector('[data-route=\"" + choice + "\"]').click()")
+                    wait(lambda: run("return document.getElementById('j-check').dataset.state==='ok'"), choice)
+                run("document.getElementById('sooner').click()")
+                require(run("return document.getElementById('f-test').value") == 'earlier-monthly', 'physical case')
+                for trial in ('overlap', 'power'):
+                    run("document.querySelector('[data-trial=\"" + trial + "\"]').click()")
+                    wait(lambda: run("return document.getElementById('j-check').dataset.state==='ok'"), trial)
+                require(fit(run), 'counterfactual overflow')
+                if offline:
+                    targets = run("""return [...document.links].filter(a=>a.protocol==='file:'&&!a.hash)
+                                      .map(a=>decodeURIComponent(a.pathname))""")
+                    require(all(Path(p).is_file() for p in targets), 'offline links ' + str(
+                        [Path(p).name for p in targets if not Path(p).is_file()]))
+                run = open_page(request, base + ('fr.html' if fr else 'index.html') + '#collection')
+                wait(lambda: run("return document.getElementById('j-check')?.dataset.state==='ok'"), 'collection ready')
+                wait(lambda: run("""
+                    const save=document.getElementById('save-book').getBoundingClientRect();
+                    return save.top>=0 && save.bottom<=innerHeight;
+                """), 'collection action in the viewport')
+                run = open_page(request, base + 'Millennium-Gallery.html' + ('#fr' if fr else ''))
+                require(run("return document.documentElement.lang") == ('fr-CA' if fr else 'en'), 'gallery language')
+                for k in range(8):
+                    run("document.querySelectorAll('#list button')[" + str(k) + "].click()")
+                    wait(lambda: run("return document.getElementById('art').complete && document.getElementById('art').naturalWidth>800"), 'plate')
+                    require(fit(run), 'gallery overflow')
+                run("document.getElementById('switch').click();document.getElementById('zoom').click()")
+                request('POST', '/actions', {'actions': [{'type': 'key', 'id': 'keys', 'actions': [
+                    {'type': 'keyDown', 'value': '\ue014'}, {'type': 'keyUp', 'value': '\ue014'}]}]})
+                require(run("return document.getElementById('number').textContent.startsWith('01') && "
+                            "document.getElementById('zoom').getAttribute('aria-pressed')==='true'"), 'keyboard wrap')
+                run = open_page(request, base + 'Briefing.html' + ('#fr' if fr else ''))
+                require(fit(run) and run("return document.querySelectorAll('tbody tr').length") == 4, 'brief')
+                for selected in (fr, not fr):
+                    if selected != fr:
+                        run("document.getElementById('language').click()")
+                    expected = ('fr-CA', 'Modèle commun · Milliards') if selected else ('en', 'Shared model · Simulated')
+                    lang, caption, visible = run("""
+                        const caption = document.querySelector('table').caption;
+                        return [document.documentElement.lang, caption.textContent, caption.offsetHeight > 0];
+                    """)
+                    require(visible and lang == expected[0] and caption.startswith(expected[1]), 'localized table name')
+                    require(fit(run), 'brief overflow')
+                print('Collection landing and bilingual table name PASS', width, offline, flush=True)
+                print('Gallery, keyboard, chronology, briefing and counterfactuals PASS', width, offline, flush=True)
+
+    failures = []
+
+    @contextmanager
+    def checkpoint(label):
+        # Report independent failures in one run. Every failure still blocks publication.
+        try:
+            yield
+        except Exception as exc:
+            print(label, repr(exc), flush=True)
+            failures.append(exc)
+
+    with TemporaryDirectory() as tmp:
+        folder = Path(tmp)
+        if site == ROOTS['staged']:
+            build = folder / 'build'
+            build.mkdir()
+            subprocess.run([sys.executable, '-IB', str(edition / 'assemble.py')], cwd=build, check=True)
+            unpacked = folder / 'unpacked'
+            unpacked.mkdir()
+            for name in ('Millennium-Collection.zip', 'Collection-SHA256.txt'):
+                copyfile(build / name, unpacked / name)
+            with checkpoint('Extracted manifests and prefixes'):
+                subprocess.run([sys.executable, '-IB', str(edition / 'edition/Verify.py'), str(unpacked)], check=True)
+            for place in (build, unpacked):
+                subprocess.run(['sha256sum', '--quiet', '-c', 'Collection-SHA256.txt'], cwd=place, check=True)
+            with checkpoint('After last sale'):
+                tail = subprocess.check_output([sys.executable, '-IB', str(edition / 'frontier/after/tail.py'),
+                                                str(unpacked / 'living-451'), str(unpacked / 'frontier/framing')])
+                require(loads(tail) == loads((edition / 'frontier/after/result.json').read_bytes()), 'after last sale')
+                print('After last sale 48000 rows PASS', flush=True)
+            with checkpoint('Offline journey'):
+                visit(unpacked.as_uri() + '/', True)
+        with checkpoint('Hosted journey'):
+            visit(public, False)
+        with urlopen(public + 'Collection-SHA256.txt', timeout=30) as response:
+            detached = response.read()
+        if site == ROOTS['staged']:
+            require(detached == (build / 'Collection-SHA256.txt').read_bytes(), 'second assembly mismatch')
+        hashes = {line[66:]: line[:64] for line in detached.decode().splitlines()}
+        for name in ('index.html', 'fr.html', 'Millennium-Live.html', 'Millennium-Gallery.html',
+                     'Briefing.html', 'Millennium-Live-EN.pdf', 'Millennium-Live-FR.pdf',
+                     'Frontier-SHA256.txt', 'SHA256SUMS.txt', 'Keepsake.png', 'Acceptance.md'):
+            with urlopen(public + name, timeout=30) as response:
+                data = response.read()
+            require(hashlib.sha256(data).hexdigest() == hashes[name], name)
+            print('Manifest PASS', hashes[name], name, flush=True)
+        with chrome(1280) as request:
+            run = open_page(request, public + 'index.html')
+            run("document.getElementById('save-book').click()")
+            deadline = monotonic() + 180
+            while monotonic() < deadline:
+                result = run("const s=document.getElementById('build-status');return [s.dataset.state,s.textContent]")
+                if result[0] != 'loading':
+                    break
+                sleep(1)
+            require(result[0] == 'ok' and result[1].endswith(hashes['Millennium-Collection.zip']),
+                    'Browser ZIP ' + str(result))
+            print('Browser ZIP PASS', result[1], flush=True)
+        if failures:
+            raise ExceptionGroup('MILLENNIUM qualification failed', failures)
+
+
+def millennium_exercise(site, lang, width):
+    """Exercise the actual bytes built from the four research archives."""
+    url = site.removesuffix("test-y/") + "millennium-v1/" + ("index.html" if lang == "en" else "fr.html")
+    with chrome(width) as request:
+        request("POST", "/url", {"url": url})
+        wait(lambda: request("GET", "/url") == reader_route(url), "Millennium language route")
+
+        def run(script):
+            return request("POST", "/execute/sync", {"script": script, "args": []})
+
+        wait(lambda: run("return document.getElementById('status')?.hidden"), "Millennium data")
+        wait(lambda: run("return document.getElementById('j-check').dataset.state==='ok'"),
+             "shared CENTURY calibration")
+        state = run("""
+            const el = id => document.getElementById(id);
+            const init = [el('j-path').length, el('j-path').value, el('j-read').textContent.trim(),
+                          el('f-history').length, el('scenario').value];
+            el('f-test').value = 'xeon-current-peer';
+            el('f-test').onchange();
+            return [...init, el('f-net').dataset.amount];
+        """)
+        require(state == [38, "fast-measured", "0", 7, "fast", "-618751"], "Observatory " + str(state))
+        result = run("""
+            const el = id => document.getElementById(id);
+            const fit = () => document.documentElement.scrollWidth <= document.documentElement.clientWidth;
+            const start = [innerWidth, document.documentElement.lang, fit(), el('scenario').length, el('metric').length];
+            el('wire-go').click();
+            const first = [el('year').value, el('month').value, el('scenario').value, el('versus').value,
+                el('metric').value, el('readout').textContent.trim(), fit()];
+            el('lang').click();
+            const after = [document.documentElement.lang, el('scenario').value, fit()];
+            el('loss').click();
+            return [start, first, after, el('year').value, el('month').value, el('readout').textContent.trim(), fit()];
+        """)
+        expected = [[width, lang, True, 17, 40],
+                    ["2035", "11", "monthly", "fast", "onchain", "0", True],
+                    ["fr-CA" if lang == "en" else "en", "monthly", True],
+                    "2287", "6", "0", True]
+        require(result == expected, "Millennium reader mismatch " + str(result))
+        print("Millennium", lang, "PASS", result, flush=True)
+
+
 def exercise(root, lang, width):
     en = lang == "en"
     suffix = "index.html" if en else "fr.html"
@@ -290,11 +514,15 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("site", choices=ROOTS)
     root = ROOTS[parser.parse_args().site]
+    millennium_exercise(root, "en", 1200)
+    millennium_exercise(root, "fr-CA", 375)
     exercise(root, "en", 1200)
     exercise(root, "fr", 375)
     century_exercise(root, "en", 1200)
     century_exercise(root, "fr", 375)
+    check_collection(root)
     if root == ROOTS["staged"]:
+        original_collection()
         century_exercise(root, "en", 375, offline=True, frozen=True)
         century_exercise(root, "en", 375, offline=True)
         from subprocess import run

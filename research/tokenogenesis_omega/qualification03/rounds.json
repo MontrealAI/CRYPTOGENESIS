@@ -1,0 +1,42 @@
+[
+ {
+  "n": 4,
+  "scenario": "proposer-loss",
+  "ms": 14524,
+  "cpu": 11.362,
+  "round": 1,
+  "peers": 4,
+  "sha": "7b0e084ff4dd3e27604d0e4c7b56f85aad4a8952a1daa3a17998a7aa8bda8735",
+  "bytes": 375235
+ },
+ {
+  "n": 4,
+  "scenario": "split-lock",
+  "ms": 12804,
+  "cpu": 17.91,
+  "round": 2,
+  "peers": 3,
+  "sha": "67ca57a1bd9533bdd3118663030ae97a38bb104e28a1b9a68afb84078874a1cc",
+  "bytes": 731260
+ },
+ {
+  "n": 7,
+  "scenario": "proposer-loss",
+  "ms": 15013,
+  "cpu": 26.596,
+  "round": 1,
+  "peers": 7,
+  "sha": "d85faee556025eb342c0178a7bbb247169b7575ab40deb7096cc4f5a7ffb530d",
+  "bytes": 547210
+ },
+ {
+  "n": 7,
+  "scenario": "split-lock",
+  "ms": 27073,
+  "cpu": 38.42,
+  "round": 2,
+  "peers": 5,
+  "sha": "adfa4781298b5b150c04f36d0685eb09d980e23ffbae7e08ce3d47d22d3d7a07",
+  "bytes": 1066843
+ }
+]

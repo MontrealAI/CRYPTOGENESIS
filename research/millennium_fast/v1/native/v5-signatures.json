@@ -1,0 +1,14 @@
+{
+  "scope": "Post-opening signature components. Original and one bit-flipped control per component. No state transition engine.",
+  "blocks": 1953,
+  "origin": "37df767140f85b48c25e8068569e36de776d2ba721f8f5f1cfe72b7b5a1faabae2b4f7e5b2787cd29a8efabaeb2bd22f:688f4d81fe08a30d17a1d136775bd9a43b961e6e61713994f68ffa3de3d6355a97e6c29ffb3e9de9e8d3b5172e0de7db",
+  "tip": "d62a4dc434931f549908b1f7eed35e4a70b11b29f66726aa8b9eced2f60169380910c9f2bb58cf1697d50bf501772348:a0859af52160e14d4cc081e94d3d54b40e5898e33a638ee1c4a0cc3755e9837432e7a22a41deb52920df2487c4ba379c",
+  "components": {
+    "validator": 11718,
+    "constitutional": 15996,
+    "participant": 172,
+    "possession": 4
+  },
+  "verified": 27890,
+  "alterations_refused": 27890
+}

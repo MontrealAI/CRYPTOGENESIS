@@ -1,0 +1,38 @@
+{
+  "duties": [
+    972,
+    273
+  ],
+  "prospective": {
+    "months": 10800,
+    "orders_also_meeting_trailing_test": 338,
+    "orders_in_model": 4256,
+    "payback": 1098,
+    "trailing": 955,
+    "unproved_external_credit_refused": 10753
+  },
+  "protected_duty_permutations": 1944,
+  "scoped": {
+    "HOLD": 10,
+    "PASS": 22
+  },
+  "source": "c6defbd9ab74c35496886ab32f9d74345ca85c1f",
+  "timing": {
+    "actions_1": 35712,
+    "actions_2": 2767680,
+    "better": 291,
+    "customer_after_priority_charge": 10414,
+    "equal": 751,
+    "groups_1": 1152,
+    "groups_2": 2880,
+    "largest_gain_1": 0,
+    "largest_gain_2": 6,
+    "max_charge": 6,
+    "modeled_charges": 282,
+    "native_increment": 0,
+    "positive_1": 0,
+    "positive_2": 192,
+    "welfare": 10696,
+    "worse": 110
+  }
+}

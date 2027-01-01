@@ -1,0 +1,25 @@
+{
+  "proof": {
+    "files": {
+      "proof_delivery.py": "761932b23c0439241e515562adcdd3329f04ccecc9c5a3a656bc33418cd93aff",
+      "proofs.sqlite.xz": "7a119997d6941dbebd01550a7eb622c0f3cba04fb9c9b51545d04de609ef692d",
+      "source-measurement.json": "7e6a82e8447df4d933549853c5f37fe0258b52f77a21cd0e4af581d4625cec81",
+      "transfer-protocol.json": "c524eefe584844527f9ddc05350082de0e52b0a635cc9ea40cc2cfc3fa775f70",
+      "transfer-result.json": "de8518a8bb82aafcf4c6fd3992b92c4390d8c11031e7d5f90724adc0d496a363"
+    },
+    "path": "docs/research/frontier-omega-alpha/research-cases/stellar-horizons",
+    "ref": "ee2d08580578eef0b6042d8393e8376df99952f6"
+  },
+  "repair": {
+    "files": {
+      "acceptance.md": "5e779709c5222588fa2ca8b2792ad89279dfd7a3cdef6d41ea0b9c750abd33ef",
+      "pack.py": "5252437c5b9707d8d4b38dfee0d1f102d3650f91bac3071030ce09cc5cdff5cf",
+      "repair-policy.md": "3375217bd178309c66e86ea391da9d6d70c0a64318b3333f83e6ed18eb6b8534",
+      "repair_review.py": "1d49bb81c571c3d6eb990a1fbd559d6aaa5a43c3405287396189b8ea1024adc7",
+      "review.py": "ba91faadb076b2d27cffdcd09616e99e7f5e7a2d1b22ffecca9e7bfa7eade2b2",
+      "work.json": "4941082d0f9dd118fda81a9e14f6bf72f40b2d2ba1b006a063aed9243ece5c3e"
+    },
+    "path": "research/productive_economy/v1",
+    "ref": "f14ddc4d0110e916ee79e786d70c0ee05dba3597"
+  }
+}

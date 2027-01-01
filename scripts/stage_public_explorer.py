@@ -24,6 +24,7 @@ import film_editions
 import governance_companion
 import millennium_milestone
 import committee_milestone
+import millennium_fast
 import public_edition
 import public_gateway
 from verify_explorer_snapshot import FILES as ROOT_FILES, Page, verify as verify_snapshot
@@ -41,7 +42,24 @@ MODELS.update({'scenarios.json': LAB + 'scenarios.json', 'criteria-en.md': LAB +
 PORTALS = {'index.html': 'en', 'docs.html': 'en', 'worldwide.html': 'en',
            'fr.html': 'fr', 'docs-fr.html': 'fr', 'worldwide-fr.html': 'fr'}
 FUNDED = ('mechanisms-en.html', 'mechanisms-fr.html', 'decision.pdf', 'study.pdf', 'mechanisms.sha256')
-ECONOMIC = FUNDED + ('index.html', 'fr.html', 'studio-en.html', 'studio-fr.html', 'foundry-en.html', 'foundry-fr.html', 'construction.json')
+CONTINUITY_STUDY = (
+    'Tokenogenesis-Atlas-EN-FR-Q03.pdf',
+    'Tokenogenesis-Executive-EN-Q03.pdf',
+    'Tokenogenesis-Executive-FR-Q03.pdf',
+    'Tokenogenesis-Register-Q03.csv',
+    'Tokenogenesis-Study-EN-Q03.pdf',
+    'Tokenogenesis-Study-FR-Q03.pdf',
+    'continuity-en.html',
+    'continuity-fr.html',
+    'continuity.sha256',
+    'observatory-en.html',
+    'observatory-fr.html',
+    'paired.csv',
+    'last-promise.png',
+    'Tokenogenesis-Public-Research.zip',
+    'observatory.sha256',
+)
+ECONOMIC = FUNDED + CONTINUITY_STUDY + ('index.html', 'fr.html', 'studio-en.html', 'studio-fr.html', 'foundry-en.html', 'foundry-fr.html', 'construction.json')
 VALIDATION = ('index.html', 'fr.html', 'studio.css', 'studio.mjs', 'escrow.mjs')
 VALIDATION_SOURCE = 'qualification/validation_intelligence/studio/'
 DISCOVERY = ('index.html', 'fr.html', 'studio.css', 'studio.mjs', 'reserve.mjs')
@@ -64,6 +82,7 @@ GENESIS = ('index.html', 'fr.html', 'theme.css', 'home.css', 'manifesto-en.txt',
 GENESIS_SOURCE = 'docs/genesis-premier/'
 DEVELOPERS = ('index.html', 'fr.html', 'developer.css')
 SECTIONS = {'test-y': test_y_portal.FILES, 'developers': DEVELOPERS, 'stellar': MODELS, 'tokenogenesis': ECONOMIC, 'validation': VALIDATION, 'discovery': DISCOVERY, 'genesis': GENESIS, 'ecosystem': public_gateway.FILES, 'constitution': constitution_editions.STATIC, 'encyclopedia': encyclopedia_edition10.roster(), 'film': film_editions.STATIC, 'governance': governance_companion.STATIC}
+SECTIONS[millennium_fast.ROUTE] = millennium_fast.STATIC
 CENTURY_SOURCE = 'research/century_fast/v1/'
 CENTURY_PINS = {
     'Century-Fast-Verification-v1.zip': 'c00625e77bc12135ad2f056fd16274bbc57f9be2cc172a23920ec8fa75a5dc4b',
@@ -146,7 +165,7 @@ def economic_pages(root):
     availability = study.qualification(json.loads(read_file(root, evidence + 'availability-r1/freeze.json')))
     construction = productive_study.confirm(json.loads(read_file(root, evidence + 'productive-r2/freeze.json')))
     files = {'construction.json': canonical(construction) + b'\n'}
-    for name in FUNDED:
+    for name in FUNDED + CONTINUITY_STUDY:
         files[name] = read_file(root, evidence + 'mechanisms/' + name)
     for lang, copy in ECONOMIC_COPY.items():
         label = 'Durée du financement et droits acquis' if lang == 'fr' else 'Funding duration and earned rights'
@@ -158,7 +177,14 @@ def economic_pages(root):
 <body><header class="mast"><div class="wrap"><nav aria-label="SOVEREIGN Ω"><a href="../{home}">{copy['return']}</a>
 <a href="{copy['other']}" lang="{other}">{copy['switch']}</a></nav></div></header>
 <main class="wrap"><section class="vision-section"><h1>{copy['title']}</h1><p>{copy['intro']}</p><p>{copy['scope']}</p>
-<div class="vision-engines"><article class="vision-card"><h2>TOKENOGENESIS Ω · 2026-12-31</h2>
+<div class="vision-engines"><article class="vision-card"><h2>TOKENOGENESIS Ω · 03</h2>
+<p><a class="button" href="observatory-{lang}.html">{"Observatoire économique" if lang == "fr" else "Economic Observatory"}</a></p>
+<p><a href="continuity-{lang}.html">{"Qui paie le dernier engagement?" if lang == "fr" else "Who pays for the last promise?"}</a></p>
+<a href="Tokenogenesis-Executive-{lang.upper()}-Q03.pdf">{"Note au fondateur" if lang == "fr" else "Founder’s brief"}</a> ·
+<a href="Tokenogenesis-Study-{lang.upper()}-Q03.pdf">{"Étude" if lang == "fr" else "Study"}</a> ·
+<a href="Tokenogenesis-Atlas-EN-FR-Q03.pdf">Atlas</a> · <a href="Tokenogenesis-Register-Q03.csv">CSV</a> ·
+<a href="continuity.sha256">SHA-256</a></article>
+<article class="vision-card"><h2>TOKENOGENESIS Ω · 2026-12-31</h2>
 <p><a href="mechanisms-{lang}.html">{label}</a></p><a href="decision.pdf">PDF · EN / FR</a>
 <a href="study.pdf">{"Étude" if lang == "fr" else "Research"}</a> · <a href="mechanisms.sha256">SHA-256</a></article>
 <article class="vision-card"><h2>TOKENOGENESIS Ω Studio</h2>
@@ -585,6 +611,12 @@ def continuity_pages(root):
 
 
 def expected(root=ROOT):
+    files = _without_millennium_fast(root)
+    millennium_fast.publish(Path(root), read_file, files)
+    return files
+
+
+def _without_millennium_fast(root=ROOT):
     root = Path(root)
     files = {name: read_file(root, 'explorer/' + name) for name in ROOT_FILES}
     state, release, atlas = public_gateway.load(root, read_file)
@@ -1028,6 +1060,7 @@ def current_inputs(root, previous, candidate):
              encyclopedia_edition10.SOURCE, 'scripts/encyclopedia_edition10.py', film_editions.SOURCE, 'scripts/film_editions.py', governance_companion.SOURCE, 'scripts/governance_companion.py', 'scripts/millennium_milestone.py', 'scripts/committee_milestone.py', CONTINUITY_SOURCE, 'scripts/portable_test.py', 'scripts/stage_public_explorer.py', 'scripts/verify_explorer_snapshot.py',
              'qualification/tokenogenesis', 'docs/evidence/tokenogenesis', VALIDATION_SOURCE, DISCOVERY_SOURCE, GENESIS_SOURCE,
              *public_gateway.INPUTS, public_gateway.READBACK, *sorted(set(MODELS.values()))]
+    paths += [millennium_fast.SOURCE, 'scripts/millennium_fast.py']
     return subprocess.run(['git','-C',str(root),'diff','--quiet',previous,candidate,'--',*paths], check=False).returncode
 
 

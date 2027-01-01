@@ -1,0 +1,23 @@
+{
+ "archive": "c604ae65dc1ad869f16b9817dd005699499113382248b0382b7fe044f8ec6212",
+ "wheel": "61a0af8f68c5e9ee861f3692e7a3f7e9ae5a4d481c70ce48edd228515c10f86b",
+ "history": 5,
+ "supply_atoms": 1000000000000000000,
+ "independent_host": false,
+ "results": [
+  {
+   "id": "d85f90a04701781a477403f840d7d384a49c826661f9175feeb25751b0023d8d",
+   "amount": 888,
+   "height": 4,
+   "fee": 9,
+   "seconds": 4.626
+  },
+  {
+   "id": "f222984cd48a9de2334ce26fc56d08dfd133cc6ff9e2530cef3dfd6553973966",
+   "amount": 123,
+   "height": 5,
+   "fee": 9,
+   "seconds": 8.706
+  }
+ ]
+}

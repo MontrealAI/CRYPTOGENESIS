@@ -1,0 +1,63 @@
+{
+  "base": {
+    "pace": 100,
+    "trend": 130,
+    "willingness": 1,
+    "ore": 1000000000000,
+    "scarcity": 100,
+    "pause": 0,
+    "domains": 0,
+    "loss": 0,
+    "batch": 64,
+    "mode": "adaptive",
+    "reinvest": 85,
+    "science": 1,
+    "orbit": 1,
+    "repair": 1,
+    "security": 100,
+    "grid": 100,
+    "shock": 1,
+    "purchase": 100,
+    "delay": 1,
+    "contest": 100,
+    "coalition": 0
+  },
+  "scenarios": {
+    "fast": {},
+    "earlier": {
+      "pace": 135
+    },
+    "slow": {
+      "pace": 70
+    },
+    "noASI": {
+      "pace": 0,
+      "trend": 0
+    },
+    "interrupted": {
+      "scarcity": 135,
+      "pause": 1
+    },
+    "abundant": {
+      "pace": 230,
+      "trend": 540,
+      "willingness": 2,
+      "ore": 1600000000000
+    },
+    "decline": {
+      "pace": 25,
+      "trend": -90,
+      "scarcity": 145
+    },
+    "empty": {
+      "trend": 0
+    },
+    "correlated": {
+      "domains": 1
+    },
+    "loss": {
+      "from": "fast",
+      "loss": 1
+    }
+  }
+}

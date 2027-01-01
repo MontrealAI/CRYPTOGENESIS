@@ -1,0 +1,50 @@
+{
+  "fast": {
+    "century": "cd4dce7ea32d4b851cf07127d1f68946b98b7d0b26cf7a405c3f1e9dbf335b8f",
+    "millennium": "aa11af1d9183ee23d7787836e5db3dce0554fc282f28c186573f19aab6ec39ef"
+  },
+  "earlier": {
+    "century": "f8a495e2440dba94da69f9548926b5a2118fe6d81ed4e3a5a53639be9fd25f49",
+    "millennium": "8447723c234e2c127f5743d060f7c902073df9dc88c39ba58f37af934325c370"
+  },
+  "slow": {
+    "century": "8ee2d4821881bc318f6e60feb9b15463ffd986a1a03039e50c6b8002d0d7ff18",
+    "millennium": "8ce563523bc6f5cbbd435855bc0c94d70dacf7d4c39deb49d1db103093937e60"
+  },
+  "noASI": {
+    "century": "d8aacd54327e43d4ce48ac1255a917256c27738877865ab721c01b099f494821",
+    "millennium": "26744b8197a4a541e28792dfe2f93865908e959a0e1edcd80ef19943c4ed64c9"
+  },
+  "interrupted": {
+    "century": "e8434c2d8a66ef815b8327fde4e4aba3694a4b4f7c5d53749e8c79dba57c1864",
+    "millennium": "257da3247dee0502368be3d3e35af14075cd2408096d4f6d858a853b6dc5528a"
+  },
+  "abundant": {
+    "century": "8e0e185d3f704e014df345c6440104638df708a6055bda0669a6d3c7d5d69db2",
+    "millennium": "3e405393cf4b51343e66339a5de7f256190d175aa9a6a0474b42cc85b1e6cefb"
+  },
+  "decline": {
+    "century": "a6ceaaadef5892c1fd093f3ad919ccb43d34af4544bca1ea012494efc1f321d5",
+    "millennium": "681741936e3e3bd3c2135709c15990f1276bffd18d8322fab9235c6e86661efc"
+  },
+  "empty": {
+    "century": "956ef5c4b8ce7a268e75897ee83d0054c11754b8318af8e53f7cb105efe65433",
+    "millennium": "a2649cbebbf3095fd804157949510c5774f4d64a30d1b1470cd6882763dcb0e0"
+  },
+  "correlated": {
+    "century": "8098eeaaccc8e3c4d8cdcc791151bb88c16409e582a470f0da86bbb75a8cb5d9",
+    "millennium": "fd1f17ab644684a80fcb8aa472ea62192b038491a2daf13a7bb62936cfd5a79e"
+  },
+  "loss": {
+    "century": "cd4dce7ea32d4b851cf07127d1f68946b98b7d0b26cf7a405c3f1e9dbf335b8f",
+    "millennium": "bf73435193f7cd8c617c72539c9d815ed5b185fcb49eac0067db07d1e306c061"
+  },
+  "monthly": {
+    "century": "cd7665db1d7759e7c90f4b217daffc79d9681aac88f814d38433f951f3e8de67",
+    "millennium": "d2c89bbf62723ff4a3d76939b8a7a089813d29ad02c18b87441d680835d7a7b7"
+  },
+  "persistent": {
+    "century": "25104698ec321a9e721a6d4338ed99348d7ca68e13696861e08abfdbd2b69310",
+    "millennium": "b3794234fde6115c5945f20663b7f95781d8d2d275109064b4f6db330d1cd632"
+  }
+}

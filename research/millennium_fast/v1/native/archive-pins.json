@@ -1,0 +1,43 @@
+{
+  "identity": {
+    "repository": "https://github.com/MontrealAI/CRYPTOGENESIS",
+    "sourceRoot": "research/r318_mixed_lab/",
+    "century": "773610fd190765da81d03cad25b6ef96e398db68",
+    "base": "f36645fb058d0e0ef8cee5a93a5dda06b09229d6",
+    "mixed_lab": "8fe4878ebf2d8ec06cbbf18bbf48dddf0c00e264",
+    "forty_nine_reader": "f4308935610dd705b62fde7f6a02a647ee0b91c0",
+    "verified_files_sha256": {
+      "century_lab.py": "6c04b4a55e0201cf0ece7c55933070187538ee64b814c510d2dea43dc2393c13",
+      "composed_lab.py": "df7226a6e863eb5105b208b1ae1b5279b5bfa07e4cc001754cbfc259085c7378",
+      "membership_lab.py": "fc11688a88a6548863a834df6c18d024739c145587cbb7fd83551b83ab18cac7",
+      "millennium_lab.py": "df84a52f79508c2a9d4154e222fb598c46e0b4383922567063b4647baf35a7ae",
+      "mixed_r318.py": "73002d160ab1f21e09bc01a52b32fc406b7b211c05e310261ad68ee75eedb8f6",
+      "prepare.py": "1362af04af68d60325efc1c64f608d21214b52581e871f22c9eaf47df64ce810",
+      "recovery_profile.py": "c5a70b9bb37647d2d1bd343914d659babc8dda606b4f8742033f63bfb4fdd5ae",
+      "transport_lab.py": "1dd8ff54d1ac6c494f4eab57ed2e68c6395e5827b7e3c83f286371b3e0c27db9",
+      "verify_century.py": "c29818ecd2050b43e72c7a5a83f6d6e030e5d257093a28c29b881091436cb9e5",
+      "verify_committee_fortynine_intern_viewchange.py": "b5ac0cb8af60afb4f85b5489f79f08cded5151329e9eb29b092ed70f3ae2a2c6",
+      "verify_millennium_prefix.py": "b8d9ebd237f57ef041207190aab52273a712d255ee7c0b27c759e08a114e1d50",
+      "verify_native_round.py": "e7306e1dfcab679faa1796f4d2e96443bd0284178eb9d96da966adf743a7b911",
+      "verify_registry_group_native_frames.py": "e2c0e7483c574d88107a8108013187673a974add232a2851344843dbb0032be5"
+    },
+    "base_ledger_sha256": "7c35c0c634c11ed8b716de8e0a80382775ee9483d8ed52e89df53f6aac088a29",
+    "derived_ledger_sha256": "5dc04e368d1d13022c14bf10addf37ca78e68a2da2fdd2709f13c0bc8faad500",
+    "constitution_review_sha256": "45ea0d04b54b3d5b508b0ac07260f0b73d0cc93fd9afdf2530a89aad5738810d"
+  },
+  "archive_digests": {
+    "R318-Millennium-V5-PublicFixture-0001-0015-Signed.zip": "12d06376ead03a30d6c7209052c222a4a2007405ae18be5d1f9dee502bc87837",
+    "R318-Millennium-V5-PublicFixture-0016-0100-Signed.zip": "ad71c25998edb3be13a9f8e144e74b9617c011740e7f3c1ea182d67092324f99",
+    "R318-Millennium-V5-PublicFixture-0101-0200-Signed.zip": "1bf17701081fc7446e966c9ab2aa401c81a5c1e41a7d603a8161cf84346b4cfc",
+    "R318-Millennium-V5-PublicFixture-0201-0300-Signed.zip": "b8099c34d532e90ed11f125b96446c606093236fe798d4b87ed4645ccbd9826d",
+    "R318-Millennium-V5-PublicFixture-0401-0500-Signed.zip": "e0f539a8b7eef933c2c2fa9493a3524d9c3bd44ee8479ed60824c1832b4115f6",
+    "R318-Millennium-V5-PublicFixture-0501-0600-Signed.zip": "8437cc73afb5094c6b70ff3c57720fb29e600a92666e962a22a4763572ca0ee6",
+    "R318-Millennium-V5-PublicFixture-0601-0700-Signed.zip": "9fbaca80da8d6fef1a4f4900370a9124d3ffab386b964653d0ed9f50bfca0a8b",
+    "R318-Millennium-V5-PublicFixture-0701-0800-Signed.zip": "d7d08fb6029ddd592111b3a21adc3aa618d7aa044adf3d00325bd2f31ef5c56e",
+    "R318-Millennium-V5-PublicFixture-0801-0900-Signed.zip": "9499f2e44da26e04b440b782d11b4d584867bca6a3ffbdc9ea899a8887c38771",
+    "R318-Millennium-V5-PublicFixture-0901-1000-Signed.zip": "12c137437117f737a2d783e0ba81a8d3e35e48d8168ce4fa2dd83f70d40eef80",
+    "R318-Millennium-V5-PublicFixture-H0601-H0684-Partial-Signed.zip": "207a12acfe98503daa8b7db1ac2cd91354448453e7ae858b5098f2e52b9795b1",
+    "R318-Millennium-V5-PublicFixture-H0685-H0782-0400.zip": "cb9076e7bdb4502e14f48efe4618e439174a06cff74987c2b34708191d6dc1fd",
+    "millennium-v5-1000-verified.json": "3cb6985f1163dc4357cb58a09f72a5dd62ec4db613d127769ee367504699a852"
+  }
+}

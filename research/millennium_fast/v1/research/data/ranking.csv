@@ -1,0 +1,17 @@
+subset,design,worstRegretUSD,wins,frontier
+training,adaptive,0,3,3
+training,reference,12459382951,1,1
+training,fixed65,412100023660,0,1
+training,lean,1329199230476,0,2
+training,centuryJoint,2895182035874,2,3
+training,restraint,533191709030365,0,0
+training,all,669141624181718,0,3
+training,legacy,2623551596710800,0,3
+holdout,adaptive,0,3,3
+holdout,reference,4121022914,2,2
+holdout,lean,189966095270,0,1
+holdout,fixed65,811628773115,0,2
+holdout,centuryJoint,5725727273822,1,3
+holdout,all,260147962146830,0,1
+holdout,restraint,1726793145043010,0,3
+holdout,legacy,2052429442319426,0,3
