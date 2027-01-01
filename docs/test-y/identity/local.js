@@ -21,6 +21,8 @@
     save: 'Enregistrer la sauvegarde chiffrée ↓', done: 'Effacer',
     independent: 'Vérification indépendante', history: 'Vérifier un historique enregistré',
     explain: 'Choisissez TEST-Y-H15.zip. Vérifiez les 31 fichiers, puis cherchez l’identifiant d’une enveloppe. La vérification porte sur les blocs 1 à 15. Si le reçu manque, le paiement reste en suspens. Ne le renvoyez jamais.',
+    saved: 'Facultatif · Comparer un reçu TEST-Y enregistré (.json)',
+    hint: 'Choisissez le reçu public du lecteur de blocs. Utilisez l’identifiant d’origine que vous avez conservé. Ne sélectionnez jamais une sauvegarde de portefeuille.',
     id: 'Identifiant complet de l’enveloppe · SHA-256'
   }
   const en = { recoverAction: 'Recover my identity' }
@@ -31,6 +33,8 @@
   let downloadRequested = false
   let generation = 0
   let verified = false
+  let transfers = []
+  let comparison = 0
   const t = (english, translated) => french ? translated : english
   const messages = new Map()
   function message (id, english, translated) {
@@ -71,7 +75,7 @@
     }
     get('go').textContent = (french ? fr : en)[restore ? 'recoverAction' : 'createAction']
     for (const [id, words] of messages) get(id).textContent = t(...words)
-    if (verified) lookup()
+    if (verified) lookup(false)
   }
 
   function switchMode (recover) {
@@ -131,13 +135,53 @@
     }
   }
 
-  function lookup () {
-    const id = get('envelope').value.trim().toLowerCase()
-    const row = snapshot.receipts.find(r => r.id === id)
+  function clearComparison () {
+    comparison++
+    get('saved').value = ''
+    get('compare').hidden = true
+    message('match', '', '')
+  }
+  const originalId = () => get('envelope').value.trim().toLowerCase()
+  function lookup (changed = true) {
+    if (changed) clearComparison()
+    const id = originalId()
+    const payment = transfers.find(r => r.id === id)
+    const row = payment || snapshot.receipts.find(r => r.id === id)
+    get('compare').hidden = !verified || !payment
     get('receipt').textContent = !verified || !id ? '' : !row ?
       t('No match through block 15. Do not resend.', 'Aucun résultat jusqu’au bloc 15. Ne renvoyez rien.') :
-      t('Block ', 'Bloc ') + row.height + ' · ' + row.id + (row.amount ?
-        ' · ' + row.actor + ' → ' + row.to + ' · ' + row.amount + t(' atoms', ' atomes') : '')
+      t('Block ', 'Bloc ') + row.height + ' · ' + row.id + (payment ?
+        ' · ' + row.actor + ' → ' + row.to + ' · ' + row.amount +
+        t(' atoms + fee of ', ' atomes + frais de ') + row.fee +
+        t(' atoms. Do not resend.', ' atomes. Ne renvoyez rien.') : '')
+  }
+
+  get('saved').onchange = async () => {
+    const ticket = ++comparison
+    const id = originalId()
+    const payment = transfers.find(r => r.id === id)
+    const file = get('saved').files[0]
+    get('saved').value = ''
+    message('match', '', '')
+    if (!verified || !payment || !file) return
+    // Compare with the locally reconstructed bytes. Never parse imported data
+    // or use its ID, filename or fields to choose the transaction.
+    const expected = new TextEncoder().encode(payment.receipt)
+    let matched = false
+    try {
+      if (file.size === expected.length) {
+        const bytes = new Uint8Array(await file.arrayBuffer())
+        matched = bytes.length === expected.length && expected.every((b, i) => b === bytes[i])
+      }
+    } catch { /* Leave the comparison unconfirmed. */ }
+    if (ticket !== comparison || id !== originalId()) return
+    if (matched) {
+      message('match', 'Exact match with the signed history through block 15. Current network status unknown.',
+        'Correspondance exacte avec l’historique signé jusqu’au bloc 15. L’état actuel du réseau demeure inconnu.')
+    } else {
+      message('match', 'Receipt could not be matched. Check the file and original ID. Do not resend.',
+        'Correspondance impossible à confirmer. Vérifiez le fichier et l’identifiant d’origine. Ne renvoyez rien.')
+    }
   }
 
   function showHistory () {
@@ -152,6 +196,8 @@
     const file = get('history').files[0]
     get('history').disabled = true
     verified = false
+    transfers = []
+    clearComparison()
     get('lookup').hidden = true
     get('receipt').textContent = get('envelope').value = ''
     message('checked', 'Checking…', 'Vérification…')
@@ -163,6 +209,7 @@
       const records = new Map(snapshot.files.map(([name, start, size]) => [name, raw.subarray(start, start + size)]))
       const proof = await globalThis.verifyHistory(records)
       if (proof.chain !== api.chain || proof.height !== 15 || proof.signatures !== 180) throw Error()
+      transfers = await historicalTransfers(records, snapshot.sha256)
       verified = true
       showHistory()
     } catch {
@@ -175,6 +222,7 @@
 
   window.addEventListener('pagehide', () => {
     reset(false)
+    clearComparison()
     get('history').value = get('envelope').value = get('receipt').textContent = ''
   })
   language()
