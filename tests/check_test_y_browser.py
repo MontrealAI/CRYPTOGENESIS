@@ -172,6 +172,12 @@ def check_collection(site):
                                       .map(a=>decodeURIComponent(a.pathname))""")
                     require(all(Path(p).is_file() for p in targets), 'offline links ' + str(
                         [Path(p).name for p in targets if not Path(p).is_file()]))
+                run = open_page(request, base + ('fr.html' if fr else 'index.html') + '#collection')
+                wait(lambda: run("return document.getElementById('j-check')?.dataset.state==='ok'"), 'collection ready')
+                wait(lambda: run("""
+                    const save=document.getElementById('save-book').getBoundingClientRect();
+                    return save.top>=0 && save.bottom<=innerHeight;
+                """), 'collection action in the viewport')
                 run = open_page(request, base + 'Millennium-Gallery.html' + ('#fr' if fr else ''))
                 require(run("return document.documentElement.lang") == ('fr-CA' if fr else 'en'), 'gallery language')
                 for k in range(8):
@@ -185,8 +191,17 @@ def check_collection(site):
                             "document.getElementById('zoom').getAttribute('aria-pressed')==='true'"), 'keyboard wrap')
                 run = open_page(request, base + 'Briefing.html' + ('#fr' if fr else ''))
                 require(fit(run) and run("return document.querySelectorAll('tbody tr').length") == 4, 'brief')
-                run("document.getElementById('language').click()")
-                require(fit(run), 'brief overflow')
+                for selected in (fr, not fr):
+                    if selected != fr:
+                        run("document.getElementById('language').click()")
+                    expected = ('fr-CA', 'Modèle commun · Milliards') if selected else ('en', 'Shared model · Simulated')
+                    lang, caption, visible = run("""
+                        const caption = document.querySelector('table').caption;
+                        return [document.documentElement.lang, caption.textContent, caption.offsetHeight > 0];
+                    """)
+                    require(visible and lang == expected[0] and caption.startswith(expected[1]), 'localized table name')
+                    require(fit(run), 'brief overflow')
+                print('Collection landing and bilingual table name PASS', width, offline, flush=True)
                 print('Gallery, keyboard, chronology, briefing and counterfactuals PASS', width, offline, flush=True)
 
     failures = []
