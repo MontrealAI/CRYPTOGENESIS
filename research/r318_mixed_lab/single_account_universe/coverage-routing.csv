@@ -1,0 +1,164 @@
+case_id,frozen_subject,primary_batch,operational_status,incremental_H16_observation
+Q10/01,constitution.allocation,B,HOLD,"Five allocations opening, exact conservation; same approved TEST origin"
+Q10/02,constitution.conservation,B,HOLD,H16 supply conservation
+Q10/03,constitution.authority,A,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+Q10/04,constitution.succession,F,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+Q10/05,resilience.migration,C,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+Q10/06,resilience.downgrade,B,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+Q10/07,resilience.incident,C,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+Q10/08,resilience.replay,B,HOLD,"H16 detached replay, independently verified native signatures and mutation refusal"
+Q10/09,operations.custody,C,HOLD,Role-separate stores; H3 key loss and H13 recovery; no copied-key/exclusive cross-host proof
+Q10/10,operations.renewal,C,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+Q10/11,operations.replacement,C,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+Q10/12,operations.shutdown,C,HOLD,Two automatic STOPs armed; actual exercise and cost reconciliation pending
+Q10/13,node.bootstrap,C,HOLD,Seven EC2 hosts and SSM installed; no independently bootstrapped public discovery
+Q10/14,node.finality,C,HOLD,Actual native direct certificates; not distributed consensus rounds
+Q10/15,node.partition,C,HOLD,H16 stores reconciled after restart; not network partition/rejoin
+Q10/16,node.archive,C,HOLD,Keyless H16 archive; not independent archive after gateway withdrawal
+Q10/17,wallet.english,D,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+Q10/18,wallet.french,D,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+Q10/19,wallet.recovery,D,HOLD,H13 durable recovery; not independent ordinary end-device recovery
+Q10/20,wallet.duplicates,B,HOLD,H4 exact original receipt recovered across H13–16; no external browser lost response
+Q10/21,settlement.native,B,HOLD,H4 actual 888+9 certified receipt
+Q10/22,settlement.independent,B,HOLD,H16 independent replay OpenSSL and reader; independent browser path absent
+Q10/23,settlement.isolation,B,HOLD,Separate TEST origin and no real SOV; actual rejection of foreign records not yet mapped
+Q10/24,settlement.continuity,C,HOLD,H4 receipt through H13–16 and restart; actual 24h pending
+Q10/25,productivity.baseline,E,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+Q10/26,productivity.outcome,E,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+Q10/27,productivity.cost,E,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+Q10/28,productivity.rights,E,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+Q10/29,productivity.replication,E,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R3.1/F01,Longevity and consent,F,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R3.1/F02,"Coercion, impersonation and authenticity",F,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R3.1/F03,Complete personal access loss,F,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R3.1/F04,Community recovery petition,D,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R3.1/F05,Compound loss and refusal,F,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R3.1/F06,Succession incentives,F,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R3.1/F07,SOVEREIGN Ω scope and separation,F,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R3.1/F08,Programmable claims and service incentives,E,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R3.1/F09,Human and AI-native authorization,D,HOLD,"Role-separated participant identities, not independent AI policy budgets/concurrency"
+R3.1/F10,Experiment identity and retirement,B,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R3.1/F11,Exact R3 binding and safe evolution,A,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R32-01,Entrenchment and indirect circumvention,F,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R32-02,Wrongful accession and restitution,F,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R32-03,Fair admission and alternate verification,D,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R32-04,"Accessible petition, portability and exit",D,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R32-05,Restitution authority exhaustion,F,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R32-06,Release integrity and security lifecycle,B,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R32-07,Historical verification across obsolescence,B,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R32-08,Governance and service capture,E,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R32-09,"Economic stress, funded obligations and exit",E,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R32-10,Agent authority and downstream accountability,E,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R32-11,Constitutional memory and language conflict,D,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R32-12,Exact integrated R3.2 and recursive duty,A,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R33-01,Routine Founder-independent service,E,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R33-02,"Funded mandates, concurrency and expiry",E,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R33-03,Compatible change and reserved proposal isolation,F,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R33-04,Strategic exception interface and authentic assent,F,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R33-05,Classification and fragmentation refusal,F,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R33-06,Independent operational custody and provider-loss recovery,C,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R33-07,Scoped disruption and reconciliation,C,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R33-08,Exact integrated R3.3 and accountable autonomy,A,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R34-01,Fair execution with hostile ordering and load,E,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R34-02,"Independent submission, refusal and remedy",E,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R34-03,Unchanged application and native-authority boundary,E,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R34-04,"External claims, backing and replay refusal",E,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R34-05,Contract upgrade and downstream authority,E,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R34-06,Standing mandate with genuine debit approvals,E,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R34-07,Autonomous execution under contested authority,E,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R34-08,Risk-based admission of consequential capability,E,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R34-09,Adaptive monitoring and containment,E,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R34-10,Compound recovery within surviving authority,F,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R34-11,Recovery exhaustion and prospective evolution,F,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R34-12,Exact integrated R3.4 and cross-domain constitutional integrity,A,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R35-01,Comparative lesson registry and concrete applicability,G,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R35-02,Matched alternatives and complete resource accounting,G,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R35-03,Evidence-led priority and permitted improvement,G,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R35-04,"Diversity, authenticated discovery and replaceable routes",C,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R35-05,"Scalable state, storage and historical verification",C,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R35-06,Proportionate resource policy and stressed service,C,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R35-07,Verified improvement through lawful native evolution,G,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R35-08,Exact integrated R3.5 and continuing learning duty,A,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R36-01,Prospective avoidance and matched lawful alternatives,G,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R36-02,Productive capabilities without unnecessary financialization,E,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R36-03,Necessary funded commitments and adverse lifecycle,E,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R36-04,"No evasion, impairment or concealed transfer",F,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R36-05,Autonomous operation with proportionate authorization,G,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R36-06,Replaceable infrastructure and minimum necessary dependence,C,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R36-07,Evolution that preserves rights and reduces avoidable burdens,G,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R36-08,Exact integrated R3.6 and proportionate evidence,A,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R37-01,Founder appointment without circular dependency,F,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R37-02,Distinct founding authority with zero and partial enrollment,F,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R37-03,Necessary commitments and authority separation,F,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R37-04,Permanent additive appointment authority,F,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R37-05,Prospective roster epochs and contested proposals,F,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R37-06,Atomic transition to ordinary governance,F,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R37-07,Autonomy and safe unavailable-Founder operation,F,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R37-08,Exact constitutional qualification and no false launch claim,A,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R38-01,Authenticated Founder establishment of initial governance,F,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R38-02,Founder-originated new offices and separate enrollment,F,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R38-03,Strategic initiative without routine involvement,F,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R38-04,Evidence-led necessity and proportionate architecture,G,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R38-05,Independence and accountable division of powers,F,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R38-06,Governance lifecycle and unnecessary obligation prevention,F,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R38-07,Continuous scalable constitutional evolution,G,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R38-08,Exact R3.8 binding and qualification separation,A,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R310-01,"Eight missions, one constitutional body",F,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R310-02,Founding mandate and progressive governance,F,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R310-03,"Authority, consent and independent refusal",F,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R310-04,Evidence integrity and AI-native improvement,E,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R310-05,"Operational delivery, resilience and value",E,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R310-06,No unnecessary obligations and simpler reuse,G,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R310-07,Mission lifecycle and prospective continuity,F,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R310-08,Exact edition binding and scoped qualification,A,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R311-01,"Three-level identity, eligible voting and refusal",F,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R311-02,Proportionate styles and autonomous governance,F,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R311-03,Authorized Perpetual Ascent decision and boundaries,F,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R311-04,"Useful work, capital accounting and settlement",E,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R311-05,Causal transfer to a fresh undertaking,E,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R311-06,Solvent advancement and lawful retirement,E,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R311-07,Prospective authority evolution and independent assurance,G,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R311-08,Exact R3.11 binder and qualified scope,A,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R312-01,Exact founding authority and constitutional parity,A,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R312-02,Initial Founder direction and distinct B capacity,F,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R312-03,Financial-equivalent initial reserve mandates,F,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R312-04,Progressive delegation and independence,F,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R312-05,Certified quorum transition and retired authority,F,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R312-06,First-book authority and initial Founder credential loss,F,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R312-07,Five-allocation recovery after simultaneous losses,F,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R312-08,"Independent challenge, irrevocable event and lawful successor",F,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R312-09,Amendment authority and no self-extension,F,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R312-10,Recovery limitations and safe exhaustion,F,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R312-11,Participant and service parity across lifecycle,D,HOLD,"H4 receipt and H16 restoration, no complete human/agent parity"
+R312-12,"Exact edition, evidence, and separate decisions",A,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R313-01,Edition identity and competing instruments,A,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R313-02,First book and independent examination,F,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R313-03,Continuity after early termination,F,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R313-04,"Readiness, appointments and refusal",F,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R313-05,Exceptional restoration and stewardship limits,F,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R313-06,Amendment routes and protected outcomes,F,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R313-07,Conflicts and the earned claim,E,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R313-08,Founder workload and autonomous operation,G,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R313-09,Accessible deliberation in both languages,D,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R313-10,Accessible petition and renewed coverage,D,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R313-11,One effect across participants and machines,E,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R313-12,Exact R3.13 qualification and separate decisions,A,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R314-01,Exact founding selections and equivalent isolated profiles,F,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R314-02,One-off order and recurring standing approval,E,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R314-03,"Specific proof, cumulative exposure and exactly-once settlement",E,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R314-04,"Conflict, invalidation and no silent renewal",E,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R314-05,Retire founding permissions without losing earned claims,E,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R314-06,Explicit founding amendment list and predecessor refusal,F,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R314-07,Successive authorized procedures and no static technology lock-in,G,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R314-08,Independent English and French decision comprehension,D,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R314-09,Complete Founder burden and simplest effective authorization,G,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R314-10,"Exact R3.14 scope, binding and qualification continuity",A,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R315-01,Grant issuance and use under unchanged terms,E,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R315-02,"One claim across installments, interruptions and handoff",E,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R315-03,Quorum dependency and lawful resumption,F,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R315-04,Traceable edition and accessible review,D,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R315-05,Unassisted decisions and complete workload,G,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R315-06,"Continuing evolution, installation parity and independent decisions",A,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R316-01,Fixed opening record and the limits of founding authority,F,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R316-02,"Contested distributions, protective holds and lawful resumption",E,HOLD,No new specifically mapped H16 observation; retain earlier evidence
+R317-01,Restoring constituted independent reviewers before first Governor constitution,F,HOLD,No new specifically mapped H16 observation; retain earlier evidence

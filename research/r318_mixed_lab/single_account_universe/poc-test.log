@@ -1,0 +1,11 @@
+PASS authentic H1-H16 native replay, witnessed original H4 receipt 888 atoms; routes and refusal controls
+PASS reject wrong origin pin Reject PROFILE_PIN
+PASS reject wrong roster pin Reject ROSTER_PIN
+PASS reject altered constitutional instrument LedgerError UNTRUSTED_MIXED_LAB_INSTRUMENT
+PASS reject altered checkpoint claim ValueError CHECKPOINT_MISMATCH
+PASS reject single witness ValueError CHECKPOINT_QUORUM
+PASS reject altered native receipt Reject NATIVE_REPLAY_MISMATCH
+PASS reject two-validator certificate LedgerError 3 distinct validator approvals are required
+PASS reject bit-flipped native witness signature LedgerError invalid cryptographic signature
+PASS reject truncated prefix Reject PREFIX_LENGTH
+PASS all controls; HOLD public opening, new signed submission, actual browser wallet, real return
