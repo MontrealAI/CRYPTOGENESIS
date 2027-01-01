@@ -12,7 +12,7 @@
 <h2>Tester d’abord le regroupement</h2>
 <p>En décembre 2035, un élément du certificat dépasse de 474 octets la limite ordinaire. Les deux voies de vente simulées s’arrêtent. Une expérience a permis de transmettre la preuve d’un paiement TEST en cinq trames sous une administration commune. H5 et H6 supposent qu’on peut répéter ce procédé avec 77 approbations sur 115 sans nouveaux frais fixes de déploiement.</p>
 <p>À ce seuil, H5 regroupe jusqu’à 4 096 instructions par bloc. H6 en traite une seule. H6 règle 142 900 564 instructions de plus, mais n’encaisse que 7 318 $ US de plus, car le budget des acheteurs est fixe. La répétition des preuves augmente les dépenses de sécurité de 41 163 844 791 598 $ US. Ce coût est déjà compris dans l’écart défavorable de 44 812 579 779 393 $ US au résultat net.</p></div>
-<table><caption lang="en">Shared model · Simulated US$ billions over 1,000 years, rounded</caption><thead><tr><th scope="col">FAST</th><th scope="col" lang="en">Service months</th><th scope="col" lang="fr-CA">Mois de service</th><th scope="col" lang="en">Security</th><th scope="col" lang="fr-CA">Sécurité</th><th scope="col">Net</th></tr></thead><tbody>@rows@</tbody></table>
+<table><caption>Shared model · Simulated US$ billions over 1,000 years, rounded</caption><thead><tr><th scope="col">FAST</th><th scope="col" lang="en">Service months</th><th scope="col" lang="fr-CA">Mois de service</th><th scope="col" lang="en">Security</th><th scope="col" lang="fr-CA">Sécurité</th><th scope="col">Net</th></tr></thead><tbody>@rows@</tbody></table>
 <div lang="en"><p>F0 assumes a compatible format. F2, the principal FAST case, checks size monthly. Each path inherits 1,200 CENTURY months. The separate physical extension accounts for retiring equipment, power and materials after 2126. Under a monthly check it provides 2,083 service months, versus 306 above.</p>
 <h2>Fund the years without buyers</h2>
 <p>H6 spends another US$24.45 trillion on security after November 2575. All four paths have enough modeled operating cash for the recorded bills. F2 still fails the size check for its last 30 months. Cash cannot repair a format, confer spending authority or establish a segregated reserve.</p>
@@ -20,7 +20,7 @@
 <p>Measure the share of real work that benefits, integration overhead, energy supply, construction lead times and signed acceptances. In the physical study, moving the AGI and ASI hypotheses to February 2027 and March 2028 moves the first refusal five months earlier and costs 12 service months against the matched monthly check. A faster laboratory also reaches the next constraint sooner.</p>
 <p>The US$15 quadrillion AGI opportunity is cumulative. The separate ASI scale is annual, one million times the rounded 2026 reference of US$128 trillion. Neither amount is earned revenue. The first 1,953 blocks belong to a historical TEST experiment. The scenarios do not forecast adoption, investment returns or the value of SOV.</p>
 <p><a href="index.html#voyage">Explore the chronology</a> · <a href="index.html#collection">Download the evidence</a></p></div>
-<div lang="fr-CA"><p>En milliards de dollars américains simulés sur mille ans, valeurs arrondies. F0 suppose un format compatible. F2, le scénario rapide principal, vérifie la taille chaque mois. Chaque trajectoire reprend les 1 200 mois de CENTURY. Le prolongement physique distinct tient compte de l’usure, de l’énergie et des matériaux après 2126. Avec le contrôle mensuel, il offre 2 083 mois de service, contre 306 ci-dessus.</p>
+<div lang="fr-CA"><p>F0 suppose un format compatible. F2, le scénario rapide principal, vérifie la taille chaque mois. Chaque trajectoire reprend les 1 200 mois de CENTURY. Le prolongement physique distinct tient compte de l’usure, de l’énergie et des matériaux après 2126. Avec le contrôle mensuel, il offre 2 083 mois de service, contre 306 ci-dessus.</p>
 <h2>Financer les années sans acheteurs</h2>
 <p>Après novembre 2575, H6 consacre encore 24 449 milliards de dollars américains à la sécurité. Dans les quatre scénarios, les liquidités simulées suffisent à payer les factures inscrites. F2 échoue tout de même au contrôle de taille pendant les 30 derniers mois. Les liquidités ne corrigent aucun format, ne confèrent aucun pouvoir de dépenser et ne constituent pas une réserve distincte.</p>
 <h2>Comment gagner du temps?</h2>
@@ -29,7 +29,10 @@
 <p><a href="fr.html#voyage">Explorer la chronologie</a> · <a href="fr.html#collection">Télécharger les preuves</a></p></div>
 <p><a href="Acceptance.md">Evidence · Preuves</a> · <a href="https://github.com/MontrealAI/CRYPTOGENESIS/tree/1b2aa4ce0dc525e5ba682e8572c3769ed50ba0cd/research/millennium_fast/v1/frontier/framing">H5 / H6</a> · <a href="https://github.com/MontrealAI/CRYPTOGENESIS/tree/1b2aa4ce0dc525e5ba682e8572c3769ed50ba0cd/research/millennium_fast/v1/frontier/after">After the last sale · Après la dernière vente</a></p></main>
 <script>
+const caption=document.querySelector('caption'), englishCaption=caption.textContent;
 const btn=document.getElementById('language');let fr=location.hash==='#fr';
-function draw(){document.documentElement.lang=fr?'fr-CA':'en';btn.textContent=fr?'English':'Français';document.getElementById('return').href=fr?'fr.html':'index.html';document.querySelectorAll('td').forEach(e=>e.textContent=Number(e.dataset.n).toLocaleString(fr?'fr-CA':'en-CA',{maximumFractionDigits:3}))}
+function draw(){
+caption.textContent=fr?'Modèle commun · Milliards de dollars américains simulés sur mille ans, valeurs arrondies':englishCaption;
+document.documentElement.lang=fr?'fr-CA':'en';btn.textContent=fr?'English':'Français';document.getElementById('return').href=fr?'fr.html':'index.html';document.querySelectorAll('td').forEach(e=>e.textContent=Number(e.dataset.n).toLocaleString(fr?'fr-CA':'en-CA',{maximumFractionDigits:3}))}
 btn.onclick=()=>{fr=!fr;draw()};draw()
 </script></html>

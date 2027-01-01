@@ -50,4 +50,25 @@ el('sooner').onclick=()=>{el('f-term').value='millennium';el('f-test').value='ea
 el('lang').addEventListener('click',draw);window.addEventListener('jointScenario',draw);
 new MutationObserver(draw).observe(el('j-check'),{attributes:true,attributeFilter:['data-state']});
 draw();
+// On a direct visit the browser can scroll before the bilingual sections above
+// the target finish expanding. Correct the initial position once, never on edits.
+const fragment=location.hash;
+if(fragment && performance.getEntriesByType('navigation')[0]?.type!=='back_forward'){
+ const target=el(fragment.slice(1));
+ if(target){
+  const guard=new AbortController();
+  for(const event of ['pointerdown','wheel','keydown','touchstart']){
+   window.addEventListener(event,()=>guard.abort(),{passive:true,signal:guard.signal});
+  }
+  window.addEventListener('load',async()=>{
+   await document.fonts.ready;
+   requestAnimationFrame(()=>{
+    if(!guard.signal.aborted && location.hash===fragment){
+     target.scrollIntoView({behavior:'instant',block:'start'});
+    }
+    guard.abort();
+   });
+  },{once:true});
+ }
+}
 })();
