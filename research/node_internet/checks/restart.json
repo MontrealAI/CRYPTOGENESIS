@@ -1,0 +1,15 @@
+{
+  "hosts": 1,
+  "initial": 2,
+  "restart_event": {
+    "status": "hold",
+    "signing": false,
+    "signal": 9,
+    "retry_seconds": 1,
+    "action": "restart_observer"
+  },
+  "duplicate_advances": 0,
+  "same_receipt": true,
+  "wrong_pin_stopped": true,
+  "public_network": false
+}

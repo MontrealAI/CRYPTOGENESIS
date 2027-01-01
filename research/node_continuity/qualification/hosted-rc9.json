@@ -1,0 +1,149 @@
+{
+  "scope": "Historical GitHub Actions readback for RC9 only. Recheck the source and selected fields via the linked jobs. Runner separation gives no proof of independent custodians.",
+  "observed_date": "2026-12-31",
+  "event": "push",
+  "source": "531461ada34801c945e6c947523819f7952b7063",
+  "source_tree": "aa705196d88ec4dc67a575dcff7818ef1a6c73fc",
+  "run": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/52572686841",
+  "status": "success",
+  "jobs": [
+    {
+      "id": 162668621928,
+      "name": "stage",
+      "conclusion": "success",
+      "matched_pins_in_job": [
+        "source",
+        "tree",
+        "node",
+        "wallet",
+        "wheel"
+      ]
+    },
+    {
+      "id": 162669178469,
+      "name": "consume",
+      "conclusion": "success",
+      "matched_pins_in_job": [
+        "source",
+        "tree",
+        "node",
+        "wallet",
+        "wheel"
+      ]
+    },
+    {
+      "id": 162669178479,
+      "name": "desktop (macos-15-intel, x64)",
+      "conclusion": "success",
+      "selected_result": {
+        "verified_members": 1036,
+        "held": 5,
+        "live": false
+      }
+    },
+    {
+      "id": 162669178486,
+      "name": "desktop (windows-2025, x64)",
+      "conclusion": "success",
+      "selected_result": {
+        "verified_members": 1036,
+        "held": 5,
+        "live": false
+      }
+    },
+    {
+      "id": 162669178508,
+      "name": "history",
+      "conclusion": "success"
+    },
+    {
+      "id": 162669178570,
+      "name": "desktop (macos-15, arm64)",
+      "conclusion": "success",
+      "selected_result": {
+        "verified_members": 1036,
+        "held": 5,
+        "live": false
+      }
+    },
+    {
+      "id": 162670393399,
+      "name": "developer",
+      "conclusion": "success"
+    },
+    {
+      "id": 162670393434,
+      "name": "validator",
+      "conclusion": "success",
+      "matched_pins_in_job": [
+        "source",
+        "node",
+        "wheel"
+      ],
+      "selected_result": {
+        "sha256_anchor": "4aba586ffc02a6e20c118a254005c44c0e0ec5c8eacbf61de63a0f89b390e660",
+        "height": 4,
+        "first_receipt": "89d0161072c16d1d5f7a11e7bfc73997bf57b636a87c0642b57f09461b1e5c32",
+        "signing": false,
+        "payment_count": 2,
+        "supply_atoms": "1000000000000000000",
+        "producer_fixture_present": true,
+        "signing_scope": "cold readback"
+      }
+    },
+    {
+      "id": 162670922706,
+      "name": "installed-linux (ubuntu-24.04, x86_64)",
+      "conclusion": "success",
+      "selected_result": {
+        "height": 20,
+        "sha256_history": "92249e7e1d29efc897163956ed1d7a8d86a3888b0857e090dfa94c2681de3f89",
+        "bytes": 6487563,
+        "receipt": "9324eb6269e4e3cf20e1fd89c41f195b9354235272eabeca5b1c6177d3adbb7b",
+        "full_rounds": true,
+        "held": 5
+      }
+    },
+    {
+      "id": 162670922806,
+      "name": "installed-linux (ubuntu-24.04-arm, aarch64)",
+      "conclusion": "success",
+      "selected_result": {
+        "height": 20,
+        "sha256_history": "92249e7e1d29efc897163956ed1d7a8d86a3888b0857e090dfa94c2681de3f89",
+        "bytes": 6487563,
+        "receipt": "9324eb6269e4e3cf20e1fd89c41f195b9354235272eabeca5b1c6177d3adbb7b",
+        "full_rounds": true,
+        "held": 5
+      }
+    },
+    {
+      "id": 162674189806,
+      "name": "validator-reader",
+      "conclusion": "success",
+      "matched_pins_in_job": [
+        "source",
+        "node",
+        "wheel"
+      ],
+      "selected_result": {
+        "sha256_anchor": "4aba586ffc02a6e20c118a254005c44c0e0ec5c8eacbf61de63a0f89b390e660",
+        "height": 4,
+        "first_receipt": "89d0161072c16d1d5f7a11e7bfc73997bf57b636a87c0642b57f09461b1e5c32",
+        "signing": false,
+        "payment_count": 2,
+        "supply_atoms": "1000000000000000000",
+        "producer_fixture_present": false,
+        "signing_scope": "cold readback"
+      }
+    }
+  ],
+  "comparison": "The Linux jobs report identical full-round histories and the same H1 receipt. Validator and validator-reader report the same H4 anchor and first receipt. The platform desktop checks cover installed bytes and the outbox only.",
+  "local_validator_repetition": {
+    "status": "BLOCKED",
+    "reason": "Local AF_UNIX socket creation returned PermissionError (errno 1) in the disposable broker. No local validator result, no Docker runtime.",
+    "path": "rehearse.py --run-disposable-test",
+    "origin": "NODE RC9 kit",
+    "live": false
+  }
+}

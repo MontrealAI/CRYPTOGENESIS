@@ -1,0 +1,590 @@
+{
+  "additional_checks": [
+    "Original panel smoke test",
+    "Public-scope refusal of lab-only endpoints",
+    "Original CLI private directory and repeat launch",
+    "Stream CLI two offline launches and untrusted pin rejection",
+    "Offline audit with exact original receipt and zero requests",
+    "External SQLite writer detection",
+    "Optional 2-of-3 route publisher quorum with both PQ families, anti-downgrade, conflict retention, renewal and failover"
+  ],
+  "additions": {
+    "qualification/internet/STREAM.md": "4b464148aabdeec57ca36e2de5fde8973022cb530e2785ef26050cde6d0f5ce9",
+    "qualification/internet/renew.py": "edbf7ad76ba31b48a60710e26b5e2121cd7c424e6eba260b4557de3fc99b9768",
+    "qualification/internet/routebook.py": "67d55428a530b5f507049bb5e621934ce99dcf20db59cc0c1f5e8a6f5375179d",
+    "qualification/internet/stream.py": "92b396b75f467302d11d685bf59c9537a2ca4c76867574734561c3009ee99d5e",
+    "qualification/internet/stream_pages.py": "745f69d3670571064854c8597b214eca3556d0631fd0a66b7ad2bc9d5bf6a931",
+    "qualification/internet/stream_trial.py": "7bdc0e36d38e35eace768e7bd4d97bba4e2285d36d8b1d7b146d1f33cfdcfe30",
+    "qualification/internet/stream_verify.sh": "6587e0b592ea7268e916b36389ab7162b5c44d2d25fec5a4666ba5e5bd29dc3a",
+    "qualification/internet/test_stream.py": "c68ced58dcd8d0cb201903f663600cf46e16eb6bcadfde0628050b15bdf94171"
+  },
+  "base": "e182f87cda44834c68e74d972fd1a9135703f575",
+  "base_tree": "0f77aa6278d14f0150dea9e42f63da378b5103cc",
+  "build": {
+    "bytes": 3422044,
+    "dependencies": "host system site packages",
+    "identical_wheels": 4,
+    "installations": 2,
+    "isolated_test_only": true,
+    "sha256": "55b65141153f8ce6a48a81f9e962d3e7d285af713ab8319c1736793c263167be",
+    "source_date_epoch": 1798718629
+  },
+  "date_utc": "2026-12-31",
+  "environment": {
+    "cffi": "2.1.1",
+    "cryptography": "50.0.0",
+    "libcrypto_sha256": "95b6c56e628dbd98abd9b4a3c1b1e9784352d9209a05d29eb31e11aeb20178ab",
+    "node": "24.24.0",
+    "openssl": "3.5.10",
+    "pip": "26.3",
+    "platform": "Linux x86_64",
+    "pycparser": "3.0",
+    "python": "3.12.16",
+    "setuptools": "84.2.1",
+    "sqlite": "3.55.0",
+    "wheel": "0.48.0"
+  },
+  "installed_observations": [
+    {
+      "four_process_tls": [
+        {
+          "advanced": 0,
+          "failures": [
+            "ValueError"
+          ],
+          "label": "payload exhausted",
+          "payload_reserved": 1266,
+          "published": 0,
+          "replayed_in_session": 0,
+          "requests": 3,
+          "seconds": 0.0165,
+          "staged": 0,
+          "status": "hold"
+        },
+        {
+          "advanced": 1,
+          "failures": [],
+          "label": "one seal below H2 witness",
+          "payload_reserved": 387788,
+          "published": 0,
+          "replayed_in_session": 1,
+          "requests": 4,
+          "seconds": 0.099,
+          "staged": 1,
+          "status": "hold"
+        },
+        {
+          "advanced": 0,
+          "failures": [
+            "ConnectionRefusedError",
+            "HistoryError"
+          ],
+          "label": "witness rollback during catch-up",
+          "payload_reserved": 57630,
+          "published": 0,
+          "replayed_in_session": 1,
+          "requests": 4,
+          "seconds": 0.0231,
+          "staged": 1,
+          "status": "hold"
+        },
+        {
+          "advanced": 0,
+          "failures": [
+            "ConnectionRefusedError",
+            "ConnectionRefusedError",
+            "LedgerError"
+          ],
+          "label": "invalid successor",
+          "payload_reserved": 305400,
+          "published": 0,
+          "replayed_in_session": 1,
+          "requests": 5,
+          "seconds": 0.0571,
+          "staged": 1,
+          "status": "hold"
+        },
+        {
+          "advanced": 1,
+          "failures": [
+            "ConnectionRefusedError",
+            "ConnectionRefusedError"
+          ],
+          "label": "cached IPv6 suffix after reopen",
+          "payload_reserved": 387149,
+          "published": 2,
+          "replayed_in_session": 2,
+          "requests": 5,
+          "seconds": 0.1077,
+          "staged": 0,
+          "status": "verified"
+        },
+        {
+          "advanced": 0,
+          "failures": [
+            "ConnectionRefusedError",
+            "ConnectionRefusedError"
+          ],
+          "label": "warm receipt",
+          "payload_reserved": 56392,
+          "published": 2,
+          "replayed_in_session": 2,
+          "requests": 4,
+          "seconds": 0.0361,
+          "staged": 0,
+          "status": "verified"
+        },
+        {
+          "advanced": 0,
+          "failures": [
+            "ConnectionRefusedError",
+            "ConnectionRefusedError",
+            "ValueError"
+          ],
+          "label": "stale head",
+          "payload_reserved": 56392,
+          "published": 2,
+          "replayed_in_session": 2,
+          "requests": 4,
+          "seconds": 0.0263,
+          "staged": 0,
+          "status": "hold"
+        },
+        {
+          "advanced": 0,
+          "failures": [
+            "ConnectionRefusedError",
+            "ConnectionRefusedError",
+            "ValueError"
+          ],
+          "label": "different tip",
+          "payload_reserved": 56392,
+          "published": 2,
+          "replayed_in_session": 2,
+          "requests": 4,
+          "seconds": 0.026,
+          "staged": 0,
+          "status": "hold"
+        },
+        {
+          "failures": [
+            "ConnectionRefusedError",
+            "ConnectionRefusedError"
+          ],
+          "label": "full replay comparator",
+          "payload_reserved": 56392,
+          "requests": 4,
+          "seconds": 0.107,
+          "status": "verified"
+        },
+        {
+          "advanced": 2,
+          "failures": [
+            "ConnectionRefusedError"
+          ],
+          "label": "erase DB, repin surviving route, replay",
+          "payload_reserved": 717906,
+          "published": 2,
+          "replayed_in_session": 2,
+          "requests": 5,
+          "seconds": 0.1145,
+          "staged": 0,
+          "status": "verified"
+        },
+        {
+          "administrative_domains": 1,
+          "bytes_on_disk": 798720,
+          "chain": "ad7930b6088cfcf9eb20f820a93f63bf31431411a7fd42b1530e7f89bb508c263826911256f68c1e1e57d7477ae50a1d:b8f6686bc3ee2162948c04e3bd30dd7cd7394660ebc638e02655f0d31db9123858f11548d5293193cfb9c77a0506046b",
+          "distinct_hosts": 1,
+          "parent_maxrss_kib": 54280,
+          "receipt": {
+            "block_id": "b39c56c4957415aefd67a0944716751b9d2fc4dd63acf84f6245da4415c4bb052bcd472125b5dc1334160f709289851d:e57b3dc000a55a1d49373568e173126ff1ea6616797ed186255131194cd8a8f5d64e09f0086f1805db8c3ba304153caa",
+            "chain_id": "ad7930b6088cfcf9eb20f820a93f63bf31431411a7fd42b1530e7f89bb508c263826911256f68c1e1e57d7477ae50a1d:b8f6686bc3ee2162948c04e3bd30dd7cd7394660ebc638e02655f0d31db9123858f11548d5293193cfb9c77a0506046b",
+            "height": 1,
+            "id": "db182b3fa0b27002c53a1dadb8379e094c5eea206cbe456c04f06deb61134617",
+            "state": "verified"
+          },
+          "tip": "103edafb7d40ffe52cafa782c7e80f4243f11c417fd5d11580954ee98407c1f9df4426e7f5daa350c1e9b4b558574383:36a0d33d21b66cfb24a24673662417d2d5bf8470670290132838231012a24ec945a50d82dc5a706146483b144fba15e5",
+          "validator_processes": 4
+        }
+      ],
+      "in_process_paged_native_tls": {
+        "abrupt_exit": 31,
+        "blocks": 16,
+        "canonical_seal_bytes": 5292145,
+        "hosts": 1,
+        "native_in_process": true,
+        "pages": [
+          3,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          1
+        ],
+        "payload_reserved": 5743950,
+        "prefix_removed": 3,
+        "receipt": {
+          "block_id": "23ed0309128e92219a1fcf64848a7eee356bcfc14a1f66f2a94963d6cdef4b3642687556c13614d8d2157105c315847c:0e0bafc164df375da8e56627483eb5f1be9d7aedc34ff8a71638753e510cfb8c9af8cc967e281088b5eec3a3eabcfe5e",
+          "chain_id": "a092d10c802944e740c4ff768acaec9be77df2fcd60c103908181bc51b730c5054f20d7f9fcb88485f1c9fd4d1c80dda:8f90e0f5903f44193d3b4533dc088989271adab501471b4c8486c8e550acf182e563f4b46063f3b79cfeead70524b32c",
+          "height": 1,
+          "id": "adacc5ad95797d4de111569a36efbf5eefce6094d545ea54ba9f0e0d176e966f",
+          "state": "verified"
+        },
+        "seconds": 10.4519,
+        "separate_reader": {
+          "chain_id": "a092d10c802944e740c4ff768acaec9be77df2fcd60c103908181bc51b730c5054f20d7f9fcb88485f1c9fd4d1c80dda:8f90e0f5903f44193d3b4533dc088989271adab501471b4c8486c8e550acf182e563f4b46063f3b79cfeead70524b32c",
+          "height": 16,
+          "observer_restored": false,
+          "tip": "acf298cfd663cf58901770cf323d4dc5d5eda63fd37dc5d33b67497798f2893fbd79a2bcc44e2a5233585a9c7e3e99ab:57bab85d8b7213fcb255c5f11b1498b6bd2aab5afda0a6d80017faa1ab8ee1ce2af4a7d46818edd28b298db7f7a49aad"
+        },
+        "sha256_u64be_framed": "2ebbb79b77ecc732ae1bf0c2bf617b083f8eb2ff5d888aa1602e6b8cd14e20a3",
+        "state": "f5feb1a8a69dbbfadf493cf0ebe0316e188c9572b20d029487d734cbcf0a7480c27804a90154715394f102aae17ae920:40c719905b230435a8286d513dc1f6584cd8988ee519de99ffb11057d4c3dabd1266e0f20b3327f181a049c1d1ace476",
+        "validator_processes": 0
+      },
+      "private_home_cli": true,
+      "stream_offline_audit_cli": true,
+      "unittests": [
+        "test_binding",
+        "test_diversity",
+        "test_interrupted_sqlite",
+        "test_public_scope",
+        "test_socket",
+        "test_dual_routebook",
+        "test_witness_publisher_overlap"
+      ]
+    },
+    {
+      "four_process_tls": [
+        {
+          "advanced": 0,
+          "failures": [
+            "ValueError"
+          ],
+          "label": "payload exhausted",
+          "payload_reserved": 1266,
+          "published": 0,
+          "replayed_in_session": 0,
+          "requests": 3,
+          "seconds": 0.0402,
+          "staged": 0,
+          "status": "hold"
+        },
+        {
+          "advanced": 1,
+          "failures": [],
+          "label": "one seal below H2 witness",
+          "payload_reserved": 387788,
+          "published": 0,
+          "replayed_in_session": 1,
+          "requests": 4,
+          "seconds": 0.0871,
+          "staged": 1,
+          "status": "hold"
+        },
+        {
+          "advanced": 0,
+          "failures": [
+            "ConnectionRefusedError",
+            "HistoryError"
+          ],
+          "label": "witness rollback during catch-up",
+          "payload_reserved": 57630,
+          "published": 0,
+          "replayed_in_session": 1,
+          "requests": 4,
+          "seconds": 0.0161,
+          "staged": 1,
+          "status": "hold"
+        },
+        {
+          "advanced": 0,
+          "failures": [
+            "ConnectionRefusedError",
+            "ConnectionRefusedError",
+            "LedgerError"
+          ],
+          "label": "invalid successor",
+          "payload_reserved": 305400,
+          "published": 0,
+          "replayed_in_session": 1,
+          "requests": 5,
+          "seconds": 0.0453,
+          "staged": 1,
+          "status": "hold"
+        },
+        {
+          "advanced": 1,
+          "failures": [
+            "ConnectionRefusedError",
+            "ConnectionRefusedError"
+          ],
+          "label": "cached IPv6 suffix after reopen",
+          "payload_reserved": 387149,
+          "published": 2,
+          "replayed_in_session": 2,
+          "requests": 5,
+          "seconds": 0.0425,
+          "staged": 0,
+          "status": "verified"
+        },
+        {
+          "advanced": 0,
+          "failures": [
+            "ConnectionRefusedError",
+            "ConnectionRefusedError"
+          ],
+          "label": "warm receipt",
+          "payload_reserved": 56392,
+          "published": 2,
+          "replayed_in_session": 2,
+          "requests": 4,
+          "seconds": 0.0219,
+          "staged": 0,
+          "status": "verified"
+        },
+        {
+          "advanced": 0,
+          "failures": [
+            "ConnectionRefusedError",
+            "ConnectionRefusedError",
+            "ValueError"
+          ],
+          "label": "stale head",
+          "payload_reserved": 56392,
+          "published": 2,
+          "replayed_in_session": 2,
+          "requests": 4,
+          "seconds": 0.0163,
+          "staged": 0,
+          "status": "hold"
+        },
+        {
+          "advanced": 0,
+          "failures": [
+            "ConnectionRefusedError",
+            "ConnectionRefusedError",
+            "ValueError"
+          ],
+          "label": "different tip",
+          "payload_reserved": 56392,
+          "published": 2,
+          "replayed_in_session": 2,
+          "requests": 4,
+          "seconds": 0.0209,
+          "staged": 0,
+          "status": "hold"
+        },
+        {
+          "failures": [
+            "ConnectionRefusedError",
+            "ConnectionRefusedError"
+          ],
+          "label": "full replay comparator",
+          "payload_reserved": 56392,
+          "requests": 4,
+          "seconds": 0.155,
+          "status": "verified"
+        },
+        {
+          "advanced": 2,
+          "failures": [
+            "ConnectionRefusedError"
+          ],
+          "label": "erase DB, repin surviving route, replay",
+          "payload_reserved": 717906,
+          "published": 2,
+          "replayed_in_session": 2,
+          "requests": 5,
+          "seconds": 0.2443,
+          "staged": 0,
+          "status": "verified"
+        },
+        {
+          "administrative_domains": 1,
+          "bytes_on_disk": 798720,
+          "chain": "613422743fbb5c1e312b020a299da02749193126f56e824e9844985e7dfa9211390678cbf299013c913d9b4b1447b312:b2ea93d9185448cec8853859eaa1793c6e7d2d67a49155acd3922de009a0441d14fe95f11060429c5d26bdd2bddc2b99",
+          "distinct_hosts": 1,
+          "parent_maxrss_kib": 54548,
+          "receipt": {
+            "block_id": "644f41552d16806dbc2369634b17afb7d051281ebc8295bbd4a6d921b6d2135d4bdabe79ad8463fc70f395f9a1977498:4a5e7f753e53c0009750e1c405b0a294e4b0276647881e5358a482ee42bc48335793433001fd95c243a85c3f5c9bf02b",
+            "chain_id": "613422743fbb5c1e312b020a299da02749193126f56e824e9844985e7dfa9211390678cbf299013c913d9b4b1447b312:b2ea93d9185448cec8853859eaa1793c6e7d2d67a49155acd3922de009a0441d14fe95f11060429c5d26bdd2bddc2b99",
+            "height": 1,
+            "id": "be069de158b79527d1512f4f6b0d37274546db27ca28218cca36befc04da03db",
+            "state": "verified"
+          },
+          "tip": "b447cecf007a0c670015fb90bc87115f47b054a270ce1f828e906ad04df63c2ac4eb43e6a1e5fcd813e9365a6c4c112c:8fc75073cbd4027379046cb0035e14d9983e35905602a92d0d2b695144d8045788c0799e6f76cddfe7c1dc853c7605e6",
+          "validator_processes": 4
+        }
+      ],
+      "in_process_paged_native_tls": {
+        "abrupt_exit": 31,
+        "blocks": 16,
+        "canonical_seal_bytes": 5292145,
+        "hosts": 1,
+        "native_in_process": true,
+        "pages": [
+          3,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          1
+        ],
+        "payload_reserved": 5743950,
+        "prefix_removed": 3,
+        "receipt": {
+          "block_id": "3e0d1a70a4e940d210346c6687ba8b538bbaed14a0f00c2f725c09fc53a7083becbbc971acea0cac6782e42da251cc09:e329a5d2f2e3aa71297417f6fc88867764c2a5c5bd385be68aff23e268870f28e530f40368e4b72ab5f275b2a7d9774b",
+          "chain_id": "c1144d03847888d6c87981b53386204a9b3678e96504418990bd963f75927987667a08e2f386bc4d33edd0ea0b718565:c3e9699b5e08aaf669c8d0a82529a72de4eda661687e9ed392c93dece61ca7e6eeac80758b3f97e2d6fc4f61fe1a4e0e",
+          "height": 1,
+          "id": "221899c2b83c419bd32c88cbbbd8cf63251c56d6af12527d486e559f59c36dfc",
+          "state": "verified"
+        },
+        "seconds": 10.4064,
+        "separate_reader": {
+          "chain_id": "c1144d03847888d6c87981b53386204a9b3678e96504418990bd963f75927987667a08e2f386bc4d33edd0ea0b718565:c3e9699b5e08aaf669c8d0a82529a72de4eda661687e9ed392c93dece61ca7e6eeac80758b3f97e2d6fc4f61fe1a4e0e",
+          "height": 16,
+          "observer_restored": false,
+          "tip": "8abf5d7367d3ede4af74e785d17f288a79059530f293e710a89e68754accf5027758d672175ecc18b90c5a4f4e579549:92a071b3b74f942dc8640048007de0837f2242709550a76a8e5ed7856ceabf2ff2ad83495cbad9829c5899b70141d10c"
+        },
+        "sha256_u64be_framed": "15414f5f692bd44c6cbcd4840c60daf610abc57bfa565f6cce2120a4bddc4945",
+        "state": "f865a30db6fe225b71c2619632897bff7e05b7ba9dcff2e6048773ebd3bc9bb68d6ce0da454438d9292d4e4059fda71e:7fd19cfac59525da74ecd3c61019ee5ffac5d65517222838d7cbe48bff09fcdbaa2d5e53147867886abaed4cc64b4411",
+        "validator_processes": 0
+      },
+      "private_home_cli": true,
+      "stream_offline_audit_cli": true,
+      "unittests": [
+        "test_binding",
+        "test_diversity",
+        "test_interrupted_sqlite",
+        "test_public_scope",
+        "test_socket",
+        "test_dual_routebook",
+        "test_witness_publisher_overlap"
+      ]
+    }
+  ],
+  "limits_and_prior_results": [
+    "The earlier development build 756d767569931ade6e44cf21e2cc096470f601a07cbc3425a2e41b5dca114cdb measured warm receipt 0.2611s vs 0.0873s full replay. Single pairs are noisy. Final runs avoid redundant prefix verification but do not establish general latency gains.",
+    "The first larger transfer test reused a fixture directory and correctly stopped with FileExistsError. The test now uses a fresh export path. Both installed reruns compare every native seal byte for byte.",
+    "The first repository packaging helper used git archive and was interrupted to avoid fetching unrelated large objects. The retained shell verifier uses a private index and selected files.",
+    "The unsigned 3.3.3 wheel is an isolated test vehicle. It is not an official release and is not distributed.",
+    "Network body reservation excludes TLS, HTTP headers and retransmission. Parent RSS excludes validator children. System site packages provided the recorded dependencies.",
+    "All processes and signers share one machine and administration. Kubo was not rerun. No WAN, NAT traversal, autonomous publisher approval, cross-host fencing, operator independence, constitutional acceptance, operational service, or TEST-to-SOV action.",
+    "An expired set of bootstrap contacts needs an authenticated refresh. Full rollback of all local evidence requires an independently trusted recent floor. Software checks rely on a trusted OS, clock and backend.",
+    "Older observer clients do not enforce the optional catalog. Use this reader for its dedicated profile. Per-poll budgets remain local. All native objects retain protocol limits."
+  ],
+  "original_403_without_kubo": [
+    {
+      "failures": [
+        "InvalidSignature"
+      ],
+      "height": 1,
+      "label": "fresh",
+      "payload_reserved": 389655,
+      "requests": 5,
+      "routes": 3,
+      "seconds": 6.029,
+      "status": "verified"
+    },
+    {
+      "available": 2,
+      "duplicate_intake": true,
+      "observed_height": 1,
+      "required": 3
+    },
+    {
+      "height": 2,
+      "recovery_seconds": 19.699
+    },
+    {
+      "failures": [
+        "ConnectionRefusedError",
+        "ConnectionRefusedError",
+        "LedgerError"
+      ],
+      "height": 1,
+      "label": "corrupt successor",
+      "payload_reserved": 362407,
+      "requests": 7,
+      "routes": 2,
+      "seconds": 6.141,
+      "status": "verified"
+    },
+    {
+      "failures": [
+        "ConnectionRefusedError",
+        "ConnectionRefusedError",
+        "ConnectionRefusedError",
+        "LedgerError"
+      ],
+      "height": 1,
+      "label": "no valid provider",
+      "payload_reserved": 305400,
+      "requests": 6,
+      "routes": 1,
+      "seconds": 6.233,
+      "status": "hold"
+    },
+    {
+      "failures": [
+        "ConnectionRefusedError",
+        "ConnectionRefusedError",
+        "ConnectionRefusedError"
+      ],
+      "height": 2,
+      "label": "cached IPv6 replacement",
+      "payload_reserved": 387149,
+      "requests": 6,
+      "routes": 1,
+      "seconds": 6.443,
+      "status": "verified"
+    },
+    {
+      "failures": [
+        "ConnectionRefusedError",
+        "ConnectionRefusedError",
+        "ConnectionRefusedError"
+      ],
+      "height": 2,
+      "label": "old receipt",
+      "payload_reserved": 56392,
+      "requests": 5,
+      "routes": 1,
+      "seconds": 7.155,
+      "status": "verified"
+    },
+    {
+      "failures": [
+        "ConnectionRefusedError",
+        "ConnectionRefusedError",
+        "ConnectionRefusedError",
+        "ValueError"
+      ],
+      "height": 2,
+      "label": "stale head",
+      "payload_reserved": 56392,
+      "requests": 5,
+      "routes": 1,
+      "seconds": 3.527,
+      "status": "hold"
+    },
+    {
+      "chain": "ed8115b22dc32cb84c57c814eff071a94f8ae1e49ce44a6bd08482d645e37e87438c09f4368e97b8102f37f01b573954:575528095d69b3efad17c7e6b0701df82e3345778ef0dc3aac98488981d719ed064bdd19f489e651bdf72b73fce06c12",
+      "maxrss_kib": 49372,
+      "receipt": {
+        "block_id": "39e0e325b9b4844565961eaab9c40b42ef7019cc12cf08ea880c1abdfb73ea6c1edb0a4c126d823d846b1c9ab4179121:d3af5032a425525c211155649b27875ac32a6e1a8d42747e0881d8bc02ec18d60b69f6886854678b5693d3c52d749300",
+        "chain_id": "ed8115b22dc32cb84c57c814eff071a94f8ae1e49ce44a6bd08482d645e37e87438c09f4368e97b8102f37f01b573954:575528095d69b3efad17c7e6b0701df82e3345778ef0dc3aac98488981d719ed064bdd19f489e651bdf72b73fce06c12",
+        "height": 2,
+        "id": "f7d7909c8c96572a328e1664587665ba626fe44c09ae940e48fccae34a0c4fd4",
+        "state": "verified"
+      },
+      "tip": "39e0e325b9b4844565961eaab9c40b42ef7019cc12cf08ea880c1abdfb73ea6c1edb0a4c126d823d846b1c9ab4179121:d3af5032a425525c211155649b27875ac32a6e1a8d42747e0881d8bc02ec18d60b69f6886854678b5693d3c52d749300"
+    }
+  ],
+  "schema": "sovereign.test.internet.stream.evidence.v1"
+}

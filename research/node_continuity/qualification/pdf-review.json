@@ -1,0 +1,27 @@
+{
+  "publications": {
+    "Node-EN.pdf": {
+      "internal_destinations": 12,
+      "pages": 14,
+      "pdf_sha256": "49f7bf98bb850984bd428045799baaacfa20d7dd7a4020acdd7ba1375e93a6e3",
+      "pins_checked": 6,
+      "raster_dpi": 144,
+      "source_annotations": 13
+    },
+    "Node-FR.pdf": {
+      "internal_destinations": 12,
+      "pages": 14,
+      "pdf_sha256": "c04b432ec21aec85b682032433006062a9a0c31c88d007f8cfb2ba3bfb32d3b0",
+      "pins_checked": 6,
+      "raster_dpi": 144,
+      "source_annotations": 13
+    },
+    "Node-Founder.pdf": {
+      "pages": 2,
+      "pdf_sha256": "f7dc305e980c2cef447b2b45e988d755162d9a075b4dd09e1ff0e84150478c3f",
+      "raster_dpi": 144
+    }
+  },
+  "scope": "Mechanical PDF readback. Source URLs checked as annotations only.",
+  "test_sha256": "4aa9449445ce70461e9f44cf2b779ea26ee36de6149d440c34e8fb678401c67f"
+}
