@@ -65,8 +65,13 @@ def audit(root):
         Millennium-V5-Native-Supplement.json Millennium-v1.zip proof.zip summary.csv
         Millennium-Gallery.html index.html fr.html""".split())
     check(required <= members, 'missing historical or bilingual files')
-    check((root / 'index.html').read_bytes() == (root / 'Millennium-Live.html').read_bytes(),
-          'offline / online mismatch')
+    reader = (root / 'Millennium-Live.html').read_bytes()
+    check(sha256(reader).hexdigest() == alias['Millennium-Live.html'], 'standalone digest')
+    for entry in ('index.html', 'fr.html'):
+        route = (root / entry).read_text(encoding='utf-8')
+        check(route.count('name="reader-sha256" content="' + sha256(reader).hexdigest() + '"') == 1
+              and "new URL('Millennium-Live.html',location.href)" in route
+              and 'reader.hash=location.hash' in route, 'wrong reader ' + entry)
     check((root / 'fr.html').read_bytes() == (root / 'index.html').read_bytes().replace(
         b'<html lang="en">', b'<html lang="fr-CA">', 1), 'reader parity')
     for kit, target in [('Millennium-v1', 'v1'), ('Millennium-Frames', 'frames-kit'),
@@ -76,6 +81,9 @@ def audit(root):
         files = unpack(root / (kit + '.zip'), folder)
         inventory = listing(folder, 'SHA256SUMS.txt')
         check(set(inventory) == files - {'SHA256SUMS.txt'}, 'nested coverage ' + kit)
+    template = root / 'edition/research/millennium_fast/v1/edition/entry.html'
+    check(template.read_bytes().replace(b'@digest@', sha256(reader).hexdigest().encode())
+          == (root / 'index.html').read_bytes(), 'entry template mismatch')
     listing(root / 'frontier/framing', 'included.sha256')
     living = root / 'living-451/data'
     frames = root / 'frontier/framing/data'

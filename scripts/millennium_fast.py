@@ -70,7 +70,7 @@ SUMS = 'SHA256SUMS.txt'
 INTERNAL = 'Collection-files.sha256'
 V5 = 'Millennium-V5-Native-Supplement.json'
 OLDER = {'Millennium-Omega.html': BUNDLE, READER: FRAMES}
-EDITION_INPUTS = ('gallery.html', 'brief.html', 'arrival.html', 'arrival.css', 'arrival.js',
+EDITION_INPUTS = ('entry.html', 'gallery.html', 'brief.html', 'arrival.html', 'arrival.css', 'arrival.js',
                   'collection.html', 'download.js', 'Guide.md', 'Acceptance.md', 'Posts.md', 'Verify.py')
 STATIC = ('index.html', 'fr.html', *NEW, 'Millennium-EN.pdf', 'Millennium-FR.pdf',
           'Audit-EN-FR.md', 'proof.zip', 'summary.csv', V5, 'Keepsake.png', 'Briefing.html',
@@ -142,8 +142,14 @@ def present(raw, source):
         page = page.replace(before, f'href="#collection" data-volume="{name}"')
     if page.count('id="voyage"') != 1 or page.count('id="save-book"') != 1:
         raise ValueError('Incomplete observatory')
-    raw[NEW[0]] = raw['index.html'] = page.encode()
-    raw['fr.html'] = page.replace('<html lang="en">', '<html lang="fr-CA">', 1).encode()
+    # Keep exactly one full reader in both destinations. The portable entry pages
+    # preserve deep links, work under file: and bind the same standalone digest.
+    language = """<script>if(new URLSearchParams(location.search).get('lang')==='fr-CA'){
+document.documentElement.lang='fr-CA'}</script>"""
+    raw[NEW[0]] = page.replace('</head>', language + '</head>', 1).encode()
+    entry = part('entry.html').replace('@digest@', sha256(raw[NEW[0]]).hexdigest())
+    raw['index.html'] = entry.encode()
+    raw['fr.html'] = entry.replace('<html lang="en">', '<html lang="fr-CA">', 1).encode()
 
 
 def recipe(archive, raw):

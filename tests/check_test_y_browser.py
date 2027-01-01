@@ -110,6 +110,15 @@ def original_collection():
         print("Original ZIP and historical naming discrepancy reproduced", flush=True)
 
 
+def reader_route(url):
+    """Both entry points must reach the exact same immutable reader, in the selected language."""
+    path, mark, anchor = url.partition('#')
+    if path.endswith(('/index.html', '/fr.html')):
+        lang = 'fr-CA' if path.endswith('/fr.html') else 'en'
+        path = path.rsplit('/', 1)[0] + '/Millennium-Live.html?lang=' + lang
+    return path + mark + anchor
+
+
 def check_collection(site):
     """Cross-check served bytes with the independent extractor and both static readers."""
     import hashlib
@@ -124,7 +133,7 @@ def check_collection(site):
 
     def open_page(request, url):
         request('POST', '/url', {'url': url})
-        require(request('GET', '/url') == url, 'reader destination')
+        wait(lambda: request('GET', '/url') == reader_route(url), 'exact reader destination')
         return lambda js: request('POST', '/execute/sync', {'script': js, 'args': []})
 
     def fit(run):
@@ -133,8 +142,8 @@ def check_collection(site):
     def visit(base, offline):
         for width, fr in [(320, False), (1280, True)]:
             with chrome(width) as request:
-                run = open_page(request, base + ('fr.html' if fr else 'index.html'))
-                wait(lambda: run("return document.getElementById('j-check').dataset.state==='ok'"), 'shared edition')
+                run = open_page(request, base + ('fr.html' if fr else 'index.html') + '#voyage')
+                wait(lambda: run("return document.getElementById('j-check')?.dataset.state==='ok'"), 'shared edition')
                 require(fit(run), 'chronology layout')
                 result = run("""
                     const e=id=>document.getElementById(id);
@@ -247,12 +256,12 @@ def millennium_exercise(site, lang, width):
     url = site.removesuffix("test-y/") + "millennium-v1/" + ("index.html" if lang == "en" else "fr.html")
     with chrome(width) as request:
         request("POST", "/url", {"url": url})
-        require(request("GET", "/url") == url, "unexpected Millennium reader destination")
+        wait(lambda: request("GET", "/url") == reader_route(url), "Millennium language route")
 
         def run(script):
             return request("POST", "/execute/sync", {"script": script, "args": []})
 
-        wait(lambda: run("return document.getElementById('status').hidden"), "Millennium data")
+        wait(lambda: run("return document.getElementById('status')?.hidden"), "Millennium data")
         wait(lambda: run("return document.getElementById('j-check').dataset.state==='ok'"),
              "shared CENTURY calibration")
         state = run("""
