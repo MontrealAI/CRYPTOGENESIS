@@ -1,0 +1,34 @@
+{
+  "amount_authorized": 0,
+  "contingency": 240,
+  "decisions": {
+    "inquiry-0": {
+      "condition": "independent native funding verification required before work",
+      "decision": "recommend",
+      "gain_before_readiness": 815,
+      "method": "ordinary",
+      "worst_before_readiness": 2210
+    },
+    "inquiry-1": {
+      "decision": "abstain",
+      "reason": "buyer outside option or budget"
+    },
+    "inquiry-2": {
+      "decision": "screen",
+      "reason": "incomplete evidence"
+    },
+    "inquiry-3": {
+      "decision": "decline",
+      "reason": "shared control or domain"
+    }
+  },
+  "input_sha256": "4f539f28f36d0cb6c95f6fa069084908239dbebc549f0ffa60d33c94615ac0d8",
+  "orders_created": 0,
+  "planned_net": 695,
+  "proposed_worst_cash": 2330,
+  "schema": "omega.nonposting.intake.v1",
+  "scope": "conditional decision only, subject to independently verified native funding, authority, current head and acceptance",
+  "signed": false,
+  "terms_sha256": "44426117544ca2aa06dd094b4cbdfa26416b50f16073f192d1dcb102e0414cd5",
+  "unrestricted_earned_ceiling": 5800
+}

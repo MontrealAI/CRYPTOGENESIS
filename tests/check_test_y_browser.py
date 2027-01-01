@@ -510,6 +510,29 @@ def productive_readers(root, lang, width):
         print("Productive economy H42 and H15 PASS", lang, width, flush=True)
 
 
+        open_reader("productive-economy-2/" + page)
+        read("document.getElementById('run').focus()")
+        key("\ue007")
+        wait(lambda: read("return document.querySelectorAll('#restored code').length === 2"),
+             "two repaired files")
+        for origin, height in (("56", "H56"), ("42", "H29")):
+            read("document.querySelector('#origins button[data-key=\"" + origin + "\"]').focus()")
+            key("\ue00d")
+            require(read("return document.activeElement.dataset.key") == origin, "origin focus")
+            read("document.getElementById('verify').click()")
+            wait(lambda: read("return document.querySelector('#outcome.good')?.textContent || ''").find(height) >= 0,
+                 "original receipt " + height)
+            read("""
+                const input = document.getElementById('expected');
+                input.value = '0' + input.value;
+                input.dispatchEvent(new Event('input'));
+                document.getElementById('verify').click();
+            """)
+            wait(lambda: read("return !!document.querySelector('#outcome.bad')"), "changed receipt refusal")
+            read("document.getElementById('reset').click()")
+            require(read("return !document.getElementById('outcome').textContent"), "clear stale receipt")
+        print("Productive economy II two-file repair and separate receipts PASS", lang, width, flush=True)
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("site", choices=ROOTS)

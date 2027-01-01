@@ -1,0 +1,52 @@
+{
+  "status": "PASS",
+  "checked": {
+    "successor": {
+      "status": "PASS",
+      "height": 56,
+      "lookup": {
+        "amount": 3500,
+        "block": "5c00a7ff147fc4cce8be6dade84dd209189d4495e1b6b2ee9c7594359f947db8bfed6c441ea682bd18116dc17ec1daa5:3386fe77d3f458c01f322546755b111e0fb041f6a92de6f14b29439e8304b436ac4a9a186959a1be59abbc4036d86dda",
+        "chain": "05a617cd9ada7ae52da6b81173af48cf38fd3c3d27deb2d2d564195ca41e0637e7000d2500263a44bebe3fbd500c478e:3ab436bf8a5bbc7324253f3ff409f4de79fc8a0854f9e55c6390ef281429460d13ef4529a3f8679e577fcc2e15ae3086",
+        "height": 56,
+        "job": "capital.gggslcsiud2cwp5mcextgmx46m73dt76fvnnd7ythdiacyrvkqzq",
+        "original": "02aae6e49a0c24d172ea3406044d5892fc42715ed9bad71f26d0be9850ce03d5",
+        "payee": "worker-1",
+        "root": "dd085ca724868279524e1a2c9cfdd4a27890892fd8907e316d23b636fed60a1025bd3b40f451f411e298e3ab22092141:87326fc986b8a09450284a17f096ecec950ee5b539ace1cbce911fee81342a898c0e0d8e9550573a6a11275df986b709",
+        "scope": "isolated TEST only"
+      },
+      "negative_payment_tests": 3
+    },
+    "original": {
+      "status": "PASS",
+      "height": 42,
+      "public_files": 31,
+      "connected014": "PASS"
+    },
+    "work": {
+      "status": "PASS",
+      "batches": [
+        "A",
+        "B",
+        "C",
+        "E"
+      ],
+      "original_inputs": 37,
+      "timings": "host dependent"
+    },
+    "economy": {
+      "status": "PASS",
+      "authority": 0,
+      "scope": "synthetic scenarios"
+    },
+    "recovery": {
+      "status": "PASS",
+      "pairs": 138,
+      "refusals": 6
+    },
+    "accounting": {
+      "status": "PASS",
+      "scope": "separate accounting reconstruction"
+    }
+  }
+}

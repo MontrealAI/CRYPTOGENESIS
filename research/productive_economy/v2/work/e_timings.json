@@ -1,0 +1,48 @@
+{
+  "bz2": [
+    {
+      "bytes": 18832,
+      "production_ns": 41107480,
+      "sha256": "6865b4a48c52a1a32bcf79b8670d6bed9e7b5100157dda1fa8c22aa0669369fd",
+      "tests_ns": 2926740353,
+      "total_ns": 2967847833
+    },
+    {
+      "bytes": 18832,
+      "production_ns": 27584069,
+      "sha256": "6865b4a48c52a1a32bcf79b8670d6bed9e7b5100157dda1fa8c22aa0669369fd",
+      "tests_ns": 2648313101,
+      "total_ns": 2675897170
+    },
+    {
+      "bytes": 18832,
+      "production_ns": 86432398,
+      "sha256": "6865b4a48c52a1a32bcf79b8670d6bed9e7b5100157dda1fa8c22aa0669369fd",
+      "tests_ns": 2638802364,
+      "total_ns": 2725234762
+    }
+  ],
+  "zlib9": [
+    {
+      "bytes": 20494,
+      "production_ns": 16875456,
+      "sha256": "c0d557e8c591bc8ded14b20c4a579ec10198fa0949e97917c08e46782c61cdde",
+      "tests_ns": 1823548444,
+      "total_ns": 1840423900
+    },
+    {
+      "bytes": 20494,
+      "production_ns": 7954033,
+      "sha256": "c0d557e8c591bc8ded14b20c4a579ec10198fa0949e97917c08e46782c61cdde",
+      "tests_ns": 1555809777,
+      "total_ns": 1563763810
+    },
+    {
+      "bytes": 20494,
+      "production_ns": 15159527,
+      "sha256": "c0d557e8c591bc8ded14b20c4a579ec10198fa0949e97917c08e46782c61cdde",
+      "tests_ns": 2602226416,
+      "total_ns": 2617385943
+    }
+  ]
+}

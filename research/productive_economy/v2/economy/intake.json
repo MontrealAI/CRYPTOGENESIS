@@ -1,0 +1,743 @@
+{
+  "funds": {
+    "authority_checked": true,
+    "cap": 6400,
+    "cash": 11000,
+    "collected": 18200,
+    "controls_checked": true,
+    "earned_held": 1000,
+    "existing_entitlements": [
+      "old"
+    ],
+    "finite_term": true,
+    "full_expense": 8900,
+    "head_current": true,
+    "ledger_checked": true,
+    "power_floor_pct": 100,
+    "prior": 2000,
+    "review_slots": 2,
+    "spent": 600,
+    "term": "example-1"
+  },
+  "leads": [
+    {
+      "alternatives": {
+        "develop": {
+          "costs": {
+            "acquisition": 65,
+            "capital": 50,
+            "compute": 95,
+            "development": 940,
+            "energy": 15,
+            "fees": 30,
+            "inference": 0,
+            "infrastructure": 45,
+            "labour": 0,
+            "maintenance": 140,
+            "onboarding": 100,
+            "recovery": 75,
+            "remedy": 55,
+            "research": 50,
+            "retry": 50,
+            "review": 600,
+            "support": 160
+          },
+          "meets_spec": true,
+          "outside_return": 55,
+          "rights": true,
+          "worst_outlay": 3130
+        },
+        "human": {
+          "costs": {
+            "acquisition": 65,
+            "capital": 50,
+            "compute": 95,
+            "development": 0,
+            "energy": 15,
+            "fees": 30,
+            "inference": 0,
+            "infrastructure": 45,
+            "labour": 1200,
+            "maintenance": 140,
+            "onboarding": 100,
+            "recovery": 75,
+            "remedy": 55,
+            "research": 50,
+            "retry": 50,
+            "review": 600,
+            "support": 160
+          },
+          "meets_spec": true,
+          "outside_return": 55,
+          "rights": true,
+          "worst_outlay": 3390
+        },
+        "hybrid": {
+          "costs": {
+            "acquisition": 65,
+            "capital": 50,
+            "compute": 95,
+            "development": 0,
+            "energy": 15,
+            "fees": 30,
+            "inference": 120,
+            "infrastructure": 45,
+            "labour": 500,
+            "maintenance": 140,
+            "onboarding": 100,
+            "recovery": 75,
+            "remedy": 55,
+            "research": 50,
+            "retry": 50,
+            "review": 600,
+            "support": 160
+          },
+          "meets_spec": true,
+          "outside_return": 55,
+          "rights": true,
+          "worst_outlay": 2810
+        },
+        "ordinary": {
+          "costs": {
+            "acquisition": 65,
+            "capital": 50,
+            "compute": 95,
+            "development": 0,
+            "energy": 15,
+            "fees": 30,
+            "inference": 0,
+            "infrastructure": 45,
+            "labour": 0,
+            "maintenance": 140,
+            "onboarding": 100,
+            "recovery": 75,
+            "remedy": 55,
+            "research": 50,
+            "retry": 50,
+            "review": 600,
+            "support": 160
+          },
+          "meets_spec": true,
+          "outside_return": 55,
+          "rights": true,
+          "worst_outlay": 2190
+        },
+        "reuse": {
+          "costs": {
+            "acquisition": 65,
+            "capital": 50,
+            "compute": 95,
+            "development": 170,
+            "energy": 15,
+            "fees": 30,
+            "inference": 0,
+            "infrastructure": 45,
+            "labour": 0,
+            "maintenance": 140,
+            "onboarding": 100,
+            "recovery": 75,
+            "remedy": 55,
+            "research": 50,
+            "retry": 50,
+            "review": 600,
+            "support": 160
+          },
+          "meets_spec": true,
+          "outside_return": 55,
+          "rights": true,
+          "worst_outlay": 2360
+        }
+      },
+      "buyer_limit": 3500,
+      "entitlement": "right-0",
+      "escrow_planned": true,
+      "evidence": {
+        "acceptance": "b09c0a995ff5b4bcf00366acc8e82a874c76f9dffb0f4c9ac35eaea69e2bf148",
+        "appeal": "cd5ff2cff3188da03549bdeebd02ab5170472bf86adb394a39c30d524b541e33",
+        "authority": "d32f90685db7a7b9318ce1c754c2c448546560bb494ad888a3314b337c9db164",
+        "consent": "260e64ebb1cb3fb7b95da1acba7dc0acf620ea0ffe7e48d00ffe64a61758b4eb",
+        "control": "2d1321ed539ed556fac5a9180f219ca381e4a6c964dbb87f945d1bb72e951b56",
+        "funding_plan": "33552d4ab026812d49c21708b8870bce97d1ddeeda6f60509fc1fa9660a4b301",
+        "review": "8138e7e433930264ad8b18a76e234471efbf85f99d257d5540dab0cb712fbde5",
+        "rights": "bbdabe28a8f5c85c1be90cb856cdcc903635aeba1c240577680c2b4c912294c4"
+      },
+      "fixed_review_fee": true,
+      "funding_reference": "buyer-escrow-0",
+      "id": "inquiry-0",
+      "no_circularity": true,
+      "outside_price": 3200,
+      "own_rights": true,
+      "quality_bound": true,
+      "roles": {
+        "arbiter": {
+          "controller": "mock-arbiter",
+          "domain": "zone-arbiter"
+        },
+        "buyer": {
+          "controller": "mock-buyer",
+          "domain": "zone-buyer"
+        },
+        "owner": {
+          "controller": "mock-owner",
+          "domain": "zone-owner"
+        },
+        "provider": {
+          "controller": "mock-provider",
+          "domain": "zone-provider"
+        },
+        "reviewer": {
+          "controller": "mock-reviewer",
+          "domain": "zone-reviewer"
+        },
+        "security": {
+          "controller": "mock-security",
+          "domain": "zone-security"
+        }
+      },
+      "terms_sha256": "44426117544ca2aa06dd094b4cbdfa26416b50f16073f192d1dcb102e0414cd5",
+      "timely_appeal": true,
+      "use_value": 4000,
+      "verdict_independent": true,
+      "voluntary": true
+    },
+    {
+      "alternatives": {
+        "develop": {
+          "costs": {
+            "acquisition": 65,
+            "capital": 50,
+            "compute": 95,
+            "development": 940,
+            "energy": 15,
+            "fees": 30,
+            "inference": 0,
+            "infrastructure": 45,
+            "labour": 0,
+            "maintenance": 140,
+            "onboarding": 100,
+            "recovery": 75,
+            "remedy": 55,
+            "research": 50,
+            "retry": 50,
+            "review": 600,
+            "support": 160
+          },
+          "meets_spec": true,
+          "outside_return": 55,
+          "rights": true,
+          "worst_outlay": 3130
+        },
+        "human": {
+          "costs": {
+            "acquisition": 65,
+            "capital": 50,
+            "compute": 95,
+            "development": 0,
+            "energy": 15,
+            "fees": 30,
+            "inference": 0,
+            "infrastructure": 45,
+            "labour": 1200,
+            "maintenance": 140,
+            "onboarding": 100,
+            "recovery": 75,
+            "remedy": 55,
+            "research": 50,
+            "retry": 50,
+            "review": 600,
+            "support": 160
+          },
+          "meets_spec": true,
+          "outside_return": 55,
+          "rights": true,
+          "worst_outlay": 3390
+        },
+        "hybrid": {
+          "costs": {
+            "acquisition": 65,
+            "capital": 50,
+            "compute": 95,
+            "development": 0,
+            "energy": 15,
+            "fees": 30,
+            "inference": 120,
+            "infrastructure": 45,
+            "labour": 500,
+            "maintenance": 140,
+            "onboarding": 100,
+            "recovery": 75,
+            "remedy": 55,
+            "research": 50,
+            "retry": 50,
+            "review": 600,
+            "support": 160
+          },
+          "meets_spec": true,
+          "outside_return": 55,
+          "rights": true,
+          "worst_outlay": 2810
+        },
+        "ordinary": {
+          "costs": {
+            "acquisition": 65,
+            "capital": 50,
+            "compute": 95,
+            "development": 0,
+            "energy": 15,
+            "fees": 30,
+            "inference": 0,
+            "infrastructure": 45,
+            "labour": 0,
+            "maintenance": 140,
+            "onboarding": 100,
+            "recovery": 75,
+            "remedy": 55,
+            "research": 50,
+            "retry": 50,
+            "review": 600,
+            "support": 160
+          },
+          "meets_spec": true,
+          "outside_return": 55,
+          "rights": true,
+          "worst_outlay": 2190
+        },
+        "reuse": {
+          "costs": {
+            "acquisition": 65,
+            "capital": 50,
+            "compute": 95,
+            "development": 170,
+            "energy": 15,
+            "fees": 30,
+            "inference": 0,
+            "infrastructure": 45,
+            "labour": 0,
+            "maintenance": 140,
+            "onboarding": 100,
+            "recovery": 75,
+            "remedy": 55,
+            "research": 50,
+            "retry": 50,
+            "review": 600,
+            "support": 160
+          },
+          "meets_spec": true,
+          "outside_return": 55,
+          "rights": true,
+          "worst_outlay": 2360
+        }
+      },
+      "buyer_limit": 3500,
+      "entitlement": "right-1",
+      "escrow_planned": true,
+      "evidence": {
+        "acceptance": "49297f1e828e55ac85697ad738f17a22aa070aaf222927d007637b1aca8bd556",
+        "appeal": "514fb730c0f5476809c96e3c545c969adf235e157e465927a3baa1fdadd64b9e",
+        "authority": "c9b42cf14b508259b1af9803bcb341f92c2d43c669886249d311eebaa1f85b2a",
+        "consent": "384c5e2e40fd1b869581c944b97cd0f89b3a21e9f843a5aab9a74abf5a31a2be",
+        "control": "4a238d27b3d4ddd69fc413045e743836e631782817ea83410ebcb178c4aa043b",
+        "funding_plan": "4612897602c0b30dcbbb43a0cd430d086a50e2ec4615cbd88bcf874ec2c4f81d",
+        "review": "2ea75b519ae91eddb9d5af130f94fe09aaf7bdd1316b7dd6b2b25e70cea6c3a5",
+        "rights": "f288867c8e776740d7826b71f19e810b1147c83dc7b927c25f871ef58cc53b0b"
+      },
+      "fixed_review_fee": true,
+      "funding_reference": "buyer-escrow-1",
+      "id": "inquiry-1",
+      "no_circularity": true,
+      "outside_price": 2400,
+      "own_rights": true,
+      "quality_bound": true,
+      "roles": {
+        "arbiter": {
+          "controller": "mock-arbiter",
+          "domain": "zone-arbiter"
+        },
+        "buyer": {
+          "controller": "mock-buyer",
+          "domain": "zone-buyer"
+        },
+        "owner": {
+          "controller": "mock-owner",
+          "domain": "zone-owner"
+        },
+        "provider": {
+          "controller": "mock-provider",
+          "domain": "zone-provider"
+        },
+        "reviewer": {
+          "controller": "mock-reviewer",
+          "domain": "zone-reviewer"
+        },
+        "security": {
+          "controller": "mock-security",
+          "domain": "zone-security"
+        }
+      },
+      "terms_sha256": "44426117544ca2aa06dd094b4cbdfa26416b50f16073f192d1dcb102e0414cd5",
+      "timely_appeal": true,
+      "use_value": 4000,
+      "verdict_independent": true,
+      "voluntary": true
+    },
+    {
+      "alternatives": {
+        "develop": {
+          "costs": {
+            "acquisition": 65,
+            "capital": 50,
+            "compute": 95,
+            "development": 940,
+            "energy": 15,
+            "fees": 30,
+            "inference": 0,
+            "infrastructure": 45,
+            "labour": 0,
+            "maintenance": 140,
+            "onboarding": 100,
+            "recovery": 75,
+            "remedy": 55,
+            "research": 50,
+            "retry": 50,
+            "review": 600,
+            "support": 160
+          },
+          "meets_spec": true,
+          "outside_return": 55,
+          "rights": true,
+          "worst_outlay": 3130
+        },
+        "human": {
+          "costs": {
+            "acquisition": 65,
+            "capital": 50,
+            "compute": 95,
+            "development": 0,
+            "energy": 15,
+            "fees": 30,
+            "inference": 0,
+            "infrastructure": 45,
+            "labour": 1200,
+            "maintenance": 140,
+            "onboarding": 100,
+            "recovery": 75,
+            "remedy": 55,
+            "research": 50,
+            "retry": 50,
+            "review": 600,
+            "support": 160
+          },
+          "meets_spec": true,
+          "outside_return": 55,
+          "rights": true,
+          "worst_outlay": 3390
+        },
+        "hybrid": {
+          "costs": {
+            "acquisition": 65,
+            "capital": 50,
+            "compute": 95,
+            "development": 0,
+            "energy": 15,
+            "fees": 30,
+            "inference": 120,
+            "infrastructure": 45,
+            "labour": 500,
+            "maintenance": 140,
+            "onboarding": 100,
+            "recovery": 75,
+            "remedy": 55,
+            "research": 50,
+            "retry": 50,
+            "review": 600,
+            "support": 160
+          },
+          "meets_spec": true,
+          "outside_return": 55,
+          "rights": true,
+          "worst_outlay": 2810
+        },
+        "ordinary": {
+          "costs": {
+            "acquisition": 65,
+            "capital": 50,
+            "compute": 95,
+            "development": 0,
+            "energy": 15,
+            "fees": 30,
+            "inference": 0,
+            "infrastructure": 45,
+            "labour": 0,
+            "maintenance": 140,
+            "onboarding": 100,
+            "recovery": 75,
+            "remedy": 55,
+            "research": 50,
+            "retry": 50,
+            "review": 600,
+            "support": 160
+          },
+          "meets_spec": true,
+          "outside_return": 55,
+          "rights": true,
+          "worst_outlay": 2190
+        },
+        "reuse": {
+          "costs": {
+            "acquisition": 65,
+            "capital": 50,
+            "compute": 95,
+            "development": 170,
+            "energy": 15,
+            "fees": 30,
+            "inference": 0,
+            "infrastructure": 45,
+            "labour": 0,
+            "maintenance": 140,
+            "onboarding": 100,
+            "recovery": 75,
+            "remedy": 55,
+            "research": 50,
+            "retry": 50,
+            "review": 600,
+            "support": 160
+          },
+          "meets_spec": true,
+          "outside_return": 55,
+          "rights": true,
+          "worst_outlay": 2360
+        }
+      },
+      "buyer_limit": 3500,
+      "entitlement": "right-2",
+      "escrow_planned": true,
+      "evidence": {
+        "acceptance": "a9d05a25d0d12d50e6390a6d0fa05ac124758ef2187ec8b0d58f11c4351838ac",
+        "authority": "e84333b677dc2872f05c471efb3ee639d75445ae59a69b85a26f06550a624aba",
+        "consent": "3e1e9b4b17e199a8087e2a0b368e0a83c299512666964193ee45a0d18d6a9744",
+        "control": "5d59e4e6c6a4b8642a3308099e3fe97a7fc482864e6e88ba1ab5ca5f3e08140d",
+        "funding_plan": "663f92776e6c6d382a2cfdd240e825aff30a5769b1aa33d671330f96d5dc5924",
+        "review": "d135002ae68e08cd13a07a93a2cb8cec8f172e36dcf985518fe6551a5279f1ce",
+        "rights": "c16b9bc34c1382a822f208b64970d5fb449a2889856457fe0c917732d03b0be7"
+      },
+      "fixed_review_fee": true,
+      "funding_reference": "buyer-escrow-2",
+      "id": "inquiry-2",
+      "no_circularity": true,
+      "outside_price": 3200,
+      "own_rights": true,
+      "quality_bound": true,
+      "roles": {
+        "arbiter": {
+          "controller": "mock-arbiter",
+          "domain": "zone-arbiter"
+        },
+        "buyer": {
+          "controller": "mock-buyer",
+          "domain": "zone-buyer"
+        },
+        "owner": {
+          "controller": "mock-owner",
+          "domain": "zone-owner"
+        },
+        "provider": {
+          "controller": "mock-provider",
+          "domain": "zone-provider"
+        },
+        "reviewer": {
+          "controller": "mock-reviewer",
+          "domain": "zone-reviewer"
+        },
+        "security": {
+          "controller": "mock-security",
+          "domain": "zone-security"
+        }
+      },
+      "terms_sha256": "44426117544ca2aa06dd094b4cbdfa26416b50f16073f192d1dcb102e0414cd5",
+      "timely_appeal": true,
+      "use_value": 4000,
+      "verdict_independent": true,
+      "voluntary": true
+    },
+    {
+      "alternatives": {
+        "develop": {
+          "costs": {
+            "acquisition": 65,
+            "capital": 50,
+            "compute": 95,
+            "development": 940,
+            "energy": 15,
+            "fees": 30,
+            "inference": 0,
+            "infrastructure": 45,
+            "labour": 0,
+            "maintenance": 140,
+            "onboarding": 100,
+            "recovery": 75,
+            "remedy": 55,
+            "research": 50,
+            "retry": 50,
+            "review": 600,
+            "support": 160
+          },
+          "meets_spec": true,
+          "outside_return": 55,
+          "rights": true,
+          "worst_outlay": 3130
+        },
+        "human": {
+          "costs": {
+            "acquisition": 65,
+            "capital": 50,
+            "compute": 95,
+            "development": 0,
+            "energy": 15,
+            "fees": 30,
+            "inference": 0,
+            "infrastructure": 45,
+            "labour": 1200,
+            "maintenance": 140,
+            "onboarding": 100,
+            "recovery": 75,
+            "remedy": 55,
+            "research": 50,
+            "retry": 50,
+            "review": 600,
+            "support": 160
+          },
+          "meets_spec": true,
+          "outside_return": 55,
+          "rights": true,
+          "worst_outlay": 3390
+        },
+        "hybrid": {
+          "costs": {
+            "acquisition": 65,
+            "capital": 50,
+            "compute": 95,
+            "development": 0,
+            "energy": 15,
+            "fees": 30,
+            "inference": 120,
+            "infrastructure": 45,
+            "labour": 500,
+            "maintenance": 140,
+            "onboarding": 100,
+            "recovery": 75,
+            "remedy": 55,
+            "research": 50,
+            "retry": 50,
+            "review": 600,
+            "support": 160
+          },
+          "meets_spec": true,
+          "outside_return": 55,
+          "rights": true,
+          "worst_outlay": 2810
+        },
+        "ordinary": {
+          "costs": {
+            "acquisition": 65,
+            "capital": 50,
+            "compute": 95,
+            "development": 0,
+            "energy": 15,
+            "fees": 30,
+            "inference": 0,
+            "infrastructure": 45,
+            "labour": 0,
+            "maintenance": 140,
+            "onboarding": 100,
+            "recovery": 75,
+            "remedy": 55,
+            "research": 50,
+            "retry": 50,
+            "review": 600,
+            "support": 160
+          },
+          "meets_spec": true,
+          "outside_return": 55,
+          "rights": true,
+          "worst_outlay": 2190
+        },
+        "reuse": {
+          "costs": {
+            "acquisition": 65,
+            "capital": 50,
+            "compute": 95,
+            "development": 170,
+            "energy": 15,
+            "fees": 30,
+            "inference": 0,
+            "infrastructure": 45,
+            "labour": 0,
+            "maintenance": 140,
+            "onboarding": 100,
+            "recovery": 75,
+            "remedy": 55,
+            "research": 50,
+            "retry": 50,
+            "review": 600,
+            "support": 160
+          },
+          "meets_spec": true,
+          "outside_return": 55,
+          "rights": true,
+          "worst_outlay": 2360
+        }
+      },
+      "buyer_limit": 3500,
+      "entitlement": "right-3",
+      "escrow_planned": true,
+      "evidence": {
+        "acceptance": "901e3657a37cfa5d20b6a03e301c5111d8d5295a5985658baf860a33a8a18d8b",
+        "appeal": "38e565853915b1954bce74a37ebc148b4de6dbe4071865bdaf9912f7b1c823f1",
+        "authority": "89b86d96f2635c2bd8013fef9249750b4c12923aa094d27dbd433a69307fa2fb",
+        "consent": "7931f5886b2bae23a303433cda09226d97d98370230410bd3bf66dd95cad8777",
+        "control": "4ba452db4a9339800ddc9e8ed79f5368c71ee939a8bdf89ba8e0e64da68ef8b9",
+        "funding_plan": "2ee54be7afbeb6ff6e5c8c9637748d6e5394ec6af7b25311845d87df96b9f9aa",
+        "review": "277f8cffc4023e4779bca0807480a41d14b44d4fdedc84d53930bb92ada2c7de",
+        "rights": "969d6cbf0c214fe9651fe42b7794bffeec704c372f094c95bc610cb3c72c56f9"
+      },
+      "fixed_review_fee": true,
+      "funding_reference": "buyer-escrow-3",
+      "id": "inquiry-3",
+      "no_circularity": true,
+      "outside_price": 3200,
+      "own_rights": true,
+      "quality_bound": true,
+      "roles": {
+        "arbiter": {
+          "controller": "mock-arbiter",
+          "domain": "zone-arbiter"
+        },
+        "buyer": {
+          "controller": "mock-buyer",
+          "domain": "zone-buyer"
+        },
+        "owner": {
+          "controller": "mock-owner",
+          "domain": "zone-owner"
+        },
+        "provider": {
+          "controller": "mock-provider",
+          "domain": "zone-provider"
+        },
+        "reviewer": {
+          "controller": "mock-provider",
+          "domain": "zone-provider"
+        },
+        "security": {
+          "controller": "mock-security",
+          "domain": "zone-security"
+        }
+      },
+      "terms_sha256": "44426117544ca2aa06dd094b4cbdfa26416b50f16073f192d1dcb102e0414cd5",
+      "timely_appeal": true,
+      "use_value": 4000,
+      "verdict_independent": true,
+      "voluntary": true
+    }
+  ]
+}

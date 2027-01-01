@@ -1,0 +1,190 @@
+{
+  "acceptance": [
+    "Preserve every byte under no loss, all single and double erasures, all double same-length corruptions and every failed-length plus missing pair.",
+    "Refuse all triple erasures, unknown names, a changed or truncated repair packet.",
+    "Repair payload must equal independent P and Q reconstruction, never longer than two full padded rows. Compare ordinary backups separately. No selection on unverified production.",
+    "Charge runtime plus source transfer and support separately. Decline the job if no offline need, if buyer acceptance is absent or costs are uncovered."
+  ],
+  "alternatives": [
+    "no order",
+    "direct retrieval",
+    "full duplicate",
+    "compressed duplicate",
+    "XOR one erasure only",
+    "raw two-row P+Q",
+    "compressed equal-row P+Q",
+    "compressed two-row P+Q unequal widths"
+  ],
+  "batches": {
+    "A": {
+      "block-1": {
+        "bytes": 110486,
+        "origin": "product/public/block-1",
+        "sha256": "4d062b0b955d0220c8302c94d18fa0bd59476ce7654b4dc4ae6036b4b5c75bd1"
+      },
+      "block-2": {
+        "bytes": 110074,
+        "origin": "product/public/block-2",
+        "sha256": "4527f9ce8e265076b7d058d39dbad6e93eb20e7065e54879df5514579592542a"
+      },
+      "block-3": {
+        "bytes": 110072,
+        "origin": "product/public/block-3",
+        "sha256": "ba0962a0f50fa8c19ca47f1c5a74a63a50bcef40701c217fb06aeb83b9cc6097"
+      },
+      "block-4": {
+        "bytes": 110289,
+        "origin": "product/public/block-4",
+        "sha256": "6e55ed5df10ebc9856f7aa817390243ddc29dc4061249a7c4db4f71b52760506"
+      },
+      "block-5": {
+        "bytes": 110460,
+        "origin": "product/public/block-5",
+        "sha256": "ee627568b23ec2b481bf15df777b273dbaa8d1c42ad877665b0e2f0dd20c60fc"
+      },
+      "genesis.json": {
+        "bytes": 76899,
+        "origin": "product/public/genesis.json",
+        "sha256": "49ce73f064d7d091480c608ddfe9df3eef92f33809baa9b979b5b449544f89a8"
+      },
+      "witness-1": {
+        "bytes": 55137,
+        "origin": "product/public/witness-1",
+        "sha256": "5be009b543806bd2553faa15f754f112a5848bed6cec753c437b5a62d92a1133"
+      },
+      "witness-2": {
+        "bytes": 55137,
+        "origin": "product/public/witness-2",
+        "sha256": "747e7d687ee10683e33294cb17d6d230e79581698f940c7effd0daa64f39a8d3"
+      },
+      "witness-3": {
+        "bytes": 55137,
+        "origin": "product/public/witness-3",
+        "sha256": "d6b4b85a18553e27e45c60cdeb75f8c4567c51ef7716334301e92c65b79b3b5d"
+      },
+      "witness-4": {
+        "bytes": 55137,
+        "origin": "product/public/witness-4",
+        "sha256": "36b92e2e1f5a685bbc14d9d08fbe63470e59cf6acd753a21322952f173fb6a97"
+      },
+      "witness-5": {
+        "bytes": 55137,
+        "origin": "product/public/witness-5",
+        "sha256": "4bda0ab55841010baf083f5cec51bc39d4cb82b297189a02d9c1924169e11d0a"
+      }
+    },
+    "B": {
+      "checkpoint_sync.py": {
+        "bytes": 34139,
+        "origin": "source/qualification/checkpoint_sync.py",
+        "sha256": "5534c985c725ac3af78edbe6ba9c2dbd36f6ed5c2e5dd6db5ebc9bde2ab18c9b"
+      },
+      "distributed_peer.py": {
+        "bytes": 21557,
+        "origin": "source/qualification/distributed_peer.py",
+        "sha256": "deff06be3ba13df4b5225567bf1eaf23419d78f3e5253284b3919a1f30169f1a"
+      },
+      "frontier_capture_campaign.py": {
+        "bytes": 31720,
+        "origin": "source/qualification/frontier_capture_campaign.py",
+        "sha256": "1b19e22f2985ae85480863c73f1c85f23bba68a12d58ff2b54332bcec5ea9001"
+      },
+      "live_admission.py": {
+        "bytes": 33923,
+        "origin": "source/qualification/live_admission.py",
+        "sha256": "53183239aa729eb7ab0b289d012f6d10be516058c5b000b46cf7060a327c5cfc"
+      },
+      "sqisign.py": {
+        "bytes": 19430,
+        "origin": "source/qualification/sqisign.py",
+        "sha256": "8f054c5a3cd48be35abdc5889ba9d00035c4f8cea3fde56ab67c5b0738294f73"
+      },
+      "unified_campaign.py": {
+        "bytes": 25830,
+        "origin": "source/qualification/unified_campaign.py",
+        "sha256": "2245fef9789e43652949c298631d0b8d72a72b844d6f438864c5e088b332d45e"
+      },
+      "unified_network.py": {
+        "bytes": 35272,
+        "origin": "source/qualification/unified_network.py",
+        "sha256": "158859a05ca90e4da90ea9f4fe26cdc54d2dcd291d6a523b014eca5a22333c4d"
+      },
+      "wallet_journey.py": {
+        "bytes": 41903,
+        "origin": "source/qualification/wallet_journey.py",
+        "sha256": "bd488f93d1ee33857c2e5da34e7e44595e4434b30a92d6ecfaf1f2b6dfc6e045"
+      }
+    },
+    "C": {
+      "agent.py": {
+        "bytes": 32587,
+        "origin": "source/sovereign_compute/agent.py",
+        "sha256": "f0ba50ff880f024ab89ff16a77e481efdf2133c4e3e9dca05585720eda62ccc7"
+      },
+      "economic_delegation.py": {
+        "bytes": 20043,
+        "origin": "source/sovereign_compute/economic_delegation.py",
+        "sha256": "5c51d83a3c8c12310f69e269c70e2b005a817fb2f229d60f4122eb2676ba1adf"
+      },
+      "frontier_capture.py": {
+        "bytes": 26452,
+        "origin": "source/sovereign_compute/frontier_capture.py",
+        "sha256": "dcda4d1dc5095a1bdba1c308ecc3fb6563f11156cf066928e9f9131f4ead5b21"
+      },
+      "frontier_capture_native.py": {
+        "bytes": 2201,
+        "origin": "fly/products/alpha-genesis-harness/bridge/frontier_capture_native.py",
+        "sha256": "d2f1f73335709b6a215307bedf835e0e2b6b64ae375cbe0b30e2d2082882b49e"
+      },
+      "native.py": {
+        "bytes": 52369,
+        "origin": "source/sovereign_compute/native.py",
+        "sha256": "53e8921f0aba4d403ca6a9410e3cd51553636ad0da1e6bc10887cd4fcb7f427b"
+      },
+      "native_campaign.py": {
+        "bytes": 20426,
+        "origin": "source/sovereign_compute/native_campaign.py",
+        "sha256": "45398cc4bde0c5770964e1ab7cd2e75a41be28dab20b841cfbd93c8dca931aa5"
+      },
+      "native_jobs.py": {
+        "bytes": 16362,
+        "origin": "source/sovereign_compute/native_jobs.py",
+        "sha256": "23e45c01bc81531d39a9c4b4b73adef491cb0a2166ef6f321f227ef6f6659f9c"
+      },
+      "omega_assets.py": {
+        "bytes": 19759,
+        "origin": "source/sovereign_compute/omega_assets.py",
+        "sha256": "2538b3fcc04ed5c037b402b8a6f7f11509008930a4af70e387b56ddf1c42b252"
+      },
+      "omega_commerce.py": {
+        "bytes": 15323,
+        "origin": "source/sovereign_compute/omega_commerce.py",
+        "sha256": "f2e0ff065165429fae6acbb1895062a9f88492a14dfb4d61d1f77c4e6ef0c5b3"
+      },
+      "wide_economy.py": {
+        "bytes": 23153,
+        "origin": "source/sovereign_compute/wide_economy.py",
+        "sha256": "40eee84b2b2c7264db1ea95d0823195c8ff36a7600a66599b5fa885e6951a83f"
+      },
+      "workflow.py": {
+        "bytes": 19732,
+        "origin": "source/sovereign_compute/workflow.py",
+        "sha256": "14b823bb0d257c3bf01502b0dd0abdff1ae7d45d72f2a361510d3e4b364eeaeb"
+      }
+    }
+  },
+  "purpose": "Restore extracted public release files with two missing or damaged records while offline. No custodial or commercial authority.",
+  "runtime": {
+    "alphabet": "standard P/Q byte parity polynomial 0x11d",
+    "coefficients": "integers 1..n by ascending basename",
+    "level": 9,
+    "zlib": "1.4"
+  },
+  "schema": "alpha.repair.order.v2",
+  "selection": "A known first historical batch for development. B eight largest pinned top-level qualification Python modules. C ten largest pinned top-level sovereign_compute Python modules plus the HARNESS bridge. Two disjoint source batches, no retuning.",
+  "sources": {
+    "fly": "ee2d08580578eef0b6042d8393e8376df99952f6",
+    "product/public": "TEST-Y H05 original public evidence",
+    "source": "e182f87cda44834c68e74d972fd1a9135703f575"
+  }
+}
