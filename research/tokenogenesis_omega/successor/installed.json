@@ -1,0 +1,34 @@
+{
+ "distribution": "3.3.3",
+ "installed": true,
+ "modules": [
+  "cryptogenesis.ledger",
+  "sovereign_compute.native_jobs",
+  "qualification.native_history"
+ ],
+ "proof": {
+  "case": "advance",
+  "cash": {
+   "arbiter": 15,
+   "client": 0,
+   "network": 63,
+   "reviewer": 0,
+   "supporter": 0,
+   "worker-0": 53,
+   "worker-1": 56,
+   "worker-2": 51,
+   "worker-3": 47
+  },
+  "certified_bytes": 6964950,
+  "escrow": 0,
+  "fees": 63,
+  "gross": 207,
+  "height": 21,
+  "helper_signatures": 1,
+  "keyless": true,
+  "peak_escrow": 207,
+  "pin_sha256": "a7c25357544936a0fca569f78d07676b08d30663f11b16641b5e5e1475a950ce",
+  "settled": 4,
+  "supply": 285
+ }
+}

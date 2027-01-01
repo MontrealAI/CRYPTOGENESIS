@@ -1,0 +1,41 @@
+{
+  "additional_certificates": [
+    {
+      "attained_by": [
+        105,
+        86,
+        102,
+        99
+      ],
+      "ids": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "improved_lower": 392,
+      "index": 23,
+      "old_lower": 391,
+      "pair": [
+        0,
+        3
+      ],
+      "pair_floor": 204,
+      "seed": 2306116799,
+      "t": 11,
+      "triples_omitting_each": [
+        286,
+        293
+      ],
+      "twice_gross_lower": 783
+    }
+  ],
+  "counts": {
+    "original_tight": 15729,
+    "periods": 4608,
+    "slates": 15730
+  },
+  "scope": "lower bounds only, pair with check_slates.py",
+  "status": "PASS",
+  "stream_sha256": "4111258268db5524ba527dc1706ed7fddb640b9de4da9fe9c1600e5c9dea239c"
+}

@@ -1,0 +1,867 @@
+{
+ "dependency": {
+  "aligned_all": "1/100",
+  "aligned_any": "523/10000",
+  "disjoint_all": "3661/250000000",
+  "disjoint_any": "22011811/250000000",
+  "separate20": "59652235224152917/25000000000000000000",
+  "shared20": "4073/50000"
+ },
+ "occupancy": [
+  [
+   4,
+   3,
+   1,
+   1,
+   4
+  ],
+  [
+   4,
+   3,
+   1,
+   2,
+   null
+  ],
+  [
+   4,
+   3,
+   1,
+   3,
+   null
+  ],
+  [
+   13,
+   9,
+   4,
+   1,
+   4
+  ],
+  [
+   13,
+   9,
+   4,
+   2,
+   7
+  ],
+  [
+   13,
+   9,
+   4,
+   3,
+   12
+  ],
+  [
+   13,
+   9,
+   4,
+   4,
+   13
+  ],
+  [
+   13,
+   9,
+   4,
+   5,
+   null
+  ],
+  [
+   20,
+   14,
+   6,
+   1,
+   4
+  ],
+  [
+   20,
+   14,
+   6,
+   2,
+   7
+  ],
+  [
+   20,
+   14,
+   6,
+   3,
+   10
+  ],
+  [
+   20,
+   14,
+   6,
+   6,
+   20
+  ],
+  [
+   20,
+   14,
+   6,
+   7,
+   null
+  ],
+  [
+   32,
+   22,
+   10,
+   1,
+   4
+  ],
+  [
+   32,
+   22,
+   10,
+   2,
+   7
+  ],
+  [
+   32,
+   22,
+   10,
+   3,
+   11
+  ],
+  [
+   32,
+   22,
+   10,
+   10,
+   32
+  ],
+  [
+   32,
+   22,
+   10,
+   11,
+   null
+  ],
+  [
+   49,
+   33,
+   16,
+   1,
+   4
+  ],
+  [
+   49,
+   33,
+   16,
+   2,
+   7
+  ],
+  [
+   49,
+   33,
+   16,
+   3,
+   10
+  ],
+  [
+   49,
+   33,
+   16,
+   16,
+   49
+  ],
+  [
+   49,
+   33,
+   16,
+   17,
+   null
+  ]
+ ],
+ "occupancy_columns": [
+  "n",
+  "q",
+  "tolerated_seats",
+  "f",
+  "minimum_controllers"
+ ],
+ "scope": "conditional arithmetic only",
+ "spec": "e30ccd032b3ac2502c3dedd373a974a8e18081cdd557efd98a1f8edcef83fb27",
+ "trials": [
+  {
+   "cap": 13,
+   "h_inverse": 10000,
+   "overlap": false,
+   "p_inverse": 1000,
+   "result": {
+    "feasible": true,
+    "winners": [
+     [
+      10,
+      10,
+      7,
+      7,
+      4,
+      4,
+      24,
+      27300,
+      0.00012575144695301448
+     ]
+    ]
+   },
+   "rounds": 4,
+   "shared": false
+  },
+  {
+   "cap": 13,
+   "h_inverse": 10000,
+   "overlap": false,
+   "p_inverse": 1000,
+   "result": {
+    "feasible": false,
+    "reason": "common_event_union"
+   },
+   "rounds": 4,
+   "shared": true
+  },
+  {
+   "cap": 13,
+   "h_inverse": 10000,
+   "overlap": true,
+   "p_inverse": 1000,
+   "result": {
+    "feasible": true,
+    "winners": [
+     [
+      10,
+      10,
+      7,
+      8,
+      5,
+      4,
+      25,
+      28400,
+      0.0001423480862274661
+     ]
+    ]
+   },
+   "rounds": 4,
+   "shared": false
+  },
+  {
+   "cap": 13,
+   "h_inverse": 10000,
+   "overlap": true,
+   "p_inverse": 1000,
+   "result": {
+    "feasible": false,
+    "reason": "common_event_union"
+   },
+   "rounds": 4,
+   "shared": true
+  },
+  {
+   "cap": 13,
+   "h_inverse": 10000,
+   "overlap": false,
+   "p_inverse": 1000,
+   "result": {
+    "feasible": true,
+    "winners": [
+     [
+      10,
+      10,
+      7,
+      7,
+      4,
+      4,
+      24,
+      27300,
+      0.00012575144695301448
+     ]
+    ]
+   },
+   "rounds": 49,
+   "shared": false
+  },
+  {
+   "cap": 13,
+   "h_inverse": 10000,
+   "overlap": false,
+   "p_inverse": 1000,
+   "result": {
+    "feasible": false,
+    "reason": "common_event_union"
+   },
+   "rounds": 49,
+   "shared": true
+  },
+  {
+   "cap": 13,
+   "h_inverse": 10000,
+   "overlap": true,
+   "p_inverse": 1000,
+   "result": {
+    "feasible": true,
+    "winners": [
+     [
+      100,
+      13,
+      9,
+      8,
+      5,
+      4,
+      28,
+      28370,
+      0.0008504114474454571
+     ]
+    ]
+   },
+   "rounds": 49,
+   "shared": false
+  },
+  {
+   "cap": 13,
+   "h_inverse": 10000,
+   "overlap": true,
+   "p_inverse": 1000,
+   "result": {
+    "feasible": false,
+    "reason": "common_event_union"
+   },
+   "rounds": 49,
+   "shared": true
+  },
+  {
+   "cap": 49,
+   "h_inverse": 10000,
+   "overlap": false,
+   "p_inverse": 1000,
+   "result": {
+    "feasible": true,
+    "winners": [
+     [
+      10,
+      10,
+      7,
+      7,
+      4,
+      4,
+      24,
+      27300,
+      0.00012575144695301448
+     ]
+    ]
+   },
+   "rounds": 4,
+   "shared": false
+  },
+  {
+   "cap": 49,
+   "h_inverse": 10000,
+   "overlap": false,
+   "p_inverse": 1000,
+   "result": {
+    "feasible": false,
+    "reason": "common_event_union"
+   },
+   "rounds": 4,
+   "shared": true
+  },
+  {
+   "cap": 49,
+   "h_inverse": 10000,
+   "overlap": true,
+   "p_inverse": 1000,
+   "result": {
+    "feasible": true,
+    "winners": [
+     [
+      10,
+      10,
+      7,
+      8,
+      5,
+      4,
+      25,
+      28400,
+      0.0001423480862274661
+     ]
+    ]
+   },
+   "rounds": 4,
+   "shared": false
+  },
+  {
+   "cap": 49,
+   "h_inverse": 10000,
+   "overlap": true,
+   "p_inverse": 1000,
+   "result": {
+    "feasible": false,
+    "reason": "common_event_union"
+   },
+   "rounds": 4,
+   "shared": true
+  },
+  {
+   "cap": 49,
+   "h_inverse": 10000,
+   "overlap": false,
+   "p_inverse": 1000,
+   "result": {
+    "feasible": true,
+    "winners": [
+     [
+      10,
+      10,
+      7,
+      7,
+      4,
+      4,
+      24,
+      27300,
+      0.00012575144695301448
+     ]
+    ]
+   },
+   "rounds": 49,
+   "shared": false
+  },
+  {
+   "cap": 49,
+   "h_inverse": 10000,
+   "overlap": false,
+   "p_inverse": 1000,
+   "result": {
+    "feasible": false,
+    "reason": "common_event_union"
+   },
+   "rounds": 49,
+   "shared": true
+  },
+  {
+   "cap": 49,
+   "h_inverse": 10000,
+   "overlap": true,
+   "p_inverse": 1000,
+   "result": {
+    "feasible": true,
+    "winners": [
+     [
+      100,
+      13,
+      9,
+      8,
+      5,
+      4,
+      28,
+      28370,
+      0.0008504114474454571
+     ]
+    ]
+   },
+   "rounds": 49,
+   "shared": false
+  },
+  {
+   "cap": 49,
+   "h_inverse": 10000,
+   "overlap": true,
+   "p_inverse": 1000,
+   "result": {
+    "feasible": false,
+    "reason": "common_event_union"
+   },
+   "rounds": 49,
+   "shared": true
+  },
+  {
+   "cap": 13,
+   "h_inverse": 1000,
+   "overlap": false,
+   "p_inverse": 100,
+   "result": {
+    "feasible": false,
+    "reason": "no_plan_within_bound"
+   },
+   "rounds": 4,
+   "shared": false
+  },
+  {
+   "cap": 13,
+   "h_inverse": 1000,
+   "overlap": false,
+   "p_inverse": 100,
+   "result": {
+    "feasible": false,
+    "reason": "common_event_union"
+   },
+   "rounds": 4,
+   "shared": true
+  },
+  {
+   "cap": 13,
+   "h_inverse": 1000,
+   "overlap": true,
+   "p_inverse": 100,
+   "result": {
+    "feasible": false,
+    "reason": "no_plan_within_bound"
+   },
+   "rounds": 4,
+   "shared": false
+  },
+  {
+   "cap": 13,
+   "h_inverse": 1000,
+   "overlap": true,
+   "p_inverse": 100,
+   "result": {
+    "feasible": false,
+    "reason": "common_event_union"
+   },
+   "rounds": 4,
+   "shared": true
+  },
+  {
+   "cap": 13,
+   "h_inverse": 1000,
+   "overlap": false,
+   "p_inverse": 100,
+   "result": {
+    "feasible": false,
+    "reason": "no_plan_within_bound"
+   },
+   "rounds": 49,
+   "shared": false
+  },
+  {
+   "cap": 13,
+   "h_inverse": 1000,
+   "overlap": false,
+   "p_inverse": 100,
+   "result": {
+    "feasible": false,
+    "reason": "common_event_union"
+   },
+   "rounds": 49,
+   "shared": true
+  },
+  {
+   "cap": 13,
+   "h_inverse": 1000,
+   "overlap": true,
+   "p_inverse": 100,
+   "result": {
+    "feasible": false,
+    "reason": "no_plan_within_bound"
+   },
+   "rounds": 49,
+   "shared": false
+  },
+  {
+   "cap": 13,
+   "h_inverse": 1000,
+   "overlap": true,
+   "p_inverse": 100,
+   "result": {
+    "feasible": false,
+    "reason": "common_event_union"
+   },
+   "rounds": 49,
+   "shared": true
+  },
+  {
+   "cap": 49,
+   "h_inverse": 1000,
+   "overlap": false,
+   "p_inverse": 100,
+   "result": {
+    "feasible": false,
+    "reason": "no_plan_within_bound"
+   },
+   "rounds": 4,
+   "shared": false
+  },
+  {
+   "cap": 49,
+   "h_inverse": 1000,
+   "overlap": false,
+   "p_inverse": 100,
+   "result": {
+    "feasible": false,
+    "reason": "common_event_union"
+   },
+   "rounds": 4,
+   "shared": true
+  },
+  {
+   "cap": 49,
+   "h_inverse": 1000,
+   "overlap": true,
+   "p_inverse": 100,
+   "result": {
+    "feasible": false,
+    "reason": "no_plan_within_bound"
+   },
+   "rounds": 4,
+   "shared": false
+  },
+  {
+   "cap": 49,
+   "h_inverse": 1000,
+   "overlap": true,
+   "p_inverse": 100,
+   "result": {
+    "feasible": false,
+    "reason": "common_event_union"
+   },
+   "rounds": 4,
+   "shared": true
+  },
+  {
+   "cap": 49,
+   "h_inverse": 1000,
+   "overlap": false,
+   "p_inverse": 100,
+   "result": {
+    "feasible": false,
+    "reason": "no_plan_within_bound"
+   },
+   "rounds": 49,
+   "shared": false
+  },
+  {
+   "cap": 49,
+   "h_inverse": 1000,
+   "overlap": false,
+   "p_inverse": 100,
+   "result": {
+    "feasible": false,
+    "reason": "common_event_union"
+   },
+   "rounds": 49,
+   "shared": true
+  },
+  {
+   "cap": 49,
+   "h_inverse": 1000,
+   "overlap": true,
+   "p_inverse": 100,
+   "result": {
+    "feasible": false,
+    "reason": "no_plan_within_bound"
+   },
+   "rounds": 49,
+   "shared": false
+  },
+  {
+   "cap": 49,
+   "h_inverse": 1000,
+   "overlap": true,
+   "p_inverse": 100,
+   "result": {
+    "feasible": false,
+    "reason": "common_event_union"
+   },
+   "rounds": 49,
+   "shared": true
+  },
+  {
+   "cap": 13,
+   "h_inverse": 1000,
+   "overlap": false,
+   "p_inverse": 10,
+   "result": {
+    "feasible": false,
+    "reason": "no_plan_within_bound"
+   },
+   "rounds": 4,
+   "shared": false
+  },
+  {
+   "cap": 13,
+   "h_inverse": 1000,
+   "overlap": false,
+   "p_inverse": 10,
+   "result": {
+    "feasible": false,
+    "reason": "common_event_union"
+   },
+   "rounds": 4,
+   "shared": true
+  },
+  {
+   "cap": 13,
+   "h_inverse": 1000,
+   "overlap": true,
+   "p_inverse": 10,
+   "result": {
+    "feasible": false,
+    "reason": "no_plan_within_bound"
+   },
+   "rounds": 4,
+   "shared": false
+  },
+  {
+   "cap": 13,
+   "h_inverse": 1000,
+   "overlap": true,
+   "p_inverse": 10,
+   "result": {
+    "feasible": false,
+    "reason": "common_event_union"
+   },
+   "rounds": 4,
+   "shared": true
+  },
+  {
+   "cap": 13,
+   "h_inverse": 1000,
+   "overlap": false,
+   "p_inverse": 10,
+   "result": {
+    "feasible": false,
+    "reason": "no_plan_within_bound"
+   },
+   "rounds": 49,
+   "shared": false
+  },
+  {
+   "cap": 13,
+   "h_inverse": 1000,
+   "overlap": false,
+   "p_inverse": 10,
+   "result": {
+    "feasible": false,
+    "reason": "common_event_union"
+   },
+   "rounds": 49,
+   "shared": true
+  },
+  {
+   "cap": 13,
+   "h_inverse": 1000,
+   "overlap": true,
+   "p_inverse": 10,
+   "result": {
+    "feasible": false,
+    "reason": "no_plan_within_bound"
+   },
+   "rounds": 49,
+   "shared": false
+  },
+  {
+   "cap": 13,
+   "h_inverse": 1000,
+   "overlap": true,
+   "p_inverse": 10,
+   "result": {
+    "feasible": false,
+    "reason": "common_event_union"
+   },
+   "rounds": 49,
+   "shared": true
+  },
+  {
+   "cap": 49,
+   "h_inverse": 1000,
+   "overlap": false,
+   "p_inverse": 10,
+   "result": {
+    "feasible": false,
+    "reason": "no_plan_within_bound"
+   },
+   "rounds": 4,
+   "shared": false
+  },
+  {
+   "cap": 49,
+   "h_inverse": 1000,
+   "overlap": false,
+   "p_inverse": 10,
+   "result": {
+    "feasible": false,
+    "reason": "common_event_union"
+   },
+   "rounds": 4,
+   "shared": true
+  },
+  {
+   "cap": 49,
+   "h_inverse": 1000,
+   "overlap": true,
+   "p_inverse": 10,
+   "result": {
+    "feasible": false,
+    "reason": "no_plan_within_bound"
+   },
+   "rounds": 4,
+   "shared": false
+  },
+  {
+   "cap": 49,
+   "h_inverse": 1000,
+   "overlap": true,
+   "p_inverse": 10,
+   "result": {
+    "feasible": false,
+    "reason": "common_event_union"
+   },
+   "rounds": 4,
+   "shared": true
+  },
+  {
+   "cap": 49,
+   "h_inverse": 1000,
+   "overlap": false,
+   "p_inverse": 10,
+   "result": {
+    "feasible": false,
+    "reason": "no_plan_within_bound"
+   },
+   "rounds": 49,
+   "shared": false
+  },
+  {
+   "cap": 49,
+   "h_inverse": 1000,
+   "overlap": false,
+   "p_inverse": 10,
+   "result": {
+    "feasible": false,
+    "reason": "common_event_union"
+   },
+   "rounds": 49,
+   "shared": true
+  },
+  {
+   "cap": 49,
+   "h_inverse": 1000,
+   "overlap": true,
+   "p_inverse": 10,
+   "result": {
+    "feasible": false,
+    "reason": "no_plan_within_bound"
+   },
+   "rounds": 49,
+   "shared": false
+  },
+  {
+   "cap": 49,
+   "h_inverse": 1000,
+   "overlap": true,
+   "p_inverse": 10,
+   "result": {
+    "feasible": false,
+    "reason": "common_event_union"
+   },
+   "rounds": 49,
+   "shared": true
+  }
+ ],
+ "winners_columns": [
+  "epoch",
+  "nv",
+  "qv",
+  "nw",
+  "qw",
+  "copies",
+  "staffed",
+  "envelope",
+  "horizon_union"
+ ]
+}

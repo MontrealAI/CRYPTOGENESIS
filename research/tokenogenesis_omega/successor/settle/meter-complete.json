@@ -1,0 +1,40 @@
+{
+  "chain": "f614d0ed51d52641440edf41ef2452d4bd8f5b4a8162dad342918227376cad997910adfd2173ad8e06414a0bb4bb68bb:53bcbdffa4d1030cc8591bfb01ac74f13f75adce1da288035e040f71f9c8118b492ac167256b9c329f92ea2c08b927a5",
+  "charged": 14,
+  "complete": true,
+  "gross": 100010,
+  "height": 8,
+  "payer_totals": {
+    "sponsor-0": 2,
+    "sponsor-1": 12
+  },
+  "rows": [
+    {
+      "actor": "sponsor-0",
+      "charged": 2,
+      "height": 6,
+      "payer": "sponsor-0",
+      "refund": 0,
+      "reserved": 2,
+      "status": "transfer"
+    },
+    {
+      "actor": "sponsor-0",
+      "charged": 10,
+      "height": 7,
+      "payer": "sponsor-1",
+      "refund": 99996,
+      "reserved": 100006,
+      "status": "reverted"
+    },
+    {
+      "actor": "sponsor-1",
+      "charged": 2,
+      "height": 8,
+      "payer": "sponsor-1",
+      "refund": 0,
+      "reserved": 2,
+      "status": "transfer"
+    }
+  ]
+}

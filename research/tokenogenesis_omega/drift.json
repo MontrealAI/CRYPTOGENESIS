@@ -1,0 +1,8 @@
+{
+  "changed": [],
+  "action": "RECHECK_EVIDENCE",
+  "synthetic_refusals": 20,
+  "activation": false,
+  "committed": 0,
+  "operational": "HOLD"
+}

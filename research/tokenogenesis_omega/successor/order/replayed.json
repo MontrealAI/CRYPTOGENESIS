@@ -1,0 +1,88 @@
+{
+  "balances": {
+    "fees": 108,
+    "receiver": 180,
+    "user-0": 96,
+    "user-1": 96,
+    "user-2": 78,
+    "user-3": 78,
+    "user-4": 42,
+    "user-5": 42
+  },
+  "by_size": {
+    "1": {
+      "bytes": 331608,
+      "count": 12,
+      "fee": 36,
+      "first": 8
+    },
+    "4": {
+      "bytes": 331608,
+      "count": 12,
+      "fee": 36,
+      "first": 6
+    },
+    "10": {
+      "bytes": 331620,
+      "count": 12,
+      "fee": 36,
+      "first": 4
+    }
+  },
+  "chain": "37cef1e21514d6c73c070f58f013550c5623039e8c4583d0841ca3a8ec16a0ff10673a1f965bc46b28d12b9bd23a3545:e85cdca2d35d302c486f23e4fb6ba1351e9dde0569ae527459a99fcba01ec98fc228fc7ade3402c9590940765362847c",
+  "heights": 12,
+  "orders": [
+    [
+      3,
+      1,
+      5,
+      4,
+      2,
+      0
+    ],
+    [
+      0,
+      1,
+      2,
+      5,
+      3,
+      4
+    ],
+    [
+      0,
+      2,
+      4,
+      5,
+      1,
+      3
+    ],
+    [
+      1,
+      5,
+      2,
+      4,
+      0,
+      3
+    ],
+    [
+      0,
+      1,
+      2,
+      5,
+      4,
+      3
+    ],
+    [
+      1,
+      3,
+      5,
+      0,
+      4,
+      2
+    ]
+  ],
+  "root": "b535e565ef558247867b7101a97e145ed01a9d35da6291906ee34b5f609ec63761f171ed2df9055e02614272a52bb7f7:cd83160e525793bad7d87f9cd01042675eff433044b570a560d77a8e301a6b80f816064e34467f2c5fdbd7016b81c761",
+  "status": "PASS",
+  "tip": "40b19fb9b4aee7676cf0f49c2b9c06653e2ebec3ef79d85d0989c2a0b667c7c4e7c100ffff527d54b581905e372a4719:e653689171fa5b655a87bdf180c986bafb7fe5d8c9d3e26e04fbbc482d9d262e8e1dafc7de3c13ebf33b206dcf2f2423",
+  "transfers": 36
+}
