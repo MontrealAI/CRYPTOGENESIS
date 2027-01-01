@@ -40,7 +40,8 @@ MODELS.update({'scenarios.json': LAB + 'scenarios.json', 'criteria-en.md': LAB +
                'criteria-fr.md': LAB + 'PROSPECTIVE-PLAN-FR.md'})
 PORTALS = {'index.html': 'en', 'docs.html': 'en', 'worldwide.html': 'en',
            'fr.html': 'fr', 'docs-fr.html': 'fr', 'worldwide-fr.html': 'fr'}
-ECONOMIC = ('index.html', 'fr.html', 'studio-en.html', 'studio-fr.html', 'foundry-en.html', 'foundry-fr.html', 'construction.json')
+FUNDED = ('mechanisms-en.html', 'mechanisms-fr.html', 'decision.pdf', 'study.pdf', 'mechanisms.sha256')
+ECONOMIC = FUNDED + ('index.html', 'fr.html', 'studio-en.html', 'studio-fr.html', 'foundry-en.html', 'foundry-fr.html', 'construction.json')
 VALIDATION = ('index.html', 'fr.html', 'studio.css', 'studio.mjs', 'escrow.mjs')
 VALIDATION_SOURCE = 'qualification/validation_intelligence/studio/'
 DISCOVERY = ('index.html', 'fr.html', 'studio.css', 'studio.mjs', 'reserve.mjs')
@@ -143,7 +144,10 @@ def economic_pages(root):
     availability = study.qualification(json.loads(read_file(root, evidence + 'availability-r1/freeze.json')))
     construction = productive_study.confirm(json.loads(read_file(root, evidence + 'productive-r2/freeze.json')))
     files = {'construction.json': canonical(construction) + b'\n'}
+    for name in FUNDED:
+        files[name] = read_file(root, evidence + 'mechanisms/' + name)
     for lang, copy in ECONOMIC_COPY.items():
+        label = 'Durée du financement et droits acquis' if lang == 'fr' else 'Funding duration and earned rights'
         other = 'en' if lang == 'fr' else 'fr'
         home, artifact = copy['home'], copy['evidence']
         files[home] = f'''<!doctype html>
@@ -152,7 +156,10 @@ def economic_pages(root):
 <body><header class="mast"><div class="wrap"><nav aria-label="SOVEREIGN Ω"><a href="../{home}">{copy['return']}</a>
 <a href="{copy['other']}" lang="{other}">{copy['switch']}</a></nav></div></header>
 <main class="wrap"><section class="vision-section"><h1>{copy['title']}</h1><p>{copy['intro']}</p><p>{copy['scope']}</p>
-<div class="vision-engines"><article class="vision-card"><h2>TOKENOGENESIS Ω Studio</h2>
+<div class="vision-engines"><article class="vision-card"><h2>TOKENOGENESIS Ω · 2026-12-31</h2>
+<p><a href="mechanisms-{lang}.html">{label}</a></p><a href="decision.pdf">PDF · EN / FR</a>
+<a href="study.pdf">{"Étude" if lang == "fr" else "Research"}</a> · <a href="mechanisms.sha256">SHA-256</a></article>
+<article class="vision-card"><h2>TOKENOGENESIS Ω Studio</h2>
 <p><a href="studio-{lang}.html">{copy['studio']}</a></p><a href="{R1_ARTIFACT}">{artifact} R1</a></article>
 <article class="vision-card"><h2>Foundry Ω</h2><p><a href="foundry-{lang}.html">{copy['foundry']}</a></p>
 <a href="{R2_ARTIFACT}">{artifact} R2</a></article></div></section></main></body></html>'''.encode()

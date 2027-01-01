@@ -1,0 +1,352 @@
+{
+  "tests.test_tokenogenesis.TokenogenesisTests.test_actual_ledger_fraction_and_remainder_conserve": [
+    "ok"
+  ],
+  "tests.test_tokenogenesis.TokenogenesisTests.test_confirmation_keeps_conventional_wins_and_refusals": [
+    "ok"
+  ],
+  "tests.test_tokenogenesis.TokenogenesisTests.test_exhaustive_terminal_states_conserve_prefunded_liability": [
+    "ok"
+  ],
+  "tests.test_tokenogenesis.TokenogenesisTests.test_fully_costed_proposal_declines_to_activate": [
+    "ok"
+  ],
+  "tests.test_tokenogenesis.TokenogenesisTests.test_hybrid_budget_minimum_matches_exhaustive_integer_offers": [
+    "ok"
+  ],
+  "tests.test_tokenogenesis.TokenogenesisTests.test_reject_conflicts_unauthorized_roles_and_incomplete_accounting": [
+    "ok"
+  ],
+  "tests.test_tokenogenesis.TokenogenesisTests.test_reproduce_issue_reference_and_strict_boundary": [
+    "ok"
+  ],
+  "tests.test_tokenogenesis.TokenogenesisTests.test_studio_preserves_same_exact_result_in_both_languages": [
+    "ok"
+  ],
+  "tests.test_tokenogenesis_assurance.EconomicAssuranceTests.test_budget_boundary_and_invalid_mass": [
+    "ok"
+  ],
+  "tests.test_tokenogenesis_assurance.EconomicAssuranceTests.test_individual_domains_and_controller_limits_apply_in_every_outcome": [
+    "ok"
+  ],
+  "tests.test_tokenogenesis_assurance.EconomicAssuranceTests.test_large_arithmetic_preserves_exact_integer_costs": [
+    "ok"
+  ],
+  "tests.test_tokenogenesis_assurance.EconomicAssuranceTests.test_later_mission_and_security_budget_conserve_refusals": [
+    "ok"
+  ],
+  "tests.test_tokenogenesis_assurance.EconomicAssuranceTests.test_unfunded_fallback_and_colluding_operators_keep_real_refusals": [
+    "ok"
+  ],
+  "tests.test_tokenogenesis_assurance.EconomicAssuranceTests.test_witness_reuse_trades_expected_savings_for_tail_prefunding": [
+    "ok"
+  ],
+  "tests.test_tokenogenesis_evolution.CompensationEvolutionTests.test_commitments_are_bound_to_one_prospective_edge": [
+    "ok",
+    "ok"
+  ],
+  "tests.test_tokenogenesis_evolution.CompensationEvolutionTests.test_enrollment_and_fee_calculation_preserve_old_profiles": [
+    "ok",
+    "ok"
+  ],
+  "tests.test_tokenogenesis_evolution.CompensationEvolutionTests.test_prefixed_commission_cannot_enter_via_a_different_native_path": [
+    "ok",
+    "ok"
+  ],
+  "tests.test_tokenogenesis_inventor.InventorEvaluationTests.test_checked_evidence_never_changes_the_qualified_decision": [
+    "ok"
+  ],
+  "tests.test_tokenogenesis_inventor.InventorEvaluationTests.test_inheritance_retains_both_distinct_funding_obligations": [
+    "ok"
+  ],
+  "tests.test_tokenogenesis_inventor.InventorEvaluationTests.test_the_learned_prior_is_not_credited_with_general_superiority": [
+    "ok"
+  ],
+  "tests.test_tokenogenesis_productive.ProductiveConstructionTests.test_authored_economy_matches_exact_reference": [
+    "ok"
+  ],
+  "tests.test_tokenogenesis_productive.ProductiveConstructionTests.test_cash_timing_and_heterogeneous_conditions": [
+    "ok"
+  ],
+  "tests.test_tokenogenesis_productive.ProductiveConstructionTests.test_deposits_spend_only_on_their_own_invoices": [
+    "ok"
+  ],
+  "tests.test_tokenogenesis_productive.ProductiveConstructionTests.test_earned_reuse_preserves_protected_reserve": [
+    "ok"
+  ],
+  "tests.test_tokenogenesis_productive.ProductiveConstructionTests.test_validates_exact_inputs_and_frozen_evidence": [
+    "ok"
+  ],
+  "tests.test_tokenogenesis_service_round.ServiceRound.test_binding": [
+    "ok",
+    "ok"
+  ],
+  "tests.test_tokenogenesis_service_round.ServiceRound.test_fixed_slate_censorship": [
+    "ok",
+    "ok"
+  ],
+  "tests.test_tokenogenesis_service_round.ServiceRound.test_reproduce": [
+    "ok",
+    "ok"
+  ],
+  "tests.test_tokenogenesis_service_round.ServiceRound.test_slots": [
+    "ok",
+    "ok"
+  ],
+  "tests.test_sov_validator_economics.FoundingSecurityStress.test_all_null_reports_unknown_exposure_and_invalid_commitment_refuses": [
+    "ok"
+  ],
+  "tests.test_sov_validator_economics.FoundingSecurityStress.test_all_partial_four_seat_assignments_match_exact_completion_bounds": [
+    "ok"
+  ],
+  "tests.test_sov_validator_economics.FoundingSecurityStress.test_exact_budget_and_quorum_with_no_assumed_admin_or_cash_evidence": [
+    "ok"
+  ],
+  "tests.test_sov_validator_economics.FoundingSecurityStress.test_four_distinct_groups_and_unchanged_economic_results": [
+    "ok"
+  ],
+  "tests.test_sov_validator_economics.FoundingSecurityStress.test_malformed_scenarios_and_overridden_controls_refused": [
+    "ok"
+  ],
+  "tests.test_sov_validator_economics.FoundingSecurityStress.test_outages_delays_higher_cost_and_lower_purchasing_power": [
+    "ok"
+  ],
+  "tests.test_sov_validator_economics.FoundingSecurityStress.test_partial_known_positive_and_unknown_are_distinct": [
+    "ok"
+  ],
+  "tests.test_sov_validator_economics.FoundingSecurityStress.test_shared_administration_and_beneficial_payees_identified_independently": [
+    "ok"
+  ],
+  "tests.test_sov_validator_economics.FoundingSecurityStress.test_two_plus_one_plus_one_exposes_intersection_without_quorum": [
+    "ok"
+  ],
+  "tests.test_sov_validator_economics.FoundingSecurityStress.test_wrong_budget_chain_and_uncovered_reviewed_base_refused": [
+    "ok"
+  ],
+  "tests.test_sov_roster_economics.CommitteeRosterFundingTests.test_cumulative_profile_funds_successive_rotations_and_pays_parked_operator": [
+    "ok"
+  ],
+  "tests.test_sov_roster_economics.CommitteeRosterFundingTests.test_funded_committee_contracts_with_due_claim_and_refuses_overbooking": [
+    "ok"
+  ],
+  "tests.test_sov_roster_economics.RosterEconomicsReviewTests.test_dated_external_funding_draw_cannot_be_reused_across_certified_budgets": [
+    "ok"
+  ],
+  "tests.test_sov_roster_economics.RosterEconomicsReviewTests.test_dated_external_funding_pin_and_single_use_across_payers": [
+    "ok"
+  ],
+  "tests.test_sov_roster_economics.RosterEconomicsReviewTests.test_debited_mandate_still_holds_unpaid_exact_liability_and_rejects_a_shortfall": [
+    "ok"
+  ],
+  "tests.test_sov_roster_economics.RosterEconomicsReviewTests.test_valid_budget_replacement_does_not_erase_earlier_liabilities": [
+    "ok"
+  ],
+  "tests.test_economic_genesis.EconomicGenesisTests.test_bundle_authenticates_selection_without_duplicate_pages": [
+    "ok",
+    "ok"
+  ],
+  "tests.test_economic_genesis.EconomicGenesisTests.test_inbox_keeps_exact_amount_and_revalidates_the_certified_head": [
+    "ok",
+    "ok"
+  ],
+  "tests.test_economic_genesis.EconomicGenesisTests.test_incomplete_commission_and_prerequisite_refund": [
+    "ok",
+    "ok"
+  ],
+  "tests.test_economic_genesis.EconomicGenesisTests.test_isolated_worker_denials_and_operational_abstention": [
+    "ERROR",
+    "ok"
+  ],
+  "tests.test_economic_genesis.EconomicGenesisTests.test_milestones_freeze_order_and_release_exact_amount": [
+    "ok",
+    "ok"
+  ],
+  "tests.test_compute_fee_sponsorship.ComputeFeeSponsorshipTests.test_separate_opt_in_and_exact_principal_review": [
+    "ok",
+    "ok",
+    "ok"
+  ],
+  "tests.test_compute_fee_sponsorship.ComputeFeeSponsorshipTests.test_sponsored_zero_balance_wallet_and_nonce_conflicts_across_kinds": [
+    "ERROR",
+    "ok",
+    "ok"
+  ],
+  "tests.test_fee_sponsorship.NativeFeeSponsorshipTests.test_review_dual_consent_certified_settlement_and_independent_replay": [
+    "ok",
+    "ok"
+  ],
+  "tests.test_fee_sponsorship.NativeFeeSponsorshipTests.test_sponsor_must_be_opted_in_funded_current_and_distinct": [
+    "ok",
+    "ok"
+  ],
+  "tests.test_fee_sponsorship.NativeFeeSponsorshipTests.test_sponsor_nonce_conflicts_in_public_and_peer_admission_and_recovery": [
+    "ok",
+    "ok"
+  ],
+  "tests.test_fee_sponsorship.NativeFeeSponsorshipTests.test_wallet_reviews_and_signs_each_exact_debit_and_shows_sponsor_history": [
+    "ok",
+    "ok"
+  ],
+  "tests.test_frontier_capture_model.FrontierCaptureAssuranceTest.test_adverse_controls_remain_possible_outside_the_prospective_funding_rail": [
+    "ok",
+    "ok"
+  ],
+  "tests.test_frontier_capture_model.FrontierCaptureAssuranceTest.test_fixed_shares_allocate_every_indivisible_unit_with_an_explicit_tie_rule": [
+    "ok",
+    "ok"
+  ],
+  "tests.test_frontier_capture_model.FrontierCaptureAssuranceTest.test_model_checks_frozen_native_obligation_and_rejected_branches": [
+    "ok",
+    "ok"
+  ],
+  "tests.test_frontier_capture_model.FrontierCaptureAssuranceTest.test_sqlite_rolls_back_then_one_writer_wins_and_exact_retry_is_idempotent": [
+    "ok",
+    "ok"
+  ],
+  "tests.test_sponsor_bound_capacity.SponsorBoundCapacity.test_fixed_reservation_workload_and_measured_quantiles": [
+    "ok",
+    "ok"
+  ],
+  "tests.test_sponsor_bound_capacity.SponsorBoundCapacity.test_job_reservation_has_independent_byte_and_page_dimensions": [
+    "ok",
+    "ok"
+  ],
+  "tests.test_sponsor_bound_capacity.SponsorBoundCapacity.test_native_sponsors_have_distinct_entitlements_and_a_funded_renewal": [
+    "ok",
+    "ok"
+  ],
+  "tests.test_sponsor_bound_capacity.SponsorBoundCapacity.test_workload_closes_every_principal_and_keeps_ordinary_sponsors_separate": [
+    "ok",
+    "ok"
+  ],
+  "tests.test_cost_coverage.CostCoverageTests.test_both_methods_match_literal_enumeration_in_seeded_models": [
+    "ok",
+    "ok"
+  ],
+  "tests.test_cost_coverage.CostCoverageTests.test_crossed_scopes_use_exact_solver_and_reject_incompatible_meters": [
+    "ok",
+    "ok"
+  ],
+  "tests.test_cost_coverage.CostCoverageTests.test_known_exact_ties_and_strict_interval_comparison": [
+    "ok",
+    "ok"
+  ],
+  "tests.test_cost_coverage.CostCoverageTests.test_nested_meter_cannot_hide_exclusive_unmetered_handoff": [
+    "ok",
+    "ok"
+  ],
+  "tests.test_public_economic_authority.PublicEconomicAuthority.test_exposure_retries_and_revocation": [
+    "ok",
+    "ok"
+  ],
+  "tests.test_public_economic_authority.PublicEconomicAuthority.test_market_recognizes_only_unlocked_balance_plus_external_receipts": [
+    "ERROR",
+    "ok"
+  ],
+  "tests.test_public_economic_authority.PublicEconomicAuthority.test_public_stock_inputs_are_reproducible_and_include_both_variances": [
+    "ok",
+    "ok"
+  ],
+  "tests.test_public_economic_authority.PublicEconomicAuthority.test_receipt_requires_real_sale_and_no_duplicate_use": [
+    "ok",
+    "ok"
+  ],
+  "tests.test_public_economic_authority.PublicEconomicAuthority.test_wrong_scope_and_missing_limit": [
+    "ok",
+    "ok"
+  ],
+  "tests.test_validator_registry.RegistryTests.test_bad_bounds_fail_without_deriving_a_committee": [
+    "ok",
+    "ok"
+  ],
+  "tests.test_validator_registry.RegistryTests.test_enrollment_requires_the_non_inclusion_path_for_the_proposed_role": [
+    "ok",
+    "ok"
+  ],
+  "tests.test_validator_registry.RegistryTests.test_growth_rotation_retirement_and_predecessor_fence": [
+    "ok",
+    "ok"
+  ],
+  "tests.test_validator_registry.RegistryTests.test_keyless_replay_matches_registry_edits_and_rejects_stale_paths": [
+    "ok",
+    "ok"
+  ],
+  "tests.test_validator_registry.RegistryTests.test_moved_rank_and_changed_population_or_record_are_refused": [
+    "ok",
+    "ok"
+  ],
+  "tests.test_validator_registry.RegistryTests.test_operator_and_fault_domain_concentration_are_fenced": [
+    "ok",
+    "ok"
+  ],
+  "tests.test_validator_registry.RegistryTests.test_order_independent_roots_and_certified_rank": [
+    "ok",
+    "ok"
+  ],
+  "tests.test_validator_registry.RegistryTests.test_replayable_draw_binds_exact_registered_scope": [
+    "ok",
+    "ok"
+  ],
+  "research.service_cash.test_coverage.Cash.test_common_owner_or_zone": [
+    "ok",
+    "ok",
+    "ok"
+  ],
+  "research.service_cash.test_coverage.Cash.test_exact_and_one_short": [
+    "ok",
+    "ok",
+    "ok"
+  ],
+  "research.service_cash.test_coverage.Cash.test_no_buyer_or_margin": [
+    "ok",
+    "ok",
+    "ok"
+  ],
+  "research.service_cash.test_coverage.Cash.test_no_worker_credit_before_settlement": [
+    "ok",
+    "ok",
+    "ok"
+  ],
+  "research.service_cash.test_coverage.Cash.test_real_integer_required": [
+    "ok",
+    "ok",
+    "ok"
+  ],
+  "tests.test_wallet_enrollment.SponsoredEnrollmentTests.test_bounded_retry_reconciles_after_interrupted_delivery_and_certification": [
+    "ok"
+  ],
+  "tests.test_wallet_enrollment.SponsoredEnrollmentTests.test_distinct_financial_asset_and_unpinned_policy_are_refused": [
+    "ok"
+  ],
+  "tests.test_wallet_enrollment.WalletJourneyCheckpointTests.test_checkpoint_covers_slow_hosted_journey_and_expires_at_policy_limit": [
+    "ok"
+  ],
+  "tests.test_wallet_evm_address.CertifiedReferenceTests.test_canonical_native_payment_addresses": [
+    "ok"
+  ],
+  "tests.test_wallet_evm_address.CertifiedReferenceTests.test_certified_rotation_preserves_alias_and_native_id": [
+    "ok"
+  ],
+  "tests.test_wallet_evm_address.CertifiedReferenceTests.test_existing_namespace_and_network_binding": [
+    "ok"
+  ],
+  "tests.test_wallet_evm_address.CertifiedReferenceTests.test_native_wallet_and_signed_transfer_remain_identical": [
+    "ok"
+  ],
+  "tests.test_wallet_evm_address.CertifiedReferenceTests.test_no_new_identity_or_contract_collision": [
+    "ok"
+  ],
+  "tests.test_wallet_evm_address.CertifiedReferenceTests.test_payment_reference_survives_certified_rotation": [
+    "ok"
+  ],
+  "tests.test_wallet_evm_address.CertifiedReferenceTests.test_real_browser_payment_journey": [
+    "skipped",
+    "ok"
+  ],
+  "tests.test_wallet_evm_address.ChecksumTests.test_bare_hex_refusal_preserves_legacy_full_address": [
+    "ok"
+  ],
+  "tests.test_wallet_evm_address.ChecksumTests.test_published_erc55_vectors": [
+    "ok"
+  ]
+}

@@ -1,0 +1,5 @@
+[
+  {"id":"aborted-1","study":"meter_predecessor.py","heights_retained":5,"attempted_height":6,"phase":"native proposal preparation","failure":"WorkerUnavailable","cause":"Prague V5 socket worker could not exit by its deadline","decision":"FAIL"},
+  {"id":"aborted-2","study":"meter_predecessor.py","heights_retained":5,"attempted_height":6,"phase":"native proposal preparation","failure":"WorkerUnavailable","cause":"Prague V5 socket worker read timed out","decision":"FAIL"},
+  {"id":"aborted-3","study":"meter_predecessor.py","heights_retained":6,"attempted_height":7,"phase":"native proposal preparation","failure":"WorkerUnavailable","cause":"Prague V5 socket worker could not exit by its deadline","decision":"FAIL"}
+]

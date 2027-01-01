@@ -1,0 +1,23 @@
+{
+  "archive": "45ea0d04b54b3d5b508b0ac07260f0b73d0cc93fd9afdf2530a89aad5738810d",
+  "edition": "ec014c285cc6d027032bebac26a2057db791bb56eba25cd7014383c3a7e3b843",
+  "predecessor": "d4c65b9830e28da01efc4df6939e21f6c85ed09fe4bc60202f571c255f51e6d5",
+  "decision": "HOLD",
+  "operative": false,
+  "members": 105,
+  "clauses": 210,
+  "schedules": 34,
+  "cases": 163,
+  "inherited": 163,
+  "evidence_starts": 81,
+  "changed": [
+    "8.1",
+    "9.11",
+    "9.17"
+  ],
+  "workflows": 19,
+  "routes": 163,
+  "links": 2994,
+  "schedule_links": 464,
+  "restoration_vectors": 29
+}

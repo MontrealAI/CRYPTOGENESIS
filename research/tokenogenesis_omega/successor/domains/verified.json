@@ -1,0 +1,8 @@
+{
+  "status": "PASS",
+  "scope": "bounded economic comparisons only",
+  "partitions_checked": 560,
+  "scenarios": 48,
+  "candidate_rows": 136080,
+  "feasible_cells": 8
+}
