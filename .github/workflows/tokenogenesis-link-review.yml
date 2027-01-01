@@ -1,0 +1,29 @@
+name: TOKENOGENESIS link and ledger check
+on:
+  push:
+    branches: [research/tokenogenesis-03-link-check-bd75e6e]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Load the pinned Explorer documentation
+        run: |
+          pin=$(python3 -c 'import json; print(json.load(open("docs/worldwide/source-checkpoint.json"))["source_commit"])')
+          git fetch --no-tags --depth=1 origin "$pin" 055de3aea48d240a2f9cda152abfc3b7a31acbed 491a388868f0f48c90899f6fe6c48d954e8394de
+      - run: python3 -m unittest -v tests.test_stellar_explorer.StellarExplorerTests.test_repository_guide_links_and_public_destinations
+      - name: Verify the five original comparison rules and all three decision registers
+        run: |
+          cd research/tokenogenesis_omega/qualification03
+          sha256sum -c SHA256SUMS
+          python3 -B verify.py
+      - name: Check both publication manifests
+        run: |
+          cd docs/evidence/tokenogenesis/mechanisms
+          sha256sum -c mechanisms.sha256
+          sha256sum -c continuity.sha256
