@@ -14,6 +14,7 @@ from urllib.parse import unquote, urlsplit
 
 import test_y_portal
 import node_edition
+import internet_edition
 import portable_test
 import constitution_editions
 import encyclopedia_editions
@@ -81,6 +82,7 @@ SECTIONS['century'] = ('index.html', 'fr.html', *CENTURY_PINS, 'Living-Frontier.
                        'Observatory-EN-FR.pdf', 'Living-Frontier-v1.zip', 'Frontier-Observatory.html',
                        'Framing-EN-FR.pdf', 'Collection.sha256', 'Century-Millennium-1.1.zip')
 SECTIONS['node'] = node_edition.FILES
+SECTIONS['node-internet'] = internet_edition.FILES
 SECTIONS['foundation'] = ('index.html', 'fr.html', 'light.css', 'verify.js', 'dawn.webp', 'return.webp')
 STATIC_PUBLIC_FILES = ROOT_FILES | {f'{section}/{name}' for section, names in SECTIONS.items() for name in names}
 SECTIONS['continuity'] = (*CONTINUITY, *CONTINUITY_HOME, NODE_R2, NODE_R7, portable_test.PROOF, mirror.CAR)
@@ -353,6 +355,8 @@ def founding_edition_hero(page, home, lang, old_release, stable_release=None):
     new_actions += f'<a class="button secondary" href="governance/{governance_companion.route(lang)}">{governance_companion.label(lang)}</a>'
     new_actions += f'<a class="button secondary" href="governance/{millennium_milestone.route(lang)}">MILLENNIUM Ω</a>'
     new_actions += f'<a class="button secondary" href="governance/{committee_milestone.route(lang)}">COMMITTEE Ω</a>'
+    net_label = 'NODE ∞ · Internet edition' if lang == 'en' else 'NODE ∞ · Édition Internet'
+    new_actions += f'<a class="button secondary" href="node-internet/{home}">{net_label}</a>'
     node_label = 'NODE ∞ · Check a receipt' if lang == 'en' else 'NODE ∞ · Vérifier un reçu'
     new_actions += f'<a class="button secondary" href="node/{home}">{node_label}</a>'
     new_actions += f'<a class="button secondary" href="century/{governance_companion.route(lang)}">CENTURY Ω × FAST TAKEOFF Ω</a>'
@@ -591,6 +595,7 @@ def expected(root=ROOT):
         marker = b'<section class="collection-section" aria-labelledby="collection-heading">'
         check(files[key].count(marker) == 1, 'expected collection feature')
         files[key] = files[key].replace(marker, (film_editions.notice(lang, '../') + governance_companion.notice(lang, '../')).encode() + marker, 1)
+    files.update({'node-internet/'+name: raw for name, raw in internet_edition.publish(root, read_file).items()})
     files.update({'node/'+name: raw for name, raw in node_edition.publish(root, read_file).items()})
     files.update({'test-y/'+name: raw for name, raw in test_y_portal.publish(root, read_file).items()})
     files.update({'foundation/'+name: read_file(root, 'docs/foundation/'+name) for name in SECTIONS['foundation']})
@@ -998,7 +1003,8 @@ def stage(output, files):
 
 
 def current_inputs(root, previous, candidate):
-    paths = [node_edition.SOURCE, 'scripts/node_edition.py',
+    paths = [internet_edition.SOURCE, 'scripts/internet_edition.py',
+             node_edition.SOURCE, 'scripts/node_edition.py',
              FRAMING_SOURCE, LIVING_SOURCE, CENTURY_SOURCE, test_y_portal.SOURCE, 'scripts/test_y_portal.py', 'scripts/test_y_pages.py', 'scripts/test_y_wallet.py',
              'explorer', 'docs/developer', 'docs/foundation', constitution_editions.SOURCE, constitution_editions.CURRENT_SOURCE, 'scripts/constitution_editions.py', encyclopedia_editions.SOURCE, 'scripts/encyclopedia_editions.py', encyclopedia_reconstruction.SOURCE, 'scripts/encyclopedia_reconstruction.py',
              encyclopedia_edition10.SOURCE, 'scripts/encyclopedia_edition10.py', film_editions.SOURCE, 'scripts/film_editions.py', governance_companion.SOURCE, 'scripts/governance_companion.py', 'scripts/millennium_milestone.py', 'scripts/committee_milestone.py', CONTINUITY_SOURCE, 'scripts/portable_test.py', 'scripts/stage_public_explorer.py', 'scripts/verify_explorer_snapshot.py',

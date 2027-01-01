@@ -1,0 +1,16 @@
+{
+  "archive_sha256": "c346da8b70b52ff577244aa67aab0d0d9f5f8e8a547bef4c131b8a5d62b5b32d",
+  "bilingual_download_cards_checked": 14,
+  "changed_payload_refused": true,
+  "dependencies_checked": 4,
+  "files_checked": 15,
+  "live": false,
+  "native_receipts_reconciled": 3,
+  "paired_chapters": 11,
+  "portable_worker_matches_cli": true,
+  "progress_records": 31,
+  "rendering_tested": false,
+  "sha256_manifest": "f065368ae198804647e422e0e4e38b9a4b515cdfb5e11bc8be62318e415ba0ec",
+  "signed": false,
+  "test_sha256": "9a7dc783b59ee36b722855495be3211b0e5bf9b8c62b696fb76f4782b90c36cf"
+}

@@ -1,0 +1,8 @@
+# Use Node.js 24 with a digest pinned by the operator.
+ARG NODE_BASE
+FROM ${NODE_BASE}
+LABEL org.opencontainers.image.title="SOVEREIGN Omega NODE Internet TEST" org.opencontainers.image.version="8.8.8-h15.1"
+WORKDIR /app
+COPY Internet.cjs proof-notices.txt sbom.json ./
+USER 1000:1000
+ENTRYPOINT ["node","/app/Internet.cjs","--home","/state"]

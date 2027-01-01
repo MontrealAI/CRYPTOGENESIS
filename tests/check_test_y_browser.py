@@ -257,3 +257,5 @@ if __name__ == "__main__":
         from subprocess import run
         import sys
         run([sys.executable, "-IB", "research/node_continuity/qualification/check_staged.py"], check=True)
+        run([sys.executable, "-IB", "research/node_internet/checks/edition.py", "--staged"], check=True)
+        run([sys.executable, "-IB", "research/node_internet/checks/ui.py"], check=True)
