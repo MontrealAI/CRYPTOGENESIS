@@ -1,0 +1,72 @@
+{
+ "Tokenogenesis-Atlas-EN-FR-Q03.pdf": {
+  "gaps": [
+   100,
+   100,
+   100,
+   100,
+   100,
+   100
+  ],
+  "pages": 7,
+  "bytes": 1088159
+ },
+ "Tokenogenesis-Executive-EN-Q03.pdf": {
+  "gaps": [
+   120,
+   197,
+   59,
+   94
+  ],
+  "pages": 5,
+  "bytes": 823319
+ },
+ "Tokenogenesis-Executive-FR-Q03.pdf": {
+  "gaps": [
+   96,
+   145,
+   35,
+   70
+  ],
+  "pages": 5,
+  "bytes": 824139
+ },
+ "Tokenogenesis-Study-EN-Q03.pdf": {
+  "gaps": [
+   154,
+   197,
+   118,
+   178,
+   59,
+   93,
+   215,
+   117,
+   52,
+   151,
+   76,
+   76,
+   277
+  ],
+  "pages": 14,
+  "bytes": 903743
+ },
+ "Tokenogenesis-Study-FR-Q03.pdf": {
+  "gaps": [
+   154,
+   145,
+   118,
+   226,
+   35,
+   117,
+   215,
+   64,
+   52,
+   151,
+   76,
+   76,
+   230
+  ],
+  "pages": 14,
+  "bytes": 906890
+ }
+}

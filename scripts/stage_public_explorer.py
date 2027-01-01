@@ -41,7 +41,24 @@ MODELS.update({'scenarios.json': LAB + 'scenarios.json', 'criteria-en.md': LAB +
 PORTALS = {'index.html': 'en', 'docs.html': 'en', 'worldwide.html': 'en',
            'fr.html': 'fr', 'docs-fr.html': 'fr', 'worldwide-fr.html': 'fr'}
 FUNDED = ('mechanisms-en.html', 'mechanisms-fr.html', 'decision.pdf', 'study.pdf', 'mechanisms.sha256')
-ECONOMIC = FUNDED + ('index.html', 'fr.html', 'studio-en.html', 'studio-fr.html', 'foundry-en.html', 'foundry-fr.html', 'construction.json')
+CONTINUITY_STUDY = (
+    'Tokenogenesis-Atlas-EN-FR-Q03.pdf',
+    'Tokenogenesis-Executive-EN-Q03.pdf',
+    'Tokenogenesis-Executive-FR-Q03.pdf',
+    'Tokenogenesis-Register-Q03.csv',
+    'Tokenogenesis-Study-EN-Q03.pdf',
+    'Tokenogenesis-Study-FR-Q03.pdf',
+    'continuity-en.html',
+    'continuity-fr.html',
+    'continuity.sha256',
+    'observatory-en.html',
+    'observatory-fr.html',
+    'paired.csv',
+    'last-promise.png',
+    'Tokenogenesis-Public-Research.zip',
+    'observatory.sha256',
+)
+ECONOMIC = FUNDED + CONTINUITY_STUDY + ('index.html', 'fr.html', 'studio-en.html', 'studio-fr.html', 'foundry-en.html', 'foundry-fr.html', 'construction.json')
 VALIDATION = ('index.html', 'fr.html', 'studio.css', 'studio.mjs', 'escrow.mjs')
 VALIDATION_SOURCE = 'qualification/validation_intelligence/studio/'
 DISCOVERY = ('index.html', 'fr.html', 'studio.css', 'studio.mjs', 'reserve.mjs')
@@ -144,7 +161,7 @@ def economic_pages(root):
     availability = study.qualification(json.loads(read_file(root, evidence + 'availability-r1/freeze.json')))
     construction = productive_study.confirm(json.loads(read_file(root, evidence + 'productive-r2/freeze.json')))
     files = {'construction.json': canonical(construction) + b'\n'}
-    for name in FUNDED:
+    for name in FUNDED + CONTINUITY_STUDY:
         files[name] = read_file(root, evidence + 'mechanisms/' + name)
     for lang, copy in ECONOMIC_COPY.items():
         label = 'Durée du financement et droits acquis' if lang == 'fr' else 'Funding duration and earned rights'
@@ -156,7 +173,14 @@ def economic_pages(root):
 <body><header class="mast"><div class="wrap"><nav aria-label="SOVEREIGN Ω"><a href="../{home}">{copy['return']}</a>
 <a href="{copy['other']}" lang="{other}">{copy['switch']}</a></nav></div></header>
 <main class="wrap"><section class="vision-section"><h1>{copy['title']}</h1><p>{copy['intro']}</p><p>{copy['scope']}</p>
-<div class="vision-engines"><article class="vision-card"><h2>TOKENOGENESIS Ω · 2026-12-31</h2>
+<div class="vision-engines"><article class="vision-card"><h2>TOKENOGENESIS Ω · 03</h2>
+<p><a class="button" href="observatory-{lang}.html">{"Observatoire économique" if lang == "fr" else "Economic Observatory"}</a></p>
+<p><a href="continuity-{lang}.html">{"Qui paie le dernier engagement?" if lang == "fr" else "Who pays for the last promise?"}</a></p>
+<a href="Tokenogenesis-Executive-{lang.upper()}-Q03.pdf">{"Note au fondateur" if lang == "fr" else "Founder’s brief"}</a> ·
+<a href="Tokenogenesis-Study-{lang.upper()}-Q03.pdf">{"Étude" if lang == "fr" else "Study"}</a> ·
+<a href="Tokenogenesis-Atlas-EN-FR-Q03.pdf">Atlas</a> · <a href="Tokenogenesis-Register-Q03.csv">CSV</a> ·
+<a href="continuity.sha256">SHA-256</a></article>
+<article class="vision-card"><h2>TOKENOGENESIS Ω · 2026-12-31</h2>
 <p><a href="mechanisms-{lang}.html">{label}</a></p><a href="decision.pdf">PDF · EN / FR</a>
 <a href="study.pdf">{"Étude" if lang == "fr" else "Research"}</a> · <a href="mechanisms.sha256">SHA-256</a></article>
 <article class="vision-card"><h2>TOKENOGENESIS Ω Studio</h2>
