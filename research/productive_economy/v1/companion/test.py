@@ -16,9 +16,15 @@ with sync_playwright() as p:
  page.keyboard.press("Tab");assert page.evaluate("document.activeElement.id")=="skip"
  page.keyboard.press("Enter");assert page.evaluate("document.activeElement.id")=="main"
  page.emulate_media(reduced_motion="reduce")
+ # A language fragment must not autofocus the language button before the skip link.
+ page.goto('about:blank')
+ page.goto((home/'Restore-H15.html').as_uri()+'#fr')
+ assert page.evaluate("document.documentElement.lang")=="fr-CA"
+ page.keyboard.press("Tab");assert page.evaluate("document.activeElement.id")=="skip"
+ page.keyboard.press("Enter");assert page.evaluate("document.activeElement.id")=="main"
  print("Accessibility PASS",flush=True)
  for width,lang in [(1360,'en'),(390,'fr'),(320,'fr')]:
-  page.set_viewport_size(dict(width=width,height=850));page.click('#'+lang)
+  page.set_viewport_size(dict(width=width,height=850));page.click('#lang-'+lang)
   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
  for k,names in w['batches'].items():
   page.click('[data-batch='+k+']')

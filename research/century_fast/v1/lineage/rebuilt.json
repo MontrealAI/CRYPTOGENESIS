@@ -1,0 +1,95 @@
+{
+  "scope": "Fresh execution of the same JavaScript in a temporary directory. Independent rational regret audit.",
+  "status": "PASS",
+  "source_sha256": {
+    "model.js": "5c003f7e2f26db3e3471a65185f8b613a7632c5e8b525a12dbfa4017c704e64e",
+    "build.js": "9dad5775d9fb238855630d9dbd090f8b4e6607fc44abdd20065e8299b04300bb",
+    "games/policy.js": "4b41004bd658719178c08d7ffe7adf5deb2d67f55bc7364bf65b848e97a48713",
+    "contest.js": "0b72c1f90595f826a5fbad84a7d51d1b560c600420038088c7d0cf228755fa15"
+  },
+  "output_sha256": {
+    "abundant.csv": "8e0e185d3f704e014df345c6440104638df708a6055bda0669a6d3c7d5d69db2",
+    "all.csv": "167bddd00331553b4633885160ff82f5e2f028016038c39641854b832b735a31",
+    "blackout.csv": "05e05f517eb765ae5cac4df60520d56987eb798c07cf335ff05a8a31a27c0056",
+    "contest.csv": "ed6ce743d7235580ff27caa7c94f23ab3fd2879ac22fa7206d1c05532d96d571",
+    "correlated.csv": "8098eeaaccc8e3c4d8cdcc791151bb88c16409e582a470f0da86bbb75a8cb5d9",
+    "corruption.csv": "b2a835b1cb4f61b6961f9777adcc9e214e61f868ee0228866c35c773e549ee8d",
+    "decline.csv": "a6ceaaadef5892c1fd093f3ad919ccb43d34af4544bca1ea012494efc1f321d5",
+    "delay.csv": "0e50d5cd12edd0f94e1ee8d364474b1d0ac96e50a86c0d4280bbff147dfd4551",
+    "depleted.csv": "6ead6b7ccd18fbbe4cc1b7721ba3ffcfd436a324f302acc0f279013f2391f7e0",
+    "earlier.csv": "f8a495e2440dba94da69f9548926b5a2118fe6d81ed4e3a5a53639be9fd25f49",
+    "empty.csv": "956ef5c4b8ce7a268e75897ee83d0054c11754b8318af8e53f7cb105efe65433",
+    "fast.csv": "cd4dce7ea32d4b851cf07127d1f68946b98b7d0b26cf7a405c3f1e9dbf335b8f",
+    "fixed49.csv": "2a41fb4335be52da130c5f485cdec12068845547b2f807ad5a22cd4dad421a25",
+    "fixed65.csv": "3dacae2f6cd83d8267c45fbf33c63d0fc02c1288ade1495c7e9b3112198189a3",
+    "flat.csv": "6d348ec0a570e1539b8450c9751ee09cf491f46b53e6d6712c3120eca0d779cf",
+    "inputs.json": "c21ddc034cdb939fa9ecd88af735cc0206e5c5a915722ea8ee8f6623ca924ad0",
+    "interrupted.csv": "e8434c2d8a66ef815b8327fde4e4aba3694a4b4f7c5d53749e8c79dba57c1864",
+    "low.csv": "10fc8dd1cf20d2dbe3de931eabdc565d7fcb40e0bf9a349c24d7000414eb97b9",
+    "net.csv": "f5595e6e2829ecadff597844bf409b70d0ecec92a7c65e5865bfd3d017f43d1a",
+    "noASI.csv": "d8aacd54327e43d4ce48ac1255a917256c27738877865ab721c01b099f494821",
+    "noBuild.csv": "3d3e253f9f33533d6cbb948b7d23323c82010762266233c2074411480edfa776",
+    "noCrisis.csv": "09cedb78a4e9a948074fe41c4320c48626e9c6c8e857b55fc27b2b74afc3fd9c",
+    "noRecovery.csv": "fb02b27e2a6cd7475f3829b72f6c0f8aa2a2b50b3fb251022c9a5b8523c96a97",
+    "noResearch.csv": "113924d6d9020b742238a7266a159f66d3eb0dd0ef4c8c8c4a37533d4893c6b8",
+    "price.csv": "cac8da7762d30002935c07328dbf907bec3963e01868c4e2c1a56dc006be59e8",
+    "regret.csv": "876f6abb497bbe1a70c87c6e912f521f5c6403f8aa90a86eb7fa26291b284e73",
+    "rights.csv": "c6dd2b6a3f7ab59ce517c128a1f27947d3819d93ccb06e9fcea5513fd75bc4cd",
+    "scorecard.csv": "6ab87118cb0e948987cf24beb4e07daf6d3c6a53efad347726b690d7a0864f84",
+    "security.csv": "50bda3c9877f98479010bff6dd88afd1a789bd7f0131f63fcd67b39440917d9f",
+    "slow.csv": "8ee2d4821881bc318f6e60feb9b15463ffd986a1a03039e50c6b8002d0d7ff18",
+    "unbatched.csv": "01c7b6b077c6d17f943492c58bd1545da77dfcc49dbb1d0bd13c42cde051fb0a",
+    "verifier.csv": "94fc13255ea553de68de05d7912e9f057bf35fb3729693176d5170e8a768da15",
+    "zeroFee.csv": "31bd9eee9ab3ee12663be6b1575d05164e7a03f5e3bc17732c3c060ff69a52b5"
+  },
+  "contest": {
+    "matched_pairs": 99,
+    "policies": [
+      "target",
+      "fixed65",
+      "patient",
+      "rapid",
+      "direct",
+      "pool",
+      "bilateral",
+      "all",
+      "noBuild"
+    ],
+    "identical_net_profiles": [
+      [
+        "pool",
+        "bilateral"
+      ]
+    ],
+    "groups": {
+      "training": {
+        "worlds": [
+          "fast",
+          "late",
+          "long",
+          "scarce",
+          "shock",
+          "thin"
+        ],
+        "winners": [
+          "rapid"
+        ],
+        "worst_regret": "12558163/99326758815050"
+      },
+      "held": {
+        "worlds": [
+          "held1",
+          "held2",
+          "held3",
+          "held4",
+          "held5"
+        ],
+        "winners": [
+          "pool",
+          "bilateral"
+        ],
+        "worst_regret": "0"
+      }
+    }
+  }
+}

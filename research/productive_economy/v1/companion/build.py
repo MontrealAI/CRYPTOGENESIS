@@ -34,7 +34,7 @@ html=r'''<!doctype html>
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style></head>
 <body><a id="skip" href="#main">Skip to content</a><header><nav class=wrap><span class=logo>α × Ω</span><span class=label>TEST-Y &nbsp; / &nbsp; H15</span>
-<div class=group><button id=en lang=en>EN</button><button id=fr lang=fr>FR</button></div></nav>
+<div class=group><button id=lang-en lang=en>EN</button><button id=lang-fr lang=fr>FR</button></div></nav>
 <div class="wrap hero"><div id=intro></div><svg aria-hidden="true" viewBox="0 0 350 245">
 <g stroke="#84c6bd" fill="none" opacity=".65" stroke-width=".8" id=layers></g>
 <path d="M29 114L175 47L321 114L175 181Z" fill="#123946" stroke="#ebd49c"/>
@@ -62,7 +62,7 @@ function reset(next=batch){
 function render(){
  $('skip').textContent=t('Skip to content','Aller au contenu');
  document.documentElement.lang=t('en','fr-CA');document.title=t('Restore H15','Restaurer H15')+' · SOVEREIGN Ω';
- $('en').setAttribute('aria-pressed',!fr);$('fr').setAttribute('aria-pressed',fr);
+ $('lang-en').setAttribute('aria-pressed',!fr);$('lang-fr').setAttribute('aria-pressed',fr);
  const names=w.batches[batch],min=names.length-1;
  $('intro').innerHTML=`<div class=label>${t('Offline recovery · public archive','Récupération hors ligne · archives publiques')}</div><h1>${t('Restore','Restaurer')} <i>H15</i></h1><p>${t('Recover one missing or damaged record per range. All files stay on this device. Your originals remain untouched.','Récupérez un fichier manquant ou endommagé par tranche. Tous les fichiers restent sur cet appareil. Les originaux demeurent intacts.')}</p>`;
  $('step1').innerHTML=`<div class=label>01 &nbsp; / &nbsp; ${t('Choose a range','Choisir une tranche')}</div><h2>${t('Blocks','Blocs')} ${{H05:'1–5',H10:'6–10',H15:'11–15'}[batch]}${batch==='H05'?t(' + Genesis',' + Genèse'):''}</h2>`;
@@ -127,7 +127,7 @@ async function inspect(files){
   result.set(target,'fixed');finish('restored')
  }catch{finish('read')}
 }
-$('en').onclick=()=>{fr=false;render()};$('fr').onclick=()=>{fr=true;render()};
+$('lang-en').onclick=()=>{fr=false;render()};$('lang-fr').onclick=()=>{fr=true;render()};
 $('choose').onclick=()=>$('files').click();$('reset').onclick=()=>reset();
 $('files').onchange=e=>inspect(Array.from(e.target.files));
 for(const event of ['dragover','drop'])window.addEventListener(event,e=>e.preventDefault());

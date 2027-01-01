@@ -404,6 +404,49 @@ class StellarExplorerTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Reconstruction bytes differ"):
             edition.publish(ROOT, changed)
 
+    def test_illustrated_edition10_and_preserved_editions(self):
+        edition = publication.encyclopedia_edition10
+        prior = publication.encyclopedia_reconstruction
+        prefix = 'encyclopedia/'
+        files = {n[len(prefix):]: raw for n, raw in self.files.items() if n.startswith(prefix)}
+        self.assertEqual(set(files), set(edition.roster()))
+        self.assertEqual(sha256(files[edition.MANIFEST]).hexdigest(), edition.MANIFEST_PIN)
+        manifest = loads(files[edition.MANIFEST])
+        self.assertEqual(manifest['pages'], {'en': 422, 'fr': 447})
+        self.assertEqual(len(manifest['assets']), 11)
+        self.assertEqual(len(manifest['reader_parts']), 20)
+        self.assertEqual(sha256(files[edition.READER]).hexdigest(), edition.READER_PIN)
+        self.assertEqual(sha256(files[edition.COVER]).hexdigest(), edition.COVER_PIN)
+        self.assertEqual(manifest['w28'], {'pass': 5, 'hold': 6})
+        self.assertEqual(manifest['operational_cases_hold'], 163)
+        self.assertEqual(manifest['controls'], 471)
+        self.assertEqual(manifest['illustrations'], 42)
+        for lang, other in (('en', 'fr'), ('fr', 'en')):
+            page = files[prior.route(lang)].decode()
+            self.assertIn(f'href="{prior.route(other)}"', page)
+            self.assertIn(f'<html lang="{lang}">', page)
+            self.assertIn(f'src="{edition.COVER}"', page)
+            self.assertIn(f'href="{edition.READER}#{lang}/start"', page)
+            self.assertIn(f'href="{edition.RELEASE}"', page)
+            self.assertIn(f'href="{edition.MANIFEST}"', page)
+            self.assertIn(f'href="{edition.SUMS}"', page)
+            for item in manifest['assets']:
+                self.assertIn(f'href="{edition.DOWNLOAD}{item["name"]}"', page)
+            current, archive = page.split('id="archive"')
+            self.assertNotIn(prior.DOWNLOAD, current)
+            for label in ('reconstruction', 'audited'):
+                self.assertIn(f'href="{label}-{lang}.html"', archive)
+                self.assertIn(f'href="{label}-{other}.html"'.encode(), files[f'{label}-{lang}.html'])
+            for item in prior.PINS:
+                self.assertIn(f'href="{prior.DOWNLOAD}{item}"', archive)
+        for item in (edition.MANIFEST, 'reader-part-00', 'reader-part-19', edition.COVER,
+                     edition.SCENE, edition.CSS, 'Body.ttf', edition.SUMS):
+            def changed(root, path):
+                data = publication.read_file(root, path)
+                return data + b' ' if path == edition.SOURCE + item else data
+            with self.subTest(item=item), self.assertRaisesRegex(ValueError, 'Edition 10'):
+                edition.publish(ROOT, changed)
+
     def test_constitution_review_editions_are_exact_and_discoverable(self):
         edition = publication.constitution_editions
         manifest = loads(self.files["constitution/manifest.json"])

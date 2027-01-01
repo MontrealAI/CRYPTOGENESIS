@@ -1,0 +1,13 @@
+{
+  "scope": "Separate one-block local process preflight only, no operating authority",
+  "validators": 4,
+  "witnesses": 3,
+  "matched_local_databases": 7,
+  "durable_vote_records": 3,
+  "height": 1,
+  "validators_signed": 3,
+  "checkpoint_signers": 2,
+  "origin": "eab1df3f9c4640c0159eb33378a265c12640d0cf5ea7763f66b8077cf34a29b36352a65e18f08db6732a92fba365571a:3b348de4e4ca5e442dc70630e43d6d289a5d8db38f23d3fd72f879e2f425afdd43e2346a1f8e92349474c33b9f52d493",
+  "tip": "ae1cb776bdbb96d6478e83261da347edbad74d8e96b3e07980a2af3f7e4ea08b9adc4cc5a04f4a46894d58e1afc3d03e:2918c847e283a45c5e84a383b412c441393ec90e835f499068e3ed1bd033b5f63fc6473a576be012d6d8fc94b6cdcdfd",
+  "supply_atoms": 1000000000000000000
+}

@@ -20,6 +20,14 @@
 | 14 | 700 before shutdown / 700 avant l’arrêt | `58ddcb6fb51760d8479ff2a3f1d4da4a0ea10f622fa74e0c48306a6727c360ed` |
 | 15 | 888 after restart / 888 après redémarrage | `d43b97d82079469e4434f9414f0add0323fc5a53cf5c617be0abbbccb265899a` |
 
+### Compare a saved receipt / Comparer un reçu enregistré
+
+[Offline instructions / Marche à suivre hors ligne](identity/README.md)
+
+The reader can save a public JSON receipt for each of the five verified transfers. The unsigned file carries no authority. Both readers derive the transfer from the signed archive. Only use an original ID obtained separately. Run the native observer with `--reconcile` for independent state replay. Its report has a different format. Compare the ID, actor, recipient, amount, fee, height, block and witness digest. No check here establishes the current chain tip.
+
+Le lecteur permet d’enregistrer un reçu public en format JSON pour chacun des cinq transferts vérifiés. Ce fichier non signé ne confère aucun droit. Les deux lecteurs reconstituent le transfert à partir de l’archive signée. Utilisez un identifiant d’origine obtenu séparément. Lancez l’observateur natif avec `--reconcile` pour rejouer les états de façon indépendante. Son rapport est dans un autre format. Comparez l’identifiant, l’expéditeur, le destinataire, le montant, les frais, la hauteur, le bloc et l’empreinte de l’attestation. Ces vérifications ne permettent pas de connaître la hauteur actuelle de la chaîne.
+
 ## Constitutional evolution / Évolution constitutionnelle
 
 [Reproduce the native admission result and recover a lost response](observer/README.md) · [Reproduire la décision d’admission et retrouver un paiement](observer/README.md) · [H15 JSON](transition.json)
@@ -87,4 +95,12 @@ Depuis la racine du dépôt, comparez le vecteur public RC9 sous Debian AMD64 av
 ```sh
 python3 -IB docs/test-y/identity/source/compare_public.py /lib/x86_64-linux-gnu/libcrypto.so.3
 python3 -B docs/test-y/identity/source/browser_check.py "$CHROMIUM" "$DOWNLOADS"
+```
+
+To check the full handoff, use the same browser with the staged public site. This test downloads the H13 receipt in both languages and compares it in fresh offline profiles. It also checks a changed amount, a different payment ID and an unknown ID.
+
+Pour vérifier tout le parcours, utilisez le même navigateur avec le site préparé localement. Le test télécharge le reçu du bloc 13 dans les deux langues et le compare dans des profils vierges hors ligne. Il vérifie aussi les cas d’un montant modifié, d’un autre paiement et d’un identifiant inconnu.
+
+```sh
+python3 -B docs/test-y/source/check_receipt.py "$CHROMIUM" "$STAGED_SITE/test-y"
 ```
