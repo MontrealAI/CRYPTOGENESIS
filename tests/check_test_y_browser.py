@@ -297,6 +297,11 @@ if __name__ == "__main__":
     if root == ROOTS["staged"]:
         century_exercise(root, "en", 375, offline=True, frozen=True)
         century_exercise(root, "en", 375, offline=True)
+        from subprocess import run
+        import sys
+        run([sys.executable, "-IB", "research/node_continuity/qualification/check_staged.py"], check=True)
+        run([sys.executable, "-IB", "research/node_internet/checks/edition.py", "--staged"], check=True)
+        run([sys.executable, "-IB", "research/node_internet/checks/ui.py"], check=True)
 
     productive_readers(root, "en", 1200)
     productive_readers(root, "fr", 375)

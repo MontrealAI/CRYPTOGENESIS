@@ -1,0 +1,794 @@
+{
+ "cryptogenesis/__init__.py": [
+  "distribution/cryptogenesis/__init__.py",
+  "1f267ec45641cf316b6eaa7493fdd0e8b12cadf36847fb3c585de93f18e65be2"
+ ],
+ "cryptogenesis/_evp.py": [
+  "cryptogenesis/_evp.py",
+  "39be008f795763c24dd3939abedd227c5943a9b47b62014c821212589313e9ef"
+ ],
+ "cryptogenesis/_wallet_qrcode.py": [
+  "cryptogenesis/_wallet_qrcode.py",
+  "b089855caf16185c61421ea4927c1b213cf9468940d71fa8ab11ef83662dcc84"
+ ],
+ "cryptogenesis/_winfile.py": [
+  "cryptogenesis/_winfile.py",
+  "da12f4b87257f39dda07c7a00eb1047bdc5ef423cc10a9f30507cde961facb98"
+ ],
+ "cryptogenesis/active_commissions.py": [
+  "cryptogenesis/active_commissions.py",
+  "342856ef6e78047184a998181ffcf1d7534605aac06f87800bdb06f9d0102b05"
+ ],
+ "cryptogenesis/application_storage.py": [
+  "cryptogenesis/application_storage.py",
+  "f3e771738aec0174d526a8d7e276a413cd02bbc651f5c9f6cb8683614762ef10"
+ ],
+ "cryptogenesis/archive.py": [
+  "cryptogenesis/archive.py",
+  "8f23b2df2a74d2f0a240228dc2e5f22a7741287629233211ee6bc92976c1c871"
+ ],
+ "cryptogenesis/atomic_continuity.py": [
+  "cryptogenesis/atomic_continuity.py",
+  "964f988a57f14d99e7a01c4420de8831539b96f532857072ff84fcb40a848a9c"
+ ],
+ "cryptogenesis/backup.py": [
+  "cryptogenesis/backup.py",
+  "bd414b00d87a4e7e9a702f08ede2068b32e61d1df760105a492e75b15f353175"
+ ],
+ "cryptogenesis/browser_access.py": [
+  "cryptogenesis/browser_access.py",
+  "55e642c29e901ce6e66cd825d65c277a093bc17e161b5dc52f7e3d036a87df58"
+ ],
+ "cryptogenesis/certified_fees.py": [
+  "cryptogenesis/certified_fees.py",
+  "298b3529ab407f581ef145c2d4a67d51a6b1d7e6f9ca5844b731398a98b6a588"
+ ],
+ "cryptogenesis/certified_time.py": [
+  "cryptogenesis/certified_time.py",
+  "638257484a7d2ad16b2f5fb571a585da9a245fd1d53351e1e2a2eebd43aa1141"
+ ],
+ "cryptogenesis/chartered_procedure.py": [
+  "cryptogenesis/chartered_procedure.py",
+  "5bcacbded6ebbbcf030a04e2b218e5c2ef86f0d605c2f9dbcd4dcc2bca76ead9"
+ ],
+ "cryptogenesis/chartered_test.py": [
+  "cryptogenesis/chartered_test.py",
+  "a9aafb180298031512a098fc23b25140d58baf49720016e7359381ea611a9ca1"
+ ],
+ "cryptogenesis/codec.py": [
+  "cryptogenesis/codec.py",
+  "3792aef0095b30616078aab2f29b47c1a45472c9ed98b38c7c7ff25f73cabb78"
+ ],
+ "cryptogenesis/commission_archive.py": [
+  "cryptogenesis/commission_archive.py",
+  "680158aaf2d51e0f1943b2525aac6b189613e8f17b4a908079659b9aafe2f8b9"
+ ],
+ "cryptogenesis/commission_index.py": [
+  "cryptogenesis/commission_index.py",
+  "25deaccadb19763e09d20651b78697cb364ffc54d94b35d7c490056ce0388144"
+ ],
+ "cryptogenesis/continuity_machine.py": [
+  "cryptogenesis/continuity_machine.py",
+  "6e2974f736295d4db59cc60bacf68ab4ad29ce60a7e92b57674eb6f0a9cf9acb"
+ ],
+ "cryptogenesis/contribution_pool.py": [
+  "cryptogenesis/contribution_pool.py",
+  "d5017e4e1f8fe6ccb962d7b4f88f4616a8783972c7a643dccdc9afdc706534b0"
+ ],
+ "cryptogenesis/crypto.py": [
+  "cryptogenesis/crypto.py",
+  "d4c7e0acf1ab229678b7eacf8ebc1c1625bafe6654eb067d57b9c44a56fc042a"
+ ],
+ "cryptogenesis/custody.py": [
+  "cryptogenesis/custody.py",
+  "11f2c82b54d968a27f090e47d898cd2c3a99ce25df119ef2f2b55a7d908d1633"
+ ],
+ "cryptogenesis/detached_signer.py": [
+  "cryptogenesis/detached_signer.py",
+  "8d9c84f7ae70c77a852adcf13f866044fadc9edf6198a7fd467570f467ee3de5"
+ ],
+ "cryptogenesis/dynamic_roster_policy.py": [
+  "cryptogenesis/dynamic_roster_policy.py",
+  "ba6890a55b6e542512cb05df32b0285c5bf37c8cd22cdd120a0a1c44879650d5"
+ ],
+ "cryptogenesis/dynamic_sov_roster.py": [
+  "cryptogenesis/dynamic_sov_roster.py",
+  "2bb75c44286b69d42d5faf7120b0602a673fee0818a79a577466db8094fc70a0"
+ ],
+ "cryptogenesis/economic_amount.py": [
+  "cryptogenesis/economic_amount.py",
+  "1557038341f43fa27b469e58347822366933949faff2b6fdac68c5ccf8f0db2e"
+ ],
+ "cryptogenesis/economics.py": [
+  "cryptogenesis/economics.py",
+  "fc333c69ae74f364c4ce665e44a1d5a87f7c16c79e99d99fa1c8d02eabfca76b"
+ ],
+ "cryptogenesis/evm_storage.py": [
+  "cryptogenesis/evm_storage.py",
+  "bea48074914d081674b86fcc58ecd0dd4e9882b983cd54eddbb234617ece06f6"
+ ],
+ "cryptogenesis/evm_storage_tree.py": [
+  "cryptogenesis/evm_storage_tree.py",
+  "2d3d4547569a163092cc156df87b47a1b9d78110dc0c210cdbddf6f5ce8f9b65"
+ ],
+ "cryptogenesis/evolution_archive.py": [
+  "cryptogenesis/evolution_archive.py",
+  "e776cac1f1217024ca545e3dc05cb313d16857e4fbcca848518c12545e4f7351"
+ ],
+ "cryptogenesis/evolution_constitution.py": [
+  "cryptogenesis/evolution_constitution.py",
+  "f3ce518e2168cccd847c5f58d6cb6922e60d0e445312b83b7cf92cdad2670907"
+ ],
+ "cryptogenesis/evolution_registry.py": [
+  "cryptogenesis/evolution_registry.py",
+  "1fb2ad9961d27b5e9b7722d5c91e2257bdf9e026b865fb2362f6e21c632e2167"
+ ],
+ "cryptogenesis/evolution_transitions.py": [
+  "cryptogenesis/evolution_transitions.py",
+  "7100122790bda2a80f5a8172933ccce3d32ddf4d05c3027dba720f51b4cd55c3"
+ ],
+ "cryptogenesis/extensions.py": [
+  "cryptogenesis/extensions.py",
+  "916a7daba26c41eb1f97159a32ada3c5dd264f4b336f968d3e196acd25e80b2d"
+ ],
+ "cryptogenesis/finality_construction.py": [
+  "cryptogenesis/finality_construction.py",
+  "c69a8e9afeeaa32ce14a129f76ad2235dc503d5ea34a23c26d8d6f0ac9f81ab7"
+ ],
+ "cryptogenesis/financial_gate.py": [
+  "cryptogenesis/financial_gate.py",
+  "bd88532c551e9816c4c18c21b4f3d8b230041c824cd31def5f063cab4f045d61"
+ ],
+ "cryptogenesis/founder_authority.py": [
+  "cryptogenesis/founder_authority.py",
+  "fdde83817cea16e4c9057f4e6545ee01a1a6f9e64c47fa93895f3b38204d3016"
+ ],
+ "cryptogenesis/founder_continuity.py": [
+  "cryptogenesis/founder_continuity.py",
+  "6a065d0553cf5f2ddd70ad8b13fb779ec94ed16c02bc1f14e52b25b5a63cb846"
+ ],
+ "cryptogenesis/frontier_adapter.py": [
+  "cryptogenesis/frontier_adapter.py",
+  "c0bc8304c7a66f377e6092d16fbefc72417a967761dcb46dca82f26172f59049"
+ ],
+ "cryptogenesis/frontier_institution.py": [
+  "cryptogenesis/frontier_institution.py",
+  "7e6da4b3ae5df7debb3699d141fe682b2045e641ee9f70001a184a77f3a19267"
+ ],
+ "cryptogenesis/frontier_research.py": [
+  "cryptogenesis/frontier_research.py",
+  "7fc13b50a2420c07dd09348ea25bc59b806ae6d0228a45040e680630a8ab34bb"
+ ],
+ "cryptogenesis/genesis_ceremony.py": [
+  "cryptogenesis/genesis_ceremony.py",
+  "4099b298aa0cd8d4aa29a4c7b81a01605738f2597d65d579da504cda20bfbb82"
+ ],
+ "cryptogenesis/governance.py": [
+  "cryptogenesis/governance.py",
+  "601c5950c4e7ff00450d95b6b92e6ecc423cab6d1966fd186ec4dde6a6a14fb1"
+ ],
+ "cryptogenesis/history.py": [
+  "cryptogenesis/history.py",
+  "78b16489e20a7dff282569077d8c558aef953edd84b2f86d79e5d43a4f11c25e"
+ ],
+ "cryptogenesis/history_renewal.py": [
+  "cryptogenesis/history_renewal.py",
+  "2197a059cdc2a84ec429504e70adad8ddb156dfbef193b46f02bc02f75af9ddb"
+ ],
+ "cryptogenesis/ledger.py": [
+  "cryptogenesis/ledger.py",
+  "7c35c0c634c11ed8b716de8e0a80382775ee9483d8ed52e89df53f6aac088a29"
+ ],
+ "cryptogenesis/ledger_adapter.py": [
+  "cryptogenesis/ledger_adapter.py",
+  "7f010b3a89280fd197412119de9bc636e1efb5dbb396a7425c626ad5bb708ce0"
+ ],
+ "cryptogenesis/monetary_activity.py": [
+  "cryptogenesis/monetary_activity.py",
+  "f3e43d769e94e2240217701a715a249bf4a9a0a304fe571cea0fb6d694440edd"
+ ],
+ "cryptogenesis/monetary_constitution.py": [
+  "cryptogenesis/monetary_constitution.py",
+  "b4f8fb5fe25fe67217632031def0c43d0ef2761dbe6e47508b20141ecae66720"
+ ],
+ "cryptogenesis/monetary_treasury.py": [
+  "cryptogenesis/monetary_treasury.py",
+  "0e5081d5f3e428ac131ed316b2f7a2f6bcc53076b4b873b26c2416447c71ec80"
+ ],
+ "cryptogenesis/multihost.py": [
+  "cryptogenesis/multihost.py",
+  "a263c4ccc325fce1cebb31329157aba5412cfce182b54b96b9b85189078bc2e6"
+ ],
+ "cryptogenesis/native_accounts.py": [
+  "cryptogenesis/native_accounts.py",
+  "e065c160d29f98660e9c780956f2cc6d5f038670306ad56a996ecd9155c91794"
+ ],
+ "cryptogenesis/native_committee_handoff.py": [
+  "cryptogenesis/native_committee_handoff.py",
+  "b08241432145fa7c4d031d398a14631ff10081162c7399f95e2698df7e304d96"
+ ],
+ "cryptogenesis/native_enrollment.py": [
+  "cryptogenesis/native_enrollment.py",
+  "9ea7f26f103efdd16f882cdc45f306b78f2a2d5873dfde4c48c57bdda5c922be"
+ ],
+ "cryptogenesis/native_federation.py": [
+  "cryptogenesis/native_federation.py",
+  "fc8ef2541a72b4da745bb9f17a05214134d30f6fd368c648ab1954d86f7c6584"
+ ],
+ "cryptogenesis/network.py": [
+  "cryptogenesis/network.py",
+  "4750496d9f57ebf4c37124f8cf14a7365d699049bd6a1eaaa2bac7613cacc145"
+ ],
+ "cryptogenesis/node.py": [
+  "cryptogenesis/node.py",
+  "42138757ced9566a39998de0a27d39e2a3f20701b33ca0109c68f1af576ec5dc"
+ ],
+ "cryptogenesis/omega_reserve.py": [
+  "cryptogenesis/omega_reserve.py",
+  "581bf04352583a8aeedf6be2d07fce6a3c77040212ceef2f3f71c9be4a013e09"
+ ],
+ "cryptogenesis/panel_recovery_test.py": [
+  "cryptogenesis/panel_recovery_test.py",
+  "698fa1f6ba794405c564685dac35d4cd062edf903c594a1bd9c1e37e14944f0b"
+ ],
+ "cryptogenesis/peer_tls.py": [
+  "cryptogenesis/peer_tls.py",
+  "de9e1a6934f53df26dcabd8772f5e819a186264f048d1339e6197c9b763a56fa"
+ ],
+ "cryptogenesis/peer_wire.py": [
+  "cryptogenesis/peer_wire.py",
+  "caeebb5eb4b471321c5f7aeb600a5f9ee9aef58adce12219b26903fee6026442"
+ ],
+ "cryptogenesis/pre_genesis_continuity.py": [
+  "cryptogenesis/pre_genesis_continuity.py",
+  "04a7aa4733afc46a380ae4704bfe95afe7f31fe9c3ee0d987627fa49eba41759"
+ ],
+ "cryptogenesis/profile_progression.py": [
+  "cryptogenesis/profile_progression.py",
+  "3a121d5c21e4356508104c3b2268f161868758366da55ec6cfd92302def87ceb"
+ ],
+ "cryptogenesis/public_observations.py": [
+  "cryptogenesis/public_observations.py",
+  "996a22aacf19fdb7f999e42243644da760200ddbe2d014d7f1bc65a73d0e0236"
+ ],
+ "cryptogenesis/reader_identity.py": [
+  "cryptogenesis/reader_identity.py",
+  "fbfa26425daf06a995f88935cd271c5886282fe2192bd1f1769fb76caf9cca4c"
+ ],
+ "cryptogenesis/research.py": [
+  "cryptogenesis/research.py",
+  "fb66ce98bafae83ed8b7a7aa7f3af7b17e27482de0f2062febac06a49c8f4c04"
+ ],
+ "cryptogenesis/research_storage.py": [
+  "cryptogenesis/research_storage.py",
+  "768ed69fdaef600b52dbe61888b517e7366f97d5f0f97972d2c21b107e4db998"
+ ],
+ "cryptogenesis/reserve_mandates.py": [
+  "cryptogenesis/reserve_mandates.py",
+  "f9a66370e33c25cc04752489bd12f428bc6a703613c1ae8d2b617801beadfbfa"
+ ],
+ "cryptogenesis/roster_funding.py": [
+  "cryptogenesis/roster_funding.py",
+  "92f55b2830656a9e636280f260da8ac9103632b22e6788521aa5f5173c120280"
+ ],
+ "cryptogenesis/sdk.py": [
+  "cryptogenesis/sdk.py",
+  "c0e0d5ad3073e2296f7393721d05f28ae4a282a2b09f76f6e293a4dd901c1c77"
+ ],
+ "cryptogenesis/sov_constitution.py": [
+  "cryptogenesis/sov_constitution.py",
+  "5a6b30ebc2c60160e515f3f554e25450347c6fadbcc3b42f34e408e7945e2999"
+ ],
+ "cryptogenesis/sovereign_pq.py": [
+  "cryptogenesis/sovereign_pq.py",
+  "efe8497d07ab8efbd5b0ee463d6cd68b873640817784a99a08dd09461d06033a"
+ ],
+ "cryptogenesis/sovereign_pq_process.py": [
+  "cryptogenesis/sovereign_pq_process.py",
+  "a3e2bc3e40d930aac0a2b54f12151e30f6d2ba8c7b8a122098b6842d4b44749d"
+ ],
+ "cryptogenesis/sparse_store.py": [
+  "cryptogenesis/sparse_store.py",
+  "748be56a7c7cefc26b94d87361ee817b3510c3592db1ce357262ffb4dc64f825"
+ ],
+ "cryptogenesis/state_pages.py": [
+  "cryptogenesis/state_pages.py",
+  "0831594d4708801cc9343de30a96e0c0fd720d1dd9178424706f3f64c05e499d"
+ ],
+ "cryptogenesis/state_proof.py": [
+  "cryptogenesis/state_proof.py",
+  "d32597133ec1439e6b50768bb7493237adc3eb1398948ccc0d5b8761fe461265"
+ ],
+ "cryptogenesis/submission.py": [
+  "cryptogenesis/submission.py",
+  "bd3dd76e91b54d3f56f6c5f838cda43b3f169e236759b6e27f8411e65ab68690"
+ ],
+ "cryptogenesis/upgrade_review.py": [
+  "cryptogenesis/upgrade_review.py",
+  "590a9b22531e7c75dc21768052b36c1d46df6ad780db7228338f26bb1bc1bae1"
+ ],
+ "cryptogenesis/validator_compensation.py": [
+  "cryptogenesis/validator_compensation.py",
+  "9b87bbd33fbdeee4cfefe8b51586c052b06cdeba1f82e9fdff2d0ea270a49821"
+ ],
+ "cryptogenesis/validator_registry.py": [
+  "cryptogenesis/validator_registry.py",
+  "4c36e8a31038f3800b4811a2035e2bafa39491307ed142607518ac017b232d41"
+ ],
+ "cryptogenesis/validator_registry_governance.py": [
+  "cryptogenesis/validator_registry_governance.py",
+  "56f9e76bcf5ee41f4452a2e1571d69e063176f8b4eaaf555cd715dc96f1de708"
+ ],
+ "cryptogenesis/wallet.py": [
+  "cryptogenesis/wallet.py",
+  "d615b14611c9da4f1e25a87b48be4108c70befb918861652a32d380393a58b6f"
+ ],
+ "cryptogenesis/wallet_app.py": [
+  "cryptogenesis/wallet_app.py",
+  "f0ce505dc2d9210a7faa93ccb637720d0fdc46b7ac8c1248509fdeabe6d1b7d2"
+ ],
+ "cryptogenesis/wallet_evm_address.py": [
+  "cryptogenesis/wallet_evm_address.py",
+  "b4a0ae423e400e0ac82a1100587ca1ef4f06984d4e023dc6759ac99939a65744"
+ ],
+ "cryptogenesis/wallet_local.py": [
+  "cryptogenesis/wallet_local.py",
+  "39639bb351543ae8ebe848f4f94de0a477c412f776217a50659251bd74bf3302"
+ ],
+ "cryptogenesis/wallet_network.py": [
+  "cryptogenesis/wallet_network.py",
+  "928837ecf67b0af1623d0fbb60b1562ab948e179fe0b51b1f35a294896f038ca"
+ ],
+ "cryptogenesis/wallet_sdk.py": [
+  "cryptogenesis/wallet_sdk.py",
+  "88094e7e581f974579cc8547e771c5e9f0dd34ed0460e2c7f720a2439ff97761"
+ ],
+ "cryptogenesis/wallet_storage.py": [
+  "cryptogenesis/wallet_storage.py",
+  "686b7d7d5a7b8898c1b5e716d2cc8f58aa1330477d9e08d8fc6c508c65f924fc"
+ ],
+ "cryptogenesis/wallet_update.py": [
+  "cryptogenesis/wallet_update.py",
+  "f30e348f7cfab600564eefb625d5a37eabd5d1db952aa07941196f0cdd09d4ef"
+ ],
+ "docs/WALLET-LICENCE.md": [
+  "docs/WALLET-LICENCE.md",
+  "b4949cf03f791f4adfdc65b9c0277222468ba8c5a5d0a4225d637346e5639207"
+ ],
+ "qualification/chained_peer.py": [
+  "qualification/chained_peer.py",
+  "245177fa0adbf9d392acb37d065fa8018d736425f2e4de8cdfeff3a9fcb0238e"
+ ],
+ "qualification/checkpoint_sync.py": [
+  "qualification/checkpoint_sync.py",
+  "5534c985c725ac3af78edbe6ba9c2dbd36f6ed5c2e5dd6db5ebc9bde2ab18c9b"
+ ],
+ "qualification/commerce_admission.py": [
+  "qualification/commerce_admission.py",
+  "9a98b5b243416e5102ca02c9956ab98b31236ead84fac53122aec6192bfaf81e"
+ ],
+ "qualification/commissioning_handoff.py": [
+  "qualification/commissioning_handoff.py",
+  "39df20a5a3af7bf96467ffb2285f02c55323ad71f128cd478f797d32b48a3754"
+ ],
+ "qualification/compute_admission.py": [
+  "qualification/compute_admission.py",
+  "79ccd47867bc585364ad1d23352942f6f1ff0072d940e7ecdf879883ae77a697"
+ ],
+ "qualification/compute_commissioning.py": [
+  "qualification/compute_commissioning.py",
+  "49f03324cf4f841bfa85ed733735b69a20b8072fad2acbca6588a77ce57e4a8b"
+ ],
+ "qualification/deployment_runtime.py": [
+  "qualification/deployment_runtime.py",
+  "68885c9e8bb60ff250b4b73cd2650bee94513c0e190feb6043d2b7b070364893"
+ ],
+ "qualification/detached_bridge.py": [
+  "qualification/detached_bridge.py",
+  "b3d0d1935af612c2c36b3e6b0e214a2ac9062e6e46e6a554247acc206da6432b"
+ ],
+ "qualification/direct_round.py": [
+  "qualification/direct_round.py",
+  "85e3e3a1c2a254eb57397fe0e5c4ead3550742893f83cab85f765ca3f362a555"
+ ],
+ "qualification/direct_timed_round.py": [
+  "qualification/direct_timed_round.py",
+  "ac1e3b88fe36abf621deeff89ec5f0a40669783762ad5fb817fd1a91a55a48aa"
+ ],
+ "qualification/distributed_peer.py": [
+  "qualification/distributed_peer.py",
+  "deff06be3ba13df4b5225567bf1eaf23419d78f3e5253284b3919a1f30169f1a"
+ ],
+ "qualification/faest_bridge.py": [
+  "qualification/faest_bridge.py",
+  "8e0fd27425589f319c0a5cba7a2efa17933c0c88e602776e168497cfd3150b70"
+ ],
+ "qualification/fetch_pq.py": [
+  "qualification/fetch_pq.py",
+  "732aac31249bfadc1b965e758c5224e334190640bf6d3ef3fdca6bb1ae8b3f5f"
+ ],
+ "qualification/financial_continuity.py": [
+  "qualification/financial_continuity.py",
+  "648348daa8aa1badbe040cff3c81b361100c2437db3739affaa34c51f6d49958"
+ ],
+ "qualification/founding_control.py": [
+  "qualification/founding_control.py",
+  "95b0e23b5e8825aeae17bc3f12b947ba970b0136459ccb21862b27f998b71d7e"
+ ],
+ "qualification/founding_genesis_readback.py": [
+  "qualification/founding_genesis_readback.py",
+  "6a72843e0160161af74b394e65437280fc4bd29bd5c2cf8d3b520096b25e70f1"
+ ],
+ "qualification/founding_monetary_rehearsal.py": [
+  "qualification/founding_monetary_rehearsal.py",
+  "98ed4dce51ab2a785f0eff1bdeee9d96cccdf0432ab2594eeb199825a61d76b0"
+ ],
+ "qualification/founding_session.py": [
+  "qualification/founding_session.py",
+  "59d3e64b1d4e10b07e26ec6ca75037647543396633af7ce379a5912f3b765846"
+ ],
+ "qualification/image_inventory.py": [
+  "qualification/image_inventory.py",
+  "434d28e5d7ac7871418b668f88c211162d8885b68ebf5fc043eaac783fee510e"
+ ],
+ "qualification/intake_bridge.py": [
+  "qualification/intake_bridge.py",
+  "0fdd1e8d5705d9ca40eefb5766f67609bfd18aeffcc31fa4730fe72a9f13963d"
+ ],
+ "qualification/internet/__init__.py": [
+  "qualification/internet/__init__.py",
+  "2043101a676d843e7ace705411148c6000f86d5706957f784eea7e69ce9dc1a8"
+ ],
+ "qualification/internet/export.py": [
+  "qualification/internet/export.py",
+  "6b437966f7401f4f357bfaaf49a06292b9615f639c88c8359d93cadaa55c6ae3"
+ ],
+ "qualification/internet/observer.py": [
+  "qualification/internet/observer.py",
+  "84884490a1fb7b965b6ef50062659384d71a4a2fcc24c72cabd50a7f9df3eb8d"
+ ],
+ "qualification/internet/panel.html": [
+  "qualification/internet/panel.html",
+  "7b8028a67c07bf1783c9fee5ce1ee17decf85f49502a1852cfbec734190a2391"
+ ],
+ "qualification/internet/replica.py": [
+  "qualification/internet/replica.py",
+  "12f3b9a567bb476fa986b9d665ae6ec13aa5f310e9f1932b972cc451ded97a6a"
+ ],
+ "qualification/internet/routebook.py": [
+  "research/node_continuity/internet/routebook.py",
+  "67d55428a530b5f507049bb5e621934ce99dcf20db59cc0c1f5e8a6f5375179d"
+ ],
+ "qualification/internet/routes.py": [
+  "qualification/internet/routes.py",
+  "7e86ddf1f372bc1d7ce1ef94388fff99acdf8f208142dbd0717378c3f71cf54b"
+ ],
+ "qualification/internet/stream.py": [
+  "research/node_continuity/internet/stream.py",
+  "92b396b75f467302d11d685bf59c9537a2ca4c76867574734561c3009ee99d5e"
+ ],
+ "qualification/internet/stream_trial.py": [
+  "research/node_continuity/internet/stream_trial.py",
+  "7bdc0e36d38e35eace768e7bd4d97bba4e2285d36d8b1d7b146d1f33cfdcfe30"
+ ],
+ "qualification/internet/trial.py": [
+  "qualification/internet/trial.py",
+  "e4833cb4729db73ebe07ac11ab0f414df84d42fa8b23f519ccaf7a79bdcbc46d"
+ ],
+ "qualification/live_admission.py": [
+  "qualification/live_admission.py",
+  "53183239aa729eb7ab0b289d012f6d10be516058c5b000b46cf7060a327c5cfc"
+ ],
+ "qualification/live_admission_campaign.py": [
+  "qualification/live_admission_campaign.py",
+  "71149c1a9393f368361d1d53bcead5644a460e76b831b206fdcaf183289a51ba"
+ ],
+ "qualification/native_history.py": [
+  "qualification/native_history.py",
+  "be78fdbd3daa8c4decbd294dc49d303a5d47ba8ee0de7add7858d9c02089d6fd"
+ ],
+ "qualification/native_relay.py": [
+  "qualification/native_relay.py",
+  "298d60a25e7247a05036df3ca508639e31de41c3064c1227ed6b10345197fd02"
+ ],
+ "qualification/native_signer.py": [
+  "qualification/native_signer.py",
+  "22f63bdbe917f42b5464bcc7d0164e2cbac0a2267fa6c6ffc13d6466224fdc87"
+ ],
+ "qualification/observation_frontier/index.py": [
+  "qualification/observation_frontier/index.py",
+  "a02c536e46408ff832c981006412e25c3279a863a9d596edbb493b61eb834434"
+ ],
+ "qualification/observation_frontier/review.py": [
+  "qualification/observation_frontier/review.py",
+  "792c1fdbd343fab9622d8ccdee97a94eff4e1422dc74ae10db28aedfe22061b0"
+ ],
+ "qualification/peer_tls_fixture.py": [
+  "qualification/peer_tls_fixture.py",
+  "84698d226228f6b61b15847e0242e339c9733db07bf9ca329e1577e0025a04d2"
+ ],
+ "qualification/pq_regeneration.py": [
+  "qualification/pq_regeneration.py",
+  "e7e3ea0ae1d4ef4a4c3102955cfdb06ca4f223e887da050b4f5cd251888692cb"
+ ],
+ "qualification/pq_restoration.py": [
+  "qualification/pq_restoration.py",
+  "6866fab6468ef96d68a00a180bdddbfcb5a79394acb5efe0327e392aabd5499a"
+ ],
+ "qualification/prepared_pq.py": [
+  "qualification/prepared_pq.py",
+  "a409d860cbe50c9460f8808d2c3d397f6071ea1b8fcc00d2b4da6b2ecd4c4429"
+ ],
+ "qualification/production_candidate.py": [
+  "qualification/production_candidate.py",
+  "9a53d6f52126b64ceb7e803baa324dab8c5020d00c7ef42dc5dd58bc198edbb4"
+ ],
+ "qualification/production_preparation.py": [
+  "qualification/production_preparation.py",
+  "a4f60b15e3d844954c65e3e88963cda6f263d60d254d1545519ac9bd8dfc78e8"
+ ],
+ "qualification/production_profile.py": [
+  "qualification/production_profile.py",
+  "8914bc21f3f820429773b632398dec5b8cf7d0121dda78b6feb8ff7e156953e9"
+ ],
+ "qualification/production_release.py": [
+  "qualification/production_release.py",
+  "31247a7b9a1f5d5b166070ac98abc95a0f0ed3aa222e8798aba4cda2abc2ec77"
+ ],
+ "qualification/public_evidence.py": [
+  "qualification/public_evidence.py",
+  "5865cdcb70da0987521979688e1c1df8027af545e61041b3004a0d40c0029566"
+ ],
+ "qualification/published_rc_download.py": [
+  "qualification/published_rc_download.py",
+  "f268dbcfdda8a1b0100ffcc5d914a37b4df1a1d6df61ed333179ebbd3533ec95"
+ ],
+ "qualification/repository_distribution.py": [
+  "qualification/repository_distribution.py",
+  "87310b5a0d2bc7740e6bb0c86f4d6f315dae069366bad4d8588aea4dc523d628"
+ ],
+ "qualification/repository_financial_admission.py": [
+  "qualification/repository_financial_admission.py",
+  "279e3b2dc8b92b8cc6a281390d7e91aca8baf3370ae84976e9e5a540fba82245"
+ ],
+ "qualification/repository_release_identity.py": [
+  "qualification/repository_release_identity.py",
+  "9e45649c1c8bf3e64cf3567d05739aa3707073573e8e12977efb36a1edb34c2c"
+ ],
+ "qualification/restored_pq.py": [
+  "qualification/restored_pq.py",
+  "1daafeacbb691badb0e9b7a219228e2d311cf874a3ddcdeecb8c2800efe950c1"
+ ],
+ "qualification/round_transcript.py": [
+  "qualification/round_transcript.py",
+  "0a144d8a9d4cc73533c8a6de45e972315a2ca5825d27af0d643e366c423cdfba"
+ ],
+ "qualification/sqisign.py": [
+  "qualification/sqisign.py",
+  "8f054c5a3cd48be35abdc5889ba9d00035c4f8cea3fde56ab67c5b0738294f73"
+ ],
+ "qualification/sqisign_bridge.py": [
+  "qualification/sqisign_bridge.py",
+  "11d0531cf90f639ac5a69eb23c8cd5cd543efc00169566f217bbbf44792bc44b"
+ ],
+ "qualification/sqisign_continuum.py": [
+  "qualification/sqisign_continuum.py",
+  "1c6ddc6d6d276b39e4d626f4ebfffdbd3c1da5860483b9014f84ea01e7479675"
+ ],
+ "qualification/sqisign_interop.py": [
+  "qualification/sqisign_interop.py",
+  "ae740af24ded9e63aca6ed8f2a35d1466f339962e8ec2a632ba4fb450d7db4e4"
+ ],
+ "qualification/successor_qualification.py": [
+  "qualification/successor_qualification.py",
+  "e820254ddd83930f224521a8729b2d2a6f39abc77ccc477ebb51a2e8c1d01906"
+ ],
+ "qualification/sustained_peer.py": [
+  "qualification/sustained_peer.py",
+  "2c9761baa48f1edc2dd288402f0b07818c7e6ba31a183c73e743501d78c43de6"
+ ],
+ "qualification/testnet_prerelease.py": [
+  "qualification/testnet_prerelease.py",
+  "281a14341bdac826a2ae4a4b5bf3dbec359fbc47dcd261b512a32bfef4c70750"
+ ],
+ "qualification/testnet_release_roster.py": [
+  "qualification/testnet_release_roster.py",
+  "6700df56fea88ff74245d90cc5350fe7e382785941b2aa84277dc1732bc8191f"
+ ],
+ "qualification/unified_campaign.py": [
+  "qualification/unified_campaign.py",
+  "2245fef9789e43652949c298631d0b8d72a72b844d6f438864c5e088b332d45e"
+ ],
+ "qualification/unified_network.py": [
+  "qualification/unified_network.py",
+  "158859a05ca90e4da90ea9f4fe26cdc54d2dcd291d6a523b014eca5a22333c4d"
+ ],
+ "qualification/unified_rules.py": [
+  "qualification/unified_rules.py",
+  "909ed8e99222285e463898f9de9cd01cd931270f46c61451242a214ba0ffca5d"
+ ],
+ "qualification/verification_lab/aggregate.py": [
+  "qualification/verification_lab/aggregate.py",
+  "8072726a89652bfbca88747a02d99d823681d1cac60cb2f6448d14da3d7f5baf"
+ ],
+ "qualification/verification_lab/disclosure.py": [
+  "qualification/verification_lab/disclosure.py",
+  "fe15c4acc089f19169a9d025662b819f61585e92852e6884fe606204d537adca"
+ ],
+ "qualification/verification_lab/group.py": [
+  "qualification/verification_lab/group.py",
+  "7338f1d72ec99f8d2d950b290258ea73bbf2e914f017d575a2eac9a572743de0"
+ ],
+ "qualification/verification_lab/jobs.py": [
+  "qualification/verification_lab/jobs.py",
+  "7432a9b8165b6ab0b8df399fa58a1f4756a48957243f4bdf23028172378e0dae"
+ ],
+ "qualification/versioned_seals.py": [
+  "qualification/versioned_seals.py",
+  "084cef0f1ec20e4e250f3a4f55c073db312e556305d237d362149d183088ad75"
+ ],
+ "qualification/wallet_journey.py": [
+  "qualification/wallet_journey.py",
+  "bd488f93d1ee33857c2e5da34e7e44595e4434b30a92d6ecfaf1f2b6dfc6e045"
+ ],
+ "sovereign_compute/__init__.py": [
+  "sovereign_compute/__init__.py",
+  "6899a2af202e49195044c08e167ddfdaeff026ee098bbdbe1399152928164cb7"
+ ],
+ "sovereign_compute/agent.py": [
+  "sovereign_compute/agent.py",
+  "f0ba50ff880f024ab89ff16a77e481efdf2133c4e3e9dca05585720eda62ccc7"
+ ],
+ "sovereign_compute/assets.py": [
+  "sovereign_compute/assets.py",
+  "a041e27a5c11243b0ac59bbc9675af45f60aeebe56c760846ae563483631072b"
+ ],
+ "sovereign_compute/economic_delegation.py": [
+  "sovereign_compute/economic_delegation.py",
+  "5c51d83a3c8c12310f69e269c70e2b005a817fb2f229d60f4122eb2676ba1adf"
+ ],
+ "sovereign_compute/evm.py": [
+  "sovereign_compute/evm.py",
+  "b1d2c263fe4659d8507536a42a6423545cad42db33c2c52aea2eaa8936ba9279"
+ ],
+ "sovereign_compute/evm_review.py": [
+  "sovereign_compute/evm_review.py",
+  "b8dad49f9e11ab41831867802b80c3220eb65c5fc79b93468136a209add3211f"
+ ],
+ "sovereign_compute/forks.py": [
+  "sovereign_compute/forks.py",
+  "7899ea68d4206e9fd3255a17333f9641fbe2688e97f852aa717c6ecbd19807af"
+ ],
+ "sovereign_compute/frontier.py": [
+  "sovereign_compute/frontier.py",
+  "149dcd80807a7de3a836e727b4b70de29c96e6c42de380f50717aaa1b4d0f8e4"
+ ],
+ "sovereign_compute/handoff.py": [
+  "sovereign_compute/handoff.py",
+  "884995b6eee2f33b88c93cc658d6e9ea4cb4d2c258a7b99832282cc2f599b75d"
+ ],
+ "sovereign_compute/isolated_vm.py": [
+  "sovereign_compute/isolated_vm.py",
+  "e65e932169e2f72d98eeecdcc46834708a6a1f09908ad66ffe962bfb43623e0b"
+ ],
+ "sovereign_compute/job_workspace.py": [
+  "sovereign_compute/job_workspace.py",
+  "fe11346e7a6c8bfbd865eb19b20c13b8499b1f740c6cd95fe13897ae6108d8c9"
+ ],
+ "sovereign_compute/mission_tree.py": [
+  "sovereign_compute/mission_tree.py",
+  "3c98e3b30ae27b7ba110ea0ddfa0ce3f1493163b4818899aca65c4952db97b99"
+ ],
+ "sovereign_compute/native.py": [
+  "sovereign_compute/native.py",
+  "53e8921f0aba4d403ca6a9410e3cd51553636ad0da1e6bc10887cd4fcb7f427b"
+ ],
+ "sovereign_compute/native_frontier.py": [
+  "sovereign_compute/native_frontier.py",
+  "a41b361c0bfc3710d6fa924ecbb3a9f49278c5ef4659641d0729682ba5725a3d"
+ ],
+ "sovereign_compute/native_jobs.py": [
+  "sovereign_compute/native_jobs.py",
+  "23e45c01bc81531d39a9c4b4b73adef491cb0a2166ef6f321f227ef6f6659f9c"
+ ],
+ "sovereign_compute/native_sdk.py": [
+  "sovereign_compute/native_sdk.py",
+  "fd0f2087ef1bf8a86118c9d849335325b34d728cbac0668daa0d4d971c81990a"
+ ],
+ "sovereign_compute/omega_arrangements.py": [
+  "sovereign_compute/omega_arrangements.py",
+  "a4e6f966dd4378170418876c4fae2263ea4f05ae5a9fb8730d394f5f9237afd2"
+ ],
+ "sovereign_compute/omega_assets.py": [
+  "sovereign_compute/omega_assets.py",
+  "2538b3fcc04ed5c037b402b8a6f7f11509008930a4af70e387b56ddf1c42b252"
+ ],
+ "sovereign_compute/omega_capital.py": [
+  "sovereign_compute/omega_capital.py",
+  "b34153312c5153eac7c2f054dfcfb0326f3610691a23d92b9b7f442f21145a15"
+ ],
+ "sovereign_compute/omega_commerce.py": [
+  "sovereign_compute/omega_commerce.py",
+  "f2e0ff065165429fae6acbb1895062a9f88492a14dfb4d61d1f77c4e6ef0c5b3"
+ ],
+ "sovereign_compute/omega_meter.py": [
+  "sovereign_compute/omega_meter.py",
+  "105c9719caa66cec978062788e1eae617536331af493d9aef915d379f16732f2"
+ ],
+ "sovereign_compute/omega_protocol.py": [
+  "sovereign_compute/omega_protocol.py",
+  "b1e2a652075af517fb21de47fd8cf6d1885f154455f98935bbadaa54641a755a"
+ ],
+ "sovereign_compute/open_collections.py": [
+  "sovereign_compute/open_collections.py",
+  "3aaf8e98633781c7f01417ff255e313aa3c518c91c94ebc6cb524204b63ac407"
+ ],
+ "sovereign_compute/ordinary_job_archive.py": [
+  "sovereign_compute/ordinary_job_archive.py",
+  "77385f01e52ced623bfd6facda0235c67a145b762e30647bfcb89d70f9f5543a"
+ ],
+ "sovereign_compute/portable_runtime.py": [
+  "sovereign_compute/portable_runtime.py",
+  "0fa75cf45076ea33cad1d9885f6382c6b8eaccd41cdb2eed87f4b654ea8173e2"
+ ],
+ "sovereign_compute/prague.py": [
+  "sovereign_compute/prague.py",
+  "79375d63c7a9a76c6401aeb026052187caf82ce4926d977df22f8658586f31ee"
+ ],
+ "sovereign_compute/prague_client.py": [
+  "sovereign_compute/prague_client.py",
+  "e35662daefc8e95f40ee4ff02f43e40b8637a11b2aa514442c39d8c1a9e8eb1d"
+ ],
+ "sovereign_compute/prague_resource_execution.py": [
+  "sovereign_compute/prague_resource_execution.py",
+  "82c184a0fbcc6ca7162f41082ffb0cb6ca584486493157836c9af27407e05557"
+ ],
+ "sovereign_compute/prague_resources.py": [
+  "sovereign_compute/prague_resources.py",
+  "d8f2f0f18609b0a5c13478cfbe53ae6945f808fc9e13066d82aeed1df46a380e"
+ ],
+ "sovereign_compute/prague_state_execution.py": [
+  "sovereign_compute/prague_state_execution.py",
+  "4393f36dfca48ee26ca8d71f1a093650bc53def2a154ea369b9b59feae9501d7"
+ ],
+ "sovereign_compute/prague_state_intent.py": [
+  "sovereign_compute/prague_state_intent.py",
+  "8228acb629acf3b5efc2f395195ce853161c9320ee6c28ae981f194af4d1d95b"
+ ],
+ "sovereign_compute/prague_temporal_execution.py": [
+  "sovereign_compute/prague_temporal_execution.py",
+  "c6cbe27c4291dfa690f3afe5f113fe5f35cf88151edf267340d9a39ffb82133d"
+ ],
+ "sovereign_compute/prague_temporal_intent.py": [
+  "sovereign_compute/prague_temporal_intent.py",
+  "8d1d23e0634c61fb2474d5892385889fd365f1079f84a74150ddb3cbf719c302"
+ ],
+ "sovereign_compute/proof_bundle.py": [
+  "sovereign_compute/proof_bundle.py",
+  "51f8b8c458b267cc066da1d10a7041924e8c4eb7330856c768c83188ec467576"
+ ],
+ "sovereign_compute/runtime.py": [
+  "sovereign_compute/runtime.py",
+  "01621ccb2b748f320b6fa59d899cde7a7e9d2e8b30422ad4274c5176af4e81f9"
+ ],
+ "sovereign_compute/service_order.py": [
+  "sovereign_compute/service_order.py",
+  "982a2a7c6c0af236ebac7e826b4b69925ce43710fc83829821a48e4d33f8adbf"
+ ],
+ "sovereign_compute/wallet_ethereum_codec.py": [
+  "sovereign_compute/wallet_ethereum_codec.py",
+  "820a9f2bfa89a2cc8794ebfab1403ce589a08441d58980375edb2f39c63f0173"
+ ],
+ "sovereign_compute/wasm_memory.py": [
+  "sovereign_compute/wasm_memory.py",
+  "0e1b72b58e8f9024aaaa24384ec28e63ea99195e967f0a2771364944392e279b"
+ ],
+ "sovereign_compute/wide_economy.py": [
+  "sovereign_compute/wide_economy.py",
+  "40eee84b2b2c7264db1ea95d0823195c8ff36a7600a66599b5fa885e6951a83f"
+ ],
+ "sovereign_compute/workflow.py": [
+  "sovereign_compute/workflow.py",
+  "14b823bb0d257c3bf01502b0dd0abdff1ae7d45d72f2a361510d3e4b364eeaeb"
+ ]
+}
