@@ -59,6 +59,12 @@
 <label for="envelope" data-phrase="id">Full envelope ID · SHA-256</label>
 <input type="search" id="envelope" autocomplete="off" spellcheck="false" maxlength="128">
 <p id="receipt" role="status"></p>
+<div id="compare" hidden>
+<label for="saved" data-phrase="saved">Optional · Compare a saved TEST-Y receipt (.json)</label>
+<p id="hint" data-phrase="hint">Choose the public receipt from the block reader. Use the original ID from your own records. Never select a wallet backup.</p>
+<input type="file" id="saved" accept=".json" aria-describedby="hint">
+<p role="status" id="match"></p>
+</div>
 </div>
 </section>
 </div>
