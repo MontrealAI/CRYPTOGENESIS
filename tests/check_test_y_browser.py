@@ -84,6 +84,32 @@ def chrome(width):
                 driver.wait()
 
 
+def original_collection():
+    """Reproduce #455 at 1b2aa4ce before testing any successor."""
+    import hashlib
+    import subprocess
+    import sys
+    import zipfile
+
+    repo = Path(__file__).resolve().parents[1]
+    edition = repo / "research/millennium_fast/v1"
+    with TemporaryDirectory() as scratch:
+        folder = Path(scratch)
+        subprocess.run([sys.executable, "-IB", str(edition / "assemble.py")],
+                       cwd=folder, check=True)
+        archive = folder / "Millennium-Collection.zip"
+        with archive.open("rb") as stream:
+            digest = hashlib.file_digest(stream, "sha256").hexdigest()
+        print("Original collection", digest, archive.stat().st_size, flush=True)
+        require(digest == "1db9bd701d5bc9f92006d8636903af52456d6e59be6b8e954f331f25e6e56978"
+                and archive.stat().st_size == 350780749, "wrong historical collection")
+        with zipfile.ZipFile(archive) as contents:
+            require(contents.testzip() is None, "historical ZIP failed CRC")
+            require("Frontier-SHA256.txt" not in contents.namelist()
+                    and "SHA256SUMS.txt" in contents.namelist(), "unexpected original layout")
+        print("Original ZIP and historical naming discrepancy reproduced", flush=True)
+
+
 def millennium_exercise(site, lang, width):
     """Exercise the actual bytes built from the four research archives."""
     url = site.removesuffix("test-y/") + "millennium-v1/" + ("index.html" if lang == "en" else "fr.html")
@@ -296,5 +322,6 @@ if __name__ == "__main__":
     century_exercise(root, "en", 1200)
     century_exercise(root, "fr", 375)
     if root == ROOTS["staged"]:
+        original_collection()
         century_exercise(root, "en", 375, offline=True, frozen=True)
         century_exercise(root, "en", 375, offline=True)
