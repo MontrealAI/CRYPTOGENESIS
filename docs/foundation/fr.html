@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="fr-CA"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; worker-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>SOVEREIGN Ω · Le reçu d’origine</title>
+<link rel="stylesheet" href="light.css"><script defer src="verify.js"></script></head>
+<body><a class="skip" href="#proof">Aller à la vérification</a>
+<header><a href="../fr.html">SOVEREIGN Ω</a>
+<nav aria-label="Navigation"><a href="#proof">Vérifier un paiement</a><a href="#engineering">Preuves</a>
+<a href="index.html" lang="en">English</a></nav></header>
+<main><section class="hero"><div><div class="k">TEST-Y · Archives</div>
+<h1>Un reçu qui fait preuve.</h1>
+<p>SOVEREIGN Ω est une chaîne de blocs à l’essai. Découvrez comment une personne ou un agent logiciel peut vérifier un paiement passé, même si la confirmation s’est perdue.</p>
+<a class="button" href="#proof">Essayer l’exemple du bloc 13 ↓</a>
+<p><strong>Consultation seulement.</strong> Le TEST n’a aucune valeur monétaire. Les paiements et les inscriptions sont fermés au public.</p></div>
+<img src="dawn.webp" alt="Un pont sous un ginkgo doré mène à une ville aux tours d’ivoire."></section>
+<section class="grid" id="proof">
+<div><div class="k">01 · Récupération</div><h2>Le paiement a-t-il été effectué?</h2>
+<p>L’absence de réponse ne suffit pas pour conclure. Vérifiez d’abord la transaction d’origine. Prenez l’exemple d’un vrai virement historique de visitor à builder.</p>
+<img loading="lazy" src="return.webp" alt=""></div>
+<div><h3>Vérifier les pièces signées</h3>
+<p>Votre navigateur vérifie les 31 fichiers d’origine et les deux familles de signatures postquantiques jusqu’au bloc 15. L’identifiant reste sur votre appareil.</p>
+<label for="id">Identifiant public de transaction seulement</label>
+<input id="id" autocomplete="off" spellcheck="false" aria-describedby="privacy">
+<small id="privacy">Ne saisissez jamais de mot de passe, de clé privée ni de phrase de récupération.</small>
+<div><button id="example">Vérifier le bloc 13</button><button class="link" id="check">Vérifier mon identifiant</button></div>
+<div class="output" role="status" id="answer"></div>
+<noscript>Le vérificateur du navigateur exige JavaScript. Pour vérifier hors ligne, utilisez l’archive de l’observateur.</noscript>
+<a href="../test-y/fr.html">Consulter tout l’historique ↗</a></div></section>
+<section class="grid" id="engineering">
+<div><div class="k">02 · Preuves</div>
+<h2>Ce que les pièces établissent</h2>
+<p>Une concordance établit l’inscription dans cet historique précis. Elle ne renseigne ni sur l’activité ultérieure, ni sur le solde actuel, ni sur la disponibilité du service. Le TEST ne s’échange pas contre des SOV.</p></div>
+<div><details open><summary>Vérifier de façon indépendante</summary>
+<p>Téléchargez le registre et comparez l’empreinte SHA-256 du fichier ZIP reçu. Utilisez l’observateur pour en refaire la vérification.</p>
+<a href="../test-y/TEST-Y-H15.zip" download>TEST-Y-H15.zip</a> · <a href="../test-y/TEST-Y-Observer.zip" download>TEST-Y-Observer.zip</a>
+<p><code>c346da8b70b52ff577244aa67aab0d0d9f5f8e8a547bef4c131b8a5d62b5b32d</code></p></details>
+<details><summary>Consulter le dossier technique</summary>
+<p>15 blocs, 15 attestations de témoins et un bloc d’origine. Le vérificateur contrôle 45 votes de validateurs, 30 votes de témoins et 15 autorisations dans deux familles de signatures.</p>
+<a href="https://github.com/MontrealAI/CRYPTOGENESIS/issues/188">Registre des preuves</a> · <a href="../test-y/SHA256SUMS">Empreintes des fichiers</a></details>
+<details><summary>Ce qui demeure distinct</summary>
+<p>Les essais privés de la version R3.18 ont une origine distincte. Ils ne confèrent aucun droit, ne valent pas adoption de la Constitution et n’autorisent aucune activation financière.</p></details>
+</div></section></main><footer><span>MONTREAL.AI · SOVEREIGN Ω</span><a href="../fr.html">Retour à l’explorateur ↑</a></footer></body></html>

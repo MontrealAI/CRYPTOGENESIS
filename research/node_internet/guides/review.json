@@ -1,0 +1,65 @@
+{
+  "python": "3.12.16",
+  "reportlab": "4.4.10",
+  "render": "python3 -B guides.py output --fonts fonts",
+  "font_sha256": {
+    "inter/Inter_400Regular.ttf": "a414b48aa577ef2c62ebb135341ddeef33ee26a4f5dc9f787f93c1aab08ebb50",
+    "inter/Inter_700Bold.ttf": "fbe825cbfc749317f57a1433d3905aa9d3f388732fd29b8e8a36f34845e3bc3e",
+    "playfair-display/PlayfairDisplay_400Regular.ttf": "861f838d481d28cbbd4793e45dc02f01d04c81e06ed98ab2779ca152ace9f27b",
+    "dm-mono/DMMono_400Regular.ttf": "f98ada968dc3b6b2c08d3f5caaf266977df0bfe0929372b93df5a06cf2ace450"
+  },
+  "source_sha256": {
+    "guides.py": "081478d3a6c2089e13337fde7d6b805a42c9dd9791954d70c38b209c0ce80d87",
+    "keeper.jpg": "8d116bede488fe59eed40c6b3296f5dc083ef387fa48bdd4ef094eab70dda31f",
+    "panorama.jpg": "06dd9cc68dcaea86c5bcee12e7b92d4ad55e50539121fa8096a1893b3e378484"
+  },
+  "review": "Path-independent ReportLab image references. Two builds in separate directories on the same machine agreed. All pages pixel-identical to the prior guides at 72 dpi in MuPDF. Checked bookmarks and internal link destinations. External URLs listed only.",
+  "documents": {
+    "Internet-EN.pdf": {
+      "sha256": "f60b27eff6ef93747191ff3d51c6769eb968e150ad288ea95a9feac8e99f7f91",
+      "pages": 12,
+      "bookmarks": 12,
+      "internal_links": 20,
+      "external_links": [
+        "https://github.com/MontrealAI/CRYPTOGENESIS/tree/e182f87cda44834c68e74d972fd1a9135703f575/docs/test-y",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/pull/459",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/pull/439",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/issues/184",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/issues/188"
+      ],
+      "compared_with_first_public_recovery": [
+        "genesis_sha256",
+        "archive_sha256",
+        "receipts[0].id",
+        "receipts[0].witness_sha256"
+      ],
+      "previous_sha256": "55e985f7698ae0307ec8f17baea30a67f7c071418efc2722a6b21bcd46140e0e"
+    },
+    "Internet-FR.pdf": {
+      "sha256": "df24d9c190b72b14d626e5c765e32abe9ce1f0c887b4ee689a29e63e2d9237be",
+      "pages": 12,
+      "bookmarks": 12,
+      "internal_links": 20,
+      "external_links": [
+        "https://github.com/MontrealAI/CRYPTOGENESIS/tree/e182f87cda44834c68e74d972fd1a9135703f575/docs/test-y",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/pull/459",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/pull/439",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/issues/184",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/issues/188"
+      ],
+      "compared_with_first_public_recovery": [
+        "genesis_sha256",
+        "archive_sha256",
+        "receipts[0].id",
+        "receipts[0].witness_sha256"
+      ],
+      "previous_sha256": "249af3bee85ca1f8121260696f68f173f62fcb7844a2cab67d951bb92ed8e5ee"
+    },
+    "Internet-Founder.pdf": {
+      "sha256": "09906f77a788f2b7146848308d84989382e606c2c86701eebbfe2c9c64dfa39c",
+      "pages": 2,
+      "bookmarks": 2,
+      "previous_sha256": "e30e6f072d3439817307bfa1def79b09ff3b2d5ef094d6b60651c4caec845b2a"
+    }
+  }
+}

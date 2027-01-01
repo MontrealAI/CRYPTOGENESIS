@@ -1,0 +1,139 @@
+{
+  "reader_sha256": "ed882792f45e728f96b01c9829a1f6bba0d8b80f7751e41899fe1dfa356e02c4",
+  "reader": "https://montrealai.github.io/CRYPTOGENESIS/constitution/Constitution-Omega-R3.18-Reader.html",
+  "anchor": "#case-{id}",
+  "decision": "HOLD",
+  "scope": "Partial evidence only. No constitutional disposition changed. Unlisted cases also remain on HOLD.",
+  "cases": {
+    "Q10/01": {
+      "title": "constitution.allocation",
+      "related_evidence": "test_y_historical.allocations_checked",
+      "limit": "Actual Genesis arithmetic only. No approval of title."
+    },
+    "Q10/02": {
+      "title": "constitution.conservation",
+      "related_evidence": "same_host_full_round_fixtures",
+      "limit": "Conserved disposable TEST through recovery. Not financial parity."
+    },
+    "Q10/05": {
+      "title": "resilience.migration",
+      "related_evidence": "same_host_full_round_fixtures",
+      "limit": "Synthetic technology transition. No independent implementation or operational authority."
+    },
+    "Q10/08": {
+      "title": "resilience.replay",
+      "related_evidence": "test_y_historical.original_transfers",
+      "limit": "Historical policies, signatures and links. No VM execution."
+    },
+    "Q10/09": {
+      "title": "operations.custody",
+      "related_evidence": "hosted RC9 validator",
+      "limit": "Independent retirement and cross-host exclusivity unproved."
+    },
+    "Q10/10": {
+      "title": "operations.renewal",
+      "related_evidence": "same_host_full_round_fixtures.handovers",
+      "limit": "Synthetic times and witnesses. No field renewal."
+    },
+    "Q10/11": {
+      "title": "operations.replacement",
+      "related_evidence": "same_host_full_round_fixtures",
+      "limit": "Restoration on one host only."
+    },
+    "Q10/13": {
+      "title": "node.bootstrap",
+      "related_evidence": "installed",
+      "limit": "Two pinned archives. No independent publisher attestation."
+    },
+    "Q10/14": {
+      "title": "node.finality",
+      "related_evidence": "test_y_historical.insufficient_quorums_refused",
+      "limit": "Fixed historical roster. No active vote."
+    },
+    "Q10/15": {
+      "title": "node.partition",
+      "related_evidence": "hosted RC9 validator",
+      "limit": "Local minority only. Need independently operated partitions and convergence."
+    },
+    "Q10/16": {
+      "title": "node.archive",
+      "related_evidence": "same_host_full_round_fixtures",
+      "limit": "Original source deleted before recovery. Replica under common control."
+    },
+    "Q10/19": {
+      "title": "wallet.recovery",
+      "related_evidence": "installed",
+      "limit": "Cold wallet metadata in one environment. No separate device."
+    },
+    "Q10/20": {
+      "title": "wallet.duplicates",
+      "related_evidence": "installed",
+      "limit": "Lost-response stand-in plus separate historical receipt. No new settlement."
+    },
+    "Q10/21": {
+      "title": "settlement.native",
+      "related_evidence": "test_y_historical.original_transfers",
+      "limit": "Amounts and fees on signed envelopes. No VM balance replay."
+    },
+    "Q10/22": {
+      "title": "settlement.independent",
+      "related_evidence": "test_y_historical",
+      "limit": "Clean Python readers. Compare separate browser results independently."
+    },
+    "Q10/23": {
+      "title": "settlement.isolation",
+      "related_evidence": "same_host_full_round_fixtures.succession",
+      "limit": "Rejected synthetic profiles. Separate network exclusion remains operationally untested."
+    },
+    "Q10/24": {
+      "title": "settlement.continuity",
+      "related_evidence": "same_host_full_round_fixtures.initial_receipt_id",
+      "limit": "Two witness handovers on one host. No infrastructure replacement."
+    },
+    "R32-07": {
+      "title": "Historical verification across obsolescence",
+      "related_evidence": "same_host_full_round_fixtures",
+      "limit": "Technology succession on disposable TEST only."
+    },
+    "R33-06": {
+      "title": "Independent operational custody and provider-loss recovery",
+      "related_evidence": "hosted RC9 validator",
+      "limit": "Local supervised replacement does not prove independent custody or provider-loss recovery."
+    },
+    "R35-04": {
+      "title": "Diversity, authenticated discovery and replaceable routes",
+      "related_evidence": "discovery experiments",
+      "limit": "No evidence of disjoint administration."
+    },
+    "R35-05": {
+      "title": "Scalable state, storage and historical verification",
+      "related_evidence": "same_host_full_round_fixtures",
+      "limit": "Controlled workload. Unbounded growth or arbitrary application continuity unproved."
+    },
+    "R35-06": {
+      "title": "Proportionate resource policy and stressed service",
+      "related_evidence": "same_host_full_round_fixtures.restore_metrics",
+      "limit": "Resource observations only. Need matched congestion and tail latency."
+    },
+    "R36-06": {
+      "title": "Replaceable infrastructure and minimum necessary dependence",
+      "related_evidence": "installed",
+      "limit": "No live cost or independent-provider comparison."
+    },
+    "R311-04": {
+      "title": "Useful work, capital accounting and settlement",
+      "related_evidence": "economic models",
+      "limit": "No earned service claim or independent economic output."
+    },
+    "R313-11": {
+      "title": "One effect across participants and machines",
+      "related_evidence": "installed",
+      "limit": "No next-day independent human or agent field evidence."
+    },
+    "R315-06": {
+      "title": "Continuing evolution, installation parity and independent decisions",
+      "related_evidence": "installed",
+      "limit": "RC9 is separate from R3.18. No operational or production parity."
+    }
+  }
+}

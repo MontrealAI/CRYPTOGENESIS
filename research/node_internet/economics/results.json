@@ -1,0 +1,1491 @@
+{
+  "FAST": {
+    "F0": {
+      "century": {
+        "additional_blocks_if_required": 2277364854,
+        "blocks": 5015599,
+        "instructions": 20541424076,
+        "same_size_min_blocks": 2282380453,
+        "securityUSD": 6258862919,
+        "stored": 13302995374328,
+        "traffic": 1569740933635052,
+        "verified": 1199
+      },
+      "millennium": {
+        "additional_blocks_if_required": 16009082506,
+        "blocks": 35257003,
+        "instructions": 144399055575,
+        "same_size_min_blocks": 16044339509,
+        "securityUSD": 61296040956,
+        "stored": 93514328864080,
+        "traffic": 11034678285425788,
+        "verified": 11999
+      },
+      "tail": {
+        "cash": 2117225070591167,
+        "debit": 17171399703,
+        "months": 5427,
+        "quote": 17171399703,
+        "quote_gap_at_1pct": 0,
+        "quote_gap_at_all": 0,
+        "uncovered_service_months": 0,
+        "verified": 5427
+      }
+    },
+    "F2": {
+      "century": {
+        "additional_blocks_if_required": 13758150,
+        "blocks": 30372,
+        "instructions": 124096694,
+        "same_size_min_blocks": 13788522,
+        "securityUSD": 48718005,
+        "stored": 78764298282,
+        "traffic": 9050214635304,
+        "verified": 138
+      },
+      "millennium": {
+        "additional_blocks_if_required": 188271326,
+        "blocks": 414751,
+        "instructions": 1698174688,
+        "same_size_min_blocks": 188686077,
+        "securityUSD": 291370024,
+        "stored": 1077312066182,
+        "traffic": 123883207943804,
+        "verified": 306
+      },
+      "tail": {
+        "cash": 22705591508626,
+        "debit": 0,
+        "months": 30,
+        "quote": 49612752,
+        "quote_gap_at_1pct": 0,
+        "quote_gap_at_all": 0,
+        "uncovered_service_months": 30,
+        "verified": 0
+      }
+    },
+    "H5": {
+      "century": {
+        "additional_blocks_if_required": 2277364854,
+        "blocks": 5015599,
+        "instructions": 20541424076,
+        "same_size_min_blocks": 2282380453,
+        "securityUSD": 6440201164,
+        "stored": 45185423866390,
+        "traffic": 5331867495698368,
+        "verified": 1199
+      },
+      "millennium": {
+        "additional_blocks_if_required": 16009082506,
+        "blocks": 35257003,
+        "instructions": 144399055575,
+        "same_size_min_blocks": 16044339509,
+        "securityUSD": 68839297148,
+        "stored": 317656664734566,
+        "traffic": 37483473918143136,
+        "verified": 11999
+      },
+      "tail": {
+        "cash": 2117222440161167,
+        "debit": 21656413605,
+        "months": 5427,
+        "quote": 21656413605,
+        "quote_gap_at_1pct": 0,
+        "quote_gap_at_all": 0,
+        "uncovered_service_months": 0,
+        "verified": 5427
+      }
+    },
+    "H6": {
+      "century": {
+        "additional_blocks_if_required": 0,
+        "blocks": 20363600751,
+        "instructions": 20366698695,
+        "same_size_min_blocks": 2262966522,
+        "securityUSD": 991361990093,
+        "stored": 172184909939315222,
+        "traffic": 20317819359170489936,
+        "verified": 1199
+      },
+      "millennium": {
+        "additional_blocks_if_required": 0,
+        "blocks": 144538858195,
+        "instructions": 144541956139,
+        "same_size_min_blocks": 16060217349,
+        "securityUSD": 41232684088746,
+        "stored": 1222151779463235878,
+        "traffic": 144213909962993127344,
+        "verified": 11999
+      },
+      "tail": {
+        "cash": 2099868076423248,
+        "debit": 24449366328652,
+        "months": 5413,
+        "quote": 24449366328652,
+        "quote_gap_at_1pct": 3450685564420,
+        "quote_gap_at_all": 0,
+        "uncovered_service_months": 0,
+        "verified": 5413
+      }
+    }
+  },
+  "assumptions": {
+    "concentrated_weight": 0.2,
+    "default_dependency_share": 0.05,
+    "default_withholding_weight": 0.1,
+    "independent_failure_per_day": 0.02,
+    "one_defection_extra_seats": 1,
+    "queue_cap": 9,
+    "queue_price_per_batch": 8,
+    "queue_timeout_ticks": 1,
+    "shared_dependency_share": 0.35,
+    "shared_failure_per_day": 0.01,
+    "sparse_arrivals": [
+      1,
+      1,
+      0,
+      1,
+      0,
+      1,
+      1,
+      0
+    ],
+    "term_days": [
+      1,
+      30,
+      360
+    ],
+    "time": "360 daily trials"
+  },
+  "committees": {
+    "concentrated_votes": [
+      {
+        "assigned_seats": 6840,
+        "draws": 360,
+        "horizon_intersection_exposed": 0.999999999989,
+        "horizon_shortfall": 1.0,
+        "mean_days_given_shortfall": 34.69868827,
+        "mean_days_short": 34.698688274251,
+        "n": 19,
+        "q": 13,
+        "term": 1
+      },
+      {
+        "assigned_seats": 228,
+        "draws": 12,
+        "horizon_intersection_exposed": 0.568255503909,
+        "horizon_shortfall": 0.984530473818,
+        "mean_days_given_shortfall": 35.24389462,
+        "mean_days_short": 34.698688274251,
+        "n": 19,
+        "q": 13,
+        "term": 30
+      },
+      {
+        "assigned_seats": 19,
+        "draws": 1,
+        "horizon_intersection_exposed": 0.067600065897,
+        "horizon_shortfall": 0.512858978684,
+        "mean_days_given_shortfall": 67.65736726,
+        "mean_days_short": 34.698688274251,
+        "n": 19,
+        "q": 13,
+        "term": 360
+      },
+      {
+        "assigned_seats": 7200,
+        "draws": 360,
+        "horizon_intersection_exposed": 0.999992200176,
+        "horizon_shortfall": 1.0,
+        "mean_days_given_shortfall": 43.8163129,
+        "mean_days_short": 43.816312901395,
+        "n": 20,
+        "q": 14,
+        "term": 1
+      },
+      {
+        "assigned_seats": 240,
+        "draws": 12,
+        "horizon_intersection_exposed": 0.324327630814,
+        "horizon_shortfall": 0.993936875957,
+        "mean_days_given_shortfall": 44.08359722,
+        "mean_days_short": 43.816312901395,
+        "n": 20,
+        "q": 14,
+        "term": 30
+      },
+      {
+        "assigned_seats": 20,
+        "draws": 1,
+        "horizon_intersection_exposed": 0.032142663081,
+        "horizon_shortfall": 0.575792948525,
+        "mean_days_given_shortfall": 76.09734196,
+        "mean_days_short": 43.816312901395,
+        "n": 20,
+        "q": 14,
+        "term": 360
+      },
+      {
+        "assigned_seats": 7920,
+        "draws": 360,
+        "horizon_intersection_exposed": 0.999999999075,
+        "horizon_shortfall": 1.0,
+        "mean_days_given_shortfall": 30.04005413,
+        "mean_days_short": 30.040054126124,
+        "n": 22,
+        "q": 15,
+        "term": 1
+      },
+      {
+        "assigned_seats": 264,
+        "draws": 12,
+        "horizon_intersection_exposed": 0.50012019329,
+        "horizon_shortfall": 0.974691018673,
+        "mean_days_given_shortfall": 30.82007893,
+        "mean_days_short": 30.040054126124,
+        "n": 22,
+        "q": 15,
+        "term": 30
+      },
+      {
+        "assigned_seats": 22,
+        "draws": 1,
+        "horizon_intersection_exposed": 0.056144597295,
+        "horizon_shortfall": 0.471622313871,
+        "mean_days_given_shortfall": 63.69515021,
+        "mean_days_short": 30.040054126124,
+        "n": 22,
+        "q": 15,
+        "term": 360
+      },
+      {
+        "assigned_seats": 11520,
+        "draws": 360,
+        "horizon_intersection_exposed": 0.997685886755,
+        "horizon_shortfall": 0.99999999999,
+        "mean_days_given_shortfall": 24.44035137,
+        "mean_days_short": 24.440351365188,
+        "n": 32,
+        "q": 22,
+        "term": 1
+      },
+      {
+        "assigned_seats": 384,
+        "draws": 12,
+        "horizon_intersection_exposed": 0.183142777026,
+        "horizon_shortfall": 0.95293395926,
+        "mean_days_given_shortfall": 25.64747654,
+        "mean_days_short": 24.440351365188,
+        "n": 32,
+        "q": 22,
+        "term": 30
+      },
+      {
+        "assigned_seats": 32,
+        "draws": 1,
+        "horizon_intersection_exposed": 0.016716285831,
+        "horizon_shortfall": 0.408026687611,
+        "mean_days_given_shortfall": 59.89890394,
+        "mean_days_short": 24.440351365188,
+        "n": 32,
+        "q": 22,
+        "term": 360
+      },
+      {
+        "assigned_seats": 17640,
+        "draws": 360,
+        "horizon_intersection_exposed": 0.985335434006,
+        "horizon_shortfall": 0.999889149648,
+        "mean_days_given_shortfall": 8.99409254,
+        "mean_days_short": 8.993095538056,
+        "n": 49,
+        "q": 33,
+        "term": 1
+      },
+      {
+        "assigned_seats": 588,
+        "draws": 12,
+        "horizon_intersection_exposed": 0.131288360506,
+        "horizon_shortfall": 0.734047593024,
+        "mean_days_given_shortfall": 12.25137937,
+        "mean_days_short": 8.993095538056,
+        "n": 49,
+        "q": 33,
+        "term": 30
+      },
+      {
+        "assigned_seats": 49,
+        "draws": 1,
+        "horizon_intersection_exposed": 0.011660157188,
+        "horizon_shortfall": 0.224639792141,
+        "mean_days_given_shortfall": 40.03340393,
+        "mean_days_short": 8.993095538056,
+        "n": 49,
+        "q": 33,
+        "term": 360
+      },
+      {
+        "assigned_seats": 27720,
+        "draws": 360,
+        "horizon_intersection_exposed": 0.411861751434,
+        "horizon_shortfall": 0.971976065541,
+        "mean_days_given_shortfall": 3.65956241,
+        "mean_days_short": 3.557007077408,
+        "n": 77,
+        "q": 52,
+        "term": 1
+      },
+      {
+        "assigned_seats": 924,
+        "draws": 12,
+        "horizon_intersection_exposed": 0.017537504091,
+        "horizon_shortfall": 0.472303974546,
+        "mean_days_given_shortfall": 7.53118176,
+        "mean_days_short": 3.557007077408,
+        "n": 77,
+        "q": 52,
+        "term": 30
+      },
+      {
+        "assigned_seats": 77,
+        "draws": 1,
+        "horizon_intersection_exposed": 0.001473339241,
+        "horizon_shortfall": 0.132061772341,
+        "mean_days_given_shortfall": 26.93441875,
+        "mean_days_short": 3.557007077408,
+        "n": 77,
+        "q": 52,
+        "term": 360
+      },
+      {
+        "assigned_seats": 41400,
+        "draws": 360,
+        "horizon_intersection_exposed": 0.113524385813,
+        "horizon_shortfall": 0.484897170097,
+        "mean_days_given_shortfall": 1.36684212,
+        "mean_days_short": 0.66277787519,
+        "n": 115,
+        "q": 77,
+        "term": 1
+      },
+      {
+        "assigned_seats": 1380,
+        "draws": 12,
+        "horizon_intersection_exposed": 0.004008665823,
+        "horizon_shortfall": 0.162522640691,
+        "mean_days_given_shortfall": 4.07806489,
+        "mean_days_short": 0.66277787519,
+        "n": 115,
+        "q": 77,
+        "term": 30
+      },
+      {
+        "assigned_seats": 115,
+        "draws": 1,
+        "horizon_intersection_exposed": 0.000334670824,
+        "horizon_shortfall": 0.050921610576,
+        "mean_days_given_shortfall": 13.01565028,
+        "mean_days_short": 0.66277787519,
+        "n": 115,
+        "q": 77,
+        "term": 360
+      }
+    ],
+    "one_defection": [
+      {
+        "assigned_seats": 6840,
+        "draws": 360,
+        "horizon_intersection_exposed": 0.95525856735,
+        "horizon_shortfall": 0.998714452624,
+        "mean_days_given_shortfall": 6.60389629,
+        "mean_days_short": 6.595406668313,
+        "n": 19,
+        "q": 13,
+        "term": 1
+      },
+      {
+        "assigned_seats": 228,
+        "draws": 12,
+        "horizon_intersection_exposed": 0.098379738237,
+        "horizon_shortfall": 0.750882019099,
+        "mean_days_given_shortfall": 8.78354588,
+        "mean_days_short": 6.595406668313,
+        "n": 19,
+        "q": 13,
+        "term": 30
+      },
+      {
+        "assigned_seats": 19,
+        "draws": 1,
+        "horizon_intersection_exposed": 0.008593020738,
+        "horizon_shortfall": 0.284413393894,
+        "mean_days_given_shortfall": 23.18950798,
+        "mean_days_short": 6.595406668313,
+        "n": 19,
+        "q": 13,
+        "term": 360
+      },
+      {
+        "assigned_seats": 7200,
+        "draws": 360,
+        "horizon_intersection_exposed": 0.57684580384,
+        "horizon_shortfall": 0.99982142224,
+        "mean_days_given_shortfall": 8.52937955,
+        "mean_days_short": 8.527856393041,
+        "n": 20,
+        "q": 14,
+        "term": 1
+      },
+      {
+        "assigned_seats": 240,
+        "draws": 12,
+        "horizon_intersection_exposed": 0.028260279731,
+        "horizon_shortfall": 0.822320210857,
+        "mean_days_given_shortfall": 10.37048133,
+        "mean_days_short": 8.527856393041,
+        "n": 20,
+        "q": 14,
+        "term": 30
+      },
+      {
+        "assigned_seats": 20,
+        "draws": 1,
+        "horizon_intersection_exposed": 0.002386089409,
+        "horizon_shortfall": 0.332234621507,
+        "mean_days_given_shortfall": 25.66817496,
+        "mean_days_short": 8.527856393041,
+        "n": 20,
+        "q": 14,
+        "term": 360
+      },
+      {
+        "assigned_seats": 7920,
+        "draws": 360,
+        "horizon_intersection_exposed": 0.79482544586,
+        "horizon_shortfall": 0.979246390788,
+        "mean_days_given_shortfall": 3.93593927,
+        "mean_days_short": 3.854254325058,
+        "n": 22,
+        "q": 15,
+        "term": 1
+      },
+      {
+        "assigned_seats": 264,
+        "draws": 12,
+        "horizon_intersection_exposed": 0.051426946573,
+        "horizon_shortfall": 0.591083247616,
+        "mean_days_given_shortfall": 6.52066243,
+        "mean_days_short": 3.854254325058,
+        "n": 22,
+        "q": 15,
+        "term": 30
+      },
+      {
+        "assigned_seats": 22,
+        "draws": 1,
+        "horizon_intersection_exposed": 0.004390041524,
+        "horizon_shortfall": 0.202948141814,
+        "mean_days_given_shortfall": 18.99132601,
+        "mean_days_short": 3.854254325058,
+        "n": 22,
+        "q": 15,
+        "term": 360
+      },
+      {
+        "assigned_seats": 11520,
+        "draws": 360,
+        "horizon_intersection_exposed": 0.060769318422,
+        "horizon_shortfall": 0.653968185277,
+        "mean_days_given_shortfall": 1.62035701,
+        "mean_days_short": 1.059661930642,
+        "n": 32,
+        "q": 22,
+        "term": 1
+      },
+      {
+        "assigned_seats": 384,
+        "draws": 12,
+        "horizon_intersection_exposed": 0.002087623299,
+        "horizon_shortfall": 0.265897213015,
+        "mean_days_given_shortfall": 3.98523143,
+        "mean_days_short": 1.059661930642,
+        "n": 32,
+        "q": 22,
+        "term": 30
+      },
+      {
+        "assigned_seats": 32,
+        "draws": 1,
+        "horizon_intersection_exposed": 0.000174135289,
+        "horizon_shortfall": 0.085585323889,
+        "mean_days_given_shortfall": 12.38135094,
+        "mean_days_short": 1.059661930642,
+        "n": 32,
+        "q": 22,
+        "term": 360
+      },
+      {
+        "assigned_seats": 17640,
+        "draws": 360,
+        "horizon_intersection_exposed": 0.004710225294,
+        "horizon_shortfall": 0.044242301334,
+        "mean_days_given_shortfall": 1.02273178,
+        "mean_days_short": 0.045248007509,
+        "n": 49,
+        "q": 33,
+        "term": 1
+      },
+      {
+        "assigned_seats": 588,
+        "draws": 12,
+        "horizon_intersection_exposed": 0.000157366062,
+        "horizon_shortfall": 0.021754166112,
+        "mean_days_given_shortfall": 2.07996975,
+        "mean_days_short": 0.045248007509,
+        "n": 49,
+        "q": 33,
+        "term": 30
+      },
+      {
+        "assigned_seats": 49,
+        "draws": 1,
+        "horizon_intersection_exposed": 1.3114784e-05,
+        "horizon_shortfall": 0.0092253337,
+        "mean_days_given_shortfall": 4.90475564,
+        "mean_days_short": 0.045248007509,
+        "n": 49,
+        "q": 33,
+        "term": 360
+      },
+      {
+        "assigned_seats": 27720,
+        "draws": 360,
+        "horizon_intersection_exposed": 4.886952e-06,
+        "horizon_shortfall": 0.001561927406,
+        "mean_days_given_shortfall": 1.00077961,
+        "mean_days_short": 0.001563145093,
+        "n": 77,
+        "q": 52,
+        "term": 1
+      },
+      {
+        "assigned_seats": 924,
+        "draws": 12,
+        "horizon_intersection_exposed": 1.62899e-07,
+        "horizon_shortfall": 0.001236744315,
+        "mean_days_given_shortfall": 1.26391937,
+        "mean_days_short": 0.001563145093,
+        "n": 77,
+        "q": 52,
+        "term": 30
+      },
+      {
+        "assigned_seats": 77,
+        "draws": 1,
+        "horizon_intersection_exposed": 1.3575e-08,
+        "horizon_shortfall": 0.000741925747,
+        "mean_days_given_shortfall": 2.10687538,
+        "mean_days_short": 0.001563145093,
+        "n": 77,
+        "q": 52,
+        "term": 360
+      },
+      {
+        "assigned_seats": 41400,
+        "draws": 360,
+        "horizon_intersection_exposed": 5.309e-09,
+        "horizon_shortfall": 2.338317e-05,
+        "mean_days_given_shortfall": 1.00001166,
+        "mean_days_short": 2.3383443e-05,
+        "n": 115,
+        "q": 77,
+        "term": 1
+      },
+      {
+        "assigned_seats": 1380,
+        "draws": 12,
+        "horizon_intersection_exposed": 1.77e-10,
+        "horizon_shortfall": 2.2270757e-05,
+        "mean_days_given_shortfall": 1.04996174,
+        "mean_days_short": 2.3383443e-05,
+        "n": 115,
+        "q": 77,
+        "term": 30
+      },
+      {
+        "assigned_seats": 115,
+        "draws": 1,
+        "horizon_intersection_exposed": 1.5e-11,
+        "horizon_shortfall": 1.6421034e-05,
+        "mean_days_given_shortfall": 1.42399332,
+        "mean_days_short": 2.3383443e-05,
+        "n": 115,
+        "q": 77,
+        "term": 360
+      }
+    ],
+    "shared": [
+      {
+        "assigned_seats": 6840,
+        "draws": 360,
+        "horizon_intersection_exposed": 0.457318961846,
+        "horizon_shortfall": 0.987325282195,
+        "mean_days_given_shortfall": 4.39748881,
+        "mean_days_short": 4.341751883166,
+        "n": 19,
+        "q": 13,
+        "term": 1
+      },
+      {
+        "assigned_seats": 228,
+        "draws": 12,
+        "horizon_intersection_exposed": 0.02016829463,
+        "horizon_shortfall": 0.953919403955,
+        "mean_days_given_shortfall": 4.55148712,
+        "mean_days_short": 4.341751883166,
+        "n": 19,
+        "q": 13,
+        "term": 30
+      },
+      {
+        "assigned_seats": 19,
+        "draws": 1,
+        "horizon_intersection_exposed": 0.001696430372,
+        "horizon_shortfall": 0.805960209326,
+        "mean_days_given_shortfall": 5.38705489,
+        "mean_days_short": 4.341751883166,
+        "n": 19,
+        "q": 13,
+        "term": 360
+      },
+      {
+        "assigned_seats": 7200,
+        "draws": 360,
+        "horizon_intersection_exposed": 0.138999084148,
+        "horizon_shortfall": 0.994272754436,
+        "mean_days_given_shortfall": 5.15520587,
+        "mean_days_short": 5.125680739888,
+        "n": 20,
+        "q": 14,
+        "term": 1
+      },
+      {
+        "assigned_seats": 240,
+        "draws": 12,
+        "horizon_intersection_exposed": 0.004976234345,
+        "horizon_shortfall": 0.966732340907,
+        "mean_days_given_shortfall": 5.30206814,
+        "mean_days_short": 5.125680739888,
+        "n": 20,
+        "q": 14,
+        "term": 30
+      },
+      {
+        "assigned_seats": 20,
+        "draws": 1,
+        "horizon_intersection_exposed": 0.000415635019,
+        "horizon_shortfall": 0.848411622746,
+        "mean_days_given_shortfall": 6.04150226,
+        "mean_days_short": 5.125680739888,
+        "n": 20,
+        "q": 14,
+        "term": 360
+      },
+      {
+        "assigned_seats": 7920,
+        "draws": 360,
+        "horizon_intersection_exposed": 0.271281748182,
+        "horizon_shortfall": 0.977395028516,
+        "mean_days_given_shortfall": 3.85689444,
+        "mean_days_short": 3.769709448647,
+        "n": 22,
+        "q": 15,
+        "term": 1
+      },
+      {
+        "assigned_seats": 264,
+        "draws": 12,
+        "horizon_intersection_exposed": 0.010493492015,
+        "horizon_shortfall": 0.951163147252,
+        "mean_days_given_shortfall": 3.96326273,
+        "mean_days_short": 3.769709448647,
+        "n": 22,
+        "q": 15,
+        "term": 30
+      },
+      {
+        "assigned_seats": 22,
+        "draws": 1,
+        "horizon_intersection_exposed": 0.000878691801,
+        "horizon_shortfall": 0.821281813395,
+        "mean_days_given_shortfall": 4.59003157,
+        "mean_days_short": 3.769709448647,
+        "n": 22,
+        "q": 15,
+        "term": 360
+      },
+      {
+        "assigned_seats": 11520,
+        "draws": 360,
+        "horizon_intersection_exposed": 0.011794965501,
+        "horizon_shortfall": 0.967097508629,
+        "mean_days_given_shortfall": 3.51367666,
+        "mean_days_short": 3.398067946788,
+        "n": 32,
+        "q": 22,
+        "term": 1
+      },
+      {
+        "assigned_seats": 384,
+        "draws": 12,
+        "horizon_intersection_exposed": 0.000395424398,
+        "horizon_shortfall": 0.958296176309,
+        "mean_days_given_shortfall": 3.54594752,
+        "mean_days_short": 3.398067946788,
+        "n": 32,
+        "q": 22,
+        "term": 30
+      },
+      {
+        "assigned_seats": 32,
+        "draws": 1,
+        "horizon_intersection_exposed": 3.2958007e-05,
+        "horizon_shortfall": 0.884356158925,
+        "mean_days_given_shortfall": 3.84242017,
+        "mean_days_short": 3.398067946788,
+        "n": 32,
+        "q": 22,
+        "term": 360
+      },
+      {
+        "assigned_seats": 17640,
+        "draws": 360,
+        "horizon_intersection_exposed": 0.000996010786,
+        "horizon_shortfall": 0.961700310867,
+        "mean_days_given_shortfall": 3.37691118,
+        "mean_days_short": 3.247576535409,
+        "n": 49,
+        "q": 33,
+        "term": 1
+      },
+      {
+        "assigned_seats": 588,
+        "draws": 12,
+        "horizon_intersection_exposed": 3.3216353e-05,
+        "horizon_shortfall": 0.959899455933,
+        "mean_days_given_shortfall": 3.38324656,
+        "mean_days_short": 3.247576535409,
+        "n": 49,
+        "q": 33,
+        "term": 30
+      },
+      {
+        "assigned_seats": 49,
+        "draws": 1,
+        "horizon_intersection_exposed": 2.768072e-06,
+        "horizon_shortfall": 0.905934192191,
+        "mean_days_given_shortfall": 3.58478194,
+        "mean_days_short": 3.247576535409,
+        "n": 49,
+        "q": 33,
+        "term": 360
+      },
+      {
+        "assigned_seats": 27720,
+        "draws": 360,
+        "horizon_intersection_exposed": 1.01151e-06,
+        "horizon_shortfall": 0.968552733248,
+        "mean_days_given_shortfall": 3.55465875,
+        "mean_days_short": 3.442874451409,
+        "n": 77,
+        "q": 52,
+        "term": 1
+      },
+      {
+        "assigned_seats": 924,
+        "draws": 12,
+        "horizon_intersection_exposed": 3.3717e-08,
+        "horizon_shortfall": 0.967981016823,
+        "mean_days_given_shortfall": 3.55675823,
+        "mean_days_short": 3.442874451409,
+        "n": 77,
+        "q": 52,
+        "term": 30
+      },
+      {
+        "assigned_seats": 77,
+        "draws": 1,
+        "horizon_intersection_exposed": 2.81e-09,
+        "horizon_shortfall": 0.946330785449,
+        "mean_days_given_shortfall": 3.63813003,
+        "mean_days_short": 3.442874451409,
+        "n": 77,
+        "q": 52,
+        "term": 360
+      },
+      {
+        "assigned_seats": 41400,
+        "draws": 360,
+        "horizon_intersection_exposed": 1.153e-09,
+        "horizon_shortfall": 0.970918729644,
+        "mean_days_given_shortfall": 3.62577796,
+        "mean_days_short": 3.520335732647,
+        "n": 115,
+        "q": 77,
+        "term": 1
+      },
+      {
+        "assigned_seats": 1380,
+        "draws": 12,
+        "horizon_intersection_exposed": 3.8e-11,
+        "horizon_shortfall": 0.970658025028,
+        "mean_days_given_shortfall": 3.62675179,
+        "mean_days_short": 3.520335732647,
+        "n": 115,
+        "q": 77,
+        "term": 30
+      },
+      {
+        "assigned_seats": 115,
+        "draws": 1,
+        "horizon_intersection_exposed": 3e-12,
+        "horizon_shortfall": 0.960387748677,
+        "mean_days_given_shortfall": 3.66553586,
+        "mean_days_short": 3.520335732647,
+        "n": 115,
+        "q": 77,
+        "term": 360
+      }
+    ],
+    "spread": [
+      {
+        "assigned_seats": 6840,
+        "draws": 360,
+        "horizon_intersection_exposed": 0.457318961846,
+        "horizon_shortfall": 0.810191694238,
+        "mean_days_given_shortfall": 2.04631976,
+        "mean_days_short": 1.657911274785,
+        "n": 19,
+        "q": 13,
+        "term": 1
+      },
+      {
+        "assigned_seats": 228,
+        "draws": 12,
+        "horizon_intersection_exposed": 0.02016829463,
+        "horizon_shortfall": 0.363774521364,
+        "mean_days_given_shortfall": 4.55752445,
+        "mean_days_short": 1.657911274785,
+        "n": 19,
+        "q": 13,
+        "term": 30
+      },
+      {
+        "assigned_seats": 19,
+        "draws": 1,
+        "horizon_intersection_exposed": 0.001696430372,
+        "horizon_shortfall": 0.120623650274,
+        "mean_days_given_shortfall": 13.74449597,
+        "mean_days_short": 1.657911274785,
+        "n": 19,
+        "q": 13,
+        "term": 360
+      },
+      {
+        "assigned_seats": 7200,
+        "draws": 360,
+        "horizon_intersection_exposed": 0.138999084148,
+        "horizon_shortfall": 0.899356030278,
+        "mean_days_given_shortfall": 2.54499749,
+        "mean_days_short": 2.288858838075,
+        "n": 20,
+        "q": 14,
+        "term": 1
+      },
+      {
+        "assigned_seats": 240,
+        "draws": 12,
+        "horizon_intersection_exposed": 0.004976234345,
+        "horizon_shortfall": 0.448824921567,
+        "mean_days_given_shortfall": 5.09966967,
+        "mean_days_short": 2.288858838075,
+        "n": 20,
+        "q": 14,
+        "term": 30
+      },
+      {
+        "assigned_seats": 20,
+        "draws": 1,
+        "horizon_intersection_exposed": 0.000415635019,
+        "horizon_shortfall": 0.150484464126,
+        "mean_days_given_shortfall": 15.20993447,
+        "mean_days_short": 2.288858838075,
+        "n": 20,
+        "q": 14,
+        "term": 360
+      },
+      {
+        "assigned_seats": 7920,
+        "draws": 360,
+        "horizon_intersection_exposed": 0.271281748182,
+        "horizon_shortfall": 0.628129826741,
+        "mean_days_given_shortfall": 1.57268865,
+        "mean_days_short": 0.987852646521,
+        "n": 22,
+        "q": 15,
+        "term": 1
+      },
+      {
+        "assigned_seats": 264,
+        "draws": 12,
+        "horizon_intersection_exposed": 0.010493492015,
+        "horizon_shortfall": 0.253643505881,
+        "mean_days_given_shortfall": 3.89464987,
+        "mean_days_short": 0.987852646521,
+        "n": 22,
+        "q": 15,
+        "term": 30
+      },
+      {
+        "assigned_seats": 22,
+        "draws": 1,
+        "horizon_intersection_exposed": 0.000878691801,
+        "horizon_shortfall": 0.083643929298,
+        "mean_days_given_shortfall": 11.8102133,
+        "mean_days_short": 0.987852646521,
+        "n": 22,
+        "q": 15,
+        "term": 360
+      },
+      {
+        "assigned_seats": 11520,
+        "draws": 360,
+        "horizon_intersection_exposed": 0.011794965501,
+        "horizon_shortfall": 0.25682089203,
+        "mean_days_given_shortfall": 1.15526378,
+        "mean_days_short": 0.296695873848,
+        "n": 32,
+        "q": 22,
+        "term": 1
+      },
+      {
+        "assigned_seats": 384,
+        "draws": 12,
+        "horizon_intersection_exposed": 0.000395424398,
+        "horizon_shortfall": 0.10123265085,
+        "mean_days_given_shortfall": 2.93083182,
+        "mean_days_short": 0.296695873848,
+        "n": 32,
+        "q": 22,
+        "term": 30
+      },
+      {
+        "assigned_seats": 32,
+        "draws": 1,
+        "horizon_intersection_exposed": 3.2958007e-05,
+        "horizon_shortfall": 0.03536547753,
+        "mean_days_given_shortfall": 8.38942083,
+        "mean_days_short": 0.296695873848,
+        "n": 32,
+        "q": 22,
+        "term": 360
+      },
+      {
+        "assigned_seats": 17640,
+        "draws": 360,
+        "horizon_intersection_exposed": 0.000996010786,
+        "horizon_shortfall": 0.013447755692,
+        "mean_days_given_shortfall": 1.00676584,
+        "mean_days_short": 0.013538741077,
+        "n": 49,
+        "q": 33,
+        "term": 1
+      },
+      {
+        "assigned_seats": 588,
+        "draws": 12,
+        "horizon_intersection_exposed": 3.3216353e-05,
+        "horizon_shortfall": 0.007670760854,
+        "mean_days_given_shortfall": 1.76498021,
+        "mean_days_short": 0.013538741077,
+        "n": 49,
+        "q": 33,
+        "term": 30
+      },
+      {
+        "assigned_seats": 49,
+        "draws": 1,
+        "horizon_intersection_exposed": 2.768072e-06,
+        "horizon_shortfall": 0.003655887116,
+        "mean_days_given_shortfall": 3.70327109,
+        "mean_days_short": 0.013538741077,
+        "n": 49,
+        "q": 33,
+        "term": 360
+      },
+      {
+        "assigned_seats": 27720,
+        "draws": 360,
+        "horizon_intersection_exposed": 1.01151e-06,
+        "horizon_shortfall": 0.00058090164,
+        "mean_days_given_shortfall": 1.00028976,
+        "mean_days_short": 0.00058106996,
+        "n": 77,
+        "q": 52,
+        "term": 1
+      },
+      {
+        "assigned_seats": 924,
+        "draws": 12,
+        "horizon_intersection_exposed": 3.3717e-08,
+        "horizon_shortfall": 0.000490093331,
+        "mean_days_given_shortfall": 1.18563123,
+        "mean_days_short": 0.00058106996,
+        "n": 77,
+        "q": 52,
+        "term": 30
+      },
+      {
+        "assigned_seats": 77,
+        "draws": 1,
+        "horizon_intersection_exposed": 2.81e-09,
+        "horizon_shortfall": 0.000312558301,
+        "mean_days_given_shortfall": 1.85907704,
+        "mean_days_short": 0.00058106996,
+        "n": 77,
+        "q": 52,
+        "term": 360
+      },
+      {
+        "assigned_seats": 41400,
+        "draws": 360,
+        "horizon_intersection_exposed": 1.153e-09,
+        "horizon_shortfall": 9.618163e-06,
+        "mean_days_given_shortfall": 1.0000048,
+        "mean_days_short": 9.61821e-06,
+        "n": 115,
+        "q": 77,
+        "term": 1
+      },
+      {
+        "assigned_seats": 1380,
+        "draws": 12,
+        "horizon_intersection_exposed": 3.8e-11,
+        "horizon_shortfall": 9.221175e-06,
+        "mean_days_given_shortfall": 1.04305681,
+        "mean_days_short": 9.61821e-06,
+        "n": 115,
+        "q": 77,
+        "term": 30
+      },
+      {
+        "assigned_seats": 115,
+        "draws": 1,
+        "horizon_intersection_exposed": 3e-12,
+        "horizon_shortfall": 6.960192e-06,
+        "mean_days_given_shortfall": 1.3818885,
+        "mean_days_short": 9.61821e-06,
+        "n": 115,
+        "q": 77,
+        "term": 360
+      }
+    ]
+  },
+  "coverage": {
+    "balances": {
+      "appeal": 9,
+      "earned": 20,
+      "free": 10,
+      "restoration": 21,
+      "unresolved": 10
+    },
+    "decisions": [
+      "reserved",
+      "reserved",
+      "reserved",
+      "underfunded",
+      "earned",
+      "no_open_duty",
+      "reused_evidence_or_control",
+      "reused_evidence_or_control",
+      "earned",
+      "unresolved",
+      "unresolved"
+    ],
+    "needed_copies": 4,
+    "opening": 70,
+    "reserved": 3,
+    "verified": 2
+  },
+  "historical": {
+    "distinct_original_transfers": 12,
+    "http_response_bytes": 826523370,
+    "proof_bytes": 15083607,
+    "recovered_copies": 38
+  },
+  "matched_http": {
+    "delta": {
+      "churn": {
+        "baseline": 36786780,
+        "delta": 14078746
+      },
+      "progressive": {
+        "baseline": 35445612,
+        "delta": 2571368
+      },
+      "quiet": {
+        "baseline": 73306320,
+        "delta": 2697626
+      }
+    },
+    "reclaim": {
+      "progress_then_terminal": {
+        "reclaim": 4006515,
+        "retain": 4006515
+      },
+      "relay_churn_return": {
+        "reclaim": 7989501,
+        "retain": 4327582
+      },
+      "stable_then_terminal": {
+        "reclaim": 4317847,
+        "retain": 4317847
+      }
+    }
+  },
+  "queue": [
+    {
+      "blocks": 109,
+      "delay": 344,
+      "late": 74,
+      "maximum": 5,
+      "outage": [],
+      "p95": 3,
+      "policy": "immediate",
+      "scale": 1,
+      "score": 1216,
+      "served": 800
+    },
+    {
+      "blocks": 106,
+      "delay": 1046,
+      "late": 171,
+      "maximum": 6,
+      "outage": [],
+      "p95": 3,
+      "policy": "deadline",
+      "scale": 1,
+      "score": 1894,
+      "served": 800
+    },
+    {
+      "blocks": 109,
+      "delay": 355,
+      "late": 74,
+      "maximum": 5,
+      "outage": [],
+      "p95": 3,
+      "policy": "full_or_due",
+      "scale": 1,
+      "score": 1227,
+      "served": 800
+    },
+    {
+      "blocks": 109,
+      "delay": 348,
+      "late": 74,
+      "maximum": 5,
+      "outage": [],
+      "p95": 3,
+      "policy": "adaptive",
+      "scale": 1,
+      "score": 1220,
+      "served": 800
+    },
+    {
+      "blocks": 109,
+      "delay": 344,
+      "late": 74,
+      "maximum": 5,
+      "outage": [],
+      "p95": 3,
+      "policy": "lookahead",
+      "scale": 1,
+      "score": 1216,
+      "served": 800
+    },
+    {
+      "blocks": 108,
+      "delay": 944,
+      "late": 269,
+      "maximum": 7,
+      "outage": [
+        3,
+        4
+      ],
+      "p95": 5,
+      "policy": "immediate",
+      "scale": 1,
+      "score": 1808,
+      "served": 800
+    },
+    {
+      "blocks": 102,
+      "delay": 1671,
+      "late": 385,
+      "maximum": 8,
+      "outage": [
+        3,
+        4
+      ],
+      "p95": 5,
+      "policy": "deadline",
+      "scale": 1,
+      "score": 2487,
+      "served": 800
+    },
+    {
+      "blocks": 108,
+      "delay": 951,
+      "late": 269,
+      "maximum": 7,
+      "outage": [
+        3,
+        4
+      ],
+      "p95": 5,
+      "policy": "full_or_due",
+      "scale": 1,
+      "score": 1815,
+      "served": 800
+    },
+    {
+      "blocks": 108,
+      "delay": 944,
+      "late": 269,
+      "maximum": 7,
+      "outage": [
+        3,
+        4
+      ],
+      "p95": 5,
+      "policy": "adaptive",
+      "scale": 1,
+      "score": 1808,
+      "served": 800
+    },
+    {
+      "blocks": 108,
+      "delay": 944,
+      "late": 269,
+      "maximum": 7,
+      "outage": [
+        3,
+        4
+      ],
+      "p95": 5,
+      "policy": "lookahead",
+      "scale": 1,
+      "score": 1808,
+      "served": 800
+    },
+    {
+      "blocks": 190,
+      "delay": 4430,
+      "late": 925,
+      "maximum": 17,
+      "outage": [],
+      "p95": 10,
+      "policy": "immediate",
+      "scale": 2,
+      "score": 5950,
+      "served": 1600
+    },
+    {
+      "blocks": 188,
+      "delay": 5994,
+      "late": 1347,
+      "maximum": 18,
+      "outage": [],
+      "p95": 11,
+      "policy": "deadline",
+      "scale": 2,
+      "score": 7498,
+      "served": 1600
+    },
+    {
+      "blocks": 190,
+      "delay": 4430,
+      "late": 925,
+      "maximum": 17,
+      "outage": [],
+      "p95": 10,
+      "policy": "full_or_due",
+      "scale": 2,
+      "score": 5950,
+      "served": 1600
+    },
+    {
+      "blocks": 190,
+      "delay": 4430,
+      "late": 925,
+      "maximum": 17,
+      "outage": [],
+      "p95": 10,
+      "policy": "adaptive",
+      "scale": 2,
+      "score": 5950,
+      "served": 1600
+    },
+    {
+      "blocks": 190,
+      "delay": 4430,
+      "late": 925,
+      "maximum": 17,
+      "outage": [],
+      "p95": 10,
+      "policy": "lookahead",
+      "scale": 2,
+      "score": 5950,
+      "served": 1600
+    },
+    {
+      "blocks": 187,
+      "delay": 6554,
+      "late": 1099,
+      "maximum": 19,
+      "outage": [
+        3,
+        4
+      ],
+      "p95": 12,
+      "policy": "immediate",
+      "scale": 2,
+      "score": 8050,
+      "served": 1600
+    },
+    {
+      "blocks": 187,
+      "delay": 8496,
+      "late": 1424,
+      "maximum": 20,
+      "outage": [
+        3,
+        4
+      ],
+      "p95": 13,
+      "policy": "deadline",
+      "scale": 2,
+      "score": 9992,
+      "served": 1600
+    },
+    {
+      "blocks": 187,
+      "delay": 6554,
+      "late": 1099,
+      "maximum": 19,
+      "outage": [
+        3,
+        4
+      ],
+      "p95": 12,
+      "policy": "full_or_due",
+      "scale": 2,
+      "score": 8050,
+      "served": 1600
+    },
+    {
+      "blocks": 187,
+      "delay": 6554,
+      "late": 1099,
+      "maximum": 19,
+      "outage": [
+        3,
+        4
+      ],
+      "p95": 12,
+      "policy": "adaptive",
+      "scale": 2,
+      "score": 8050,
+      "served": 1600
+    },
+    {
+      "blocks": 187,
+      "delay": 6554,
+      "late": 1099,
+      "maximum": 19,
+      "outage": [
+        3,
+        4
+      ],
+      "p95": 12,
+      "policy": "lookahead",
+      "scale": 2,
+      "score": 8050,
+      "served": 1600
+    }
+  ],
+  "scope": "Offline comparison only. No new finality, funding or authorization.",
+  "sparse": [
+    {
+      "blocks": 5,
+      "delay": 0,
+      "late": 0,
+      "maximum": 0,
+      "outage": [],
+      "p95": 0,
+      "policy": "immediate",
+      "scale": 1,
+      "score": 40,
+      "served": 5
+    },
+    {
+      "blocks": 3,
+      "delay": 3,
+      "late": 0,
+      "maximum": 1,
+      "outage": [],
+      "p95": 1,
+      "policy": "deadline",
+      "scale": 1,
+      "score": 27,
+      "served": 5
+    },
+    {
+      "blocks": 3,
+      "delay": 3,
+      "late": 0,
+      "maximum": 1,
+      "outage": [],
+      "p95": 1,
+      "policy": "full_or_due",
+      "scale": 1,
+      "score": 27,
+      "served": 5
+    },
+    {
+      "blocks": 3,
+      "delay": 3,
+      "late": 0,
+      "maximum": 1,
+      "outage": [],
+      "p95": 1,
+      "policy": "adaptive",
+      "scale": 1,
+      "score": 27,
+      "served": 5
+    },
+    {
+      "blocks": 3,
+      "delay": 2,
+      "late": 0,
+      "maximum": 1,
+      "outage": [],
+      "p95": 1,
+      "policy": "lookahead",
+      "scale": 1,
+      "score": 26,
+      "served": 5
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+ARG NODE_BASE
+FROM ${NODE_BASE}
+WORKDIR /observer
+COPY observer.cjs TEST-Y-H15.zip proof-notices.txt ./
+USER 65532:65532
+ENTRYPOINT ["node","/observer/observer.cjs"]

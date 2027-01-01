@@ -1,0 +1,429 @@
+{
+  "delta": {
+    "churn": {
+      "baseline": 36786780,
+      "delta": 14078746
+    },
+    "progressive": {
+      "baseline": 35445612,
+      "delta": 2571368
+    },
+    "quiet": {
+      "baseline": 73306320,
+      "delta": 2697626
+    }
+  },
+  "fast": {
+    "F0": {
+      "century": {
+        "blocks": 5015599,
+        "instructions": 20541424076,
+        "securityUSD": 6258862919,
+        "stored": 13302995374328,
+        "traffic": 1569740933635052,
+        "verified": 1199
+      },
+      "millennium": {
+        "blocks": 35257003,
+        "instructions": 144399055575,
+        "securityUSD": 61296040956,
+        "stored": 93514328864080,
+        "traffic": 11034678285425788,
+        "verified": 11999
+      },
+      "tail": {
+        "cash": 2117225070591167,
+        "debit": 17171399703,
+        "months": 5427,
+        "quote": 17171399703,
+        "verified": 5427
+      }
+    },
+    "F2": {
+      "century": {
+        "blocks": 30372,
+        "instructions": 124096694,
+        "securityUSD": 48718005,
+        "stored": 78764298282,
+        "traffic": 9050214635304,
+        "verified": 138
+      },
+      "millennium": {
+        "blocks": 414751,
+        "instructions": 1698174688,
+        "securityUSD": 291370024,
+        "stored": 1077312066182,
+        "traffic": 123883207943804,
+        "verified": 306
+      },
+      "tail": {
+        "cash": 22705591508626,
+        "debit": 0,
+        "months": 30,
+        "quote": 49612752,
+        "verified": 0
+      }
+    },
+    "H5": {
+      "century": {
+        "blocks": 5015599,
+        "instructions": 20541424076,
+        "securityUSD": 6440201164,
+        "stored": 45185423866390,
+        "traffic": 5331867495698368,
+        "verified": 1199
+      },
+      "millennium": {
+        "blocks": 35257003,
+        "instructions": 144399055575,
+        "securityUSD": 68839297148,
+        "stored": 317656664734566,
+        "traffic": 37483473918143136,
+        "verified": 11999
+      },
+      "tail": {
+        "cash": 2117222440161167,
+        "debit": 21656413605,
+        "months": 5427,
+        "quote": 21656413605,
+        "verified": 5427
+      }
+    },
+    "H6": {
+      "century": {
+        "blocks": 20363600751,
+        "instructions": 20366698695,
+        "securityUSD": 991361990093,
+        "stored": 172184909939315222,
+        "traffic": 20317819359170489936,
+        "verified": 1199
+      },
+      "millennium": {
+        "blocks": 144538858195,
+        "instructions": 144541956139,
+        "securityUSD": 41232684088746,
+        "stored": 1222151779463235878,
+        "traffic": 144213909962993127344,
+        "verified": 11999
+      },
+      "tail": {
+        "cash": 2099868076423248,
+        "debit": 24449366328652,
+        "months": 5413,
+        "quote": 24449366328652,
+        "verified": 5413
+      }
+    }
+  },
+  "native": {
+    "direct": {
+      "balances_equal": true,
+      "grouped_blocks": 2,
+      "grouped_bytes": 4529798,
+      "grouped_components": 332,
+      "individual_blocks": 12,
+      "individual_bytes": 25520871,
+      "individual_components": 1872,
+      "native_byte_budget": 262144,
+      "native_max": 9,
+      "scope": "same logical distinct-sender values; separate signed origins; all arrivals available in peak grouping; not a waiting-time/network-rate benchmark",
+      "transactions": 12
+    },
+    "frames": [
+      [
+        2097152,
+        2097152,
+        2097152,
+        2097152,
+        287373
+      ],
+      [
+        2097152,
+        2097152,
+        2097152,
+        116170
+      ]
+    ],
+    "quorum": 77,
+    "recovery": {
+      "receipt_count": 12,
+      "total_http_attempts": 798,
+      "total_http_bytes": 826523370,
+      "total_refusals": 266,
+      "total_replicas": 38
+    },
+    "roster": 115
+  },
+  "orders": {
+    "bond": {
+      "attempts": 800,
+      "deposit": 5168,
+      "held": 40,
+      "loss": 0,
+      "paid": 634
+    },
+    "demand": [
+      [
+        10,
+        10,
+        10,
+        10,
+        20,
+        27,
+        20,
+        0
+      ],
+      [
+        10,
+        0,
+        10,
+        10,
+        10,
+        20,
+        20,
+        0
+      ],
+      [
+        10,
+        10,
+        0,
+        0,
+        10,
+        10,
+        10,
+        0
+      ],
+      [
+        9,
+        10,
+        10,
+        0,
+        10,
+        20,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        10,
+        7,
+        0,
+        10,
+        10,
+        0,
+        0,
+        0
+      ],
+      [
+        10,
+        7,
+        0,
+        10,
+        10,
+        0,
+        0,
+        0
+      ],
+      [
+        9,
+        7,
+        0,
+        10,
+        10,
+        0,
+        0,
+        0
+      ],
+      [
+        10,
+        6,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        10,
+        10,
+        4,
+        4,
+        0,
+        0,
+        10,
+        0
+      ],
+      [
+        10,
+        10,
+        4,
+        0,
+        0,
+        0,
+        10,
+        0
+      ],
+      [
+        10,
+        10,
+        0,
+        0,
+        0,
+        0,
+        10,
+        0
+      ],
+      [
+        9,
+        10,
+        4,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        10,
+        10,
+        9,
+        10,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        10,
+        10,
+        10,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        10,
+        10,
+        0,
+        10,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        10,
+        10,
+        10,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        9,
+        10,
+        0,
+        0,
+        9,
+        9,
+        9,
+        0
+      ],
+      [
+        10,
+        10,
+        0,
+        0,
+        0,
+        9,
+        10,
+        0
+      ],
+      [
+        10,
+        10,
+        0,
+        0,
+        10,
+        9,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    ],
+    "flat": {
+      "attempts": 938,
+      "deposit": 0,
+      "held": 50,
+      "loss": 924,
+      "paid": 732
+    }
+  },
+  "reclaim": {
+    "progress_then_terminal": {
+      "reclaim": 4006515,
+      "retain": 4006515
+    },
+    "relay_churn_return": {
+      "reclaim": 7989501,
+      "retain": 4327582
+    },
+    "stable_then_terminal": {
+      "reclaim": 4317847,
+      "retain": 4317847
+    }
+  }
+}
