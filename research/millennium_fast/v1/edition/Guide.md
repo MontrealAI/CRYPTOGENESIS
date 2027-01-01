@@ -1,9 +1,9 @@
 # MILLENNIUM Ω × FAST TAKEOFF Ω
 ## 2027 — 3027    /    31 XII 2026    /    SOVEREIGN Ω
 
-[English](index.html) · [Français](fr.html) · [CENTURY Ω](Millennium-Live.html#century) · [EN · 24 pages](Millennium-Live-EN.pdf) · [FR · 24 pages](Millennium-Live-FR.pdf)
+[English](https://montrealai.github.io/CRYPTOGENESIS/millennium-v1/index.html) · [Français](https://montrealai.github.io/CRYPTOGENESIS/millennium-v1/fr.html) · [CENTURY Ω](https://montrealai.github.io/CRYPTOGENESIS/millennium-v1/Millennium-Live.html#century) · [EN · 24 pages](https://montrealai.github.io/CRYPTOGENESIS/millennium-v1/Millennium-Live-EN.pdf) · [FR · 24 pages](https://montrealai.github.io/CRYPTOGENESIS/millennium-v1/Millennium-Live-FR.pdf)
 
-[Gallery · Galerie](Millennium-Gallery.html) · [Briefing · Synthèse](Briefing.html) · [Acceptance · Qualification](Acceptance.md) · [EN / FR posts](Posts.md)
+[Gallery · Galerie](https://montrealai.github.io/CRYPTOGENESIS/millennium-v1/Millennium-Gallery.html) · [Briefing · Synthèse](https://montrealai.github.io/CRYPTOGENESIS/millennium-v1/Briefing.html) · [Acceptance · Qualification](https://montrealai.github.io/CRYPTOGENESIS/millennium-v1/Acceptance.md) · [EN / FR posts](https://montrealai.github.io/CRYPTOGENESIS/millennium-v1/Posts.md)
 
 **Edition 1.3.** The seven dated reference snapshots, model, artwork and 24-page reports are unchanged. The new chronology and briefing connect the original work to the later H5/H6 and post-sale tests. The later studies supersede no historical observation. All historical readers and their source assets remain in the four volumes.
 

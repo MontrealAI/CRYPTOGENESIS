@@ -120,9 +120,10 @@ def present(raw, source):
                     ''.join(f'<td data-n="{v}">{v:,.3f}</td>' for v in values) + '</tr>')
     raw['Briefing.html'] = part('brief.html').replace('@keepsake@', art).replace('@rows@', ''.join(rows)).encode()
     raw['Millennium-Gallery.html'] = part('gallery.html').replace('@plates@', json.dumps(plates)).encode()
+    site = 'https://montrealai.github.io/CRYPTOGENESIS/millennium-v1/'
     for name in ('Acceptance.md', 'Posts.md', 'Verify.py'):
-        raw[name] = part(name).encode()
-    raw['README.md'] = part('Guide.md').encode()
+        raw[name] = part(name).replace('](' + site, '](').encode()
+    raw['README.md'] = part('Guide.md').replace('](' + site, '](').encode()
 
     page = raw[NEW[0]].decode()
     i = page.index('<div class="wrap opening">')
@@ -214,6 +215,7 @@ def staged(root, read_file):
 
 def publish(root, read_file, files):
     files.update({ROUTE + '/' + k: v for k, v in staged(root, read_file).items()})
+    print('Explorer bytes with MILLENNIUM:', sum(map(len, files.values())), flush=True)
     for home, suffix, label in (('index.html', '', 'Living Frontier Observatory'),
                                 ('fr.html', '-fr', 'Observatoire vivant des avancées')):
         title = 'MILLENNIUM Ω × FAST TAKEOFF Ω'

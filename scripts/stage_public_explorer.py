@@ -62,6 +62,7 @@ GENESIS = ('index.html', 'fr.html', 'theme.css', 'home.css', 'manifesto-en.txt',
 GENESIS_SOURCE = 'docs/genesis-premier/'
 DEVELOPERS = ('index.html', 'fr.html', 'developer.css')
 SECTIONS = {'test-y': test_y_portal.FILES, 'developers': DEVELOPERS, 'stellar': MODELS, 'tokenogenesis': ECONOMIC, 'validation': VALIDATION, 'discovery': DISCOVERY, 'genesis': GENESIS, 'ecosystem': public_gateway.FILES, 'constitution': constitution_editions.STATIC, 'encyclopedia': encyclopedia_edition10.roster(), 'film': film_editions.STATIC, 'governance': governance_companion.STATIC}
+SECTIONS[millennium_fast.ROUTE] = millennium_fast.STATIC
 CENTURY_SOURCE = 'research/century_fast/v1/'
 CENTURY_PINS = {
     'Century-Fast-Verification-v1.zip': 'c00625e77bc12135ad2f056fd16274bbc57f9be2cc172a23920ec8fa75a5dc4b',
@@ -83,8 +84,6 @@ SECTIONS['century'] = ('index.html', 'fr.html', *CENTURY_PINS, 'Living-Frontier.
 STATIC_PUBLIC_FILES = ROOT_FILES | {f'{section}/{name}' for section, names in SECTIONS.items() for name in names}
 SECTIONS['continuity'] = (*CONTINUITY, *CONTINUITY_HOME, NODE_R2, NODE_R7, portable_test.PROOF, mirror.CAR)
 STATIC_PUBLIC_FILES.update('continuity/' + name for name in SECTIONS['continuity'])
-SECTIONS[millennium_fast.ROUTE] = millennium_fast.STATIC
-STATIC_PUBLIC_FILES.update(millennium_fast.ROUTE + '/' + name for name in millennium_fast.STATIC)
 R1_ARTIFACT = 'https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47607369882/artifacts/15969514390'
 R2_ARTIFACT = 'https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47609577847/artifacts/15969869207'
 ECONOMIC_COPY = {

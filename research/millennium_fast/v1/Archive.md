@@ -2,9 +2,9 @@
 
 [Return to the edition · Retour à l’édition](README.md) · [Download hashes · Empreintes](SHA256SUMS.txt) · [All 181 members · Les 181 fichiers](inventory.sha256)
 
-The links in the GitHub reading copy point here for large binary files stored inside the [complete ZIP](https://montrealai.github.io/CRYPTOGENESIS/millennium-v1/Millennium-v1.zip). For an unmerged revision, [assemble the ZIP from the same checkout](README.md). The complete edition itself links directly to each local file. After checking the outer digest, run the relevant command below next to the ZIP. All data columns, units and assumptions are described in the [methods](research/METHODS.md).
+The links in the GitHub reading copy point here for large binary files stored inside the [original Millennium-v1.zip volume](https://montrealai.github.io/CRYPTOGENESIS/millennium-v1/index.html#collection) under “Download one volume”. For an unmerged revision, [assemble the ZIP from the same checkout](README.md). The complete edition itself links directly to each local file. After checking the outer digest, run the relevant command below next to the ZIP. All data columns, units and assumptions are described in the [methods](research/METHODS.md).
 
-La copie de consultation sur GitHub renvoie ici pour les fichiers binaires volumineux de [l’archive intégrale](https://montrealai.github.io/CRYPTOGENESIS/millennium-v1/Millennium-v1.zip). Si la révision est encore à l’étude, [reconstituez l’archive dans cette même version du dépôt](README.md). L’édition complète renvoie directement aux fichiers locaux. Après vérification de l’empreinte globale, exécutez la commande voulue dans le répertoire de l’archive. La [méthode](research/METHODS.md) décrit les colonnes, les unités et les hypothèses.
+La copie de consultation sur GitHub renvoie ici pour les fichiers binaires volumineux de [l’archive Millennium-v1.zip](https://montrealai.github.io/CRYPTOGENESIS/millennium-v1/fr.html#collection) sous « Télécharger un volume ». Si la révision est encore à l’étude, [reconstituez l’archive dans cette même version du dépôt](README.md). L’édition complète renvoie directement aux fichiers locaux. Après vérification de l’empreinte globale, exécutez la commande voulue dans le répertoire de l’archive. La [méthode](research/METHODS.md) décrit les colonnes, les unités et les hypothèses.
 
 <a id="abundant"></a>
 
