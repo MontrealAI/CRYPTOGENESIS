@@ -1,0 +1,208 @@
+{
+  "proof": {
+    "exploratory": [
+      {
+        "order": "published",
+        "requests": 1,
+        "saving_vs_best_batched_or_index": 52,
+        "unique_pages": 1,
+        "xz_batch": 25000,
+        "xz_index": 81668,
+        "xz_shared_pages": 24948
+      },
+      {
+        "order": "published",
+        "requests": 16,
+        "saving_vs_best_batched_or_index": 332,
+        "unique_pages": 1,
+        "xz_batch": 25332,
+        "xz_index": 81668,
+        "xz_shared_pages": 25000
+      },
+      {
+        "order": "published",
+        "requests": 64,
+        "saving_vs_best_batched_or_index": 1124,
+        "unique_pages": 4,
+        "xz_batch": 35276,
+        "xz_index": 81668,
+        "xz_shared_pages": 34152
+      },
+      {
+        "order": "published",
+        "requests": 257,
+        "saving_vs_best_batched_or_index": 4736,
+        "unique_pages": 17,
+        "xz_batch": 75816,
+        "xz_index": 81668,
+        "xz_shared_pages": 71080
+      },
+      {
+        "order": "spread",
+        "requests": 1,
+        "saving_vs_best_batched_or_index": 52,
+        "unique_pages": 1,
+        "xz_batch": 25012,
+        "xz_index": 81668,
+        "xz_shared_pages": 24960
+      },
+      {
+        "order": "spread",
+        "requests": 16,
+        "saving_vs_best_batched_or_index": 452,
+        "unique_pages": 8,
+        "xz_batch": 46644,
+        "xz_index": 81668,
+        "xz_shared_pages": 46192
+      },
+      {
+        "order": "spread",
+        "requests": 64,
+        "saving_vs_best_batched_or_index": 1436,
+        "unique_pages": 17,
+        "xz_batch": 72064,
+        "xz_index": 81668,
+        "xz_shared_pages": 70628
+      },
+      {
+        "order": "spread",
+        "requests": 257,
+        "saving_vs_best_batched_or_index": 4908,
+        "unique_pages": 17,
+        "xz_batch": 76156,
+        "xz_index": 81668,
+        "xz_shared_pages": 71248
+      }
+    ],
+    "independent_proofs": 257,
+    "index": {
+      "gzip-6": 6892646,
+      "xz-6": 81668
+    },
+    "individual_and_batch": {
+      "1": {
+        "batch-gzip-6": 26891,
+        "batch-xz-6": 25000,
+        "separate-gzip-6": 26891,
+        "separate-xz-6": 25000
+      },
+      "16": {
+        "batch-gzip-6": 427269,
+        "batch-xz-6": 25332,
+        "separate-gzip-6": 430267,
+        "separate-xz-6": 400016
+      },
+      "257": {
+        "batch-gzip-6": 6863938,
+        "batch-xz-6": 75816,
+        "separate-gzip-6": 6918951,
+        "separate-xz-6": 6429680
+      },
+      "64": {
+        "batch-gzip-6": 1709213,
+        "batch-xz-6": 35276,
+        "separate-gzip-6": 1721538,
+        "separate-xz-6": 1600096
+      }
+    },
+    "matched_lossless_arms": 18,
+    "raw_index": 13832192,
+    "refused_controls": 4,
+    "scope": "Pinned fixed-root Jobs. Independent proof checks once per distinct record, followed by byte-identical round trips. Original native wheel not run.",
+    "status": "PASS"
+  },
+  "repair": {
+    "archives": {
+      "bytes": 1922268,
+      "files": 31,
+      "gzip_bytes": 1931691,
+      "raw_bytes": 2559240,
+      "saved_vs_best_standard": 9423,
+      "with_repair": 2254555,
+      "zip_bytes": 1933344
+    },
+    "batches": [
+      {
+        "batch": "H05",
+        "bytes": 675856,
+        "chosen": "tar.xz",
+        "files": 11,
+        "gzip_bytes": 679484,
+        "raw_bytes": 903965,
+        "sha256": "2d344142e923839bd8f2fb86338bc979c7681bd5599500ebdfc78e3bd052c505",
+        "status": "PASS",
+        "zip_bytes": 680098
+      },
+      {
+        "batch": "H10",
+        "bytes": 623592,
+        "chosen": "tar.xz",
+        "files": 10,
+        "gzip_bytes": 626741,
+        "raw_bytes": 828616,
+        "sha256": "0fd3ca29510344b7c31f791004c95d34e0629c84a45619c454bdad772b2146fd",
+        "status": "PASS",
+        "zip_bytes": 627260
+      },
+      {
+        "batch": "H15",
+        "bytes": 622820,
+        "chosen": "tar.xz",
+        "files": 10,
+        "gzip_bytes": 625466,
+        "raw_bytes": 826659,
+        "sha256": "480995b75cb909374a722429c3064edfb4eb1ed4ace21f21175c249c2d757d97",
+        "status": "PASS",
+        "zip_bytes": 625986
+      }
+    ],
+    "checks": {
+      "bytes": 332287,
+      "corrupt_recovered": 31,
+      "other_refused": 21,
+      "recovered": 31,
+      "truncated_recovered": 31,
+      "two_loss_refused": 580
+    },
+    "repairs": [
+      {
+        "batch": "H05",
+        "bytes": 110486,
+        "corrupt_recovered": 11,
+        "other_refused": 7,
+        "policy_sha256": "3375217bd178309c66e86ea391da9d6d70c0a64318b3333f83e6ed18eb6b8534",
+        "recovered": 11,
+        "sha256": "9d45ca118429ae700f64d9bbf9394385c32a2b2d0374abf2f2aadd69407abc53",
+        "status": "PASS",
+        "truncated_recovered": 11,
+        "two_loss_refused": 220
+      },
+      {
+        "batch": "H10",
+        "bytes": 111424,
+        "corrupt_recovered": 10,
+        "other_refused": 7,
+        "policy_sha256": "3375217bd178309c66e86ea391da9d6d70c0a64318b3333f83e6ed18eb6b8534",
+        "recovered": 10,
+        "sha256": "05988f1abf311160b2efd3fde2ddccf0e8b41de005ebd642837f5f6cd3b7ebf7",
+        "status": "PASS",
+        "truncated_recovered": 10,
+        "two_loss_refused": 180
+      },
+      {
+        "batch": "H15",
+        "bytes": 110377,
+        "corrupt_recovered": 10,
+        "other_refused": 7,
+        "policy_sha256": "3375217bd178309c66e86ea391da9d6d70c0a64318b3333f83e6ed18eb6b8534",
+        "recovered": 10,
+        "sha256": "a1c90c65f900a32c720b19f96f382d750559814e6a47bf4b4c294241ea975c77",
+        "status": "PASS",
+        "truncated_recovered": 10,
+        "two_loss_refused": 180
+      }
+    ],
+    "scope": "Exact pack, independent review and repair scripts on 31 public TEST-Y records. No network deployment.",
+    "status": "PASS"
+  }
+}

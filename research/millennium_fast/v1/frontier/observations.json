@@ -1,0 +1,130 @@
+{
+  "revision": "cda2056fb948b9a0917577593b343310579344ad",
+  "reviewDate": "2026-12-31",
+  "watch": {
+    "2612.27619v1": [
+      "MDOBench",
+      "Reliable engineering needs its own test. A general coding score did not order these systems by design reliability.",
+      "En ingénierie, la fiabilité exige son propre essai. Le classement en programmation générale ne reflète pas celui des modèles en conception."
+    ],
+    "2612.28558v1": [
+      "ELSA",
+      "The authors report training speedups of 1.27–1.94×. These are training runs. The cost of a delivered service remains unknown.",
+      "Les auteurs rapportent un entraînement de 1,27 à 1,94 fois plus rapide. Le coût d’une prestation livrée reste inconnu."
+    ],
+    "2612.28716v1": [
+      "TwinCore",
+      "156.1 tokens/s beats GPU staging by a factor of 2.10, yet reaches only 97.8% of conventional hybrid throughput. Comparator choice matters.",
+      "À 156,1 jetons/s, le débit atteint 2,10 fois celui de la méthode de transfert sur processeur graphique, mais seulement 97,8 % de celui de la méthode hybride classique."
+    ],
+    "2612.28969v1": [
+      "EIT",
+      "An autoencoder for electrical impedance tomography suggests a test in sensing. Industrial yield and inspection time remain unmeasured.",
+      "Un autoencodeur pour la tomographie par impédance électrique ouvre une piste en détection. Le rendement industriel et le temps d’inspection restent à mesurer."
+    ],
+    "2612.31313v1": [
+      "DispatchEvolve",
+      "Six improved objectives in 15 evaluations versus five in 30, with 3.09% more serving latency. A faster search may cost more to run.",
+      "Six objectifs améliorés en 15 évaluations contre cinq en 30. Le temps de réponse augmente de 3,09 %. Une recherche plus rapide peut alourdir l’exploitation."
+    ],
+    "2612.46084v1": [
+      "Neural-to-Symbolic",
+      "The authors report extraction at a scale exceeding 50 billion web pages. There is no matched cost per accepted order here.",
+      "Les auteurs rapportent une extraction à l’échelle de plus de 50 milliards de pages Web. Le coût comparatif par commande acceptée reste inconnu."
+    ],
+    "2612.46850v1": [
+      "Beyond the Sampling Frontier",
+      "With 16 attempts per problem, the method solved 29 of 357 hard cases against 21 with self-training and 20 at baseline. A one-attempt success rate of 1.09% limits transfer.",
+      "En 16 essais par problème, la méthode a résolu 29 des 357 cas difficiles, contre 21 avec autoentraînement et 20 pour le modèle de départ. À un seul essai, le taux de réussite de 1,09 % limite la portée du résultat."
+    ]
+  },
+  "source": "https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab/blob/ee2d08580578eef0b6042d8393e8376df99952f6/docs/research/frontier-omega-alpha/possibility-shifts.json",
+  "source_sha256": "6ca017e61446ddfc387ff1e5471677bc81fc81ffc138f08a87efca7b17cefbdd",
+  "past": [
+    {
+      "id": "alpha-1-availability",
+      "date": "2026-11-23",
+      "watch": "verified-invention-watch",
+      "type": "verified-result",
+      "text": [
+        "Prusa · ALPHA-1",
+        "An archived offer predates the announcement. After correcting the dates, the new route changes zero of 24 decisions, down from seven. No new manufacturing capacity credited.",
+        "Une offre archivée précède l’annonce. Une fois les dates corrigées, la nouvelle voie ne change aucune des 24 décisions, contre sept auparavant. Aucun gain de capacité de fabrication retenu."
+      ],
+      "url": "https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab/commit/05a61a519fa1a110e75c42e65c486290866fb4e4"
+    },
+    {
+      "id": "archive-point",
+      "date": "2026-11-23",
+      "watch": "research-lab",
+      "type": "research-tested",
+      "text": [
+        "NOAA / NCAR",
+        "All six values recovered. An existing NCAR service used fewer bytes. No distribution saving credited.",
+        "Les six valeurs ont été récupérées. Un service existant du NCAR a utilisé moins d’octets. Aucune économie de distribution retenue."
+      ],
+      "url": "https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab/commit/6a635b77012fb45b4d96c404a33fa04327c19674"
+    },
+    {
+      "id": "autonomous-endpoint",
+      "date": "2026-11-23",
+      "watch": "research-lab",
+      "type": "research-tested",
+      "text": [
+        "SQLite",
+        "All three methods agreed on 64 cases. The conventional database still won on elapsed time.",
+        "Les trois méthodes concordent sur les 64 cas. La base de données classique demeure la plus rapide."
+      ],
+      "url": "https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab/commit/522542e525e96556285560e65e4443c85cc7b709"
+    },
+    {
+      "id": "measurement-gap",
+      "date": "2026-11-23",
+      "watch": "research-lab",
+      "type": "research-tested",
+      "text": [
+        "ZTF · 85",
+        "A conventional Gaussian process reconstructed 85 of 85 withheld measurements within tolerance. The proposed correction reached 82. No new telescope observations.",
+        "Un processus gaussien classique a reconstitué 85 mesures masquées sur 85 dans la marge de tolérance. La correction proposée en a reconstitué 82. Aucune nouvelle observation au télescope."
+      ],
+      "url": "https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab/commit/7729ef8aae95330d5f73e52bed18de58e438791f"
+    },
+    {
+      "id": "photometry-resilience",
+      "date": "2026-11-23",
+      "watch": "research-lab",
+      "type": "research-tested",
+      "text": [
+        "ZTF · SQLite",
+        "Both approaches recovered the same two historical pairs. No qualifying pair emerged among six fresh targets.",
+        "Les deux approches ont récupéré les deux mêmes paires historiques. Aucune paire admissible parmi six nouvelles cibles."
+      ],
+      "url": "https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab/commit/03693ee8b9d22f6cb423fe559c313e52e223819d"
+    },
+    {
+      "id": "repofactory",
+      "date": "2026-11-23",
+      "watch": "living-watch",
+      "type": "author-reported",
+      "text": [
+        "RepoFactory",
+        "Reported gain of 22.6 versus 17.5 percentage points. A gain in a training benchmark alone cannot establish transferable invention.",
+        "Gain déclaré de 22,6 contre 17,5 points de pourcentage. Un meilleur résultat au banc d’essai ne suffit pas pour établir que l’invention est transférable."
+      ],
+      "url": "https://arxiv.org/abs/2611.21152"
+    },
+    {
+      "id": "qwen-harness-adapter",
+      "date": "2026-11-22",
+      "watch": "verified-invention-watch",
+      "type": "falsified",
+      "text": [
+        "Qwen · 300 s",
+        "One local run per variant. Neither AI variant finished within 300 seconds. The direct validator accepted all 12 cases. Retain the validator.",
+        "Un essai local par variante. Aucune des deux variantes d’IA n’a terminé en 300 secondes. Le validateur direct a accepté les 12 cas. On le conserve."
+      ],
+      "url": "https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab/blob/5cced81256c965797988cd682fb5f910fe72c981/products/frontier-omega-alpha/evidence/qwen-gguf-maintenance.json",
+      "sha256": "888dc8625220024b6cc67ae0db6311a509298d4d69cdcf292fe13aced0da1586"
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+{
+  "access": {
+    "fifo": {
+      "first": [
+        6,
+        6,
+        6,
+        0,
+        0,
+        0
+      ],
+      "range": 6,
+      "small": 12
+    },
+    "native": {
+      "first": [
+        3,
+        4,
+        1,
+        3,
+        1,
+        6
+      ],
+      "range": 5,
+      "small": 7
+    },
+    "rotate": {
+      "first": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "range": 0,
+      "small": 6
+    }
+  },
+  "arbitrary_cost_sensitivity": {
+    "18": {
+      "cost_millionths": 95319882,
+      "exact_cover_integer_fee": 3,
+      "uncovered_blocks": 0
+    },
+    "20": {
+      "cost_millionths": 105910980,
+      "exact_cover_integer_fee": 3,
+      "uncovered_blocks": 0
+    },
+    "22": {
+      "cost_millionths": 116502078,
+      "exact_cover_integer_fee": 4,
+      "uncovered_blocks": 12
+    }
+  },
+  "by_size": {
+    "four_transfers": {
+      "average_wire": 27634.0,
+      "count": 12,
+      "early": 6,
+      "fee_to_principal": "3/4"
+    },
+    "one_transfer": {
+      "average_wire": 27634.0,
+      "count": 12,
+      "early": 8,
+      "fee_to_principal": "3"
+    },
+    "ten_transfers": {
+      "average_wire": 27635.0,
+      "count": 12,
+      "early": 4,
+      "fee_to_principal": "3/10"
+    }
+  },
+  "latency_ms_min_median_max": {
+    "first_after_admission": [
+      5588.225,
+      10439.989,
+      20307.727
+    ],
+    "last_after_admission": [
+      14981.237,
+      27205.713,
+      41782.349
+    ],
+    "local_certificate": [
+      5415.893,
+      11299.493,
+      21222.495
+    ]
+  },
+  "maximum_nominal_rate_per_million_bytes_all_blocks": 20.39429,
+  "seal_bytes": 5295549
+}

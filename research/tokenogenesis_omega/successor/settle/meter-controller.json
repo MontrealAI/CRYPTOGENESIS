@@ -1,0 +1,1 @@
+{"cap": 100006, "race": ["BUSY", "RESERVED"], "tightened_cap": 12, "at_cap": "RESERVED", "fee_spent_before_resize": 10, "expired_one_block": true, "recovered": "after expiry", "lost_with_live_signature": "UNRESOLVED", "over_cap": "REFUSED"}

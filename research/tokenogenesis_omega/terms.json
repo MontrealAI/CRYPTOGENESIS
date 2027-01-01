@@ -1,0 +1,464 @@
+{
+  "money": {
+    "supply": {
+      "frontier-reserve": 500000000,
+      "network-security": 200000000,
+      "ecosystem": 150000000,
+      "treasury": 97800000,
+      "founder": 52200000
+    },
+    "fee_prefixes": 672,
+    "intervals": 38592,
+    "consecutive": {
+      "0/100/0": 3,
+      "0/100/70": 2,
+      "0/50/0": 1,
+      "0/50/70": 1,
+      "0/10/0": 0,
+      "0/10/70": 0,
+      "25/100/0": 8,
+      "25/100/70": 3,
+      "25/50/0": 2,
+      "25/50/70": 2,
+      "25/10/0": 0,
+      "25/10/70": 0,
+      "40/100/0": 12,
+      "40/100/70": 12,
+      "40/50/0": 3,
+      "40/50/70": 2,
+      "40/10/0": 0,
+      "40/10/70": 0,
+      "80/100/0": 12,
+      "80/100/70": 12,
+      "80/50/0": 12,
+      "80/50/70": 2,
+      "80/10/0": 0,
+      "80/10/70": 0
+    }
+  },
+  "trade": {
+    "first": {
+      "positive_1": 125,
+      "max_1": 5,
+      "positive_2": 199,
+      "max_2": 5
+    },
+    "second": {
+      "positive_1": 0,
+      "max_1": 0,
+      "positive_2": 165,
+      "max_2": 5
+    }
+  },
+  "queue": {
+    "flat": {
+      "blocks": 48,
+      "orders": 123,
+      "units": 337,
+      "surplus": 834,
+      "idle": 0,
+      "fees": 369,
+      "underfunded": 21,
+      "small": 33,
+      "gap": 167
+    },
+    "meter": {
+      "blocks": 48,
+      "orders": 134,
+      "units": 318,
+      "surplus": 870,
+      "idle": 0,
+      "fees": 318,
+      "underfunded": 0,
+      "small": 47,
+      "gap": 131
+    },
+    "adaptive": {
+      "blocks": 48,
+      "orders": 54,
+      "units": 83,
+      "surplus": 527,
+      "idle": 16,
+      "fees": 401,
+      "underfunded": 0,
+      "small": 32,
+      "gap": 474
+    },
+    "oracle": {
+      "blocks": 48,
+      "orders": 132,
+      "units": 325,
+      "surplus": 1001,
+      "idle": 0,
+      "fees": 325,
+      "underfunded": 0,
+      "small": 42,
+      "gap": 0
+    },
+    "idle": {
+      "blocks": 48,
+      "orders": 0,
+      "units": 0,
+      "surplus": 0,
+      "idle": 48,
+      "fees": 0,
+      "underfunded": 0,
+      "small": 0,
+      "gap": 1001
+    }
+  },
+  "ordinary": {
+    "refund": 5,
+    "paid": 0,
+    "same_spec_under_two_native_job_ids": {
+      "settled": 2,
+      "total_payout": 10,
+      "conserved": 13
+    },
+    "distinct_keys_can_share_control": {
+      "keys": 4,
+      "administrators": 1
+    }
+  },
+  "rights": [
+    {
+      "states": 100,
+      "steps": 2800,
+      "with_absence": [
+        "waiting",
+        "paid"
+      ],
+      "required": 18
+    },
+    {
+      "states": 100,
+      "steps": 2800,
+      "with_absence": [
+        "paid",
+        "paid"
+      ],
+      "required": 22
+    }
+  ],
+  "participation": {
+    "rows": [
+      {
+        "fulfilment_pct": 0,
+        "withholding_pct": 0,
+        "review_cost": 0,
+        "worker_if_fulfilled": 2.0,
+        "protected_worker": 2,
+        "blind_expected_net": -5.0,
+        "review_expected_net": 0.0
+      },
+      {
+        "fulfilment_pct": 0,
+        "withholding_pct": 0,
+        "review_cost": 1,
+        "worker_if_fulfilled": 2.0,
+        "protected_worker": 2,
+        "blind_expected_net": -5.0,
+        "review_expected_net": -1.0
+      },
+      {
+        "fulfilment_pct": 0,
+        "withholding_pct": 0,
+        "review_cost": 2,
+        "worker_if_fulfilled": 2.0,
+        "protected_worker": 2,
+        "blind_expected_net": -5.0,
+        "review_expected_net": -2.0
+      },
+      {
+        "fulfilment_pct": 0,
+        "withholding_pct": 50,
+        "review_cost": 0,
+        "worker_if_fulfilled": -0.5,
+        "protected_worker": 2,
+        "blind_expected_net": -5.0,
+        "review_expected_net": 0.0
+      },
+      {
+        "fulfilment_pct": 0,
+        "withholding_pct": 50,
+        "review_cost": 1,
+        "worker_if_fulfilled": -0.5,
+        "protected_worker": 2,
+        "blind_expected_net": -5.0,
+        "review_expected_net": -1.0
+      },
+      {
+        "fulfilment_pct": 0,
+        "withholding_pct": 50,
+        "review_cost": 2,
+        "worker_if_fulfilled": -0.5,
+        "protected_worker": 2,
+        "blind_expected_net": -5.0,
+        "review_expected_net": -2.0
+      },
+      {
+        "fulfilment_pct": 0,
+        "withholding_pct": 100,
+        "review_cost": 0,
+        "worker_if_fulfilled": -3.0,
+        "protected_worker": 2,
+        "blind_expected_net": -5.0,
+        "review_expected_net": 0.0
+      },
+      {
+        "fulfilment_pct": 0,
+        "withholding_pct": 100,
+        "review_cost": 1,
+        "worker_if_fulfilled": -3.0,
+        "protected_worker": 2,
+        "blind_expected_net": -5.0,
+        "review_expected_net": -1.0
+      },
+      {
+        "fulfilment_pct": 0,
+        "withholding_pct": 100,
+        "review_cost": 2,
+        "worker_if_fulfilled": -3.0,
+        "protected_worker": 2,
+        "blind_expected_net": -5.0,
+        "review_expected_net": -2.0
+      },
+      {
+        "fulfilment_pct": 50,
+        "withholding_pct": 0,
+        "review_cost": 0,
+        "worker_if_fulfilled": 2.0,
+        "protected_worker": 2,
+        "blind_expected_net": 1.0,
+        "review_expected_net": 3.5
+      },
+      {
+        "fulfilment_pct": 50,
+        "withholding_pct": 0,
+        "review_cost": 1,
+        "worker_if_fulfilled": 2.0,
+        "protected_worker": 2,
+        "blind_expected_net": 1.0,
+        "review_expected_net": 2.5
+      },
+      {
+        "fulfilment_pct": 50,
+        "withholding_pct": 0,
+        "review_cost": 2,
+        "worker_if_fulfilled": 2.0,
+        "protected_worker": 2,
+        "blind_expected_net": 1.0,
+        "review_expected_net": 1.5
+      },
+      {
+        "fulfilment_pct": 50,
+        "withholding_pct": 50,
+        "review_cost": 0,
+        "worker_if_fulfilled": -0.5,
+        "protected_worker": 2,
+        "blind_expected_net": 1.0,
+        "review_expected_net": 3.5
+      },
+      {
+        "fulfilment_pct": 50,
+        "withholding_pct": 50,
+        "review_cost": 1,
+        "worker_if_fulfilled": -0.5,
+        "protected_worker": 2,
+        "blind_expected_net": 1.0,
+        "review_expected_net": 2.5
+      },
+      {
+        "fulfilment_pct": 50,
+        "withholding_pct": 50,
+        "review_cost": 2,
+        "worker_if_fulfilled": -0.5,
+        "protected_worker": 2,
+        "blind_expected_net": 1.0,
+        "review_expected_net": 1.5
+      },
+      {
+        "fulfilment_pct": 50,
+        "withholding_pct": 100,
+        "review_cost": 0,
+        "worker_if_fulfilled": -3.0,
+        "protected_worker": 2,
+        "blind_expected_net": 1.0,
+        "review_expected_net": 3.5
+      },
+      {
+        "fulfilment_pct": 50,
+        "withholding_pct": 100,
+        "review_cost": 1,
+        "worker_if_fulfilled": -3.0,
+        "protected_worker": 2,
+        "blind_expected_net": 1.0,
+        "review_expected_net": 2.5
+      },
+      {
+        "fulfilment_pct": 50,
+        "withholding_pct": 100,
+        "review_cost": 2,
+        "worker_if_fulfilled": -3.0,
+        "protected_worker": 2,
+        "blind_expected_net": 1.0,
+        "review_expected_net": 1.5
+      },
+      {
+        "fulfilment_pct": 100,
+        "withholding_pct": 0,
+        "review_cost": 0,
+        "worker_if_fulfilled": 2.0,
+        "protected_worker": 2,
+        "blind_expected_net": 7.0,
+        "review_expected_net": 7.0
+      },
+      {
+        "fulfilment_pct": 100,
+        "withholding_pct": 0,
+        "review_cost": 1,
+        "worker_if_fulfilled": 2.0,
+        "protected_worker": 2,
+        "blind_expected_net": 7.0,
+        "review_expected_net": 6.0
+      },
+      {
+        "fulfilment_pct": 100,
+        "withholding_pct": 0,
+        "review_cost": 2,
+        "worker_if_fulfilled": 2.0,
+        "protected_worker": 2,
+        "blind_expected_net": 7.0,
+        "review_expected_net": 5.0
+      },
+      {
+        "fulfilment_pct": 100,
+        "withholding_pct": 50,
+        "review_cost": 0,
+        "worker_if_fulfilled": -0.5,
+        "protected_worker": 2,
+        "blind_expected_net": 7.0,
+        "review_expected_net": 7.0
+      },
+      {
+        "fulfilment_pct": 100,
+        "withholding_pct": 50,
+        "review_cost": 1,
+        "worker_if_fulfilled": -0.5,
+        "protected_worker": 2,
+        "blind_expected_net": 7.0,
+        "review_expected_net": 6.0
+      },
+      {
+        "fulfilment_pct": 100,
+        "withholding_pct": 50,
+        "review_cost": 2,
+        "worker_if_fulfilled": -0.5,
+        "protected_worker": 2,
+        "blind_expected_net": 7.0,
+        "review_expected_net": 5.0
+      },
+      {
+        "fulfilment_pct": 100,
+        "withholding_pct": 100,
+        "review_cost": 0,
+        "worker_if_fulfilled": -3.0,
+        "protected_worker": 2,
+        "blind_expected_net": 7.0,
+        "review_expected_net": 7.0
+      },
+      {
+        "fulfilment_pct": 100,
+        "withholding_pct": 100,
+        "review_cost": 1,
+        "worker_if_fulfilled": -3.0,
+        "protected_worker": 2,
+        "blind_expected_net": 7.0,
+        "review_expected_net": 6.0
+      },
+      {
+        "fulfilment_pct": 100,
+        "withholding_pct": 100,
+        "review_cost": 2,
+        "worker_if_fulfilled": -3.0,
+        "protected_worker": 2,
+        "blind_expected_net": 7.0,
+        "review_expected_net": 5.0
+      }
+    ],
+    "repeated": [
+      [
+        10,
+        50,
+        "971/10",
+        false
+      ],
+      [
+        10,
+        80,
+        "442/5",
+        false
+      ],
+      [
+        10,
+        95,
+        "449/10",
+        false
+      ],
+      [
+        10,
+        99,
+        "-1871/10",
+        true
+      ],
+      [
+        50,
+        50,
+        "171/2",
+        false
+      ],
+      [
+        50,
+        80,
+        "42",
+        false
+      ],
+      [
+        50,
+        95,
+        "-351/2",
+        true
+      ],
+      [
+        50,
+        99,
+        "-2671/2",
+        true
+      ],
+      [
+        100,
+        50,
+        "71",
+        false
+      ],
+      [
+        100,
+        80,
+        "-16",
+        true
+      ],
+      [
+        100,
+        95,
+        "-451",
+        true
+      ],
+      [
+        100,
+        99,
+        "-2771",
+        true
+      ]
+    ]
+  }
+}

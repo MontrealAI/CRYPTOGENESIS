@@ -1,0 +1,424 @@
+{
+  "en": [
+    [
+      [
+        "FIRST OPENING",
+        "A node you can keep",
+        "A lost payment confirmation is a practical first test. Find the original transfer, even after the computer that made it disappears."
+      ],
+      [
+        "Download & authenticate",
+        "Save Node-Offline.html or the portable ZIP. Compare the full file SHA-256 with its entry in an independently obtained manifest. The site can compare the bytes you select. Its own copy of a checksum cannot establish who published it."
+      ],
+      [
+        "Open & discover",
+        "If using the ZIP, extract it into a new personal folder and open NODE.html. The observer recognizes the TEST-Y Genesis locally. It needs a current browser with JavaScript, Web Crypto and workers. No account or private key is involved."
+      ],
+      [
+        "Synchronize, verify & contribute",
+        "The reader loads 31 historical records. Wait for the signature result. Recover the example at block 13 and keep a verified copy of the archive on a second device. This is how an observer can help preserve the history today."
+      ]
+    ],
+    [
+      [
+        "PAYMENT RECOVERY",
+        "The reply that never came",
+        "The visitor sent 250 atoms. The screen went quiet. A second payment would introduce a second question."
+      ],
+      [
+        "Find one envelope",
+        "Choose the block 13 example. Its identifier is the SHA-256 of the original signed envelope. Compare the full 64 hexadecimal characters, the sender visitor, the recipient builder, the amount of 250 and the fee of 9. The visitor’s debit was 259 atoms."
+      ],
+      [
+        "Follow it across a restart",
+        "Blocks 14 and 15 contain different transfers of 700 and 888 atoms. Together the three payments moved 1,838 atoms and incurred 27 in fees. The native replay reference reports a closing visitor balance of 8,135. The browser checks signatures and links, without executing the contracts again."
+      ],
+      [
+        "Handle uncertainty",
+        "The lookup covers five transfer envelopes in this prefix. No match means unresolved. Preserve the identifier and seek a later authenticated checkpoint. Never send again on the strength of an empty search."
+      ]
+    ],
+    [
+      [
+        "RESPONSIBILITY",
+        "Who does what?",
+        "One copy can preserve a fact. It takes a different kind of evidence to show that independently run systems can continue to agree."
+      ],
+      [
+        "Observer & archive",
+        "An observer checks the evidence without voting. An archival replica also retains the original bytes so someone else can recover them. The portable tool can export those bytes. The headless tool can rebuild them from several files. Neither serves them to the Internet."
+      ],
+      [
+        "Relay",
+        "A relay transports records between peers. It cannot turn an expired address into a trusted one or choose the correct history for you. Experimental relays have been exercised on a local network. This edition opens no listening port."
+      ],
+      [
+        "Validator & witness",
+        "The H15 profile requires three of four validators and two of three witnesses. A witness attests to a checkpoint. A validator signs under an admitted authority. The public reader has neither power. The four validator processes shared one administration."
+      ]
+    ],
+    [
+      [
+        "INDEPENDENT CHECKS",
+        "What the proof establishes",
+        "A file digest answers whether the bytes match. A certificate answers who approved a block under the specified rules. A replay answers whether execution led to the claimed state."
+      ],
+      [
+        "Start at Genesis",
+        "The verifier checks the exact archive, every file, the network commitment and the parent of each block. The two signature families are ML-DSA-65 and SLH-DSA-SHA2-128f. Both are required here. Replacing either is a protocol decision."
+      ],
+      [
+        "Count the approvals",
+        "45 validator votes, 30 witness approvals, 14 owner authorizations and one founding-holder authorization make 90. Each has two signatures. The public reader checks all 180 and the final certified tip. A correctly signed older history can still be out of date."
+      ],
+      [
+        "Replay the state separately",
+        "Use the TEST-Y Observer kit with runtime #426 on Linux AMD64 for execution, balances, fee accounting, application results and conservation of 10¹⁸ atoms. Check VERIFIED_PREFIX and the independently pinned final witness. That runtime requires Docker. It is separate from the portable verifier."
+      ]
+    ],
+    [
+      [
+        "NETWORK DESIGN",
+        "When a route disappears",
+        "A trustworthy history should survive a change of address. Learning a route and trusting the history are separate decisions."
+      ],
+      [
+        "Discovery laboratory",
+        "The #403 experiment pins the profile and TLS peer, checks signed contacts and expiry, and retains useful contacts across restarts. A local trial lost both seeds and the first archive. A cached IPv6 replacement returned the same receipt. The public H15 package has no live peer list."
+      ],
+      [
+        "Bootstrap limits",
+        "An empty cache needs an independently authenticated starting set. When every contact expires, stop and obtain a renewed set. Legacy discovery uses classical signatures. An optional laboratory catalogue adds both post-quantum families and detects conflicting versions. Publishers still control renewal. IP prefixes and self-declared owners cannot prove independent administration."
+      ],
+      [
+        "Where to add resilience",
+        "Compare direct IPv4 and IPv6 paths first. Test ICE connectivity and an authenticated TURN relay where direct paths fail. Retain independently pinned IPFS copies for recovery. Count shared gateways, upstreams and administrators as common dependencies. These are field design choices, not active services in this reader."
+      ]
+    ],
+    [
+      [
+        "RESTORATION",
+        "Recover the same history",
+        "The archive is exactly 2,562,146 bytes. A recovery is complete only after the entire reconstructed file and its contents have been verified."
+      ],
+      [
+        "Resume a copy",
+        "In the headless package, run node observer.cjs --replicate ./replica with Node.js 24. Supply approved local ZIP paths or HTTPS mirrors after the folder name. A remote mirror must return exact byte ranges. Each accepted part is checked before storage. The ten parts belong only to this archive."
+      ],
+      [
+        "If the copy stops",
+        "Repeat the same command. Valid fragments are reused and another source can supply a missing fragment. A bad final archive is refused. Preserve it for review and restore in a fresh private directory. The tool never repairs the original in place."
+      ],
+      [
+        "Return on another machine",
+        "Move only public evidence and authenticated software. Recheck the Genesis, final witness and the original envelope. A confirmed match proves continuity through block 15. Only a fresh independently authenticated checkpoint could establish later progress."
+      ]
+    ],
+    [
+      [
+        "SAFE OPERATION",
+        "What to do when it stops",
+        "An observer can be replaced from public evidence. A signing identity carries obligations that survive the loss of a machine."
+      ],
+      [
+        "Browser or storage warning",
+        "Open the extracted HTML in a trusted current browser. If local workers are unavailable, try the hosted reader over HTTPS or use the headless package. Never turn off browser protections. Free space in a separate directory and keep the last verified copy."
+      ],
+      [
+        "Upgrade, roll back & remove",
+        "Keep two authenticated copies on separate devices. Install a new edition beside the old one. Compare network, height and receipts. Reopen an older edition only as historical evidence. To uninstall, verify the backup, then delete the extracted folder and any replica directories you created."
+      ],
+      [
+        "Lost signer or conflicting tips",
+        "Stop signing. Preserve the vote journal and both histories. Isolate the previous host. Establish exclusion, authority and the highest authenticated state before any authorized handover. A copied key or a second process cannot demonstrate exclusive custody. No cross-host takeover is enabled here."
+      ]
+    ],
+    [
+      [
+        "CAPACITY",
+        "What a batch buys",
+        "A signature count alone leaves out witness traffic, retries, storage and the cost of finding an old payment."
+      ],
+      [
+        "Matched transfers",
+        "In #439 research, grouping 12 signed transfers into two blocks reduced direct block bytes from 25,520,871 to 4,529,798. Nine of these envelopes fit the 262,144-byte native limit. Ten did not. A planning assumption of 64 operations per block cannot replace that measurement."
+      ],
+      [
+        "Native peers",
+        "A separate two-round run had 77 active processes out of 115 seats. The two complete proofs totalled 15,083,607 bytes. Later, 38 keyless replicas recovered all 12 identifiers. They did not join the 77 as concurrent validators. One host administered both tests."
+      ],
+      [
+        "Repeated reads",
+        "For six lookups in two waves, the local median fell from 43.52 s with six signature and link checks to 13.095 s with one per wave and 7.99 s with reuse after checking all file hashes again. Three samples per method on Linux x64. The reader answers repeated queries from a single verified copy until recheck or close."
+      ]
+    ],
+    [
+      [
+        "INCENTIVES",
+        "The price of an empty seat",
+        "Consider a hypothetical registry of one million equally weighted seats. Ten percent withhold votes. Draw without replacement and require strictly more than two thirds."
+      ],
+      [
+        "Compare 19, 20 and 22",
+        "The modeled probability of too few votes per draw is 0.170%, 0.239% and 0.088% respectively. Both 19 and 20 tolerate six absent seats. One additional unavailable honest seat raises the 20-seat risk to 1.125%. This model measures shortfall only. It leaves the four-validator rule intact."
+      ],
+      [
+        "Check common ownership",
+        "Seven seats on one failed provider stop a 20-seat committee. Rotation helps only if selection and handover preserve the authorized quorum and operators actually differ. Recompute exposure when stakes concentrate, identities multiply or a bribe can target selected members."
+      ],
+      [
+        "Pay for a verifiable result",
+        "For TOKENOGENESIS, fund each defined service and its review in advance. Bind payment to one verified result and preserve earned claims through appeal. CENTURY and MILLENNIUM demand projections should include retrieval, verification and recovery. No projected fees, new issuance or operator income are counted here."
+      ]
+    ],
+    [
+      [
+        "AUTOMATION",
+        "A contract for a reader",
+        "A useful agent can answer a narrow question without carrying a spending key. The command operates on public evidence and writes JSON to standard output."
+      ],
+      [
+        "Choose an input",
+        "Extract Node-Headless-H15.zip. In that directory run node observer.cjs for all five transfers. Append --receipt followed by the full lowercase envelope ID to select one. The optional --replicate directory holds public parts and the completed archive. No package registry is needed."
+      ],
+      [
+        "Check both signals",
+        "Require exit 0 and VERIFIED_PREFIX for the archive, or exit 0 and TRANSFER_IN_PREFIX for a match. Require sovereign.node.observer.1 and permissions = []. Check genesis_sha256, archive_sha256, chain and height 15. Compare receipts[].id, height, actor, to, amount and fee in atoms. The example receipt is at height 13."
+      ],
+      [
+        "Stop safely",
+        "Exit 4 means UNRESOLVED. Exit 2 means REJECTED. Treat any interruption, other exit or missing JSON as indeterminate. Every result has freshness UNKNOWN. The container recipe requires a separately trusted Node 24 image. No OCI runtime result is claimed."
+      ]
+    ],
+    [
+      [
+        "AUTHORITY",
+        "Where verification ends",
+        "The oldest promise of a node is simple. Keep the same origin, keep the same record, and say when the evidence runs out."
+      ],
+      [
+        "An executable boundary",
+        "After block 12 the installed TEST-Y rule accepts one eligible visitor-to-builder transfer per block. The published transition report records 37 other action tags refused. An observer cannot admit a replacement validator or authorize a new rule. Public enrollment and financial SOV remain closed."
+      ],
+      [
+        "Evidence that still matters",
+        "To establish field continuity, use separately administered hosts and sources. Confirm the predecessor’s authority, exclude the old signer, then independently replay the same history after losing a provider. Reconcile the original receipt the following day. A laboratory restart cannot settle those questions."
+      ],
+      [
+        "Reference trail",
+        "The TEST-Y mandate references R3.11. Read the frozen R3.18 cases Q10/13–16, Q10/19–20, Q10/22, Q10/24 and R35-04–06 with the acceptance register. All 163 formal decisions remain on hold. The Founder retains the launch decision. The engineering record is #184 and the evidence register is #188."
+      ]
+    ]
+  ],
+  "fr": [
+    [
+      [
+        "PREMIÈRE OUVERTURE",
+        "Un nœud à conserver",
+        "La confirmation d’un paiement s’est perdue. Saurez-vous retrouver le virement d’origine même si l’ordinateur qui l’a envoyé disparaît?"
+      ],
+      [
+        "Télécharger et authentifier",
+        "Enregistrez Node-Offline.html ou l’archive portative. Comparez l’empreinte SHA-256 du fichier à celle qui figure dans un manifeste obtenu par une voie indépendante. Le site peut vérifier le fichier choisi. Cette comparaison seule ne permet pas d’identifier l’éditeur."
+      ],
+      [
+        "Ouvrir et reconnaître le réseau",
+        "Si vous avez choisi le ZIP, décompressez-le dans un nouveau dossier personnel et ouvrez NODE.html. L’observateur reconnaît la Genèse de TEST-Y sur cet appareil. Il faut un navigateur récent qui prend en charge JavaScript, Web Crypto et les tâches d’arrière-plan (Web Workers). Aucun compte ni aucune clé privée."
+      ],
+      [
+        "Synchroniser, vérifier et contribuer",
+        "Le lecteur charge 31 pièces historiques. Attendez le résultat de la vérification des signatures. Retrouvez le reçu du bloc 13 et conservez une copie vérifiée de l’archive sur un deuxième appareil. Un observateur peut ainsi contribuer dès maintenant à la préservation de l’historique."
+      ]
+    ],
+    [
+      [
+        "RECHERCHE D’UN PAIEMENT",
+        "La réponse qui n’est jamais venue",
+        "Le visiteur a envoyé 250 atomes. Le reçu ne s’affiche pas. Avant tout nouvel envoi, retrouvez le virement d’origine."
+      ],
+      [
+        "Retrouver une enveloppe",
+        "Choisissez l’exemple du bloc 13. Son identifiant est l’empreinte SHA-256 de l’enveloppe signée d’origine. Comparez les 64 caractères, l’expéditeur visitor, le destinataire builder, le montant de 250 et les frais de 9. Le compte du visiteur a été débité de 259 atomes."
+      ],
+      [
+        "Suivre le fil après le redémarrage",
+        "Les blocs 14 et 15 contiennent deux autres virements de 700 et de 888 atomes. Les trois paiements totalisent 1 838 atomes et les frais, 27. La relecture native de référence donne un solde final de 8 135 pour le visiteur. Le navigateur vérifie les signatures et les liens sans réexécuter les contrats."
+      ],
+      [
+        "En cas de doute",
+        "La recherche porte sur les cinq virements de cet historique. En l’absence de résultat, le paiement reste à confirmer. Gardez l’identifiant et cherchez un point de contrôle authentifié plus récent. Une recherche infructueuse ne justifie jamais un nouvel envoi."
+      ]
+    ],
+    [
+      [
+        "RESPONSABILITÉS",
+        "Qui fait quoi?",
+        "Une seule copie peut préserver la preuve d’un fait. Il faut d’autres éléments pour établir que des systèmes administrés séparément continuent de s’entendre."
+      ],
+      [
+        "Observation et archivage",
+        "L’observateur vérifie les preuves sans voter. La réplique d’archives conserve aussi les octets d’origine pour permettre une reprise ailleurs. L’outil portatif les exporte et la version sans interface graphique peut les reconstituer à partir de plusieurs fichiers. Aucun des deux ne les diffuse sur Internet."
+      ],
+      [
+        "Relais",
+        "Le relais transporte les pièces entre pairs. Il ne peut ni rendre valide une adresse expirée ni choisir à votre place l’historique à retenir. Des relais expérimentaux ont été mis à l’essai sur un réseau local. Cette édition n’ouvre aucun port d’écoute."
+      ],
+      [
+        "Validation et attestation",
+        "Le profil du bloc 15 exige trois validateurs sur quatre et deux témoins sur trois. Les témoins attestent un point de contrôle. Les validateurs signent en vertu d’une autorisation reconnue. Le lecteur public n’exerce aucun de ces pouvoirs. Une seule administration gérait les quatre processus de validation."
+      ]
+    ],
+    [
+      [
+        "VÉRIFICATIONS INDÉPENDANTES",
+        "La portée de la preuve",
+        "Une empreinte permet de comparer les octets. Un certificat indique qui a approuvé le bloc selon les règles établies. La réexécution permet de vérifier si le calcul aboutit à l’état annoncé."
+      ],
+      [
+        "Repartir de la Genèse",
+        "Le vérificateur contrôle l’archive exacte, chaque fichier, l’engagement du réseau et le bloc précédent à chaque hauteur. Les deux familles de signatures, ML-DSA-65 et SLH-DSA-SHA2-128f, sont obligatoires. Tout remplacement relève du protocole."
+      ],
+      [
+        "Compter les approbations",
+        "On compte 45 votes de validation, 30 attestations, 14 autorisations de titulaires et une du titulaire fondateur. Chacune des 90 approbations porte deux signatures. Le lecteur les vérifie toutes, ainsi que le dernier bloc certifié. Un historique signé en bonne et due forme peut avoir vieilli."
+      ],
+      [
+        "Recalculer l’état séparément",
+        "Pour l’exécution, les soldes, les frais, les résultats des applications et la conservation de 10¹⁸ atomes, utilisez la trousse d’observation TEST-Y avec le moteur nº 426 sous Linux AMD64. Vérifiez VERIFIED_PREFIX et l’empreinte indépendante de la dernière attestation. Ce moteur distinct exige Docker."
+      ]
+    ],
+    [
+      [
+        "RÉSEAU",
+        "Quand une voie disparaît",
+        "Un changement d’adresse ne devrait pas effacer un historique fiable. Trouver une voie d’accès et reconnaître un historique sont deux décisions distinctes."
+      ],
+      [
+        "Laboratoire de découverte",
+        "L’essai nº 403 fixe le profil et l’identité du pair TLS, vérifie les coordonnées signées et leur échéance, puis les conserve au redémarrage. Après la perte des deux points d’entrée et de l’archive initiale, les coordonnées d’un relais IPv6 conservées en cache ont permis de retrouver le même reçu. La trousse H15 ne contient aucune liste de pairs actifs."
+      ],
+      [
+        "Limites du démarrage",
+        "Un cache vide exige une liste de départ authentifiée par une voie indépendante. Si toutes les coordonnées expirent, arrêtez et obtenez une liste renouvelée. Le répertoire initial emploie des signatures classiques. Un catalogue expérimental facultatif ajoute les deux familles postquantiques et détecte les versions contradictoires. L’éditeur reste responsable du renouvellement. Des préfixes IP distincts ou des déclarations de propriété ne prouvent pas l’indépendance."
+      ],
+      [
+        "Renforcer la résilience",
+        "Comparez d’abord les accès directs IPv4 et IPv6. En cas d’échec, évaluez la connectivité ICE et un relais TURN authentifié. Pour la reprise, conservez des copies IPFS épinglées séparément. Recensez les passerelles, fournisseurs et administrateurs communs. Ces options restent à éprouver sur le terrain."
+      ]
+    ],
+    [
+      [
+        "RESTAURATION",
+        "Retrouver le même historique",
+        "L’archive compte exactement 2 562 146 octets. Pour terminer la reprise, il faut vérifier le fichier reconstitué au complet, puis son contenu."
+      ],
+      [
+        "Reprendre une copie",
+        "Dans la trousse sans interface graphique, lancez node observer.cjs --replicate ./replica avec Node.js 24. Ajoutez les chemins des ZIP locaux ou les adresses HTTPS approuvées après le nom du dossier. Le miroir doit fournir les plages d’octets exactes. Chaque fragment est vérifié avant stockage. Ces dix fragments sont propres à cette archive."
+      ],
+      [
+        "En cas d’interruption",
+        "Relancez la même commande. Les fragments valides sont réutilisés et une autre source peut fournir les fragments manquants. Toute archive finale non conforme est refusée. Conservez-la pour examen et reprenez dans un nouveau dossier privé. L’outil ne modifie jamais l’original."
+      ],
+      [
+        "Changer d’appareil",
+        "Transférez seulement les preuves publiques et le logiciel authentifié. Vérifiez de nouveau la Genèse, l’attestation finale et l’enveloppe d’origine. La concordance établit la continuité jusqu’au bloc 15. Il faut un point de contrôle récent et authentifié indépendamment pour établir la suite."
+      ]
+    ],
+    [
+      [
+        "EXPLOITATION",
+        "Que faire en cas d’arrêt?",
+        "On peut remplacer un observateur à partir de preuves publiques. Les obligations liées à une identité de signature subsistent après la perte d’une machine."
+      ],
+      [
+        "Alerte du navigateur ou de stockage",
+        "Ouvrez le fichier HTML extrait dans un navigateur récent et fiable. Si les tâches locales sont bloquées, essayez le lecteur en ligne par HTTPS ou la trousse en ligne de commande. Gardez les protections du navigateur. Libérez de l’espace dans un autre dossier et préservez la dernière copie vérifiée."
+      ],
+      [
+        "Mise à jour, retour en arrière et désinstallation",
+        "Conservez deux copies authentifiées sur des appareils distincts. Installez la nouvelle édition à côté de l’ancienne. Comparez réseau, hauteur et reçus. Réservez l’ancienne édition à la consultation de l’historique. Pour désinstaller, vérifiez la sauvegarde, puis supprimez le dossier extrait et les répliques que vous avez créées."
+      ],
+      [
+        "Perte d’un signataire ou divergence",
+        "Suspendez les signatures. Préservez le journal des votes et les deux historiques. Isolez l’ancien hôte. Établissez son exclusion, l’autorité applicable et le dernier état authentifié avant tout transfert autorisé. Une copie de clé ou un deuxième processus ne prouve pas la garde exclusive. Aucune relève entre hôtes n’est activée ici."
+      ]
+    ],
+    [
+      [
+        "CAPACITÉ",
+        "Les gains du regroupement",
+        "Compter les signatures laisse de côté les attestations, les reprises, le stockage et le coût d’une recherche dans les archives."
+      ],
+      [
+        "Virements comparables",
+        "Dans les travaux du nº 439, le regroupement de 12 virements signés en deux blocs a réduit leur volume de 25 520 871 à 4 529 798 octets. Un bloc pouvait contenir neuf de ces enveloppes. L’ajout d’une dixième dépassait la limite native de 262 144 octets. L’hypothèse de 64 opérations par bloc ne remplace pas cette mesure."
+      ],
+      [
+        "Pairs natifs",
+        "Un autre essai de deux tours comptait 77 processus actifs pour 115 sièges. Les deux preuves complètes totalisaient 15 083 607 octets. Par la suite, 38 répliques sans clé ont retrouvé les 12 identifiants. Elles ne validaient pas en même temps que les 77 processus. Un seul hôte a servi aux deux essais."
+      ],
+      [
+        "Consultations répétées",
+        "Pour six recherches en deux séries, la médiane locale est passée de 43,52 s pour six vérifications des signatures et des liens à 13,095 s pour deux et à 7,99 s avec réutilisation après vérification des empreintes. Trois essais par méthode sous Linux x64. Le lecteur consulte la copie vérifiée jusqu’à la fermeture ou à la prochaine vérification."
+      ]
+    ],
+    [
+      [
+        "INCITATIFS",
+        "Le prix d’un siège vacant",
+        "Supposons un million de sièges de même poids. Dix pour cent s’abstiennent de voter. On tire sans remise et on exige strictement plus des deux tiers des sièges du comité."
+      ],
+      [
+        "Comparer 19, 20 et 22 sièges",
+        "Le risque modélisé de manquer de votes par tirage est respectivement de 0,170 %, 0,239 % et 0,088 %. Avec 19 ou 20 sièges, six absences sont tolérables. Une autre absence parmi les membres honnêtes porte le risque à 1,125 % pour 20 sièges. La règle des quatre validateurs demeure inchangée."
+      ],
+      [
+        "Examiner le contrôle commun",
+        "Sept sièges tributaires d’un fournisseur en panne suffisent à paralyser un comité de 20. La rotation suppose un quorum autorisé au moment du transfert et des exploitants réellement distincts. Réévaluez le risque de concentration, de multiplication des identités et de corruption ciblée après le tirage."
+      ],
+      [
+        "Rémunérer un résultat vérifiable",
+        "Pour TOKENOGENESIS, financez d’avance chaque service défini et son examen. Liez chaque paiement à un seul résultat vérifié et préservez les droits acquis pendant l’appel. Les projections de CENTURY et de MILLENNIUM devraient intégrer la consultation, la vérification et la reprise. Aucun revenu futur ni aucune émission ne finance cet essai."
+      ]
+    ],
+    [
+      [
+        "AUTOMATISATION",
+        "Les règles de lecture",
+        "Un agent peut répondre à une question précise sans détenir de clé de paiement. La commande traite des preuves publiques et produit du JSON sur la sortie standard."
+      ],
+      [
+        "Choisir la source",
+        "Extrayez Node-Headless-H15.zip. Dans ce dossier, lancez node observer.cjs pour les cinq virements. Ajoutez --receipt suivi de l’identifiant complet en minuscules pour en choisir un. Le dossier indiqué après --replicate contient les fragments publics et l’archive complète. Aucun registre de paquets requis."
+      ],
+      [
+        "Vérifier les deux signaux",
+        "Exigez le code 0 avec VERIFIED_PREFIX pour l’archive ou TRANSFER_IN_PREFIX pour le virement. Exigez sovereign.node.observer.1 et permissions = []. Vérifiez genesis_sha256, archive_sha256, chain et la hauteur 15. Comparez les champs id, height, actor, to, amount et fee de chaque reçu, en atomes pour les montants. Le reçu de l’exemple figure au bloc 13."
+      ],
+      [
+        "S’arrêter en toute sûreté",
+        "Le code 4 indique UNRESOLVED et le code 2, REJECTED. Toute interruption, autre valeur ou absence de JSON laisse la question ouverte. L’actualité des données reste inconnue (UNKNOWN). La recette de conteneur exige une image Node 24 authentifiée séparément. L’exécution sous OCI reste à vérifier."
+      ]
+    ],
+    [
+      [
+        "AUTORITÉ",
+        "La limite de la vérification",
+        "L’engagement premier d’un nœud est simple. Préserver l’origine et le registre, puis signaler où s’arrête la preuve."
+      ],
+      [
+        "Une limite inscrite dans le code",
+        "Après le bloc 12, la règle de TEST-Y n’admet qu’un seul virement admissible de visitor à builder par bloc. Le rapport de transition consigne le refus de 37 autres types d’opérations. L’observateur ne peut ni admettre un remplaçant ni autoriser une nouvelle règle. Les inscriptions publiques restent fermées. Le SOV financier demeure inactif."
+      ],
+      [
+        "Les preuves qui restent à réunir",
+        "Pour établir la continuité sur le terrain, utilisez des hôtes et des sources administrés séparément. Confirmez l’autorité du régime précédent et l’exclusion de l’ancien signataire. Après la perte d’un fournisseur, rejouez le même historique de façon indépendante. Vérifiez à nouveau le reçu d’origine le lendemain."
+      ],
+      [
+        "Repères documentaires",
+        "Le mandat de TEST-Y renvoie à R3.11. Consultez les cas figés de R3.18, Q10/13 à 16, Q10/19 et 20, Q10/22, Q10/24 et R35-04 à 06, avec le registre de qualification. Les 163 décisions officielles restent en attente. La décision de lancement appartient au Fondateur. Le dossier technique porte le nº 184 et le registre des preuves, le nº 188."
+      ]
+    ]
+  ]
+}

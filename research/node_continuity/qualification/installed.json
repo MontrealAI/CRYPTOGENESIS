@@ -1,0 +1,243 @@
+{
+  "authority": "NONE",
+  "independent_administration": false,
+  "input_baseline": "e182f87cda44834c68e74d972fd1a9135703f575",
+  "installed": {
+    "NODE": {
+      "desktop": {
+        "authority": "NONE",
+        "cold_restart": true,
+        "finality": false,
+        "held": 5,
+        "live": false,
+        "local_submissions": 1,
+        "machine": "x86_64",
+        "platform": "linux",
+        "python": "3.12.16",
+        "record_rows": 1037,
+        "stale_timestamp_refused": true,
+        "verified_members": 1036,
+        "version": "8.8.8rc9",
+        "wheel_sha256": "785925266c7e47f359e506531ecd0d9a6faed6cf8995e5cb2e149cbc4dd3ceaa"
+      },
+      "verified_history_signatures": 180,
+      "verified_members_in_kit": 22
+    },
+    "WALLET": {
+      "desktop": {
+        "authority": "NONE",
+        "cold_restart": true,
+        "finality": false,
+        "held": 5,
+        "live": false,
+        "local_submissions": 1,
+        "machine": "x86_64",
+        "platform": "linux",
+        "python": "3.12.16",
+        "record_rows": 1037,
+        "stale_timestamp_refused": true,
+        "verified_members": 1036,
+        "version": "8.8.8rc9",
+        "wheel_sha256": "785925266c7e47f359e506531ecd0d9a6faed6cf8995e5cb2e149cbc4dd3ceaa"
+      },
+      "verified_history_signatures": 180,
+      "verified_members_in_kit": 8
+    }
+  },
+  "kit_sha256": {
+    "NODE": "faf81c4c45c502b249cbf57caf16f9ac77868c518bd2a54c83164b62922ccfd2",
+    "WALLET": "2a9a83f9c25857b370888cd69c380bc118fee48c14c2395fd32ace73afdfa23c"
+  },
+  "live": false,
+  "r318": {
+    "all_on_hold": 163,
+    "crosswalk_entries": 26,
+    "sha256_collection_manifest_only": "8a4b2a75c05b757fd295f2160a7e1658327094507abf8882c2b7252eec398ba8",
+    "sha256_manifest": "d4aa8a88632c19031c3fd48d68f1fd212e3c78aeabd5ee79d5682c4b882f863b",
+    "status": "unsigned-review-no-operative-effect",
+    "verified": {
+      "AURARCHY-Omega-R3.18.pdf": "7b0748d04ca95ddb3c74ab03271de2d1ad195b78ca32855346dbb86cc7b11978",
+      "Constitution-Omega-R3.18-Reader.html": "ed882792f45e728f96b01c9829a1f6bba0d8b80f7751e41899fe1dfa356e02c4",
+      "Constitution-Omega-v8.8.8-R3.18-Illustrated.pdf": "923d95383381d3eb755a6340e391494b16f38e62f87abfa83f4f5f7b9f931c3b"
+    }
+  },
+  "rc9_source": "531461ada34801c945e6c947523819f7952b7063",
+  "rc9_tree": "aa705196d88ec4dc67a575dcff7818ef1a6c73fc",
+  "same_host_full_round_fixtures": [
+    {
+      "bytes": 6487563,
+      "checkpoints": 8,
+      "copy_removed_before_cold": true,
+      "formats": {
+        "cryptogenesis.governed-live-seal.v2": 14,
+        "cryptogenesis.valueless-direct-quorum-seal.v1": 6
+      },
+      "full_rounds": true,
+      "generation_wall_seconds": 18.174,
+      "handovers": 2,
+      "height": 20,
+      "incomplete_input_refused_without_publication": true,
+      "initial_receipt_id": "98a09b1e653e365a792b01cfdfa61ae22c01b5f757c4be0029234322610978e2",
+      "manifest_sha256": "51be7dac208021e86c707c9401cbaee2db1a437fd70dbd79ae3cd22328e30f09",
+      "original_receipt_preserved": true,
+      "refused": [
+        "cryptography-founder",
+        "cryptography-reviewer",
+        "cryptography-governors",
+        "consensus-founder",
+        "consensus-reviewer",
+        "consensus-governors",
+        "storage-founder",
+        "storage-reviewer",
+        "storage-governors",
+        "original-payment-replay",
+        "current-payment-replay"
+      ],
+      "restore_metrics": {
+        "cold": {
+          "cpu": 0.9829,
+          "peak_rss_kib_linux": 35928,
+          "seconds": 0.9844
+        },
+        "cpu": 1.434,
+        "peak_rss_kib_linux": 118272,
+        "seconds": 1.4433
+      },
+      "separate_cold_metrics": {
+        "cpu": 1.172,
+        "peak_rss_kib_linux": 118272,
+        "seconds": 1.181
+      },
+      "source_removed_before_restore": true,
+      "stream_sha256": "8cef0f7d5c068f2e7f378207dbd67c6d757a9c8086e2e30d9119659e194d3fee",
+      "succession": {
+        "adoption": false,
+        "generation": 2,
+        "height": 7,
+        "inherited_spend_atoms": 109,
+        "real_deployment": false,
+        "refused_actions": 7,
+        "register_sha256": "def740e24e9a6b931e27adee577171ef89b075af8cf63b48bf9889b5e370fe81",
+        "rejected_geneses": 9,
+        "rejoined_height": 7,
+        "release_decision_fixture": "f7cd5edd2b927041df41a9d539f809f12424e3ea",
+        "scope": "disposable native TEST decisions only",
+        "two_vote_handover_refused": true
+      },
+      "supply_atoms": "1000000000000000000",
+      "transfers": 9
+    },
+    {
+      "bytes": 14201536,
+      "checkpoints": 8,
+      "copy_removed_before_cold": true,
+      "formats": {
+        "cryptogenesis.governed-live-seal.v2": 27,
+        "cryptogenesis.valueless-direct-quorum-seal.v1": 37
+      },
+      "full_rounds": true,
+      "generation_wall_seconds": 26.358,
+      "handovers": 2,
+      "height": 64,
+      "incomplete_input_refused_without_publication": true,
+      "initial_receipt_id": "9ddf71670513a6ce8ba873d38411e83372a771afef188f32f0a5b4ae7e49b556",
+      "manifest_sha256": "b47cbdfbe541a0677d80a7cbf54b4ed1104f1bc84d2dae35719bd856c7468b05",
+      "original_receipt_preserved": true,
+      "refused": [
+        "cryptography-founder",
+        "cryptography-reviewer",
+        "cryptography-governors",
+        "consensus-founder",
+        "consensus-reviewer",
+        "consensus-governors",
+        "storage-founder",
+        "storage-reviewer",
+        "storage-governors",
+        "original-payment-replay",
+        "current-payment-replay"
+      ],
+      "restore_metrics": {
+        "cold": {
+          "cpu": 2.6897,
+          "peak_rss_kib_linux": 35716,
+          "seconds": 2.7196
+        },
+        "cpu": 2.2906,
+        "peak_rss_kib_linux": 118272,
+        "seconds": 2.3055
+      },
+      "separate_cold_metrics": {
+        "cpu": 2.3989,
+        "peak_rss_kib_linux": 118272,
+        "seconds": 2.4188
+      },
+      "source_removed_before_restore": true,
+      "stream_sha256": "a0759c8cdd02c6cefd353b926e68a357637b121f10e571f8e32a7a483c327d28",
+      "succession": {
+        "adoption": false,
+        "generation": 2,
+        "height": 7,
+        "inherited_spend_atoms": 109,
+        "real_deployment": false,
+        "refused_actions": 7,
+        "register_sha256": "def740e24e9a6b931e27adee577171ef89b075af8cf63b48bf9889b5e370fe81",
+        "rejected_geneses": 9,
+        "rejoined_height": 7,
+        "release_decision_fixture": "f7cd5edd2b927041df41a9d539f809f12424e3ea",
+        "scope": "disposable native TEST decisions only",
+        "two_vote_handover_refused": true
+      },
+      "supply_atoms": "1000000000000000000",
+      "transfers": 53
+    }
+  ],
+  "sources": {
+    "case-links.json": "0116a0531c5b18842fb5787565ee6ddbc3eeee2ce6b87f458cfc56ea541663aa",
+    "qualify.py": "ab7382280182832cddf5d0b9473f64377d1122e98bc2ffb887c838785194ce8b",
+    "readback.py": "d50199c6ce8733b1e3c1846c5902c583e4c7819bc654446b07c94c8d69d944d6",
+    "research/genesis_test/constitutional_testnet/evolution_drill.py": "13b595cac67847d98865700d9bcfb90fbf8c587a40113e111f5581c603190087"
+  },
+  "test_y_historical": {
+    "algorithms": [
+      "ml-dsa-65",
+      "slh-dsa-sha2-128f"
+    ],
+    "allocations_checked": 5,
+    "archive_sha256": "c346da8b70b52ff577244aa67aab0d0d9f5f8e8a547bef4c131b8a5d62b5b32d",
+    "execution_replayed": false,
+    "freshness": "UNKNOWN",
+    "genesis_sha256": "49ce73f064d7d091480c608ddfe9df3eef92f33809baa9b979b5b449544f89a8",
+    "genesis_supply_atoms": "1000000000000000000",
+    "height": 15,
+    "insufficient_quorums_refused": [
+      "validator",
+      "witness"
+    ],
+    "openssl": "OpenSSL 3.5.10 1 Dec 2026",
+    "original_transfers": {
+      "13": {
+        "amount_atoms": 250,
+        "fee_atoms": 9,
+        "id": "352e91686ddb0ad244e843b8bdd6f6845e6d88862f69e4b0cd750287987f31a0"
+      },
+      "14": {
+        "amount_atoms": 700,
+        "fee_atoms": 9,
+        "id": "58ddcb6fb51760d8479ff2a3f1d4da4a0ea10f622fa74e0c48306a6727c360ed"
+      },
+      "15": {
+        "amount_atoms": 888,
+        "fee_atoms": 9,
+        "id": "d43b97d82079469e4434f9414f0add0323fc5a53cf5c617be0abbbccb265899a"
+      }
+    },
+    "owner_or_holder_authorizations": 15,
+    "signatures": 180,
+    "state_root": "77e6f1ce85757f773ff651880fd287fa977a5b6dd5e097936678cd33d483d08db449a3ec0cecac9a20056cf1b3cd7c65:4ab289f8eda761a91d53bfab95c5714f4b5748be3726d0024e7e0a0496c5cb0fdde35becd5c6507a8422f7acb614edbf",
+    "tip": "3f3db8cdf1eff90b9788bb7a2880a58fd451f6bda16b250bf9f092113eacd35e5e105c547c2a3cbb253201eb532bb480:40a10af2bbfa35641dfbfae666c00ab01cb3228e49cf7f4f4dbb71074de9f48d240c68daaa49de609126d103fd4cb9a8",
+    "unique_envelopes": 15,
+    "validator_votes": 45,
+    "witness_votes": 30
+  },
+  "wheel_sha256": "785925266c7e47f359e506531ecd0d9a6faed6cf8995e5cb2e149cbc4dd3ceaa"
+}

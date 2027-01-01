@@ -13,6 +13,8 @@ from tempfile import TemporaryDirectory
 from urllib.parse import unquote, urlsplit
 
 import test_y_portal
+import node_edition
+import internet_edition
 import portable_test
 import constitution_editions
 import encyclopedia_editions
@@ -22,6 +24,7 @@ import film_editions
 import governance_companion
 import millennium_milestone
 import committee_milestone
+import millennium_fast
 import public_edition
 import public_gateway
 from verify_explorer_snapshot import FILES as ROOT_FILES, Page, verify as verify_snapshot
@@ -38,7 +41,25 @@ MODELS.update({'scenarios.json': LAB + 'scenarios.json', 'criteria-en.md': LAB +
                'criteria-fr.md': LAB + 'PROSPECTIVE-PLAN-FR.md'})
 PORTALS = {'index.html': 'en', 'docs.html': 'en', 'worldwide.html': 'en',
            'fr.html': 'fr', 'docs-fr.html': 'fr', 'worldwide-fr.html': 'fr'}
-ECONOMIC = ('index.html', 'fr.html', 'studio-en.html', 'studio-fr.html', 'foundry-en.html', 'foundry-fr.html', 'construction.json')
+FUNDED = ('mechanisms-en.html', 'mechanisms-fr.html', 'decision.pdf', 'study.pdf', 'mechanisms.sha256')
+CONTINUITY_STUDY = (
+    'Tokenogenesis-Atlas-EN-FR-Q03.pdf',
+    'Tokenogenesis-Executive-EN-Q03.pdf',
+    'Tokenogenesis-Executive-FR-Q03.pdf',
+    'Tokenogenesis-Register-Q03.csv',
+    'Tokenogenesis-Study-EN-Q03.pdf',
+    'Tokenogenesis-Study-FR-Q03.pdf',
+    'continuity-en.html',
+    'continuity-fr.html',
+    'continuity.sha256',
+    'observatory-en.html',
+    'observatory-fr.html',
+    'paired.csv',
+    'last-promise.png',
+    'Tokenogenesis-Public-Research.zip',
+    'observatory.sha256',
+)
+ECONOMIC = FUNDED + CONTINUITY_STUDY + ('index.html', 'fr.html', 'studio-en.html', 'studio-fr.html', 'foundry-en.html', 'foundry-fr.html', 'construction.json')
 VALIDATION = ('index.html', 'fr.html', 'studio.css', 'studio.mjs', 'escrow.mjs')
 VALIDATION_SOURCE = 'qualification/validation_intelligence/studio/'
 DISCOVERY = ('index.html', 'fr.html', 'studio.css', 'studio.mjs', 'reserve.mjs')
@@ -61,6 +82,7 @@ GENESIS = ('index.html', 'fr.html', 'theme.css', 'home.css', 'manifesto-en.txt',
 GENESIS_SOURCE = 'docs/genesis-premier/'
 DEVELOPERS = ('index.html', 'fr.html', 'developer.css')
 SECTIONS = {'test-y': test_y_portal.FILES, 'developers': DEVELOPERS, 'stellar': MODELS, 'tokenogenesis': ECONOMIC, 'validation': VALIDATION, 'discovery': DISCOVERY, 'genesis': GENESIS, 'ecosystem': public_gateway.FILES, 'constitution': constitution_editions.STATIC, 'encyclopedia': encyclopedia_edition10.roster(), 'film': film_editions.STATIC, 'governance': governance_companion.STATIC}
+SECTIONS[millennium_fast.ROUTE] = millennium_fast.STATIC
 CENTURY_SOURCE = 'research/century_fast/v1/'
 CENTURY_PINS = {
     'Century-Fast-Verification-v1.zip': 'c00625e77bc12135ad2f056fd16274bbc57f9be2cc172a23920ec8fa75a5dc4b',
@@ -79,6 +101,9 @@ CENTURY_COLLECTION = '2b470686495ab96fb4b54f1258e22b2ddbf54aa0361def29f134b97343
 SECTIONS['century'] = ('index.html', 'fr.html', *CENTURY_PINS, 'Living-Frontier.html',
                        'Observatory-EN-FR.pdf', 'Living-Frontier-v1.zip', 'Frontier-Observatory.html',
                        'Framing-EN-FR.pdf', 'Collection.sha256', 'Century-Millennium-1.1.zip')
+SECTIONS['node'] = node_edition.FILES
+SECTIONS['node-internet'] = internet_edition.FILES
+SECTIONS['foundation'] = ('index.html', 'fr.html', 'light.css', 'verify.js', 'dawn.webp', 'return.webp')
 STATIC_PUBLIC_FILES = ROOT_FILES | {f'{section}/{name}' for section, names in SECTIONS.items() for name in names}
 SECTIONS['continuity'] = (*CONTINUITY, *CONTINUITY_HOME, NODE_R2, NODE_R7, portable_test.PROOF, mirror.CAR)
 STATIC_PUBLIC_FILES.update('continuity/' + name for name in SECTIONS['continuity'])
@@ -145,7 +170,10 @@ def economic_pages(root):
     availability = study.qualification(json.loads(read_file(root, evidence + 'availability-r1/freeze.json')))
     construction = productive_study.confirm(json.loads(read_file(root, evidence + 'productive-r2/freeze.json')))
     files = {'construction.json': canonical(construction) + b'\n'}
+    for name in FUNDED + CONTINUITY_STUDY:
+        files[name] = read_file(root, evidence + 'mechanisms/' + name)
     for lang, copy in ECONOMIC_COPY.items():
+        label = 'Durée du financement et droits acquis' if lang == 'fr' else 'Funding duration and earned rights'
         other = 'en' if lang == 'fr' else 'fr'
         home, artifact = copy['home'], copy['evidence']
         files[home] = f'''<!doctype html>
@@ -154,7 +182,17 @@ def economic_pages(root):
 <body><header class="mast"><div class="wrap"><nav aria-label="SOVEREIGN Ω"><a href="../{home}">{copy['return']}</a>
 <a href="{copy['other']}" lang="{other}">{copy['switch']}</a></nav></div></header>
 <main class="wrap"><section class="vision-section"><h1>{copy['title']}</h1><p>{copy['intro']}</p><p>{copy['scope']}</p>
-<div class="vision-engines"><article class="vision-card"><h2>TOKENOGENESIS Ω Studio</h2>
+<div class="vision-engines"><article class="vision-card"><h2>TOKENOGENESIS Ω · 03</h2>
+<p><a class="button" href="observatory-{lang}.html">{"Observatoire économique" if lang == "fr" else "Economic Observatory"}</a></p>
+<p><a href="continuity-{lang}.html">{"Qui paie le dernier engagement?" if lang == "fr" else "Who pays for the last promise?"}</a></p>
+<a href="Tokenogenesis-Executive-{lang.upper()}-Q03.pdf">{"Note au fondateur" if lang == "fr" else "Founder’s brief"}</a> ·
+<a href="Tokenogenesis-Study-{lang.upper()}-Q03.pdf">{"Étude" if lang == "fr" else "Study"}</a> ·
+<a href="Tokenogenesis-Atlas-EN-FR-Q03.pdf">Atlas</a> · <a href="Tokenogenesis-Register-Q03.csv">CSV</a> ·
+<a href="continuity.sha256">SHA-256</a></article>
+<article class="vision-card"><h2>TOKENOGENESIS Ω · 2026-12-31</h2>
+<p><a href="mechanisms-{lang}.html">{label}</a></p><a href="decision.pdf">PDF · EN / FR</a>
+<a href="study.pdf">{"Étude" if lang == "fr" else "Research"}</a> · <a href="mechanisms.sha256">SHA-256</a></article>
+<article class="vision-card"><h2>TOKENOGENESIS Ω Studio</h2>
 <p><a href="studio-{lang}.html">{copy['studio']}</a></p><a href="{R1_ARTIFACT}">{artifact} R1</a></article>
 <article class="vision-card"><h2>Foundry Ω</h2><p><a href="foundry-{lang}.html">{copy['foundry']}</a></p>
 <a href="{R2_ARTIFACT}">{artifact} R2</a></article></div></section></main></body></html>'''.encode()
@@ -357,6 +395,10 @@ def founding_edition_hero(page, home, lang, old_release, stable_release=None):
     new_actions += f'<a class="button secondary" href="governance/{governance_companion.route(lang)}">{governance_companion.label(lang)}</a>'
     new_actions += f'<a class="button secondary" href="governance/{millennium_milestone.route(lang)}">MILLENNIUM Ω</a>'
     new_actions += f'<a class="button secondary" href="governance/{committee_milestone.route(lang)}">COMMITTEE Ω</a>'
+    net_label = 'NODE ∞ · Internet edition' if lang == 'en' else 'NODE ∞ · Édition Internet'
+    new_actions += f'<a class="button secondary" href="node-internet/{home}">{net_label}</a>'
+    node_label = 'NODE ∞ · Check a receipt' if lang == 'en' else 'NODE ∞ · Vérifier un reçu'
+    new_actions += f'<a class="button secondary" href="node/{home}">{node_label}</a>'
     new_actions += f'<a class="button secondary" href="century/{governance_companion.route(lang)}">CENTURY Ω × FAST TAKEOFF Ω</a>'
     new_actions += '<a class="button secondary" href="#light-testnet">LIGHT TESTNET</a>'
     constitutional_label = 'Constitutional TESTnet' if lang == 'en' else 'TESTnet constitutionnel'
@@ -574,6 +616,12 @@ def continuity_pages(root):
 
 
 def expected(root=ROOT):
+    files = _without_millennium_fast(root)
+    millennium_fast.publish(Path(root), read_file, files)
+    return files
+
+
+def _without_millennium_fast(root=ROOT):
     root = Path(root)
     files = {name: read_file(root, 'explorer/' + name) for name in ROOT_FILES}
     state, release, atlas = public_gateway.load(root, read_file)
@@ -593,7 +641,10 @@ def expected(root=ROOT):
         marker = b'<section class="collection-section" aria-labelledby="collection-heading">'
         check(files[key].count(marker) == 1, 'expected collection feature')
         files[key] = files[key].replace(marker, (film_editions.notice(lang, '../') + governance_companion.notice(lang, '../')).encode() + marker, 1)
+    files.update({'node-internet/'+name: raw for name, raw in internet_edition.publish(root, read_file).items()})
+    files.update({'node/'+name: raw for name, raw in node_edition.publish(root, read_file).items()})
     files.update({'test-y/'+name: raw for name, raw in test_y_portal.publish(root, read_file).items()})
+    files.update({'foundation/'+name: read_file(root, 'docs/foundation/'+name) for name in SECTIONS['foundation']})
     files.update({'developers/'+name: read_file(root, 'docs/developer/'+name) for name in DEVELOPERS})
     for name, lang in PORTALS.items():
         routes = public_gateway.ROUTES[lang]
@@ -618,6 +669,8 @@ def expected(root=ROOT):
                  f'<a href="governance/{governance_companion.route(lang)}">{governance_companion.label(lang)}</a> '
                  f'<a href="governance/{millennium_milestone.route(lang)}">MILLENNIUM Ω</a> '
                  f'<a href="governance/{committee_milestone.route(lang)}">COMMITTEE Ω</a>')
+        entry, title = ('index.html', 'Verify a receipt') if lang == 'en' else ('fr.html', 'Vérifier un reçu')
+        links += f' <a href="foundation/{entry}">{title}</a>'
         economy = 'Productive economy' if lang == 'en' else 'Économie productive'
         links += f' <a href="productive-economy/{lab["home"]}">{economy}</a>'
         links += f' <a href="productive-economy-2/{lab["home"]}">{economy} II</a>'
@@ -1018,11 +1071,14 @@ def stage(output, files):
 
 
 def current_inputs(root, previous, candidate):
-    paths = ['docs/productive-economy', 'docs/productive-economy-2', FRAMING_SOURCE, LIVING_SOURCE, CENTURY_SOURCE, test_y_portal.SOURCE, 'scripts/test_y_portal.py', 'scripts/test_y_pages.py', 'scripts/test_y_wallet.py',
-             'explorer', 'docs/developer', constitution_editions.SOURCE, constitution_editions.CURRENT_SOURCE, 'scripts/constitution_editions.py', encyclopedia_editions.SOURCE, 'scripts/encyclopedia_editions.py', encyclopedia_reconstruction.SOURCE, 'scripts/encyclopedia_reconstruction.py',
+    paths = [internet_edition.SOURCE, 'scripts/internet_edition.py',
+             node_edition.SOURCE, 'scripts/node_edition.py',
+             'docs/productive-economy', 'docs/productive-economy-2', FRAMING_SOURCE, LIVING_SOURCE, CENTURY_SOURCE, test_y_portal.SOURCE, 'scripts/test_y_portal.py', 'scripts/test_y_pages.py', 'scripts/test_y_wallet.py',
+             'explorer', 'docs/developer', 'docs/foundation', constitution_editions.SOURCE, constitution_editions.CURRENT_SOURCE, 'scripts/constitution_editions.py', encyclopedia_editions.SOURCE, 'scripts/encyclopedia_editions.py', encyclopedia_reconstruction.SOURCE, 'scripts/encyclopedia_reconstruction.py',
              encyclopedia_edition10.SOURCE, 'scripts/encyclopedia_edition10.py', film_editions.SOURCE, 'scripts/film_editions.py', governance_companion.SOURCE, 'scripts/governance_companion.py', 'scripts/millennium_milestone.py', 'scripts/committee_milestone.py', CONTINUITY_SOURCE, 'scripts/portable_test.py', 'scripts/stage_public_explorer.py', 'scripts/verify_explorer_snapshot.py',
              'qualification/tokenogenesis', 'docs/evidence/tokenogenesis', VALIDATION_SOURCE, DISCOVERY_SOURCE, GENESIS_SOURCE,
              *public_gateway.INPUTS, public_gateway.READBACK, *sorted(set(MODELS.values()))]
+    paths += [millennium_fast.SOURCE, 'scripts/millennium_fast.py']
     return subprocess.run(['git','-C',str(root),'diff','--quiet',previous,candidate,'--',*paths], check=False).returncode
 
 

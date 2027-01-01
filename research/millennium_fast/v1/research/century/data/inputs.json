@@ -1,0 +1,116 @@
+{
+  "base": {
+    "agi": 6,
+    "asi": 36,
+    "demand": 100,
+    "price": 100,
+    "lag": 5,
+    "batch": 64,
+    "clear": 1,
+    "fee": 9,
+    "wallet": 1000000,
+    "mode": "adaptive",
+    "stress": 0,
+    "tail": "renew",
+    "failure": "none",
+    "pause": 0,
+    "crisis": 1,
+    "reinvest": 85,
+    "science": 1,
+    "rule": "target",
+    "seed": 0,
+    "power": 100,
+    "quality": 100,
+    "securityCost": 100,
+    "capital": 1000000000
+  },
+  "cases": {
+    "fast": {},
+    "earlier": {
+      "agi": 1,
+      "asi": 14
+    },
+    "slow": {
+      "agi": 72,
+      "asi": 228
+    },
+    "interrupted": {
+      "pause": 1
+    },
+    "noASI": {
+      "asi": 1200
+    },
+    "low": {
+      "demand": 8
+    },
+    "empty": {
+      "demand": 0
+    },
+    "price": {
+      "price": 45
+    },
+    "delay": {
+      "lag": 24
+    },
+    "verifier": {
+      "failure": "verifier"
+    },
+    "security": {
+      "failure": "security"
+    },
+    "corruption": {
+      "failure": "corruption"
+    },
+    "blackout": {
+      "failure": "power"
+    },
+    "rights": {
+      "failure": "rights"
+    },
+    "depleted": {
+      "wallet": 100
+    },
+    "correlated": {
+      "stress": 1
+    },
+    "unbatched": {
+      "batch": 1
+    },
+    "net": {
+      "clear": 2
+    },
+    "fixed49": {
+      "mode": "fixed49"
+    },
+    "all": {
+      "mode": "all"
+    },
+    "flat": {
+      "tail": "flat"
+    },
+    "decline": {
+      "tail": "decline"
+    },
+    "abundant": {
+      "tail": "abundant"
+    },
+    "zeroFee": {
+      "fee": 0
+    },
+    "fixed65": {
+      "rule": "fixed"
+    },
+    "noBuild": {
+      "reinvest": 0
+    },
+    "noResearch": {
+      "science": 0
+    },
+    "noRecovery": {
+      "failure": "loss"
+    },
+    "noCrisis": {
+      "crisis": 0
+    }
+  }
+}
