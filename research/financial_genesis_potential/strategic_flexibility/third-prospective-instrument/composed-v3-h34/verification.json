@@ -1,0 +1,40 @@
+{
+  "browser_sha256": "9655f08de7baa186ca9b93d8d0f11b7a35ae5ac016ec7d6bd517285b9371e1a2",
+  "case_count": 163,
+  "distinct": 163,
+  "dominant_gaps": {
+    "authority/direct approval": 10,
+    "autonomous workload/office governance": 12,
+    "browser/participant journey": 10,
+    "contention/operational dependency": 9,
+    "economic exposure/earned obligations": 14,
+    "experiment/edition traceability": 18,
+    "field infrastructure/recovery": 13,
+    "handoff/retirement": 8,
+    "historical native succession": 8,
+    "identity/longevity/recovery plans": 13,
+    "monetary-profile scope": 4,
+    "native finality": 3,
+    "ordering/load and risk": 3,
+    "productive evidence": 15,
+    "protected right changes": 10,
+    "roster evolution": 2,
+    "separation/agent scope": 7,
+    "transparent decision experience": 4
+  },
+  "h31_sha256": "58a4ff02bd9ba297469b34ba3a9e727a8013045e00726fb210fa0967e5b32a2f",
+  "historical_frozen_row_hashes_unchanged": true,
+  "input_third_matrix_sha256": "fa15308b5515e6f0adec11cb1def243deae171f534bbd8798ee4939dee0823cb",
+  "matrix_sha256": "f630201eb3d509f32c4c1a0e4917f64f48cb6a833e1267376e5abfa6f2d1f519",
+  "new_evidence": {
+    "NO_NEW_CASE_SPECIFIC_V3": 59,
+    "PARTIAL_NATIVE_OR_LOCAL_BROWSER": 104
+  },
+  "original_operational": {
+    "HOLD": 163
+  },
+  "proposed_operational": {
+    "HOLD": 163
+  },
+  "role_loss_sha256": "4bbb85b279595f5683a271fa774da3fd9dc93a71be50f2dbf0afee689f24b90c"
+}
