@@ -25,9 +25,12 @@ jobs:
         with:
           persist-credentials: false
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          sparse-checkout-cone-mode: false
           sparse-checkout: |
-            research/financial_genesis_potential
-            cryptogenesis
+            /research/financial_genesis_potential/
+            /cryptogenesis/
+            /qualification/round_transcript.py
+            /pyproject.toml
       - id: trial
         name: Reconstruct TEST supply, mandates and paired quorum proofs
         working-directory: research/financial_genesis_potential
@@ -37,6 +40,7 @@ jobs:
           python -B candidate/build.py candidate.zip
           python -IB convergence/assemble.py candidate.zip app
           python -IB convergence/audit.py
+          python -IB convergence/history05/verify.py --build
           python -IB app/run.py new records
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
         with:
