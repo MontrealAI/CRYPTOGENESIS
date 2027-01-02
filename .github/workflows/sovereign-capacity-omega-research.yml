@@ -30,6 +30,8 @@ jobs:
         run: |
           python3 -B test_sovereign_capacity_policy.py
           python3 -B test_capacity_frontier.py
+      - name: Verify detached NODE provenance controls
+        run: python3 -B research/launch_acceptance/independent_node_preflight.py --selftest
       - name: Check exact Lean toolchain and formal model
         shell: bash
         run: |

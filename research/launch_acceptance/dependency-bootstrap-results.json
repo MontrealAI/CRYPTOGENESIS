@@ -1,0 +1,146 @@
+{
+  "scope": "existing signed H26 private TEST archive, local loopback services, common administration",
+  "cases": [
+    {
+      "case": "wrong-stale-pruned-corrupt",
+      "role": "node",
+      "result": "VERIFIED_HISTORICAL_TEST",
+      "events": [
+        {
+          "reason": "Refuse",
+          "result": "refused",
+          "source": 0,
+          "stage": "status"
+        },
+        {
+          "result": "verified",
+          "source": 1,
+          "stage": "status"
+        },
+        {
+          "reason": "BadZipFile",
+          "result": "refused",
+          "source": 0,
+          "stage": "archive"
+        },
+        {
+          "reason": "ValueError",
+          "result": "refused",
+          "source": 1,
+          "stage": "archive"
+        },
+        {
+          "reason": "Refuse",
+          "result": "refused",
+          "source": 2,
+          "stage": "archive"
+        },
+        {
+          "reason": "Refuse",
+          "result": "refused",
+          "source": 3,
+          "stage": "archive"
+        },
+        {
+          "reason": "LedgerError",
+          "result": "refused",
+          "source": 4,
+          "stage": "archive"
+        },
+        {
+          "result": "verified",
+          "sha256": "bf0f4646d3184740cabaa11553dbe20761ee483a01620c59c6b7bc2f253e1fb7",
+          "source": 5,
+          "stage": "archive"
+        }
+      ],
+      "receipt_exact": true,
+      "head_exact": true
+    },
+    {
+      "case": "primary-lost-cold-wallet",
+      "role": "wallet",
+      "result": "VERIFIED_HISTORICAL_TEST",
+      "events": [
+        {
+          "reason": "URLError",
+          "result": "refused",
+          "source": 0,
+          "stage": "status"
+        },
+        {
+          "result": "verified",
+          "source": 1,
+          "stage": "status"
+        },
+        {
+          "reason": "URLError",
+          "result": "refused",
+          "source": 0,
+          "stage": "archive"
+        },
+        {
+          "result": "verified",
+          "sha256": "bf0f4646d3184740cabaa11553dbe20761ee483a01620c59c6b7bc2f253e1fb7",
+          "source": 1,
+          "stage": "archive"
+        }
+      ],
+      "receipt_exact": true,
+      "head_exact": true
+    },
+    {
+      "case": "all-pins-lost",
+      "role": "node",
+      "result": "HOLD",
+      "events": [
+        {
+          "reason": "URLError",
+          "result": "refused",
+          "source": 0,
+          "stage": "status"
+        },
+        {
+          "reason": "HTTPError",
+          "result": "refused",
+          "source": 1,
+          "stage": "status"
+        }
+      ],
+      "receipt_exact": false,
+      "head_exact": false
+    },
+    {
+      "case": "all-archives-lost",
+      "role": "wallet",
+      "result": "HOLD",
+      "events": [
+        {
+          "result": "verified",
+          "source": 0,
+          "stage": "status"
+        },
+        {
+          "reason": "URLError",
+          "result": "refused",
+          "source": 0,
+          "stage": "archive"
+        },
+        {
+          "reason": "URLError",
+          "result": "refused",
+          "source": 1,
+          "stage": "archive"
+        }
+      ],
+      "receipt_exact": false,
+      "head_exact": false
+    }
+  ],
+  "pin_sha256": "52f72758aae56fcc5e94f18c1b7ad6916d2a15dbc4a7aa19d6e3b4bed6ebd159",
+  "archive_sha256": "bf0f4646d3184740cabaa11553dbe20761ee483a01620c59c6b7bc2f253e1fb7",
+  "history_height": 26,
+  "receipt_height": 13,
+  "all_signing_disabled": true,
+  "live_service": false
+}

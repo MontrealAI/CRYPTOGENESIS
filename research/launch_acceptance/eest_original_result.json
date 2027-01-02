@@ -1,0 +1,150 @@
+{
+  "archive_sha256": "92cf1b47ad12fb27163261fc3c1cea5df72439cab507983d06b56c94f8741909",
+  "archive_tag": "v5.4.0",
+  "case_count": 7,
+  "cases": [
+    {
+      "expected_root": "0xc3780b146887d18cfc2d6d955ee8aaec018343a7bbd76e5025dce25c81422687",
+      "fork": "Prague",
+      "legacy_admission": {
+        "data_bytes": 49153,
+        "fixture_error": "TransactionException.INITCODE_SIZE_EXCEEDED",
+        "floor": 1987030,
+        "gas": 10000000,
+        "intrinsic": 842486,
+        "our_reasons": [
+          "EIP3860"
+        ],
+        "status": "MATCH"
+      },
+      "member": "fixtures/state_tests/shanghai/eip3860_initcode/test_contract_creating_tx.json",
+      "member_sha256": "8e1aff68eb4c399aa25925cdaed1a56a1ee4273ec154798547b13d6de342385a",
+      "name": "tests/shanghai/eip3860_initcode/test_initcode.py::test_contract_creating_tx[fork_Prague-state_test-over_limit_ones]",
+      "original_fixture_sha256": "eda7ac84ed6c9d955cf97ae9d2a3450f60732f6dadd019346691271a772ea238",
+      "result": "MATCH"
+    },
+    {
+      "expected_root": "0xa7ff5772862d5727aee140a105fb06da5fc223676b6844f00dcdb49d7f70b2e0",
+      "fork": "Prague",
+      "legacy_admission": {
+        "data_bytes": 49152,
+        "fixture_error": null,
+        "floor": 1986990,
+        "gas": 10000000,
+        "intrinsic": 842468,
+        "our_reasons": [],
+        "status": "MATCH"
+      },
+      "member": "fixtures/state_tests/shanghai/eip3860_initcode/test_contract_creating_tx.json",
+      "member_sha256": "8e1aff68eb4c399aa25925cdaed1a56a1ee4273ec154798547b13d6de342385a",
+      "name": "tests/shanghai/eip3860_initcode/test_initcode.py::test_contract_creating_tx[fork_Prague-state_test-max_size_ones]",
+      "original_fixture_sha256": "9ce32d38e0010e4398cbffd371ba7af43b69212b27e6bae324341133aed32556",
+      "result": "MATCH"
+    },
+    {
+      "expected_root": "0xc3780b146887d18cfc2d6d955ee8aaec018343a7bbd76e5025dce25c81422687",
+      "fork": "Shanghai",
+      "legacy_admission": {
+        "data_bytes": 49153,
+        "fixture_error": "TransactionException.INITCODE_SIZE_EXCEEDED",
+        "floor": 0,
+        "gas": 10000000,
+        "intrinsic": 842486,
+        "our_reasons": [
+          "EIP3860"
+        ],
+        "status": "MATCH"
+      },
+      "member": "fixtures/state_tests/shanghai/eip3860_initcode/test_contract_creating_tx.json",
+      "member_sha256": "8e1aff68eb4c399aa25925cdaed1a56a1ee4273ec154798547b13d6de342385a",
+      "name": "tests/shanghai/eip3860_initcode/test_initcode.py::test_contract_creating_tx[fork_Shanghai-state_test-over_limit_ones]",
+      "original_fixture_sha256": "fe77fdfb2987c60166bee8fd6e8719c7d3ac5786af2349b29a55721743d353cb",
+      "result": "MATCH"
+    },
+    {
+      "expected_root": "0xe0451505b7f097eb611fb4a51b88ba4d2d52e9350296be77b7bbee21f0b3bf84",
+      "fork": "Shanghai",
+      "legacy_admission": {
+        "data_bytes": 49152,
+        "fixture_error": null,
+        "floor": 0,
+        "gas": 10000000,
+        "intrinsic": 842468,
+        "our_reasons": [],
+        "status": "MATCH"
+      },
+      "member": "fixtures/state_tests/shanghai/eip3860_initcode/test_contract_creating_tx.json",
+      "member_sha256": "8e1aff68eb4c399aa25925cdaed1a56a1ee4273ec154798547b13d6de342385a",
+      "name": "tests/shanghai/eip3860_initcode/test_initcode.py::test_contract_creating_tx[fork_Shanghai-state_test-max_size_ones]",
+      "original_fixture_sha256": "935b3d9fe3bfd243fd330ac86dd418e2c22c41ba5d42ad09059b0b5d66e3104e",
+      "result": "MATCH"
+    },
+    {
+      "expected_root": "0x0dcf6f0b565314cfb872898035948294e822418ee8b31e8db88090d0b43575e8",
+      "fork": "Prague",
+      "legacy_admission": {
+        "data_bytes": 1,
+        "fixture_error": "TransactionException.INTRINSIC_GAS_BELOW_FLOOR_GAS_COST",
+        "floor": 21010,
+        "gas": 21009,
+        "intrinsic": 21004,
+        "our_reasons": [
+          "intrinsic/calldata-floor"
+        ],
+        "status": "MATCH"
+      },
+      "member": "fixtures/state_tests/prague/eip7623_increase_calldata_cost/test_transaction_validity_type_0.json",
+      "member_sha256": "47b7f7b6ee395bf0fe70d5f47f969926817969bb7965c2fc7ac0014a5195aa73",
+      "name": "tests/prague/eip7623_increase_calldata_cost/test_transaction_validity.py::test_transaction_validity_type_0[fork_Prague-state_test--type_0-protected-insufficient_gas-floor_gas_greater_than_intrinsic_gas]",
+      "original_fixture_sha256": "1c33ace079bf3fd5e448fd5adb71f67559d38f61aaba102fb11ba21667dc9f5d",
+      "result": "MATCH"
+    },
+    {
+      "expected_root": "0x52d6c2f082cd3c20beaea5073d919e7bc2f6470a7ba163178ef1ab85b2591922",
+      "fork": "Prague",
+      "legacy_admission": {
+        "data_bytes": 1,
+        "fixture_error": null,
+        "floor": 21010,
+        "gas": 21010,
+        "intrinsic": 21004,
+        "our_reasons": [],
+        "status": "MATCH"
+      },
+      "member": "fixtures/state_tests/prague/eip7623_increase_calldata_cost/test_eip_7623.json",
+      "member_sha256": "9afff783c1365a2743662353b88f8938d6171fa764184902053ad20ec3539cd4",
+      "name": "tests/prague/eip7623_increase_calldata_cost/test_eip_mainnet.py::test_eip_7623[fork_Prague-state_test----type_0_protected]",
+      "original_fixture_sha256": "87163a39fb8b9ad961db080df3f66d862db3b267507bed595092741990764941",
+      "result": "MATCH"
+    },
+    {
+      "expected_root": "0x3c0d873ae61614cae4c5a187b0c511fad40fac85758fc18e52f2dc1a410c4460",
+      "fork": "Prague",
+      "legacy_admission": {
+        "status": "UNSUPPORTED-NATIVE-ENVELOPE"
+      },
+      "member": "fixtures/state_tests/osaka/eip7825_transaction_gas_limit_cap/test_transaction_gas_limit_cap.json",
+      "member_sha256": "aa78e8f00e7f65d31baa28f9d90f308a2b5cc0e63f0b0dc439550bdb3f69da39",
+      "name": "tests/osaka/eip7825_transaction_gas_limit_cap/test_tx_gas_limit.py::test_transaction_gas_limit_cap[fork_Prague-tx_gas_limit_cap_none0-state_test]",
+      "original_fixture_sha256": "fafd34fe87cad7d7435aa834ebeef306cfd7eb0bc40613442f0962cb881dd1f8",
+      "result": "MATCH"
+    }
+  ],
+  "covered_families": [
+    "eip3860_initcode",
+    "eip7623_increase_calldata_cost",
+    "eip7825_transaction_gas_limit_cap"
+  ],
+  "failures": [],
+  "fixture_source": "88e9fb8f10ed89805aa3110d0a2cd5dcadc19689",
+  "geth_sha256": "80059f4a313234c29efdf86b3eacb3b8abf20c432cb50a1d867f8e0f37f29ed8",
+  "missing_families": [],
+  "original_root_comparisons": 7,
+  "oversized_skipped_members": [
+    "fixtures/state_tests/shanghai/eip3860_initcode/test_gas_usage.json"
+  ],
+  "raw_bytes": 411637,
+  "raw_sha256": "8d11c27d07a934cfc08895af5b8ef36ee6fb28c58658ecf3b02b66fc28c3e7ec",
+  "result": "PASS-BOUNDED",
+  "scope": "official original Ethereum state/transaction fixture subsets evaluated with registered Geth; native policy arithmetic only where supported; NO native full transaction conformance"
+}
