@@ -1,0 +1,142 @@
+diff --git a/research/capacity_omega/native_capacity_v7_test.py b/research/capacity_omega/native_capacity_v7_test.py
+--- a/research/capacity_omega/native_capacity_v7_test.py
++++ b/research/capacity_omega/native_capacity_v7_test.py
+@@ -34,7 +34,7 @@
+     except L.LedgerError: return label
+     raise AssertionError("unexpected acceptance: "+label)
+ 
+-def exercise(source,output):
++def exercise(source,output,measured=None):
+     backend,seats,keys,g=B.material(StandardCrypto(memory_library="/lib/x86_64-linux-gnu/libcrypto.so.3"))
+     O.policies(g)
+     g["accounts"][OWNER]["balance"]+=100_000_000
+@@ -215,7 +215,8 @@
+     head=state_head(f.ledger)
+     from sovereign_compute import native
+     native.validate_snapshot(f.ledger,f.ledger.state,f.ledger.height)
+-    history=NativeHistory(g,head["chain_id"],lambda h:f.seals[h-1])
++    history=NativeHistory(g,head["chain_id"],lambda h:f.seals[h-1],
++                          backend=StandardCrypto(memory_library="/lib/x86_64-linux-gnu/libcrypto.so.3") if measured is not None else None)
+     try:
+         l,_=history.advance(head["height"],head["block_id"])
+         check(state_head(l)==head,"cold replay differs")
+@@ -223,10 +224,108 @@
+         check(l.state["compute"]["receipts"][call2key]==called2 and l.state["compute"]["receipts"][key3]==called3,"cold renewal receipts differ")
+         check(l.state[R.FIELD][Y.HISTORY]==retained,"cold retained policy lineage differs")
+     finally: history.close()
++    measured_result=None
++    if measured is not None:
++        # Observed evidence describes a particular replayed workload on one
++        # host. Neither this fixture nor its policy is production authority.
++        measurement=measured["measurement"]
++        ev=measured["candidate_evidence"]
++        check(measurement["source"]==source==ev["source_commit"],"measured evidence source differs")
++        check(sha256(canonical(measurement)).hexdigest()==ev["measurement_sha256"],"measured artifact hash differs")
++        mt=policy.vector(measurement["tx_candidate"])
++        overhead=policy.vector(measurement["overhead"])
++        mb=policy.add(overhead,mt)
++        check(ev["tx_qualified"]==mt and ev["block_qualified"]==mb,"measured artifact vectors differ")
++        check(f.ledger.height==25,"measured trial must continue the exact H25 fixture")
++        before_head=head
++        prefix=tuple(sha256(canonical(seal)).hexdigest() for seal in f.seals)
++        prior_receipts=deepcopy(f.ledger.state["compute"]["receipts"])
++        outgoing=R.active(f.ledger.state,"evm")
++        check(outgoing==next_new,"measured transition requires exact current outgoing descriptor")
++        mr={"schema":policy.PROFILE,"mode":policy.NATIVE,"source_commit":source,
++            "predecessor":policy.commitment(outgoing),"activation_height":f.ledger.height+1,
++            "evidence":policy.commitment(ev),"tx":mt,"block":mb,
++            "rates":dict(p["rates"]),"base_fee":p["base_fee"]}
++        mres={"policy":mr,"measurement":ev,"overhead":overhead,"first_activation":Y.first_activation(outgoing)}
++        md=R.descriptor(Y.PROFILE,source,prague.dependencies(),Y.specification(mres),
++                        digest("capacity-v6-measurement",ev),reservation=mres)
++        Y.validate_edge(outgoing,md)
++        measured_negatives=[refusal(lambda:Y.validate_edge(desc,md),"measured-stale-predecessor")]
++        packet3=motion(md)
++        measured_negatives.append(refusal(lambda:f.ledger.prepare_block([dict(packet3,approvals={})],
++            timestamp=ANCHOR+f.ledger.height+1),"measured-missing-quorum"))
++        include(packet3)
++        check(f.ledger.height==26 and R.active(f.ledger.state,"evm")==md,"measured successor not admitted")
++        t=mt
++        import time
++        from base64 import b64decode
++        def inspect_seal(txid,receipt):
++            seal=f.seals[-1];block=seal["native_block"];items=block["body"]["transactions"]
++            check(len(items)==1 and transaction_id(items[0])==txid,"wrong sealed measured transaction")
++            tx_bytes=len(canonical(items[0]));seal_bytes=len(canonical(seal));frame_bytes=seal_bytes+4
++            overhead_bytes=frame_bytes-tx_bytes
++            # This post-certificate lab assertion is NOT a consensus-level
++            # enforcement change or claim about TLS on-wire framing.
++            check(tx_bytes<=mt["wire_bytes"] and overhead_bytes<=overhead["wire_bytes"]
++                  and frame_bytes<=mb["wire_bytes"],"measured retained envelope exceeds experiment budget")
++            cert=block["certificate"]
++            check(all(set(seat)==set(L.PQ_ONLY_ALGORITHMS) for seat in cert.values()),"wrong PQ families")
++            return {"height":f.ledger.height,"signed_tx_bytes":tx_bytes,"retained_seal_bytes":seal_bytes,
++                    "local_frame_bytes":frame_bytes,"retained_overhead_bytes":overhead_bytes,
++                    "certificate_json_bytes":len(canonical(cert)),
++                    "certificate_raw_signatures":sum(len(b64decode(sig,validate=True)) for seat in cert.values() for sig in seat.values()),
++                    "actual":receipt["capacity_meter"]["actual"],
++                    "settlement":receipt["capacity_meter"]["settlement"],"transaction":txid}
++        start=time.perf_counter()
++        q4,created4,_=submit("evm_create",args("evm_create",120000,init(runtime)))
++        check(created4["status"]=="committed","measured creation failed")
++        mcreation=inspect_seal(q4,created4)
++        mcreation["fixture_elapsed_s"]=time.perf_counter()-start
++        addr4=created4["evm"]["address"]
++        c4=dict(call(mt["gas"]),to=addr4)
++        measured_negatives.append(refusal(lambda:signed("evm_call",dict(c4,gas=mt["gas"]+1,
++            reservation=dict(c4["reservation"],gas=mt["gas"]+1))),"measured-gas-one-over"))
++        bad=signed("evm_call",dict(c4,reservation=dict(c4["reservation"],wire_bytes=100)))
++        before=f.ledger.tip
++        measured_negatives.append(refusal(lambda:f.ledger.prepare_block([bad],
++            timestamp=ANCHOR+f.ledger.height+1),"measured-signed-wire-underdeclared"))
++        check(f.ledger.tip==before,"measured refusal changed certified tip")
++        start=time.perf_counter()
++        q5,call5,_=submit("evm_call",c4)
++        check(call5["status"]=="committed" and call5["evm"]["gas_used"]==called["evm"]["gas_used"],
++              "measured 100-slot call did not reproduce work")
++        check(len(f.ledger.state["compute"]["evm"][addr4]["storage"])==100,
++              "measured 100-slot effects not present")
++        mcall=inspect_seal(q5,call5)
++        mcall["fixture_elapsed_s"]=time.perf_counter()-start
++        check(tuple(sha256(canonical(seal)).hexdigest() for seal in f.seals[:25])==prefix,
++              "measured extension changed original 25 seals")
++        check(all(f.ledger.state["compute"]["receipts"].get(k)==v for k,v in prior_receipts.items()),
++              "measured extension changed earlier receipts")
++        check(sdk.native_supply(f.ledger)["total"]==initial_supply,"measured extension changed native supply")
++        head=state_head(f.ledger)
++        native.validate_snapshot(f.ledger,f.ledger.state,f.ledger.height)
++        start=time.perf_counter()
++        replay=NativeHistory(g,head["chain_id"],lambda h:f.seals[h-1],
++                             backend=StandardCrypto(memory_library="/lib/x86_64-linux-gnu/libcrypto.so.3"))
++        try:
++            cold,_=replay.advance(head["height"],head["block_id"])
++            check(state_head(cold)==head and cold.state["compute"]["receipts"][q4]==created4
++                  and cold.state["compute"]["receipts"][q5]==call5,"measured cold readback differs")
++        finally: replay.close()
++        retained=f.ledger.state[R.FIELD][Y.HISTORY]
++        measured_result={"scope":"bounded observed-workload experiment; same-controller disposable TEST keys; post-certificate retained envelope assertion; no TLS/production claim",
++                         "measurement_sha256":ev["measurement_sha256"],"prior_head":before_head,"head":head,
++                         "descriptor":md,"creation":mcreation,"call":mcall,"checks":measured_negatives,
++                         "cold_replay_s":time.perf_counter()-start,
++                         "prefix_sha256":sha256(canonical(list(prefix))).hexdigest(),
++                         "all_seals_sha256":sha256(b"".join(canonical(seal) for seal in f.seals)).hexdigest()}
+     result={"scope":"isolated one-controller TEST; synthetic descriptor evidence; not field capacity or R3.18 qualification",
+             "source":source,"head":head,"supply":initial_supply,"old_v5":old,
+             "creation":created,"above_2m":called,"resource_exhaustion":denied,
+             "renewal1":called2,"renewal2":called3,"retained_policies":sorted(retained),"checks":negatives,"archive_count":archival["count"],"archive_height":archival["height"],"result":"PASS"}
++    if measured_result is not None:
++        result["measured_extension"]=measured_result
+     output.mkdir()
+     (output/"genesis.json").write_bytes(canonical(g))
+     for h,seal in enumerate(f.seals,1):
+@@ -238,7 +337,9 @@
+     p=argparse.ArgumentParser(description=__doc__)
+     p.add_argument("output",type=Path)
+     p.add_argument("--source",required=True)
++    p.add_argument("--measured-evidence",type=Path)
+     a=p.parse_args()
+     if subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip()!=a.source:
+         raise ValueError("source pin does not match candidate checkout")
+-    print(json.dumps(exercise(a.source,a.output),sort_keys=True,indent=2))
++    measured=json.loads(a.measured_evidence.read_bytes()) if a.measured_evidence else None
++    print(json.dumps(exercise(a.source,a.output,measured),sort_keys=True,indent=2))

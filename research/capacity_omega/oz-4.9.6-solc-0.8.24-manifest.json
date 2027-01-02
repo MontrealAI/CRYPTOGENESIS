@@ -1,0 +1,1001 @@
+{
+  "schema": "oz4.9.6-solc0.8.24-qualification-input-v1",
+  "source_order": [
+    {
+      "path": "@openzeppelin/contracts/access/AccessControl.sol",
+      "sha256": "afd98330d27bddff0db7cb8fcf42bd4766dda5f60b40871a3bec6220f9c9edf7",
+      "bytes": 8228
+    },
+    {
+      "path": "@openzeppelin/contracts/access/AccessControlCrossChain.sol",
+      "sha256": "9e5777b879c823c7708177104cf699868c3205b5bb9e7c8bb909e3e7ce4ac8f4",
+      "bytes": 1710
+    },
+    {
+      "path": "@openzeppelin/contracts/access/AccessControlDefaultAdminRules.sol",
+      "sha256": "abc499fbe077fbdde6a1b936adfcd694818ed5b117d5ae7c013ea76aebfe891c",
+      "bytes": 14413
+    },
+    {
+      "path": "@openzeppelin/contracts/access/AccessControlEnumerable.sol",
+      "sha256": "47861db7fa8d98b58cef570e7c8fca6af6d9d82e3ec0f525c3ad035cbfbed195",
+      "bytes": 2407
+    },
+    {
+      "path": "@openzeppelin/contracts/access/IAccessControl.sol",
+      "sha256": "d03c1257f2094da6c86efa7aa09c1c07ebd33dd31046480c5097bc2542140e45",
+      "bytes": 2920
+    },
+    {
+      "path": "@openzeppelin/contracts/access/IAccessControlDefaultAdminRules.sol",
+      "sha256": "443519102678a9bec4f518e1c8c583b9f31b085b4ffebda44c7107e5d9d1b25a",
+      "bytes": 7367
+    },
+    {
+      "path": "@openzeppelin/contracts/access/IAccessControlEnumerable.sol",
+      "sha256": "655ab8dc2a9617376734d04ca293e099cc24f8ce893997e68c29cfebc4a61d39",
+      "bytes": 1228
+    },
+    {
+      "path": "@openzeppelin/contracts/access/Ownable.sol",
+      "sha256": "a8e4e1ae19d9bd3e8b0a6d46577eec098c01fbaffd3ec1252fd20d799e73393b",
+      "bytes": 2616
+    },
+    {
+      "path": "@openzeppelin/contracts/access/Ownable2Step.sol",
+      "sha256": "3e3bdb084bc14ade54e8259e710287956a7dbf2b2b4ad1e4cd8899d2293c7241",
+      "bytes": 1949
+    },
+    {
+      "path": "@openzeppelin/contracts/crosschain/CrossChainEnabled.sol",
+      "sha256": "b8b5dc1017e4655b23aaa0aef0dfd85095f21a8f144ca439af20c6a7a118c590",
+      "bytes": 1808
+    },
+    {
+      "path": "@openzeppelin/contracts/crosschain/amb/CrossChainEnabledAMB.sol",
+      "sha256": "2e2180809d76823c1d0874138909c9fe8046877a18a85af9be8fa2906b4f0a9e",
+      "bytes": 1965
+    },
+    {
+      "path": "@openzeppelin/contracts/crosschain/amb/LibAMB.sol",
+      "sha256": "afa8609fee251ad9bf509ae1992b10329146f1ec233a3af8eba799f0b20947b9",
+      "bytes": 1204
+    },
+    {
+      "path": "@openzeppelin/contracts/crosschain/arbitrum/CrossChainEnabledArbitrumL1.sol",
+      "sha256": "0c236f57964be2ba0172d719cb279a0e9b1d259a56eaf28dd32390bc3f9a20f1",
+      "bytes": 1516
+    },
+    {
+      "path": "@openzeppelin/contracts/crosschain/arbitrum/CrossChainEnabledArbitrumL2.sol",
+      "sha256": "30e16d485fa0b0dd97db83b2e45fe4776f7f6651a5c9610d2acc53b499b8b650",
+      "bytes": 1494
+    },
+    {
+      "path": "@openzeppelin/contracts/crosschain/arbitrum/LibArbitrumL1.sol",
+      "sha256": "c3c60b1ce83755bfc205fbab9a563adaaf987efd276fad994e8184d5423b2b77",
+      "bytes": 1576
+    },
+    {
+      "path": "@openzeppelin/contracts/crosschain/arbitrum/LibArbitrumL2.sol",
+      "sha256": "4ebe35a8bb7736570137bd98f1613f83c333bb34100b3f36ed862d39ea0680bf",
+      "bytes": 1729
+    },
+    {
+      "path": "@openzeppelin/contracts/crosschain/errors.sol",
+      "sha256": "9179023b078b920b413547940c2e1ae704958dd8f8085c0a8f5e4e70da08fa42",
+      "bytes": 222
+    },
+    {
+      "path": "@openzeppelin/contracts/crosschain/optimism/CrossChainEnabledOptimism.sol",
+      "sha256": "363d519bca2eddc0e0780ac0ff8dc7d7deb6f8495d9d5896680f0fee5d5de8da",
+      "bytes": 1415
+    },
+    {
+      "path": "@openzeppelin/contracts/crosschain/optimism/LibOptimism.sol",
+      "sha256": "624fbb0338a275ce7905908799b0e20f3aded8e29ee74d4462fed38eccc73d63",
+      "bytes": 1387
+    },
+    {
+      "path": "@openzeppelin/contracts/crosschain/polygon/CrossChainEnabledPolygonChild.sol",
+      "sha256": "b1aadc326534e3924d5e4e95675eeed585fc67ed8e2e15718c57c0ac27621ab7",
+      "bytes": 2576
+    },
+    {
+      "path": "@openzeppelin/contracts/finance/PaymentSplitter.sol",
+      "sha256": "1ca5d06c0ae663c1db503bf13267d158a85af84755eddbbcc710def26a45dffb",
+      "bytes": 8572
+    },
+    {
+      "path": "@openzeppelin/contracts/finance/VestingWallet.sol",
+      "sha256": "1aae36ac7a654f2583926e40c1f8e5d6e44c416b022c00d21bf089cababd8d9c",
+      "bytes": 5006
+    },
+    {
+      "path": "@openzeppelin/contracts/governance/Governor.sol",
+      "sha256": "c643af54abf6e5949d1ecea88577e76afe465e686eda3031c283f2f20d3f70ce",
+      "bytes": 26274
+    },
+    {
+      "path": "@openzeppelin/contracts/governance/IGovernor.sol",
+      "sha256": "d6159da9f27ae152734747cc7a24b1e848ba48879794a2dd98ed61851203b4ec",
+      "bytes": 10732
+    },
+    {
+      "path": "@openzeppelin/contracts/governance/TimelockController.sol",
+      "sha256": "a0d206c08ad337754df71b731e827f35e6e5d635630b6c930fb54d4d72aa9d66",
+      "bytes": 14819
+    },
+    {
+      "path": "@openzeppelin/contracts/governance/compatibility/GovernorCompatibilityBravo.sol",
+      "sha256": "fc5315944b59316b6364bb0cde69ed4e2a6f40b8807cd2f9f3c65edc53c338dd",
+      "bytes": 11864
+    },
+    {
+      "path": "@openzeppelin/contracts/governance/compatibility/IGovernorCompatibilityBravo.sol",
+      "sha256": "d3697570d40b9df5a1a9ca2d5c8c88a1bfbe092841d8b7cd79d7ff341a6cce21",
+      "bytes": 3401
+    },
+    {
+      "path": "@openzeppelin/contracts/governance/extensions/GovernorCountingSimple.sol",
+      "sha256": "62afd2916da8aeb136d48835beb01fad221d7631fedc06f631f737bec9c4cc4f",
+      "bytes": 3265
+    },
+    {
+      "path": "@openzeppelin/contracts/governance/extensions/GovernorPreventLateQuorum.sol",
+      "sha256": "226b9666085dd2dc00934b68fb7ca7fea0b1e665964ba7c6e075880563f3286b",
+      "bytes": 4415
+    },
+    {
+      "path": "@openzeppelin/contracts/governance/extensions/GovernorProposalThreshold.sol",
+      "sha256": "1b7a336627a900892e2b6e4f9f74f1e99a5644110ce48646e5f1aab918da91d8",
+      "bytes": 680
+    },
+    {
+      "path": "@openzeppelin/contracts/governance/extensions/GovernorSettings.sol",
+      "sha256": "1cd3c1319d4dc6ad85172e5a0d79f9f209357f433ae78ba750cdd5fc96e5800d",
+      "bytes": 3560
+    },
+    {
+      "path": "@openzeppelin/contracts/governance/extensions/GovernorTimelockCompound.sol",
+      "sha256": "4fcfb37a005254464886f5aea08f369c86c981fb45633c6bc1057cc08ec146cd",
+      "bytes": 7205
+    },
+    {
+      "path": "@openzeppelin/contracts/governance/extensions/GovernorTimelockControl.sol",
+      "sha256": "9faee487b22e748845966bea0e02eb7297c471f14500fbb4be01930c945083c8",
+      "bytes": 6588
+    },
+    {
+      "path": "@openzeppelin/contracts/governance/extensions/GovernorVotes.sol",
+      "sha256": "351df0d813b6a0a254f193b01ded31902aef165b5cc97609ac61df152f74a5eb",
+      "bytes": 1732
+    },
+    {
+      "path": "@openzeppelin/contracts/governance/extensions/GovernorVotesComp.sol",
+      "sha256": "681ff500fddb11968c27f83a6ee6bcc3efde15dc61bf978460c4ee33c5075421",
+      "bytes": 1695
+    },
+    {
+      "path": "@openzeppelin/contracts/governance/extensions/GovernorVotesQuorumFraction.sol",
+      "sha256": "118be8602eb3fb17d339f606cf720935416cf5cfa50a622ca5290eb81737bc82",
+      "bytes": 4525
+    },
+    {
+      "path": "@openzeppelin/contracts/governance/extensions/IGovernorTimelock.sol",
+      "sha256": "f6aa0fa7db695c5684bf5107c85856c96e8611657ba06e40076ba96cd82daa22",
+      "bytes": 739
+    },
+    {
+      "path": "@openzeppelin/contracts/governance/utils/IVotes.sol",
+      "sha256": "5fdb83e09b93aaa36987b83e4929c0badb7c0dbe12b8c94b5621a2a266e21419",
+      "bytes": 2238
+    },
+    {
+      "path": "@openzeppelin/contracts/governance/utils/Votes.sol",
+      "sha256": "95716c694e1029d95c9ae7dd7fb0307e42db95644fcb56ebf4e238d903a88c16",
+      "bytes": 9485
+    },
+    {
+      "path": "@openzeppelin/contracts/interfaces/IERC1155.sol",
+      "sha256": "645b7169a60557aa32183effbb8ba1b5513669edb08ff8979235524ab999ce9b",
+      "bytes": 157
+    },
+    {
+      "path": "@openzeppelin/contracts/interfaces/IERC1155MetadataURI.sol",
+      "sha256": "20b66d2d8f7979aabf5e6c7e5b2129e6b677e2afa83366d7841afec50a3ce2b7",
+      "bytes": 190
+    },
+    {
+      "path": "@openzeppelin/contracts/interfaces/IERC1155Receiver.sol",
+      "sha256": "a111232530c2b6912e8f011bc8944eceda9810d8dea6c1d819eea51f8459d7ec",
+      "bytes": 173
+    },
+    {
+      "path": "@openzeppelin/contracts/interfaces/IERC1271.sol",
+      "sha256": "c981ecaf1c2ec77e3e47f146306d7e99c669b5e733b0adcfd3436c7f6a7a46b6",
+      "bytes": 666
+    },
+    {
+      "path": "@openzeppelin/contracts/interfaces/IERC1363.sol",
+      "sha256": "ea03b92979b0d6bd4d4624010a519d7c98ba838de1009f58e3755c94672a495f",
+      "bytes": 3840
+    },
+    {
+      "path": "@openzeppelin/contracts/interfaces/IERC1363Receiver.sol",
+      "sha256": "8ab6ab90191ed8130418ba5d92a57ea16ec9ad846d9645ae46edfdad5ba6667e",
+      "bytes": 1505
+    },
+    {
+      "path": "@openzeppelin/contracts/interfaces/IERC1363Spender.sol",
+      "sha256": "2c62f958d70d644af912fd43bd6830f168243dd02fa08be37ac6f29e360f9cd0",
+      "bytes": 1276
+    },
+    {
+      "path": "@openzeppelin/contracts/interfaces/IERC165.sol",
+      "sha256": "410e40cd79f1b82bb6bbab95fa4279252cae6e3962b0bff46ab4855f6de91d35",
+      "bytes": 161
+    },
+    {
+      "path": "@openzeppelin/contracts/interfaces/IERC1820Implementer.sol",
+      "sha256": "3ec58349348c9a0ea0c5ff60914c8f57e98599990e70ca962e90ea4d3ba738ba",
+      "bytes": 185
+    },
+    {
+      "path": "@openzeppelin/contracts/interfaces/IERC1820Registry.sol",
+      "sha256": "834a57c1723d0e0d1c902752d11e28e2af3b271e7f518f9296b02da86bc1f53e",
+      "bytes": 179
+    },
+    {
+      "path": "@openzeppelin/contracts/interfaces/IERC1967.sol",
+      "sha256": "dddc79fd955a7dbf954b63358f67be734da61a406bc610a90c91821a2ff84bc6",
+      "bytes": 667
+    },
+    {
+      "path": "@openzeppelin/contracts/interfaces/IERC20.sol",
+      "sha256": "1e78c90db4e4838c0a603bfbd2bafa2c38ba997769043e2a6045ad9e73764b60",
+      "bytes": 151
+    },
+    {
+      "path": "@openzeppelin/contracts/interfaces/IERC20Metadata.sol",
+      "sha256": "d47089d8982e5aab41ea4f0417a7becd6fe1ddb95d22ac566bd9648db0d10f2d",
+      "bytes": 178
+    },
+    {
+      "path": "@openzeppelin/contracts/interfaces/IERC2309.sol",
+      "sha256": "337047b7e7ac314d09bd52693417ce925dd7fef7961fef71d6380bb5c823be53",
+      "bytes": 561
+    },
+    {
+      "path": "@openzeppelin/contracts/interfaces/IERC2612.sol",
+      "sha256": "41f516d93e1097f4b4cc2a031f132b5ff01ab0a4d07d97be60cfbc7b3d6eb09e",
+      "bytes": 224
+    },
+    {
+      "path": "@openzeppelin/contracts/interfaces/IERC2981.sol",
+      "sha256": "18d03527c5c59844ffc9bce0a37af282c96320fd97667c9a8f5648904252f4fa",
+      "bytes": 886
+    },
+    {
+      "path": "@openzeppelin/contracts/interfaces/IERC3156.sol",
+      "sha256": "8b96625b7b7a5af8061c62ff4b8a402f350c7dcb363ba3f4379f078b5b54d15d",
+      "bytes": 191
+    },
+    {
+      "path": "@openzeppelin/contracts/interfaces/IERC3156FlashBorrower.sol",
+      "sha256": "56dab721add92e50c690cfe67ef81cff544264e50d23699162e52b296fa17e99",
+      "bytes": 928
+    },
+    {
+      "path": "@openzeppelin/contracts/interfaces/IERC3156FlashLender.sol",
+      "sha256": "e419681ebb729c42fb997da9a7b509c606ca4dceb742acf6adbcc4849a92b9cd",
+      "bytes": 1437
+    },
+    {
+      "path": "@openzeppelin/contracts/interfaces/IERC4626.sol",
+      "sha256": "f02aea42886cfa5696322761f926fd4d0f133eb977da4d019911acc298386c1e",
+      "bytes": 12176
+    },
+    {
+      "path": "@openzeppelin/contracts/interfaces/IERC4906.sol",
+      "sha256": "6b572852b6d6e1db371287a0eb443a724e9005e025025b9c82ebc8804433c0ff",
+      "bytes": 810
+    },
+    {
+      "path": "@openzeppelin/contracts/interfaces/IERC5267.sol",
+      "sha256": "72424d3a7a9b7d1c3584d4ec83bf116f30dfaf7180298a32669eefacb55ccb92",
+      "bytes": 738
+    },
+    {
+      "path": "@openzeppelin/contracts/interfaces/IERC5313.sol",
+      "sha256": "d8967a5a370d478efbe99934867c8a0a9fed60bf2beec201df022a3396fb3ea4",
+      "bytes": 463
+    },
+    {
+      "path": "@openzeppelin/contracts/interfaces/IERC5805.sol",
+      "sha256": "0c84f6635322f7ac57baf8f2b8ea5221467632c3db7feaad39633bfd9be9f540",
+      "bytes": 241
+    },
+    {
+      "path": "@openzeppelin/contracts/interfaces/IERC6372.sol",
+      "sha256": "0f923364f34f89a8a505cb10f6a7932ae6c25f3a4509334ae671ed7f8cb167eb",
+      "bytes": 518
+    },
+    {
+      "path": "@openzeppelin/contracts/interfaces/IERC721.sol",
+      "sha256": "e3bcee0ce85a310031fcef279f963e73c12c676a66c5c562ab3945ccf10aecff",
+      "bytes": 154
+    },
+    {
+      "path": "@openzeppelin/contracts/interfaces/IERC721Enumerable.sol",
+      "sha256": "1c76b9d1c266427220d98b97b824169b5772c7866938332481f2f3e2075bed81",
+      "bytes": 185
+    },
+    {
+      "path": "@openzeppelin/contracts/interfaces/IERC721Metadata.sol",
+      "sha256": "343203e6ad059b9689698e04835f608ad8aa70f67db28ac4d38acaf4b7448ef5",
+      "bytes": 181
+    },
+    {
+      "path": "@openzeppelin/contracts/interfaces/IERC721Receiver.sol",
+      "sha256": "6a82f23f14229fb05150226844acf410564a1e4a0f31774192b842a8dd977f5f",
+      "bytes": 170
+    },
+    {
+      "path": "@openzeppelin/contracts/interfaces/IERC777.sol",
+      "sha256": "dd00e795736dfada1af43c164ee91bee1822438237d0635f0d6042e3d01df00a",
+      "bytes": 154
+    },
+    {
+      "path": "@openzeppelin/contracts/interfaces/IERC777Recipient.sol",
+      "sha256": "9e24932997ce65ca94f74fec4c5808cd1fc0bd1f28141b5d53960b5fde2bff48",
+      "bytes": 172
+    },
+    {
+      "path": "@openzeppelin/contracts/interfaces/IERC777Sender.sol",
+      "sha256": "deca71d992beca692243531b8462ddb570d2d82d6fbf33fe87b54bd27c6ae9af",
+      "bytes": 166
+    },
+    {
+      "path": "@openzeppelin/contracts/interfaces/draft-IERC1822.sol",
+      "sha256": "38728bce05e2b518d0ef66d514dbfcdee5555aeac2d57729480bf1409ee63630",
+      "bytes": 879
+    },
+    {
+      "path": "@openzeppelin/contracts/interfaces/draft-IERC2612.sol",
+      "sha256": "40e10e34da7daa185d02bad783a448e7c26e69e79fcbba19aacbbd63d416ab84",
+      "bytes": 228
+    },
+    {
+      "path": "@openzeppelin/contracts/metatx/ERC2771Context.sol",
+      "sha256": "75fa362ecb387d7241f38f9ac02753e65f31ceb8f24d7c6e594be5fbba0c3fb2",
+      "bytes": 1983
+    },
+    {
+      "path": "@openzeppelin/contracts/metatx/MinimalForwarder.sol",
+      "sha256": "c2325b3f1c403924f2323b8b50239e2589fdd6fdb1318017eb98cc700b11db52",
+      "bytes": 2818
+    },
+    {
+      "path": "@openzeppelin/contracts/proxy/Clones.sol",
+      "sha256": "fe993ed37cc4c1951524e9572498f897df00ea6f0525620fda327992f789261c",
+      "bytes": 4031
+    },
+    {
+      "path": "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.sol",
+      "sha256": "f64dc961f262436fc9fd3235f16a8495fd43c8f1d98d0a750a376ea8c8d5365d",
+      "bytes": 1291
+    },
+    {
+      "path": "@openzeppelin/contracts/proxy/ERC1967/ERC1967Upgrade.sol",
+      "sha256": "05f8710ad6a17e156b51e2c5baa87fd6281c4be50a891ad717d6cfa628301da8",
+      "bytes": 6044
+    },
+    {
+      "path": "@openzeppelin/contracts/proxy/Proxy.sol",
+      "sha256": "b3b79c95884570b4d01629e13985aea8a3c71bc37c257e1ea7fae9f23cffe8c4",
+      "bytes": 3247
+    },
+    {
+      "path": "@openzeppelin/contracts/proxy/beacon/BeaconProxy.sol",
+      "sha256": "96140d8378a174f30d2a36859f63c39b331a91e3f59b330d9516530f5eca85ed",
+      "bytes": 2096
+    },
+    {
+      "path": "@openzeppelin/contracts/proxy/beacon/IBeacon.sol",
+      "sha256": "6afea1d83856ed8e0495fe78109f674f925cfdc79fe2e24e854b1237e742f011",
+      "bytes": 450
+    },
+    {
+      "path": "@openzeppelin/contracts/proxy/beacon/UpgradeableBeacon.sol",
+      "sha256": "62837cd05e75f09d5b7c02faf786032cafd749375f9bd710106fec84d77be149",
+      "bytes": 2040
+    },
+    {
+      "path": "@openzeppelin/contracts/proxy/transparent/ProxyAdmin.sol",
+      "sha256": "e1f18ca464715b24fa20b49ca2b75aff9084a96bd7e726ace63097270719433b",
+      "bytes": 2860
+    },
+    {
+      "path": "@openzeppelin/contracts/proxy/transparent/TransparentUpgradeableProxy.sol",
+      "sha256": "0096ba77d0ab032264ca69b5f05d1b21019f62fa0f3d77ba45fb82cd731fea16",
+      "bytes": 8341
+    },
+    {
+      "path": "@openzeppelin/contracts/proxy/utils/Initializable.sol",
+      "sha256": "6166f84ded782b5c1f471fc4aed9ee3d1fb74f55ec79e920f50510392e235eaa",
+      "bytes": 6619
+    },
+    {
+      "path": "@openzeppelin/contracts/proxy/utils/UUPSUpgradeable.sol",
+      "sha256": "81fd7eff33a96b439a265d21a3244b4cfc2b674493420ae02e1f44088a8c84fc",
+      "bytes": 4359
+    },
+    {
+      "path": "@openzeppelin/contracts/security/Pausable.sol",
+      "sha256": "2072248d2f79e661c149fd6a6593a8a3f038466557c9b75e50e0b001bcb5cf97",
+      "bytes": 2553
+    },
+    {
+      "path": "@openzeppelin/contracts/security/PullPayment.sol",
+      "sha256": "4efc0a7457fd096202fdd5c78ba587103c385e7be5242ff4037f79553e05a5ed",
+      "bytes": 2877
+    },
+    {
+      "path": "@openzeppelin/contracts/security/ReentrancyGuard.sol",
+      "sha256": "fa97ea556c990ee44f2ef4c80d4ef7d0af3f5f9b33a02142911140688106f5a9",
+      "bytes": 3127
+    },
+    {
+      "path": "@openzeppelin/contracts/token/ERC1155/ERC1155.sol",
+      "sha256": "639e43c4783084ae95ecf2d2239144e9bfbbd51091706abd26a36d5bf2875939",
+      "bytes": 17110
+    },
+    {
+      "path": "@openzeppelin/contracts/token/ERC1155/IERC1155.sol",
+      "sha256": "11a1673048905dbd7703b3e23c22d612484db9c0b5a629c303ed609c04850f3b",
+      "bytes": 4026
+    },
+    {
+      "path": "@openzeppelin/contracts/token/ERC1155/IERC1155Receiver.sol",
+      "sha256": "578834a1bcdac6a22de5e07ae63bbbd4d41615f35950afc6e6c068d92619b334",
+      "bytes": 2502
+    },
+    {
+      "path": "@openzeppelin/contracts/token/ERC1155/extensions/ERC1155Burnable.sol",
+      "sha256": "6b7ff3fa5a97dbd121c2419ecef3b4379125cd64951c24e03dda33c6de5d1e37",
+      "bytes": 1019
+    },
+    {
+      "path": "@openzeppelin/contracts/token/ERC1155/extensions/ERC1155Pausable.sol",
+      "sha256": "ea3edb7045031e085666218960d2e3fbd96e8bb36ae3d947449fe20fdb31672b",
+      "bytes": 1474
+    },
+    {
+      "path": "@openzeppelin/contracts/token/ERC1155/extensions/ERC1155Supply.sol",
+      "sha256": "ce8d753a23dead4d54cf60790112c53ca08f9da0794afb8439c50955aa34903e",
+      "bytes": 1998
+    },
+    {
+      "path": "@openzeppelin/contracts/token/ERC1155/extensions/ERC1155URIStorage.sol",
+      "sha256": "e2980574b400a9c0f65a4c5cea3503f5166f678de19e51090e969c0a5f930189",
+      "bytes": 2092
+    },
+    {
+      "path": "@openzeppelin/contracts/token/ERC1155/extensions/IERC1155MetadataURI.sol",
+      "sha256": "6987fbfa647d3da51e8c270371ac48c5fcd26fb046cf54644b39aa098ae30324",
+      "bytes": 675
+    },
+    {
+      "path": "@openzeppelin/contracts/token/ERC1155/presets/ERC1155PresetMinterPauser.sol",
+      "sha256": "fad4992773f0e123d48f1224453ea4e87bf54d579989ff069858fd8bbdd75857",
+      "bytes": 3808
+    },
+    {
+      "path": "@openzeppelin/contracts/token/ERC1155/utils/ERC1155Holder.sol",
+      "sha256": "a7ad38fa0a06fe6e24f81fee4f1fc3870767db96d1ba37df7be1199f7a3ace7f",
+      "bytes": 974
+    },
+    {
+      "path": "@openzeppelin/contracts/token/ERC1155/utils/ERC1155Receiver.sol",
+      "sha256": "cf407886a0ce7e2af7efe7867e2d2864903426f63eeaa68eecf33d57f7d910c2",
+      "bytes": 611
+    },
+    {
+      "path": "@openzeppelin/contracts/token/ERC20/ERC20.sol",
+      "sha256": "d20d52b4be98738b8aa52b5bb0f88943f62128969b33d654fbca731539a7fe0a",
+      "bytes": 12845
+    },
+    {
+      "path": "@openzeppelin/contracts/token/ERC20/IERC20.sol",
+      "sha256": "7ebde70853ccafcf1876900dad458f46eb9444d591d39bfc58e952e2582f5587",
+      "bytes": 2737
+    },
+    {
+      "path": "@openzeppelin/contracts/token/ERC20/extensions/ERC20Burnable.sol",
+      "sha256": "0344809a1044e11ece2401b4f7288f414ea41fa9d1dad24143c84b737c9fc02e",
+      "bytes": 1137
+    },
+    {
+      "path": "@openzeppelin/contracts/token/ERC20/extensions/ERC20Capped.sol",
+      "sha256": "00d9364a71bfb7590fdeb7e097fe84159f4fc002c4f603b036c61f91e6368861",
+      "bytes": 976
+    },
+    {
+      "path": "@openzeppelin/contracts/token/ERC20/extensions/ERC20FlashMint.sol",
+      "sha256": "9100643895407541580e83cdf3e98a805917421114a39b39b1af6b8f4701fefa",
+      "bytes": 4782
+    },
+    {
+      "path": "@openzeppelin/contracts/token/ERC20/extensions/ERC20Pausable.sol",
+      "sha256": "9c68903fdd3d113f683b70f78c25c3757e8efbe753663f099db934db09eae74d",
+      "bytes": 1283
+    },
+    {
+      "path": "@openzeppelin/contracts/token/ERC20/extensions/ERC20Permit.sol",
+      "sha256": "89bfb6393150001a5e394e9347ba4addf460b3579450a6caa28ae7d1f24e427c",
+      "bytes": 3286
+    },
+    {
+      "path": "@openzeppelin/contracts/token/ERC20/extensions/ERC20Snapshot.sol",
+      "sha256": "06035a1e540c1acf26fe0e3cabe3cd522492254ab7b087b947179ad05b2212bf",
+      "bytes": 8771
+    },
+    {
+      "path": "@openzeppelin/contracts/token/ERC20/extensions/ERC20Votes.sol",
+      "sha256": "e33bd5974dbcb0f6c2d6af45e29a2f10bb53bc9f63b8d899d0b746beff4f84bc",
+      "bytes": 10782
+    },
+    {
+      "path": "@openzeppelin/contracts/token/ERC20/extensions/ERC20VotesComp.sol",
+      "sha256": "88022aaf65e6d16f637ca07623d2f55636909c5b79604c45c3c41b21148d1b38",
+      "bytes": 2050
+    },
+    {
+      "path": "@openzeppelin/contracts/token/ERC20/extensions/ERC20Wrapper.sol",
+      "sha256": "88381270b494a33a90b906a4c2b2ffc34f57ffec51d3f4e628a7c6fae637b76f",
+      "bytes": 2607
+    },
+    {
+      "path": "@openzeppelin/contracts/token/ERC20/extensions/ERC4626.sol",
+      "sha256": "0610f62eeae3a7dee46c4c37cc80c59060fd56cea7fb1e00a950f1e6a2f981ac",
+      "bytes": 11447
+    },
+    {
+      "path": "@openzeppelin/contracts/token/ERC20/extensions/IERC20Metadata.sol",
+      "sha256": "af5c8a77965cc82c33b7ff844deb9826166689e55dc037a7f2f790d057811990",
+      "bytes": 683
+    },
+    {
+      "path": "@openzeppelin/contracts/token/ERC20/extensions/IERC20Permit.sol",
+      "sha256": "bbf4d26d660ce8f9c9887af3a46bf4eab5f4c15eb8413ad89b65ecdd05dee7a9",
+      "bytes": 3802
+    },
+    {
+      "path": "@openzeppelin/contracts/token/ERC20/extensions/draft-ERC20Permit.sol",
+      "sha256": "8363cc334629fd8c107d42ff7210767cbbb944d8d51d8ca2bad4ad9cc3aff839",
+      "bytes": 246
+    },
+    {
+      "path": "@openzeppelin/contracts/token/ERC20/extensions/draft-IERC20Permit.sol",
+      "sha256": "ae1ea8d6c6eb4d581407270f56ec0e9dd5cb1e7e2d704ae8084f1f8013bfdcbf",
+      "bytes": 248
+    },
+    {
+      "path": "@openzeppelin/contracts/token/ERC20/presets/ERC20PresetFixedSupply.sol",
+      "sha256": "a3252e5a567bba1e29373a9545d4608872e58169d32994670d97122a55e4dcbc",
+      "bytes": 987
+    },
+    {
+      "path": "@openzeppelin/contracts/token/ERC20/presets/ERC20PresetMinterPauser.sol",
+      "sha256": "e5b760586195df81f04b9940a7f3fd1cc8af9965471e786349eda7d84ae55ea1",
+      "bytes": 3019
+    },
+    {
+      "path": "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol",
+      "sha256": "82dc918d8df553e2461b96595580e565424b407d73dab8a7ce4bde479810fb2a",
+      "bytes": 6936
+    },
+    {
+      "path": "@openzeppelin/contracts/token/ERC20/utils/TokenTimelock.sol",
+      "sha256": "52ffb1d977274c3f9868789997def43a198061a4d2fed4f1cc987e5193bf78d9",
+      "bytes": 2319
+    },
+    {
+      "path": "@openzeppelin/contracts/token/ERC721/ERC721.sol",
+      "sha256": "7af3ff063370acb5e1f1a2aab125ceca457cd1fa60ff8afa37aabc366349d286",
+      "bytes": 17006
+    },
+    {
+      "path": "@openzeppelin/contracts/token/ERC721/IERC721.sol",
+      "sha256": "c8d867eda0fd764890040a3644f5ccf5db92f852779879f321ab3ad8b799bf97",
+      "bytes": 4877
+    },
+    {
+      "path": "@openzeppelin/contracts/token/ERC721/IERC721Receiver.sol",
+      "sha256": "77f0f7340c2da6bb9edbc90ab6e7d3eb8e2ae18194791b827a3e8c0b11a09b43",
+      "bytes": 987
+    },
+    {
+      "path": "@openzeppelin/contracts/token/ERC721/extensions/ERC721Burnable.sol",
+      "sha256": "e04aa070ad6f111fae49b96a056671f36307a93dd79b27612e72560e4a9749b2",
+      "bytes": 772
+    },
+    {
+      "path": "@openzeppelin/contracts/token/ERC721/extensions/ERC721Consecutive.sol",
+      "sha256": "84a5bee4b5a0ba7e3a59102475ffea35426535d91e1d07d6464d26dd7000d289",
+      "bytes": 6763
+    },
+    {
+      "path": "@openzeppelin/contracts/token/ERC721/extensions/ERC721Enumerable.sol",
+      "sha256": "e09a099c8828bb8eb545968ecca3f5f0fe418618eabd93b40befd6ec7e5a88be",
+      "bytes": 6808
+    },
+    {
+      "path": "@openzeppelin/contracts/token/ERC721/extensions/ERC721Pausable.sol",
+      "sha256": "329bed486a7d971fb37a44bb50d4b0b8e18cf3762229c7fb2e844826daeea707",
+      "bytes": 1371
+    },
+    {
+      "path": "@openzeppelin/contracts/token/ERC721/extensions/ERC721Royalty.sol",
+      "sha256": "62f8c8444c308e869d0ac566048aa28ce0c1b259e7f8ec7f6fbca82fbfefa736",
+      "bytes": 1545
+    },
+    {
+      "path": "@openzeppelin/contracts/token/ERC721/extensions/ERC721URIStorage.sol",
+      "sha256": "7bf559fad1068a1329517b56b1ecddefa67e79a03bb0801b9e6bf06bf73eb334",
+      "bytes": 2273
+    },
+    {
+      "path": "@openzeppelin/contracts/token/ERC721/extensions/ERC721Votes.sol",
+      "sha256": "dd4ac4257ee48bb8413726f2ee0604159540c1caa9db7ea4b49affcd7cab7390",
+      "bytes": 1548
+    },
+    {
+      "path": "@openzeppelin/contracts/token/ERC721/extensions/ERC721Wrapper.sol",
+      "sha256": "9e83b1bd0dde6b3d962adb4c6e277f789ddae595de5653dd02a37b74054223cb",
+      "bytes": 3949
+    },
+    {
+      "path": "@openzeppelin/contracts/token/ERC721/extensions/IERC721Enumerable.sol",
+      "sha256": "ec7cb6a8cc0fdad9e3a707146b503d976595a880d24d62c99565787593f3660b",
+      "bytes": 1024
+    },
+    {
+      "path": "@openzeppelin/contracts/token/ERC721/extensions/IERC721Metadata.sol",
+      "sha256": "f16b861aa1f623ccc5e173f1a82d8cf45b678a7fb81e05478fd17eb2ccb7b37e",
+      "bytes": 761
+    },
+    {
+      "path": "@openzeppelin/contracts/token/ERC721/extensions/draft-ERC721Votes.sol",
+      "sha256": "73fd65dbc85081a98da3d7bca30b51a405f7ea965b0851d9e7356989e2dedfed",
+      "bytes": 312
+    },
+    {
+      "path": "@openzeppelin/contracts/token/ERC721/presets/ERC721PresetMinterPauserAutoId.sol",
+      "sha256": "91339779247a030dd5901918fa312dc650aedfc03503a800bd66873386e3990c",
+      "bytes": 4340
+    },
+    {
+      "path": "@openzeppelin/contracts/token/ERC721/utils/ERC721Holder.sol",
+      "sha256": "995380c950997080660556ba6bc4e3bb37c1323b0539f31d6af40349fb2d7c4c",
+      "bytes": 768
+    },
+    {
+      "path": "@openzeppelin/contracts/token/ERC777/ERC777.sol",
+      "sha256": "756b39685c5eb9c314c19ec0df0c94daf8937a90898e5c92fcb6e42bd9b5b0c6",
+      "bytes": 18512
+    },
+    {
+      "path": "@openzeppelin/contracts/token/ERC777/IERC777.sol",
+      "sha256": "5e770865b12a337b63abafb0d710d7741376919214b870be82a640775419ea9f",
+      "bytes": 6730
+    },
+    {
+      "path": "@openzeppelin/contracts/token/ERC777/IERC777Recipient.sol",
+      "sha256": "def97da79a096bb56b98c7abbd393acbb186a7796ef4302f0d8b4af0d6bb9b8e",
+      "bytes": 1250
+    },
+    {
+      "path": "@openzeppelin/contracts/token/ERC777/IERC777Sender.sol",
+      "sha256": "8bfcc9000dec909558a8a5a2a707c4eafc2e81fc2255cb5d903aafd24889b28f",
+      "bytes": 1259
+    },
+    {
+      "path": "@openzeppelin/contracts/token/ERC777/presets/ERC777PresetFixedSupply.sol",
+      "sha256": "6ee7893572d1f0c036ec73805b121a6cf92fd8f9ec0ebd9bbe6bbde55e7d2a82",
+      "bytes": 806
+    },
+    {
+      "path": "@openzeppelin/contracts/token/common/ERC2981.sol",
+      "sha256": "dd89d98523e7fb3c913edb8eed1c795f071c7646f10a6248d36308e65b5c7185",
+      "bytes": 4063
+    },
+    {
+      "path": "@openzeppelin/contracts/utils/Address.sol",
+      "sha256": "8b85a2463eda119c2f42c34fa3d942b61aee65df381f48ed436fe8edb3a7d602",
+      "bytes": 9364
+    },
+    {
+      "path": "@openzeppelin/contracts/utils/Arrays.sol",
+      "sha256": "b8f5c7ff6a9fe9247825eea832fcc3816b0b59c16bba3e8996bff9116e278ea0",
+      "bytes": 3973
+    },
+    {
+      "path": "@openzeppelin/contracts/utils/Base64.sol",
+      "sha256": "f2e03a1a5df36e5ac5fe80391ce9c7f5b973c6122df6b82274caad1ef3f3a5f5",
+      "bytes": 3890
+    },
+    {
+      "path": "@openzeppelin/contracts/utils/Checkpoints.sol",
+      "sha256": "ae9c074968d86e2d5a4b1629a0577da55b5c3be43a54823f3ad1de9a96800ec5",
+      "bytes": 20441
+    },
+    {
+      "path": "@openzeppelin/contracts/utils/Context.sol",
+      "sha256": "b2cfee351bcafd0f8f27c72d76c054df9b571b62cfac4781ed12c86354e2a56c",
+      "bytes": 962
+    },
+    {
+      "path": "@openzeppelin/contracts/utils/Counters.sol",
+      "sha256": "2fdcb1343e5621385b62e57b5c7775607c272122b6f2dc77da8f84828aa40cd0",
+      "bytes": 1396
+    },
+    {
+      "path": "@openzeppelin/contracts/utils/Create2.sol",
+      "sha256": "88df1c0994ef0f1a7b25528d8bbe5c462bad3903517a2e3a4a194547397377a5",
+      "bytes": 3952
+    },
+    {
+      "path": "@openzeppelin/contracts/utils/Multicall.sol",
+      "sha256": "daa8d676f9046565cffe8cdb29d6b951955612140ceb5de174cc6632308e94ac",
+      "bytes": 1694
+    },
+    {
+      "path": "@openzeppelin/contracts/utils/ShortStrings.sol",
+      "sha256": "0f1abe1770f7e80f0b9221aac780424a42e5c64b9814aa735d28115a0f549915",
+      "bytes": 4286
+    },
+    {
+      "path": "@openzeppelin/contracts/utils/StorageSlot.sol",
+      "sha256": "51c993d87ee6096af06f8701d8497272751c8cc9c9c2b31e67a3087d5f2302df",
+      "bytes": 4106
+    },
+    {
+      "path": "@openzeppelin/contracts/utils/Strings.sol",
+      "sha256": "cb2df477077a5963ab50a52768cb74ec6f32177177a78611ddbbe2c07e2d36de",
+      "bytes": 2780
+    },
+    {
+      "path": "@openzeppelin/contracts/utils/Timers.sol",
+      "sha256": "02659effc9da09d95203f5248e52b690262f3fc27586cc28615e41f25a6010cc",
+      "bytes": 2153
+    },
+    {
+      "path": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol",
+      "sha256": "445963619903cee339e49aa2d7a0b07cfad90959529fff136394429c4a92d554",
+      "bytes": 9131
+    },
+    {
+      "path": "@openzeppelin/contracts/utils/cryptography/EIP712.sol",
+      "sha256": "6403cb83154d37ce7030e1b94f07766a6dd20835c4a691bcff87870810df15e2",
+      "bytes": 5657
+    },
+    {
+      "path": "@openzeppelin/contracts/utils/cryptography/MerkleProof.sol",
+      "sha256": "878acde5ffd208c8a7e0081cd1b7cdc87d15c51aa41d9f32cacd93b129f89df3",
+      "bytes": 9622
+    },
+    {
+      "path": "@openzeppelin/contracts/utils/cryptography/SignatureChecker.sol",
+      "sha256": "24956a2dcae4efa4f49e76d92504ffea66a11470f3c1033846839b1d9b646ed0",
+      "bytes": 2262
+    },
+    {
+      "path": "@openzeppelin/contracts/utils/cryptography/draft-EIP712.sol",
+      "sha256": "ad9a18d797f24a571f15866d4e3f2dc53debf949b2c1c07de019f04f3de7ef70",
+      "bytes": 231
+    },
+    {
+      "path": "@openzeppelin/contracts/utils/escrow/ConditionalEscrow.sol",
+      "sha256": "6cf44a391867b4de1d90f32151ac6d306e0d0cfc758a4448f3ed10a5256a77d3",
+      "bytes": 872
+    },
+    {
+      "path": "@openzeppelin/contracts/utils/escrow/Escrow.sol",
+      "sha256": "68f2a9b60bbce2137c3da8d2fb157021c304845a5262d570d8a3da3ded47369a",
+      "bytes": 2254
+    },
+    {
+      "path": "@openzeppelin/contracts/utils/escrow/RefundEscrow.sol",
+      "sha256": "6c4195b910f603f87cec3f758e377e623af559c51726137832d178deebe65919",
+      "bytes": 3190
+    },
+    {
+      "path": "@openzeppelin/contracts/utils/introspection/ERC165.sol",
+      "sha256": "8806a632d7b656cadb8133ff8f2acae4405b3a64d8709d93b0fa6a216a8a6154",
+      "bytes": 987
+    },
+    {
+      "path": "@openzeppelin/contracts/utils/introspection/ERC165Checker.sol",
+      "sha256": "392034d759da4cfd866690b5ca71576a35d79c51055046ef0c591702561b8778",
+      "bytes": 5071
+    },
+    {
+      "path": "@openzeppelin/contracts/utils/introspection/ERC165Storage.sol",
+      "sha256": "48cbe34481e0876d1c672ce3604f1202a87b2eca2e3f8fb73f48d6f46e7d18fe",
+      "bytes": 1379
+    },
+    {
+      "path": "@openzeppelin/contracts/utils/introspection/ERC1820Implementer.sol",
+      "sha256": "c508d711a76f7e08a165823a70e332544ac0966960ebc6f1a76c7be8a3e3f957",
+      "bytes": 1566
+    },
+    {
+      "path": "@openzeppelin/contracts/utils/introspection/IERC165.sol",
+      "sha256": "701e025d13ec6be09ae892eb029cd83b3064325801d73654847a5fb11c58b1e5",
+      "bytes": 853
+    },
+    {
+      "path": "@openzeppelin/contracts/utils/introspection/IERC1820Implementer.sol",
+      "sha256": "319a53f5b8ed9a46e5c11ba5ea8c2e1e7337a2fef4ac409d7e9ed6c418288112",
+      "bytes": 759
+    },
+    {
+      "path": "@openzeppelin/contracts/utils/introspection/IERC1820Registry.sol",
+      "sha256": "a6a3f54e9b52adc1b18642763d069a3e3be7a735b7cdca48f1f2c2fff0bd1930",
+      "bytes": 4837
+    },
+    {
+      "path": "@openzeppelin/contracts/utils/math/Math.sol",
+      "sha256": "85a2caf3bd06579fb55236398c1321e15fd524a8fe140dff748c0f73d7a52345",
+      "bytes": 12785
+    },
+    {
+      "path": "@openzeppelin/contracts/utils/math/SafeCast.sol",
+      "sha256": "a5dab332e2caa1db5aae709693e59431132aa720528d0245a647dde6e93d7436",
+      "bytes": 35081
+    },
+    {
+      "path": "@openzeppelin/contracts/utils/math/SafeMath.sol",
+      "sha256": "fc16aa4564878e1bb65740239d0c1422451cd32136306626ac37f5d5e0606a7b",
+      "bytes": 6693
+    },
+    {
+      "path": "@openzeppelin/contracts/utils/math/SignedMath.sol",
+      "sha256": "420a5a5d8d94611a04b39d6cf5f02492552ed4257ea82aba3c765b1ad52f77f6",
+      "bytes": 1263
+    },
+    {
+      "path": "@openzeppelin/contracts/utils/math/SignedSafeMath.sol",
+      "sha256": "a005ce8725a58a6729474aeead7b898440e44ff33dc723cd33a243668e9ad8ba",
+      "bytes": 1716
+    },
+    {
+      "path": "@openzeppelin/contracts/utils/structs/BitMaps.sol",
+      "sha256": "75fb2f4e09b27ebe9db152607b6e89a2c76b406d76f0d2e1f484a671e5ff9472",
+      "bytes": 1560
+    },
+    {
+      "path": "@openzeppelin/contracts/utils/structs/DoubleEndedQueue.sol",
+      "sha256": "a8d06e25f59c254d612f90d7cf88b967bc4ca6d5b3fa9d0b1c0e5c724afb90ff",
+      "bytes": 5910
+    },
+    {
+      "path": "@openzeppelin/contracts/utils/structs/EnumerableMap.sol",
+      "sha256": "cb94aa2c46a88c4446ea79f9c5b1ceb931ffb7d87075f44d2d8756d4444da9d1",
+      "bytes": 21332
+    },
+    {
+      "path": "@openzeppelin/contracts/utils/structs/EnumerableSet.sol",
+      "sha256": "a64e5d0e83019d9caa51e6fe6f68ac54b583ac15792b8557cb8e4fab20711b9f",
+      "bytes": 12960
+    },
+    {
+      "path": "@openzeppelin/contracts/vendor/amb/IAMB.sol",
+      "sha256": "11b281b922cbdcf65a1462671bb3729313c029d356aab153cc7101244220bd7f",
+      "bytes": 1621
+    },
+    {
+      "path": "@openzeppelin/contracts/vendor/arbitrum/IArbSys.sol",
+      "sha256": "383a1a1bd58c317be4a91399968a603abf3798922ec072196a24976ec7e7c2ff",
+      "bytes": 5235
+    },
+    {
+      "path": "@openzeppelin/contracts/vendor/arbitrum/IBridge.sol",
+      "sha256": "689db58832cb6a563b4d5afd4dd1149c439e34c04efcbb7050cf8cee56d8a88b",
+      "bytes": 3892
+    },
+    {
+      "path": "@openzeppelin/contracts/vendor/arbitrum/IDelayedMessageProvider.sol",
+      "sha256": "78144b2ef988063aa5c32e05cf9f97ac7c064b4705d515ea3985cf564dff2f62",
+      "bytes": 783
+    },
+    {
+      "path": "@openzeppelin/contracts/vendor/arbitrum/IInbox.sol",
+      "sha256": "7c7f5e668a9200be0010526c051837093dc3708e78e2d7c001c8c694de03dd19",
+      "bytes": 7173
+    },
+    {
+      "path": "@openzeppelin/contracts/vendor/arbitrum/IOutbox.sol",
+      "sha256": "27c2e0d2652ffa203c5a5e39f4162ff009345a611ba4a6c20a97e2746f3f7ee9",
+      "bytes": 5246
+    },
+    {
+      "path": "@openzeppelin/contracts/vendor/compound/ICompoundTimelock.sol",
+      "sha256": "01dc103ee0c9c3df9158a5b74cd6b5e705bf14d355e2d7f6780935801b6e9ead",
+      "bytes": 2358
+    },
+    {
+      "path": "@openzeppelin/contracts/vendor/optimism/ICrossDomainMessenger.sol",
+      "sha256": "acf7d9cc2ed0a950a5586582ac926a33272bf9c3a037c82b06502bff8f864398",
+      "bytes": 1051
+    },
+    {
+      "path": "@openzeppelin/contracts/vendor/polygon/IFxMessageProcessor.sol",
+      "sha256": "f98763dd6d33c9aad9dfc43cf9667f2d315d48d11d14152ad94cf1b5debc2539",
+      "bytes": 291
+    }
+  ],
+  "settings": {
+    "optimizer": {
+      "enabled": true,
+      "runs": 200
+    },
+    "evmVersion": "shanghai",
+    "outputSelection": {
+      "*": {
+        "": [
+          "ast"
+        ],
+        "*": [
+          "abi",
+          "evm.bytecode",
+          "evm.deployedBytecode"
+        ]
+      }
+    }
+  },
+  "input_sha256": "b00d18dfab36e8813368a18e3f4dbcab1b981d51c2005c56ce3d4102eeffd95a",
+  "output_sha256": "73862e61242e86b30e5c3833a2c1dee7a63b7fbd8537b9bc1b4da1e787807b66",
+  "input_bytes": 746759,
+  "output_bytes": 13671477,
+  "selected": {
+    "ERC777": {
+      "path": "@openzeppelin/contracts/token/ERC777/ERC777.sol",
+      "init_sha256": "4d15caa0a6738e896cfd38ce08d0e9e2a9edd5cad8ed3e63e5fbf0802fb3a747",
+      "runtime_sha256": "a68274131bae56078d15af82ee19d54209ebb1f6b2fe279f72c2889eab3751d6",
+      "init_bytes": 7007,
+      "runtime_bytes": 5536,
+      "abi_sha256": "d9599a24b7ff91566336f196117418b4fdd7f96a900f536dbfc06a80aa260b38"
+    },
+    "ERC777PresetFixedSupply": {
+      "path": "@openzeppelin/contracts/token/ERC777/presets/ERC777PresetFixedSupply.sol",
+      "init_sha256": "1ada5ae70e6afd642c155e41d80061fab7fff5f8d70fccd60a738d4739685549",
+      "runtime_sha256": "dbd80d185a2de5fb28bae6145e0071b7a8a644c074703b7703e8e113187c430e",
+      "init_bytes": 8200,
+      "runtime_bytes": 5536,
+      "abi_sha256": "4c4d64670a9a107f769a414b3539971a25f12d7ae8c2c60b7252c5353306cc39"
+    }
+  },
+  "packages": {
+    "openzeppelin": {
+      "name": "@openzeppelin/contracts",
+      "version": "4.9.6",
+      "url": "https://registry.npmjs.org/@openzeppelin/contracts/-/contracts-4.9.6.tgz",
+      "integrity": "sha512-xSmezSupL+y9VkHZJGDoCBpmnB2ogM13ccaYDWqJTfS3dbuHkgjuwDFUmaFauBCboQMGB/S5UqUl2y54X99BmA==",
+      "sha1": "2a880a24eb19b4f8b25adc2a5095f2aa27f39677"
+    },
+    "solc": {
+      "name": "solc",
+      "version": "0.8.24",
+      "url": "https://registry.npmjs.org/solc/-/solc-0.8.24.tgz",
+      "integrity": "sha512-G5yUqjTUPc8Np74sCFwfsevhBPlUifUOfhYrgyu6CmYlC6feSw0YS6eZW47XDT23k3JYdKx5nJ+Q7whCEmNcoA==",
+      "sha1": "6e5693d28208d00a20ff2bdabc1dec85a5329bbb",
+      "soljson_sha256": "fb59b825b7d57f9de89cd9de2415b12aab1fcc7eb2573fd2bf5c9b969eacf4d9",
+      "soljson_bytes": 8875313,
+      "compiler_identity": "0.8.24+commit.e11b9ed9.Emscripten.clang"
+    }
+  },
+  "scope": "Public package sources, original compiler input/output hashes from private archived qualification, no private archive or generated raw data required."
+}

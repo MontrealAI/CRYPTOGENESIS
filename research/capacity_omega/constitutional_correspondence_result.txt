@@ -1,0 +1,5 @@
+reviewer counts valid 54604
+reviewer invalid 5
+quorum subsets 24514 byzantine population controls 34
+retirement stress 10000 overissuance refusals 10000
+source hashes a353be76aa408fe32c12c21f43a83d778e6a98426a8b83801119d73c4fe3c558 e27f7d18cb8d548eca2acebab15be5ac7dae030fb90287c483334faf15635cbb

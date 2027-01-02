@@ -391,6 +391,109 @@ EXTENDED_READER_PROFILES[FORK_STATE_PROFILE] = (
 )
 
 
+# f0c03c59ffdbf035a77a8e2568f9bf6b50535bf7: exact source tree and installed
+# wheel inventory agree on all 117 files. The original writer and all earlier
+# profiles remain immutable, and the 111-file prefix alone is not enrolled.
+V7_STATE_PROFILE = "5a6be1bc2c158f9af10d10340600a3fd002ea4c0708c7307edd93a02420f4bf3"
+V7_STATE_CLOSURE = "abdf5b912b86daaf18361d91a33c63b01003eb50fcdea8c9c10ac22680605aed"
+V7_STATE_READER_FILES = (
+    "cryptogenesis/certified_fees.py",
+    "sovereign_compute/capacity_policy_v6.py",
+    "sovereign_compute/capacity_v6_execution.py",
+    "sovereign_compute/capacity_v6_intent.py",
+    "sovereign_compute/capacity_v6_worker.py",
+    "sovereign_compute/capacity_v7_renewal.py",
+)
+EXTENDED_READER_PROFILES[V7_STATE_PROFILE] = (
+    {V7_STATE_CLOSURE},
+    EXTENDED_READER_PROFILES[FORK_STATE_PROFILE][1] + V7_STATE_READER_FILES,
+)
+
+
+# Combined reviewed TEST source ccaa0adb8ca5d40050af13ebc69a16a5f92a074b,
+# tree 2d7a2b426e684434ed3f2e9af8c86a3d30909faf; exact 177-member closure.
+# Additional package imports and runtime data bind the open TEST grant path;
+# the immutable historical writer and all earlier profiles remain unchanged.
+COMBINED_STATE_PROFILE = "ecf02d242d9d244649f3a01c4d7728917c2f2797d0711d3e8e489f5515db25d0"
+COMBINED_STATE_CLOSURE = "a8c7ff30d7f571665142852babecf8c7167d3689f0b518a94aec527be1d79058"
+# Exact finite decision scan successor; only distributed_peer.py changed,
+# SHA-256 deed4cdeee4e1e843b30cdc7f77a51d81b81cf0e1324533823ed87da4e775b56.
+FINITE_DECISION_STATE_CLOSURE = "97e4a20159699b78c10a81b904bc22377f8e7023667c304997d48759995d18f8"
+# Exact wallet/RPC preview successor 94ed003183e397e70b427d92d77ca7b741020f13,
+# tree 57847e8ec9209c80f8a5065050ef835edea89a6b. Earlier combined
+# closure pins remain immutable; the previously implicit RPC import is
+# independently bound for exact earlier and successor combined readers.
+CAPACITY_WALLET_RPC_STATE_CLOSURE = "fb13203309ca35acdd122854a760b4c4730518775fc3a616dccaa01e918a0dd0"
+CAPACITY_WALLET_RPC_SOURCE = "sovereign_compute/prague_rpc.py"
+PRIOR_CAPACITY_WALLET_RPC_SHA256 = "20d2730df7c58966dbbd69860e511a31b5a234f70fbc418717279908d29b0731"
+COMBINED_STATE_READER_FILES = (
+    "cryptogenesis/_wallet_qrcode.py",
+    "cryptogenesis/_winfile.py",
+    "cryptogenesis/active_commissions.py",
+    "cryptogenesis/archive.py",
+    "cryptogenesis/backup.py",
+    "cryptogenesis/commission_archive.py",
+    "cryptogenesis/commission_index.py",
+    "cryptogenesis/contribution_pool.py",
+    "cryptogenesis/detached_signer.py",
+    "cryptogenesis/enrollment_gateway.py",
+    "cryptogenesis/extensions.py",
+    "cryptogenesis/frontier_institution.py",
+    "cryptogenesis/history_renewal.py",
+    "cryptogenesis/ledger_adapter.py",
+    "cryptogenesis/monetary_constitution.py",
+    "cryptogenesis/necessity_decay_policy.py",
+    "cryptogenesis/omega_reserve.py",
+    "cryptogenesis/potential_research.py",
+    "cryptogenesis/profile_progression.py",
+    "cryptogenesis/sparse_store.py",
+    "cryptogenesis/wallet_app.py",
+    "cryptogenesis/wallet_enrollment.py",
+    "cryptogenesis/wallet_evm_address.py",
+    "cryptogenesis/wallet_local.py",
+    "cryptogenesis/wallet_network.py",
+    "cryptogenesis/wallet_sdk.py",
+    "cryptogenesis/wallet_storage.py",
+    "cryptogenesis/wallet_update.py",
+    "cryptogenesis/wallet_web/index.html",
+    "cryptogenesis/wallet_web/scan-qr.js",
+    "cryptogenesis/wallet_web/wallet.css",
+    "cryptogenesis/wallet_web/wallet.js",
+    "qualification/observation_frontier/index.py",
+    "qualification/observation_frontier/review.py",
+    "qualification/verification_lab/aggregate.py",
+    "qualification/verification_lab/disclosure.py",
+    "qualification/verification_lab/group.py",
+    "qualification/verification_lab/jobs.py",
+    "sovereign_compute/agent.py",
+    "sovereign_compute/assets.py",
+    "sovereign_compute/contracts/multi_asset.wat",
+    "sovereign_compute/contracts/omega_asset.wat",
+    "sovereign_compute/contracts/open_collection.wat",
+    "sovereign_compute/economic_delegation.py",
+    "sovereign_compute/erc1820_predeploy.py",
+    "sovereign_compute/frontier.py",
+    "sovereign_compute/handoff.py",
+    "sovereign_compute/job_workspace.py",
+    "sovereign_compute/mission_tree.py",
+    "sovereign_compute/native_frontier.py",
+    "sovereign_compute/omega_arrangements.py",
+    "sovereign_compute/omega_assets.py",
+    "sovereign_compute/omega_capital.py",
+    "sovereign_compute/omega_commerce.py",
+    "sovereign_compute/omega_meter.py",
+    "sovereign_compute/omega_protocol.py",
+    "sovereign_compute/open_collections.py",
+    "sovereign_compute/ordinary_job_archive.py",
+    "sovereign_compute/service_order.py",
+    "sovereign_compute/workflow.py",
+)
+EXTENDED_READER_PROFILES[COMBINED_STATE_PROFILE] = (
+    {COMBINED_STATE_CLOSURE, FINITE_DECISION_STATE_CLOSURE},
+    EXTENDED_READER_PROFILES[V7_STATE_PROFILE][1] + COMBINED_STATE_READER_FILES,
+)
+
+
 def verify_source(source, recorded, names, installed_root):
     installed = {name: sha256((installed_root / name).read_bytes()).hexdigest() for name in names}
     if source == HISTORICAL_PRODUCER:
@@ -464,6 +567,17 @@ def verify_source(source, recorded, names, installed_root):
                         REPOSITORY_ADMISSION_READER_CLOSURE, RECEIPT_READER_CLOSURE,
                         OBSERVED_RECEIPT_READER_CLOSURE, RETAINED_RELEASE_READER_CLOSURE):
                     return
+        if reviewed == COMBINED_STATE_PROFILE:
+            path = installed_root / CAPACITY_WALLET_RPC_SOURCE
+            if not path.is_file():
+                raise ValueError("installed state reader dependency closure differs from its enrolled replay profile")
+            installed[CAPACITY_WALLET_RPC_SOURCE] = sha256(path.read_bytes()).hexdigest()
+            if closure in expected:
+                if installed[CAPACITY_WALLET_RPC_SOURCE] != PRIOR_CAPACITY_WALLET_RPC_SHA256:
+                    raise ValueError("installed state reader dependency closure differs from its enrolled replay profile")
+            else:
+                closure = sha256(canonical(installed)).hexdigest()
+                expected = {CAPACITY_WALLET_RPC_STATE_CLOSURE}
         if closure not in expected:
             raise ValueError("installed state reader dependency closure differs from its enrolled replay profile")
     elif recorded != installed:

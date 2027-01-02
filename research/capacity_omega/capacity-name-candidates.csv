@@ -1,0 +1,178 @@
+path,line,symbol,definition,same_file_references,disposition
+cryptogenesis/_wallet_qrcode.py,599,MIN_VERSION,1,"84,170,498",REVIEW — not automatically artificial
+cryptogenesis/_wallet_qrcode.py,600,MAX_VERSION,40,"84,170,498,903,904",REVIEW — not automatically artificial
+cryptogenesis/active_commissions.py,10,MAX_PAGES,256,"21,28",REVIEW — not automatically artificial
+cryptogenesis/active_commissions.py,11,MAX_ROW_BYTES,4096,33,REVIEW — not automatically artificial
+cryptogenesis/application_storage.py,4,MAX_PAGES,160,15,REVIEW — not automatically artificial
+cryptogenesis/archive_research.py,20,MAX_ARCHIVE_BYTES,64 * 1024 * 1024,"52,53,66",REVIEW — not automatically artificial
+cryptogenesis/backup.py,26,_MAX_CIPHERTEXT,(MAX_STRING // 4) * 3,"74,106",REVIEW — not automatically artificial
+cryptogenesis/blockchain_integration.py,20,MAX_EXPORT_BYTES,8192,"88,119",REVIEW — not automatically artificial
+cryptogenesis/certified_time.py,9,MAX_UTC,253_402_300_799,"19,27,28,38,39,59",REVIEW — not automatically artificial
+cryptogenesis/codec.py,13,MAX_BYTES,2 * 1024 * 1024,"55,79",REVIEW — not automatically artificial
+cryptogenesis/codec.py,14,MAX_DEPTH,24,28,REVIEW — not automatically artificial
+cryptogenesis/codec.py,15,MAX_ITEMS,20_000,26,REVIEW — not automatically artificial
+cryptogenesis/codec.py,16,MAX_STRING,262_144,38,REVIEW — not automatically artificial
+cryptogenesis/codec.py,17,MAX_INT,2**63 - 1,34,REVIEW — not automatically artificial
+cryptogenesis/comet_orderer.py,37,MAX_PROOF_BYTES,8 * 1024 * 1024,"84,85,107,123",REVIEW — not automatically artificial
+cryptogenesis/comet_orderer.py,38,MAX_ENVELOPE_BYTES,512 * 1024,"51,57",REVIEW — not automatically artificial
+cryptogenesis/comet_orderer.py,39,MAX_ORDERER_HEIGHT,100_000,"103,131,187,269",REVIEW — not automatically artificial
+cryptogenesis/commission_index.py,13,MAX_BLOCKS,32,"133,197",REVIEW — not automatically artificial
+cryptogenesis/continuity_machine.py,16,FUEL,250_000,66,REVIEW — not automatically artificial
+cryptogenesis/continuity_machine.py,17,MAX_WORDS,128,"39,44,53",REVIEW — not automatically artificial
+cryptogenesis/continuum.py,23,SEGMENT_LIMIT,32,"78,97,115,144,149",REVIEW — not automatically artificial
+cryptogenesis/cost_coverage.py,16,LIMIT,32 * 1024,"66,188",REVIEW — not automatically artificial
+cryptogenesis/crypto.py,63,MAX_PUBLIC_KEY_BYTES,4096,"341,360",REVIEW — not automatically artificial
+cryptogenesis/crypto.py,64,MAX_PRIVATE_KEY_BYTES,32768,"378,399",REVIEW — not automatically artificial
+cryptogenesis/crypto.py,65,MAX_MESSAGE_BYTES,4 * 1024 * 1024,223,REVIEW — not automatically artificial
+cryptogenesis/crypto.py,66,OPERATION_TIMEOUT_SECONDS,20,291,REVIEW — not automatically artificial
+cryptogenesis/custody.py,24,_ACCOUNT_KINDS,"(""compute"", ""transfer"", ""register"", ""clear_recovery"", *_PROOF_KINDS)","70,234",REVIEW — not automatically artificial
+cryptogenesis/delayed_settlement.py,14,MAX_BUNDLE_BYTES,192 * 1024,"44,132,135",REVIEW — not automatically artificial
+cryptogenesis/diagnostic_review.py,18,BYTE_LIMIT,65536,"99,166,240",REVIEW — not automatically artificial
+cryptogenesis/economic_amount.py,9,MAX_ATOMS,MODULUS - 1,"24,44",REVIEW — not automatically artificial
+cryptogenesis/evidence_binding.py,14,MAX_INPUT,2 * 1024 * 1024,41,REVIEW — not automatically artificial
+cryptogenesis/evm_storage.py,9,WORD_RESERVE,768,,REVIEW — not automatically artificial
+cryptogenesis/evolution_archive.py,8,WINDOW,16,68,REVIEW — not automatically artificial
+cryptogenesis/evolution_archive.py,9,MAX_ACTIVE_SLOTS,24,78,REVIEW — not automatically artificial
+cryptogenesis/evolution_registry.py,14,MAX_TRANSITIONS,48,"224,302",REVIEW — not automatically artificial
+cryptogenesis/extensions.py,20,ARTIFACT_LIMIT,64 * 1024 * 1024,100,REVIEW — not automatically artificial
+cryptogenesis/founder_continuity.py,21,POST_WINDOW_POLICY,"""post_window_witness_policy""","50,51,55,56,100,123,136,137,269,328,332,380,381,431,442,457",REVIEW — not automatically artificial
+cryptogenesis/frontier_research.py,25,MAX_ARCHIVE,8 * 1024 * 1024,198,REVIEW — not automatically artificial
+cryptogenesis/frontier_research.py,26,MAX_CALLS,4096,"69,117",REVIEW — not automatically artificial
+cryptogenesis/git_approval.py,15,MAX_COMMIT_BYTES,64 * 1024,45,REVIEW — not automatically artificial
+cryptogenesis/historical_compat.py,33,MAX_GZIP,3 * 1024 * 1024,58,REVIEW — not automatically artificial
+cryptogenesis/historical_compat.py,34,MAX_ARCHIVE,4 * 1024 * 1024,62,REVIEW — not automatically artificial
+cryptogenesis/historical_compat.py,35,MAX_REPORT,128 * 1024,"77,152",REVIEW — not automatically artificial
+cryptogenesis/history_renewal.py,22,MAX_AUDIT_RECORDS,512,177,REVIEW — not automatically artificial
+cryptogenesis/history_renewal.py,23,MAX_AUDIT_BYTES,32 * 1024 * 1024,182,REVIEW — not automatically artificial
+cryptogenesis/ledger.py,34,EXPANDABLE_VALIDATOR_LIMIT,13,728,REVIEW — not automatically artificial
+cryptogenesis/ledger.py,36,EXPANDED_TEST_LIMIT,25,"449,726",REVIEW — not automatically artificial
+cryptogenesis/ledger.py,39,COMPONENT_TEST_LIMIT,49,"446,724",REVIEW — not automatically artificial
+cryptogenesis/ledger.py,42,SOV_DYNAMIC_ROSTER_LIMIT,13,722,REVIEW — not automatically artificial
+cryptogenesis/ledger.py,51,MAX_ACCOUNTS,1024,"443,594",REVIEW — not automatically artificial
+cryptogenesis/ledger.py,52,MAX_TRANSACTIONS,64,"354,657,1664",REVIEW — not automatically artificial
+cryptogenesis/ledger.py,55,MAX_NATIVE_BATCH_BYTES,MAX_BYTES // 8,"668,744",REVIEW — not automatically artificial
+cryptogenesis/ledger.py,59,MAX_BLOCK_BODY_BYTES,MAX_BYTES - 192 * 1024,745,REVIEW — not automatically artificial
+cryptogenesis/ledger.py,72,_CAPACITY_BATCH,"""sponsor_accounts""","75,1024,1599,1667",REVIEW — not automatically artificial
+cryptogenesis/ledger_adapter.py,19,MAX_REQUEST,128 * 1024,133,REVIEW — not automatically artificial
+cryptogenesis/multihost.py,40,SSH_TIMEOUT_SECONDS,12,322,REVIEW — not automatically artificial
+cryptogenesis/multihost.py,41,MAX_WIRE_RESPONSE,MAX_BYTES + 64 * 1024,352,REVIEW — not automatically artificial
+cryptogenesis/native_enrollment.py,8,MAX_ENROLLMENTS,7,27,REVIEW — not automatically artificial
+cryptogenesis/network.py,20,MAX_ARCHIVE_BYTES,64 * 1024 * 1024,289,REVIEW — not automatically artificial
+cryptogenesis/node.py,25,MAX_REQUEST,4 * 1024 * 1024,502,REVIEW — not automatically artificial
+cryptogenesis/oci_approval.py,33,MAX_METADATA,2 * 1024 * 1024,"99,100,101,191,198",REVIEW — not automatically artificial
+cryptogenesis/oci_approval.py,34,MAX_LAYER,512 * 1024 * 1024,"202,228",REVIEW — not automatically artificial
+cryptogenesis/oci_approval.py,35,MAX_IMAGE,2 * 1024 * 1024 * 1024,"204,228",REVIEW — not automatically artificial
+cryptogenesis/oci_approval.py,36,MAX_LAYERS,128,200,REVIEW — not automatically artificial
+cryptogenesis/omega_reserve.py,17,MAX_ORDERS,128,"142,268",REVIEW — not automatically artificial
+cryptogenesis/operator.py,32,MAX_REQUEST,4096,"347,350",REVIEW — not automatically artificial
+cryptogenesis/partitioned_state.py,14,MAX_ROWS,128,203,REVIEW — not automatically artificial
+cryptogenesis/partitioned_state.py,15,MAX_RECORD_BYTES,512 * 1024,211,REVIEW — not automatically artificial
+cryptogenesis/peer_tls.py,31,MAX_ACTIVE,12,259,REVIEW — not automatically artificial
+cryptogenesis/pin_floor.py,18,MAX_CHALLENGE_SECONDS,300,"37,57",REVIEW — not automatically artificial
+cryptogenesis/pkcs11.py,25,MAX_PIN,64,"220,251,269,280",REVIEW — not automatically artificial
+cryptogenesis/public_observations.py,29,MAX_SOURCE_BYTES,768 * 1024,"53,59,79",REVIEW — not automatically artificial
+cryptogenesis/readiness_review.py,16,INPUT_LIMIT,32 * 1024,101,REVIEW — not automatically artificial
+cryptogenesis/research.py,29,MAX_DOCUMENT_BYTES,256 * 1024,"102,118",REVIEW — not automatically artificial
+cryptogenesis/research.py,30,MAX_JOURNAL_BYTES,16 * 1024 * 1024,"410,411,478",REVIEW — not automatically artificial
+cryptogenesis/research.py,31,MAX_RECORDS,10_000,"416,460",REVIEW — not automatically artificial
+cryptogenesis/research.py,32,MAX_INTEGER,(1 << 63) - 1,"54,69,161,318",REVIEW — not automatically artificial
+cryptogenesis/research_quarantine.py,27,FILE_LIMIT,512 * 1024,"94,109,119,123,142,239,374",REVIEW — not automatically artificial
+cryptogenesis/sdk.py,11,ACCOUNT_RECORD,"""cryptogenesis.native-account-page.v1""","21,33",REVIEW — not automatically artificial
+cryptogenesis/snapshot_account_queries.py,10,MAX_SNAPSHOT_ACCOUNT_REQUESTS,128,38,REVIEW — not automatically artificial
+cryptogenesis/snapshot_account_queries.py,11,MAX_SNAPSHOT_ACCOUNT_WITNESSES,1024,56,REVIEW — not automatically artificial
+cryptogenesis/snapshot_account_queries.py,12,MAX_SNAPSHOT_ACCOUNT_WITNESS_BYTES,16 * 1024 * 1024,50,REVIEW — not automatically artificial
+cryptogenesis/sovereign_pq.py,27,MAX_ARCHIVE_BYTES,100 * 1024 * 1024,51,REVIEW — not automatically artificial
+cryptogenesis/sovereign_pq.py,28,MAX_EXTRACTED_BYTES,100 * 1024 * 1024,73,REVIEW — not automatically artificial
+cryptogenesis/sovereign_pq.py,29,BUILD_TIMEOUT,180,"114,166,362",REVIEW — not automatically artificial
+cryptogenesis/sovereign_pq.py,34,DOCKER_CLEANUP_TIMEOUT,15,"195,377",REVIEW — not automatically artificial
+cryptogenesis/sovereign_pq_process.py,17,MAX_VIRTUAL_MEMORY,2 * 1024**3,92,REVIEW — not automatically artificial
+cryptogenesis/sovereign_pq_process.py,18,MAX_CHILD_FILE,128 * 1024**2,93,REVIEW — not automatically artificial
+cryptogenesis/state_pages.py,16,JOB_PAGE_SIZE,16,17,REVIEW — not automatically artificial
+cryptogenesis/state_pages.py,21,WIDE_RECORD_RESERVE,2048,59,REVIEW — not automatically artificial
+cryptogenesis/state_pages.py,22,PAGE_SIZE,16,"31,33,68,96,298,335",REVIEW — not automatically artificial
+cryptogenesis/state_pages.py,24,VALIDATOR_RESERVATION_COUNT,"""validator_reservation_count""","177,288,331,332,350",REVIEW — not automatically artificial
+cryptogenesis/state_pages.py,32,MAX_ACCOUNTS,32_768,"33,293",REVIEW — not automatically artificial
+cryptogenesis/state_pages.py,33,MAX_PAGES,MAX_ACCOUNTS // PAGE_SIZE,"300,302",REVIEW — not automatically artificial
+cryptogenesis/state_pages.py,38,APP_PAGE_ENVELOPE,"sum((capacity + size - 1) // size for _, size, capacity in APP_SECTIONS)",47,REVIEW — not automatically artificial
+cryptogenesis/state_pages.py,39,RECORD_RESERVES,"{""contracts"": 32_768 + 2048 * 48 + 2048, ""jobs"": 2048, ""grants"": 4096}","40,47,56,318",REVIEW — not automatically artificial
+cryptogenesis/state_pages.py,40,APP_BYTE_ENVELOPE,"sum(capacity * RECORD_RESERVES[name] for name, _, capacity in APP_SECTIONS)",47,REVIEW — not automatically artificial
+cryptogenesis/state_pages.py,41,EVM_RECORD_RESERVE,65_536,61,REVIEW — not automatically artificial
+cryptogenesis/submission.py,26,MAX_ENVELOPE,128 * 1024,"159,531",REVIEW — not automatically artificial
+cryptogenesis/submission.py,27,MAX_PENDING,1024,180,REVIEW — not automatically artificial
+cryptogenesis/submission.py,28,MAX_ACTIVE,8,465,REVIEW — not automatically artificial
+cryptogenesis/submission.py,30,ACCOUNT_OPERATIONS,"{ ""compute"", ""transfer"", ""sponsor_account"", ""sponsor_accounts"", ""rotate"", ""recover"", ""set_recovery"", ""clear_recovery"", }",160,REVIEW — not automatically artificial
+cryptogenesis/submission.py,36,ACCOUNT,"re.compile(r""/v1/accounts/([A-Za-z0-9][A-Za-z0-9_.:-]{0,63})"")",595,REVIEW — not automatically artificial
+cryptogenesis/submission.py,39,MAX_SETTLEMENT_BLOCKS,12,428,REVIEW — not automatically artificial
+cryptogenesis/transport_renewal.py,24,MAX_STEPS,8,"61,126",REVIEW — not automatically artificial
+cryptogenesis/transport_renewal.py,25,MAX_APPROVAL_SECONDS,7 * 24 * 3600,73,REVIEW — not automatically artificial
+cryptogenesis/validator_compensation.py,13,MAX_ADMISSION_BYTES,512 * 1024,,REVIEW — not automatically artificial
+cryptogenesis/validator_registry.py,20,MAX_COMMITTEE_SIZE,128,270,REVIEW — not automatically artificial
+cryptogenesis/wallet_evm_address.py,97,MAX_PAYMENT_ADDRESS,384,112,REVIEW — not automatically artificial
+sovereign_compute/agent.py,18,LIMIT,32,"53,92,174,284,306,307,413,472",REVIEW — not automatically artificial
+sovereign_compute/assets.py,20,FUEL,500,69,REVIEW — not automatically artificial
+sovereign_compute/batch_campaign.py,23,COUNT,4,"31,32,33,79,91,96,147,167",REVIEW — not automatically artificial
+sovereign_compute/capability_index.py,17,PAGE_SIZE,8,"116,117,208,222,246,258",REVIEW — not automatically artificial
+sovereign_compute/evm.py,18,MAX_GAS,2_000_000,"86,124",REVIEW — not automatically artificial
+sovereign_compute/evm.py,19,MAX_ACCOUNTS,16,99,REVIEW — not automatically artificial
+sovereign_compute/evm.py,20,MAX_CODE_BYTES,24_576,106,REVIEW — not automatically artificial
+sovereign_compute/evm.py,21,MAX_INPUT,49_152,78,REVIEW — not automatically artificial
+sovereign_compute/evm.py,22,MAX_SLOTS,96,112,REVIEW — not automatically artificial
+sovereign_compute/evm.py,23,MAX_LOG_BYTES,8_192,"127,137",REVIEW — not automatically artificial
+sovereign_compute/evm.py,24,MAX_RETURN_BYTES,16_384,123,REVIEW — not automatically artificial
+sovereign_compute/forks.py,23,MAX_RECORDS,prague.MAX_RECORDS,158,REVIEW — not automatically artificial
+sovereign_compute/forks.py,24,MAX_ADDRESSES,prague.MAX_ADDRESSES,"91,108",REVIEW — not automatically artificial
+sovereign_compute/forks.py,25,_DEADLINE,55,80,REVIEW — not automatically artificial
+sovereign_compute/frontier_capture.py,42,MAX_DEPENDENCIES,16,115,REVIEW — not automatically artificial
+sovereign_compute/graph_catalogue.py,12,PAGE_SIZE,16,"57,77",REVIEW — not automatically artificial
+sovereign_compute/handoff.py,16,LIMIT,native_sdk.MAX_HANDOFF,"23,38,118,121,122",REVIEW — not automatically artificial
+sovereign_compute/job_workspace.py,15,PAGE_SIZE,12,"99,100,102",REVIEW — not automatically artificial
+sovereign_compute/native.py,29,MAX_RECEIPTS,32,667,REVIEW — not automatically artificial
+sovereign_compute/native.py,30,MAX_GRANTS,256,479,REVIEW — not automatically artificial
+sovereign_compute/native.py,31,MAX_FUEL,250_000,"93,96,102,137,804,852,896",REVIEW — not automatically artificial
+sovereign_compute/native.py,32,MAX_CODE,24 * 1024,"95,96,228",REVIEW — not automatically artificial
+sovereign_compute/native.py,33,MAX_CONTRACTS,48,"270,273,290",REVIEW — not automatically artificial
+sovereign_compute/native.py,34,MAX_DEPENDENCIES,8,292,REVIEW — not automatically artificial
+sovereign_compute/native_jobs.py,14,MAX_JOBS,256,84,REVIEW — not automatically artificial
+sovereign_compute/native_sdk.py,18,MAX_HANDOFF,64 * 1024,26,REVIEW — not automatically artificial
+sovereign_compute/native_sdk.py,19,MAX_PRAGUE_DOCUMENT,128 * 1024,23,REVIEW — not automatically artificial
+sovereign_compute/omega_arrangements.py,56,MAX_UNITS,32,83,REVIEW — not automatically artificial
+sovereign_compute/omega_assets.py,18,FUEL,1200,226,REVIEW — not automatically artificial
+sovereign_compute/omega_commerce.py,18,FUEL,1_200,"183,189",REVIEW — not automatically artificial
+sovereign_compute/omega_commerce.py,19,MAX_WINDOW,100_000,152,REVIEW — not automatically artificial
+sovereign_compute/omega_commerce.py,23,MIN_ADDRESS,MAX_INT // 2,"32,40,201,211,212",REVIEW — not automatically artificial
+sovereign_compute/omega_graph.py,13,MAX_INDEX,128,"19,21,213,214",REVIEW — not automatically artificial
+sovereign_compute/omega_graph.py,15,SERVICE_PAGE_SIZE,12,"177,178,179",REVIEW — not automatically artificial
+sovereign_compute/omega_meter.py,14,FUEL,1_200,111,REVIEW — not automatically artificial
+sovereign_compute/omega_meter.py,16,WINDOW_FIELDS,"{""start"", ""end"", ""units"", ""acceptance""}",62,REVIEW — not automatically artificial
+sovereign_compute/open_collections.py,23,FUEL,800,107,REVIEW — not automatically artificial
+sovereign_compute/planning.py,16,LIMIT,32 * 1024,"36,37,50,55,78",REVIEW — not automatically artificial
+sovereign_compute/portable_runtime.py,11,MAX_MODULE_BYTES,2048,"26,29",REVIEW — not automatically artificial
+sovereign_compute/portable_runtime.py,12,MAX_PROGRAM_WORDS,128,"28,54",REVIEW — not automatically artificial
+sovereign_compute/prague.py,20,MAX_ADDRESSES,128,"69,86",REVIEW — not automatically artificial
+sovereign_compute/prague.py,21,MAX_RECORDS,24,135,REVIEW — not automatically artificial
+sovereign_compute/prague.py,22,_DEADLINE,17,59,REVIEW — not automatically artificial
+sovereign_compute/prague_resources.py,10,MAX_CREATE_GAS,8_000_000,40,REVIEW — not automatically artificial
+sovereign_compute/prague_resources.py,11,MAX_CALL_GAS,evm.MAX_GAS,,REVIEW — not automatically artificial
+sovereign_compute/prague_rpc.py,17,MAX_REQUEST,128 * 1024,"340,406,473",REVIEW — not automatically artificial
+sovereign_compute/prague_rpc.py,18,MAX_BATCH_REQUESTS,16,347,REVIEW — not automatically artificial
+sovereign_compute/prague_rpc.py,19,MAX_BATCH_EXECUTIONS,2,351,REVIEW — not automatically artificial
+sovereign_compute/prague_rpc.py,22,MAX_EVENTS_RESPONSE,512 * 1024,165,REVIEW — not automatically artificial
+sovereign_compute/prague_rpc.py,23,MAX_RESPONSE_LOGS,512,165,REVIEW — not automatically artificial
+sovereign_compute/prague_rpc.py,28,MAX_UINT256,(1 << 256) - 1,175,REVIEW — not automatically artificial
+sovereign_compute/prague_state_execution.py,20,MAX_STATE_REPLY_BYTES,MAX_BYTES,"36,47",REVIEW — not automatically artificial
+sovereign_compute/prague_state_intent.py,8,MAX_SLOT_READS,512,,REVIEW — not automatically artificial
+sovereign_compute/prague_state_intent.py,9,MAX_SLOT_WRITES,256,,REVIEW — not automatically artificial
+sovereign_compute/prague_temporal_intent.py,9,MAX_CREATE_GAS,prague_resources.MAX_CREATE_GAS,,REVIEW — not automatically artificial
+sovereign_compute/prague_temporal_intent.py,10,MAX_CALL_GAS,prague_resources.MAX_CALL_GAS,,REVIEW — not automatically artificial
+sovereign_compute/runtime.py,22,MAX_FUEL,250_000,"133,287",REVIEW — not automatically artificial
+sovereign_compute/runtime.py,23,MAX_CONTRACTS,48,"242,288",REVIEW — not automatically artificial
+sovereign_compute/runtime.py,24,MAX_WORDS,2048,162,REVIEW — not automatically artificial
+sovereign_compute/runtime.py,25,MAX_EVENTS,48,171,REVIEW — not automatically artificial
+sovereign_compute/runtime.py,26,MAX_DEPTH,8,137,REVIEW — not automatically artificial
+sovereign_compute/runtime.py,27,HOST_FUEL,16,"148,150",REVIEW — not automatically artificial
+sovereign_compute/service_order.py,17,LIMIT,64 * 1024,"55,98,116,178,186,187",REVIEW — not automatically artificial
+sovereign_compute/wasm_memory.py,10,PAGE_LIMIT,4,"26,31,76",REVIEW — not automatically artificial
+sovereign_compute/wasm_memory.py,11,TABLE_LIMIT,256,"27,31,81",REVIEW — not automatically artificial
+sovereign_compute/wide_economy.py,13,MAX_DEPTH,8,"207,383",REVIEW — not automatically artificial
+sovereign_compute/wide_economy.py,14,MAX_WINDOW,100_000,"215,380",REVIEW — not automatically artificial
+sovereign_compute/wide_economy.py,15,LICENCE_FUEL,2000,"147,195",REVIEW — not automatically artificial

@@ -91,7 +91,8 @@ def preview_intent_time(ledger, body):
         return None
     inputs = _object(payload.get("input"), label="Compute input")
     profile = inputs.get("runtime")
-    if (profile not in (prague_temporal_intent.PROFILE, prague_state_intent.PROFILE)
+    from sovereign_compute import capacity_v6_intent
+    if (profile not in (prague_temporal_intent.PROFILE, prague_state_intent.PROFILE, capacity_v6_intent.PROFILE)
             or profile != (ledger.compute_config() or {}).get("evm")):
         return None
     head = ledger._state[FIELD]

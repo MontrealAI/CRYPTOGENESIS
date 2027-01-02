@@ -252,12 +252,21 @@ class CheckpointView:
             raise RpcError(-32602, "Static queries require zero value")
         limit = quantity(message.get("gas", "0x186a0"))
         data = message.get("input", message.get("data", "0x"))
-        if type(data) is not str or not data.startswith("0x") or not 1 <= limit <= evm.MAX_GAS:
-            raise RpcError(-32602, "Invalid call data or gas")
+        config = self.chain.compute_config() or {}
+        from . import capacity_v6_intent
+        if config.get("evm") == capacity_v6_intent.PROFILE:
+            reservation = config["capacity_v6"]
+            capacity_v6_intent.verify_reservation(reservation)
+            policy = reservation["policy"]["tx"]
+            gas_bound, data_bound = policy["gas"], min(evm.MAX_INPUT, policy["calldata_bytes"])
+        else:
+            gas_bound, data_bound = evm.MAX_GAS, evm.MAX_INPUT
+        if type(data) is not str or not data.startswith("0x") or not 1 <= limit <= gas_bound:
+            raise RpcError(-32602, "Invalid call data or authenticated gas")
         if {"input", "data"} <= set(message) and message["data"] != data:
             raise RpcError(-32602, "Call data aliases disagree")
         try:
-            evm.hex_bytes(data[2:].lower(), evm.MAX_INPUT, label="input")
+            evm.hex_bytes(data[2:].lower(), data_bound, label="input")
         except ValueError:
             raise RpcError(-32602, "Invalid call data or gas") from None
         return "0x" + self.static_query(name, target, data[2:].lower(), limit)

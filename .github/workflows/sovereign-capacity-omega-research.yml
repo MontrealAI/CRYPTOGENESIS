@@ -1,0 +1,165 @@
+name: SOVEREIGN CAPACITY Omega research policy
+on:
+  pull_request:
+    paths:
+      - 'research/capacity_omega/**'
+      - 'research/financial_genesis_potential/exponential_necessity/**'
+      - 'sovereign_compute/capacity_v6_*.py'
+      - 'sovereign_compute/capacity_policy_v6.py'
+      - 'cryptogenesis/evolution_registry.py'
+      - 'cryptogenesis/evolution_archive.py'
+      - 'cryptogenesis/ledger.py'
+      - 'sovereign_compute/native.py'
+      - 'research/launch_acceptance/**'
+      - 'cryptogenesis/wallet_web/wallet.js'
+      - '.github/workflows/sovereign-capacity-omega-research.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'research/capacity_omega/**'
+      - 'research/financial_genesis_potential/exponential_necessity/**'
+      - 'sovereign_compute/capacity_v6_*.py'
+      - 'sovereign_compute/capacity_policy_v6.py'
+      - 'cryptogenesis/evolution_registry.py'
+      - 'cryptogenesis/evolution_archive.py'
+      - 'cryptogenesis/ledger.py'
+      - 'sovereign_compute/native.py'
+      - 'research/launch_acceptance/**'
+      - 'cryptogenesis/wallet_web/wallet.js'
+      - '.github/workflows/sovereign-capacity-omega-research.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  deterministic-policy-and-lean:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Structured EVM wallet review regression
+        run: node research/launch_acceptance/wallet_contract_review.test.cjs
+      - name: Deterministic capacity research controls
+        working-directory: research/capacity_omega
+        run: |
+          python3 -B test_sovereign_capacity_policy.py
+          python3 -B test_capacity_frontier.py
+          python3 -B v6_correspondence.py
+          python3 -B constitutional_correspondence.py ../..
+      - name: Verify detached NODE provenance controls
+        run: python3 -B research/launch_acceptance/independent_node_preflight.py --selftest
+      - name: Check exact Lean toolchain and formal model
+        shell: bash
+        run: |
+          set -euo pipefail
+          dir=$(mktemp -d)
+          curl -fL --retry 2 --connect-timeout 20 --max-time 480 \
+            https://github.com/leanprover/lean4/releases/download/v4.37.1/lean-4.37.1-linux.tar.zst -o "$dir/lean.tar.zst"
+          printf '%s  %s\n' 'dd354d8f12414de3ca9c53290c70c38f4272bd6d6c9b659da24fd3438873bea1' "$dir/lean.tar.zst" | sha256sum -c -
+          tar --use-compress-program=unzstd -xf "$dir/lean.tar.zst" -C "$dir"
+          lean="$dir/lean-4.37.1-linux/bin/lean"
+          "$lean" --version
+          cd research/capacity_omega
+          # Rebuild the axiom-inspection file from the exact theorem statements.
+          { cat SovereignCapacity.lean; sed -n 's/^theorem \([A-Za-z0-9_]*\).*/#print axioms SovereignCapacity.\1/p' SovereignCapacity.lean; } > "$dir/Checked.lean"
+          diff -u SovereignCapacityAxioms.lean "$dir/Checked.lean"
+          "$lean" SovereignCapacity.lean
+          "$lean" "$dir/Checked.lean" | tee "$dir/axioms.log"
+          test "$(grep -c "^'SovereignCapacity\." "$dir/axioms.log")" -eq 18
+          if grep -E 'sorryAx|declaration uses .sorry.|debug.skipKernelTC' "$dir/axioms.log"; then exit 1; fi
+          python3 -B verify_lean_axioms.py SovereignCapacity.lean "$dir/axioms.log"
+          "$lean" SovereignV6.lean | tee "$dir/v6-axioms.log"
+          python3 -B verify_lean_v6_axioms.py SovereignV6.lean "$dir/v6-axioms.log"
+          "$lean" SovereignConstitution.lean | tee "$dir/constitution-axioms.log"
+          python3 -B verify_lean_constitution_axioms.py SovereignConstitution.lean "$dir/constitution-axioms.log"
+  native-capacity-v6-test:
+    runs-on: ubuntu-24.04
+    container: python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+    timeout-minutes: 30
+    env:
+      SOURCE: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - run: apt-get update && apt-get install -y --no-install-recommends git ca-certificates libseccomp2 libsodium23 openssl
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ env.SOURCE }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24.24.0
+      - name: Independently certify signed v5-to-v6 TEST and archived lineage
+        run: |
+          set -eu
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          python -m pip install --no-compile -r sovereign_compute/prague-requirements.txt
+          python -m pip check
+          PYTHONPATH="$PWD" python -B research/capacity_omega/native_capacity_v6_test.py "$RUNNER_TEMP/capacity-v6" --source "$SOURCE"
+          PYTHONPATH="$PWD" python -B research/capacity_omega/native_capacity_v7_test.py "$RUNNER_TEMP/capacity-v7" --source "$SOURCE"
+          python -B -m unittest -v tests.test_governed_forks tests.test_prague_resource_governance
+      - name: Qualify exact installed candidate wheel independently of source imports
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          python -m venv "$RUNNER_TEMP/capacity-installed"
+          py="$RUNNER_TEMP/capacity-installed/bin/python"
+          SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)" "$py" -I -m pip wheel --no-deps --wheel-dir "$RUNNER_TEMP/capacity-wheel" .
+          "$py" -I -m pip install --no-compile -r sovereign_compute/prague-requirements.txt "$RUNNER_TEMP"/capacity-wheel/*.whl
+          "$py" -I -m pip check
+          sha256sum "$RUNNER_TEMP"/capacity-wheel/*.whl | tee "$RUNNER_TEMP/capacity-wheel.sha256"
+          "$py" -I -B research/capacity_omega/verify_installed_candidate.py "$RUNNER_TEMP"/capacity-wheel/*.whl --source "$SOURCE" > "$RUNNER_TEMP/capacity-installed-source.json"
+          "$py" -I -c 'from pathlib import Path; import sys; from cryptogenesis import ledger; from sovereign_compute import capacity_v6_execution,capacity_v7_renewal; from qualification import native_history; assert all(Path(m.__file__).resolve().is_relative_to(Path(sys.prefix).resolve()) for m in (ledger,capacity_v6_execution,capacity_v7_renewal,native_history))'
+          "$py" -I -B research/capacity_omega/native_capacity_v6_test.py "$RUNNER_TEMP/capacity-installed-v6" --source "$SOURCE"
+          "$py" -I -B research/capacity_omega/native_capacity_v7_test.py "$RUNNER_TEMP/capacity-installed-v7" --source "$SOURCE"
+          python -B research/capacity_omega/materialize_oz.py "$RUNNER_TEMP/oz-rebuilt"
+          run_fixture() {
+            "$py" -I -B -c 'import sys,runpy,pathlib; p=pathlib.Path(sys.argv[1]).resolve(); sys.path.insert(0,str(p.parent)); sys.argv=[str(p),*sys.argv[2:]]; runpy.run_path(str(p),run_name="__main__")' "$@"
+          }
+          run_fixture research/capacity_omega/erc1820_reference_test.py "$RUNNER_TEMP/oz-rebuilt/oz-standard-input.json" "$RUNNER_TEMP/oz-rebuilt/oz-standard-output.json"
+          run_fixture research/capacity_omega/native_erc1820_erc777_test.py "$RUNNER_TEMP/installed-erc777" --source "$SOURCE" --oz-input "$RUNNER_TEMP/oz-rebuilt/oz-standard-input.json" --oz-output "$RUNNER_TEMP/oz-rebuilt/oz-standard-output.json"
+          for trial in early standdown fallback stale; do
+            "$py" -I -B research/financial_genesis_potential/native_decay/qualify.py "$RUNNER_TEMP/necessity-$trial" "$trial"
+          done
+          "$py" -I -B research/financial_genesis_potential/native_decay/sourcebound_audit.py "$RUNNER_TEMP/necessity-early" "$RUNNER_TEMP/necessity-standdown" "$RUNNER_TEMP/necessity-fallback" "$RUNNER_TEMP/necessity-stale" > "$RUNNER_TEMP/native-decay-audit.json"
+          "$py" -I -m unittest discover -s tests -p test_open_authority.py -v
+          "$py" -I -B research/launch_acceptance/test_finite_decisions.py
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        if: always()
+        with:
+          name: capacity-v6-test-summary
+          path: |
+            ${{ runner.temp }}/capacity-v6/summary.json
+            ${{ runner.temp }}/capacity-v7/summary.json
+            ${{ runner.temp }}/capacity-installed-v6/summary.json
+            ${{ runner.temp }}/capacity-installed-v7/summary.json
+            ${{ runner.temp }}/capacity-wheel.sha256
+            ${{ runner.temp }}/capacity-installed-source.json
+            ${{ runner.temp }}/installed-erc777/summary.json
+            ${{ runner.temp }}/native-decay-audit.json
+          if-no-files-found: ignore
+
+  exponential-necessity-test:
+    runs-on: ubuntu-24.04
+    container: python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+    timeout-minutes: 20
+    env:
+      SOURCE: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - run: apt-get update && apt-get install -y --no-install-recommends git ca-certificates libsodium23 openssl
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ env.SOURCE }}
+          persist-credentials: false
+      - name: Regenerate exact financial TEST derivatives and independent readers
+        run: |
+          set -eu
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          cd research/financial_genesis_potential/exponential_necessity
+          python -B reproduce.py .. > "$RUNNER_TEMP/exponential-necessity-fresh.json"
+          cmp "$RUNNER_TEMP/exponential-necessity-fresh.json" fresh-reproduction.json
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        if: always()
+        with:
+          name: exponential-necessity-fresh
+          path: ${{ runner.temp }}/exponential-necessity-fresh.json

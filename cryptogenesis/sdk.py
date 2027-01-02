@@ -51,11 +51,19 @@ def native_supply(ledger):
 
         if total != reconciled_local_supply(ledger, state):
             raise ValueError("native custody buckets differ from local federation circulation")
+    elif "potential_research" in genesis:
+        from .potential_research import expected_supply
+        if total != expected_supply(state):
+            raise ValueError("native custody differs from research monetary reconciliation")
     elif total != sum(item["balance"] for item in genesis["accounts"].values()):
         raise ValueError("native custody buckets differ from the genesis allocation")
     buckets = {"accounts": str(accounts), "contracts": str(contracts), "job_escrow": str(escrow), "total": str(total)}
     if "evm" in compute:
         buckets["evm_contracts"] = str(evm)
+    if "potential_research" in genesis:
+        held = sum(state["potential_research"]["escrow"].values())
+        buckets["necessity_escrow"] = str(held)
+        buckets["total"] = str(total + held)
     return buckets
 
 

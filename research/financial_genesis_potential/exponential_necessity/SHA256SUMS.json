@@ -1,0 +1,22 @@
+{
+  "README.fr.md": "5e4fac217bf1eee9b709fd3a0dbf1ccc086d9215827b24a6699a5d583a6b6ed8",
+  "README.md": "421dff9105627ec2e3b870bf6e1088305d0faa57ed1ed6efefc514e4b17388ac",
+  "baseline-assurance.json": "8c2c71ec1e826af085618ad8d5918cdc97b80ba79f603e4b5d3995130789da16",
+  "compare_schedule.py": "32d51d5176d26351634b235209e18e78b83cd350f9d68e4c772cd465feacc805",
+  "derivative.py": "fcfe26c52196fb6f4985f3b84299efbf15a4942b92946af278e197f6c79b4d8d",
+  "descending_offer.py": "e0e0cc7d6345d7346ee25d7e60f15e9b22c8e1cce8f923246dafb62e9a849551",
+  "fresh-reproduction.json": "43972f38b912b70711789be48fdfa59e6862ef9cee38ed96592c58f9f307dd4f",
+  "historical-decay.csv": "a552257a8949da87d0c6d7488ba2431082b8fa1ae9e5a2fc676dae47a5ecf592",
+  "native_override.py": "6a53424e6159df911104dd3e89916f356dfe7ca9e5972d27111103f1b0fc8117",
+  "native_test.py": "60e87cdf76f4e63ec2d7e1f3ebed40f8da7d7a7639f12e4105f605706c5d31ae",
+  "observer_optional.py": "4e9d6c585900288f5132a9268df47937280decbe1d3382c5f7f33fb4834ba552",
+  "observer_override.py": "5a4d93eb29d44c661032e893378cfdcf2b3bdc8f4d4d6c07a4fa765a858d30dd",
+  "policy-results.json": "26fe81172313e1da6ad8396505cbc3fc299699062c73aa2b5a6cc897481fc9e3",
+  "prospective_policy.py": "4e2a74fc414ec1ad0fdbbf17cc918f2e1590851f817d199d9211fe47038fb5ee",
+  "qualify_policy.py": "21affee7086e083c0ccd57fe639e271cc85a5a0f66401ab424fb52db3b928982",
+  "reproduce.py": "2fcbdfb246058ad763053339414267b78e45a6a59ea09a173390df6186e6c80b",
+  "schedule-controls.txt": "6de0e8a0fb324f1a3601bc997411fa3df9d5f037cd9c45378e0023f16ca35f79",
+  "schedule-results.json": "866e826c02268cd36631537f4d81cb9068a3b1a9bf7b907c33e247ad37588e70",
+  "test_native_override.py": "b79a301837296139b26d84f914e480a95995dedea81e6dd3ad42dccd61777e7e",
+  "test_schedule.py": "535cf1daa6c96bf2d06ad41cb6706ab4b1c9369b91a98d8438d2218ea7f643cc"
+}

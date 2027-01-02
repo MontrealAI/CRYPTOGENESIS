@@ -4,12 +4,16 @@ ROOT=Path(__file__).resolve().parent
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def check(v,s):
     if not v:raise RuntimeError(s)
-def install(d):
+def install(d,historical_revision=None):
     # Rebuild just the historical modules in disposable directories. Never edit an installed reader.
     specs=get(ROOT/'sources.json')
+    if historical_revision:
+        sys.path.insert(0,str(ROOT.parents[1]/'successor'))
+        from source_scope import historical_bytes,compare_current
+        compare_current(ROOT.parents[3],specs['digests'],historical_revision)
     for role in ('NODE','WALLET'):
         for name,pin in specs['digests'].items():
-            raw=(ROOT.parents[3]/name).read_bytes()
+            raw=historical_bytes(ROOT.parents[3],historical_revision,name) if historical_revision else (ROOT.parents[3]/name).read_bytes()
             if name in specs['reconstruction']:
                 delta=specs['reconstruction'][name]
                 check(hashlib.sha256(raw).hexdigest()==delta['source'],'unexpected base '+name)

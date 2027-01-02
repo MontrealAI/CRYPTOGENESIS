@@ -1,0 +1,30 @@
+SovereignCapacityAxioms.lean:130:31: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+SovereignCapacityAxioms.lean:142:39: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+SovereignCapacityAxioms.lean:159:31: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+'SovereignCapacity.every_resource_counted' depends on axioms: [propext]
+'SovereignCapacity.vec_le_trans' does not depend on any axioms
+'SovereignCapacity.gas_frontier_measured' depends on axioms: [propext]
+'SovereignCapacity.gas_frontier_remaining' depends on axioms: [propext]
+'SovereignCapacity.gas_frontier_block' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SovereignCapacity.ethereum_frontier_cap' depends on axioms: [propext]
+'SovereignCapacity.gas_frontier_maximal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SovereignCapacity.native_frontier_unbounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SovereignCapacity.native_can_exceed_ethereum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SovereignCapacity.vector_frontier_measured' depends on axioms: [propext]
+'SovereignCapacity.vector_frontier_block' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SovereignCapacity.vector_frontier_maximal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SovereignCapacity.aggregate_le' depends on axioms: [propext]
+'SovereignCapacity.block_no_overreservation' depends on axioms: [propext]
+'SovereignCapacity.weighted_monotone' does not depend on any axioms
+'SovereignCapacity.fee_no_overcharge' does not depend on any axioms
+'SovereignCapacity.fee_conservation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SovereignCapacity.exhausting_reservation_refund_zero' depends on axioms: [propext]

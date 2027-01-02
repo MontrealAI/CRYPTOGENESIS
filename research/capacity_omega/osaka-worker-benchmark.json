@@ -1,0 +1,116 @@
+[
+  {
+    "case": "return-word",
+    "message_gas": 2000000,
+    "profile": "eels-osaka-warm-test-v1",
+    "scope": "direct isolated worker; no ledger admission; not full tx gas; old block environment",
+    "result": {
+      "balances": {},
+      "receipt": {
+        "address": "1234567890abcdef1234567890abcdef12345678",
+        "gas_used": 18,
+        "logs": [],
+        "outcome": "success",
+        "output": "000000000000000000000000000000000000000000000000000000000000002a"
+      },
+      "records": {}
+    },
+    "reads": 2,
+    "ms": 1551
+  },
+  {
+    "case": "return-word",
+    "message_gas": 8000000,
+    "profile": "eels-osaka-warm-test-v1",
+    "scope": "direct isolated worker; no ledger admission; not full tx gas; old block environment",
+    "result": {
+      "balances": {},
+      "receipt": {
+        "address": "1234567890abcdef1234567890abcdef12345678",
+        "gas_used": 18,
+        "logs": [],
+        "outcome": "success",
+        "output": "000000000000000000000000000000000000000000000000000000000000002a"
+      },
+      "records": {}
+    },
+    "reads": 2,
+    "ms": 1291
+  },
+  {
+    "case": "return-word",
+    "message_gas": 16777216,
+    "profile": "eels-osaka-warm-test-v1",
+    "scope": "direct isolated worker; no ledger admission; not full tx gas; old block environment",
+    "result": {
+      "balances": {},
+      "receipt": {
+        "address": "1234567890abcdef1234567890abcdef12345678",
+        "gas_used": 18,
+        "logs": [],
+        "outcome": "success",
+        "output": "000000000000000000000000000000000000000000000000000000000000002a"
+      },
+      "records": {}
+    },
+    "reads": 2,
+    "ms": 1430
+  },
+  {
+    "case": "gas-saturation",
+    "message_gas": 2000000,
+    "profile": "eels-osaka-warm-test-v1",
+    "scope": "direct isolated worker; no ledger admission; not full tx gas; old block environment",
+    "result": {
+      "balances": {},
+      "receipt": {
+        "address": "1234567890abcdef1234567890abcdef12345678",
+        "gas_used": 2000000,
+        "logs": [],
+        "outcome": "reverted",
+        "output": ""
+      },
+      "records": {}
+    },
+    "reads": 2,
+    "ms": 3231
+  },
+  {
+    "case": "gas-saturation",
+    "message_gas": 8000000,
+    "profile": "eels-osaka-warm-test-v1",
+    "scope": "direct isolated worker; no ledger admission; not full tx gas; old block environment",
+    "result": {
+      "balances": {},
+      "receipt": {
+        "address": "1234567890abcdef1234567890abcdef12345678",
+        "gas_used": 8000000,
+        "logs": [],
+        "outcome": "reverted",
+        "output": ""
+      },
+      "records": {}
+    },
+    "reads": 2,
+    "ms": 10128
+  },
+  {
+    "case": "gas-saturation",
+    "message_gas": 16777216,
+    "profile": "eels-osaka-warm-test-v1",
+    "scope": "direct isolated worker; no ledger admission; not full tx gas; old block environment",
+    "result": {
+      "balances": {},
+      "receipt": {
+        "address": "1234567890abcdef1234567890abcdef12345678",
+        "gas_used": 16777216,
+        "logs": [],
+        "outcome": "reverted",
+        "output": ""
+      },
+      "records": {}
+    },
+    "reads": 2,
+    "ms": 18069
+  }
+]

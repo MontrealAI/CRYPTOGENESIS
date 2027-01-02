@@ -156,6 +156,56 @@ OPENING_DOMAIN_CLOSURE = "755df180ebb9a839a2ff7f0cae9adf25d9d658b96ac4741076e2e4
 FORK_DOMAIN_PROFILE = "c482221c1e506d14f93b9d229aac09a48f4faa7bb05f602594f5269138da4aea"
 FORK_WALLET_PROFILE = "6fb09810549366d98665e8547bc96ae8cbdb29fb2fb00fe3067f45bba76945c2"
 FORK_DOMAIN_CLOSURE = "92e5122bdf74b8489d715e1606411ff3a54faa2f87c3a4b4d97321403669f103"
+# #465 wallet-only presentation revision 0498dd63399743adc8dad5596ae44c56f32ee97f.
+# Retain all prior closures and the archived producer's immutable inventory.
+FORK_WALLET_REVIEW_DOMAIN_CLOSURE = "741425bf9e41dd0383808606ce1c02436dc005cb28d54b98ad0ea3770c85b73b"
+# #465 v6 candidate a93b29922301099f4ffc07eec8412dd1275f0281,
+# tree 5118df1c790f49e74b2495688799f287bcc21aa0. The complete 126-file
+# closure admits the exact reviewed reader, including the charged-fee path
+# and all v6 execution, policy, intent and isolated-worker inputs.
+V6_DOMAIN_PROFILE = "4c16a7008b93764dd6de218ceef6dec7fcf2302ee9768c4ca2d778aeb932bd1f"
+V6_WALLET_PROFILE = "28ae47442774ba8adc9b20a89230484e4ea2840f54d6d5c0fc3f8df5d9dd689d"
+V6_DOMAIN_CLOSURE = "429c7eba6644bd352a64da510a0a66343ce6d4a32ad870664adbb746db44b42d"
+V6_REPLAY_FILES = (
+    "cryptogenesis/certified_fees.py",
+    "sovereign_compute/capacity_policy_v6.py",
+    "sovereign_compute/capacity_v6_execution.py",
+    "sovereign_compute/capacity_v6_intent.py",
+    "sovereign_compute/capacity_v6_worker.py",
+)
+# V7 candidate b32ce178041e9470d4f3449518acfea2fc9de0e5,
+# tree e48b6a4b80f9579e30d8b988b3f3aae21a5fc81c. Admit only the complete
+# 127-file reviewed closure, including receipt-indexed renewal history.
+V7_DOMAIN_PROFILE = "334179df30d7cca354310002ea2637fecfe44cc44c9b4e0f48dc9d6ac1f79edd"
+V7_WALLET_PROFILE = "4a9dc0c9927cb24c0a6bc3f18ceed9e11664dcdf126297c491e6ce21300f0122"
+V7_DOMAIN_CLOSURE = "7a81bf51d2768f8e248f2a0b9d1e195b5e816528619482465fc9caa5e73889a4"
+V7_REPLAY_FILES = ("sovereign_compute/capacity_v7_renewal.py",)
+# Combined reviewed TEST source ccaa0adb8ca5d40050af13ebc69a16a5f92a074b,
+# tree 2d7a2b426e684434ed3f2e9af8c86a3d30909faf; exact 134-member closure.
+# Prior profiles and historical producer remain immutable. Optional open TEST
+# enrollment source is bound, not asserted to execute on historical replay.
+COMBINED_DOMAIN_PROFILE = "5bd099b4550bdb944e8a01c3d9dc19a947ac7cb885793272a38784671166a653"
+COMBINED_WALLET_PROFILE = "2cc44f15a022e48f016973b374978c6bec54423a6a631c5ed1070a3735c1f5b8"
+COMBINED_DOMAIN_CLOSURE = "974b84d478f187555fe168e575c9c8db9004fd43f4835649c802bdc12d915eca"
+# Exact finite decision scan successor; only distributed_peer.py changed,
+# SHA-256 deed4cdeee4e1e843b30cdc7f77a51d81b81cf0e1324533823ed87da4e775b56.
+FINITE_DECISION_DOMAIN_CLOSURE = "ac2f542b8f13497d8cfc79118f2fd695e117d3c31b1aec2389357f79fefad925"
+# Exact wallet/RPC preview successor 94ed003183e397e70b427d92d77ca7b741020f13,
+# tree 57847e8ec9209c80f8a5065050ef835edea89a6b. Earlier combined
+# closure pins remain immutable; the previously implicit RPC import is
+# independently bound for exact earlier and successor combined readers.
+CAPACITY_WALLET_RPC_DOMAIN_CLOSURE = "00ca3e16c36e89ef5ac43671bc7e0516220398c0ad6258ba1a01dfc3cc5ea94a"
+CAPACITY_WALLET_RPC_SOURCE = "sovereign_compute/prague_rpc.py"
+PRIOR_CAPACITY_WALLET_RPC_SHA256 = "20d2730df7c58966dbbd69860e511a31b5a234f70fbc418717279908d29b0731"
+COMBINED_REPLAY_FILES = (
+    "cryptogenesis/_winfile.py",
+    "cryptogenesis/enrollment_gateway.py",
+    "cryptogenesis/necessity_decay_policy.py",
+    "cryptogenesis/potential_research.py",
+    "cryptogenesis/wallet_enrollment.py",
+    "cryptogenesis/wallet_storage.py",
+    "sovereign_compute/erc1820_predeploy.py",
+)
 FORK_REPLAY_FILES = (
     "sovereign_compute/forks.py", "sovereign_compute/fork_worker.py",
     "sovereign_compute/fork-requirements.txt", "sovereign_compute/ethereum_intent.py",
@@ -163,6 +213,9 @@ FORK_REPLAY_FILES = (
     "sovereign_compute/evm_worker.py", "sovereign_compute/prague-requirements.txt",
 )
 REPLAY_FILE_PROFILES = {
+    COMBINED_DOMAIN_PROFILE,
+    V7_DOMAIN_PROFILE,
+    V6_DOMAIN_PROFILE,
     FORK_DOMAIN_PROFILE,
     OPENING_DOMAIN_PROFILE,
     PANEL_TEST_DOMAIN_PROFILE,
@@ -335,7 +388,10 @@ FEDERATION_TEST_WALLET_PROFILE = "b8e809f50184774471736cf5905f554c1fd7ebf82c4b7d
 FEDERATION_CUSTODY_WALLET_PROFILE = "6220c14e39ad033385fe2a0b9c004f77a2a1dee261d88a5058623dd568d073ef"
 FEDERATION_WALLET_PROFILES = (FEDERATION_TEST_WALLET_PROFILE, FEDERATION_CUSTODY_WALLET_PROFILE)
 WIDE_WALLET_REPLAY_PROFILES = {
-    FORK_WALLET_PROFILE: {FORK_DOMAIN_CLOSURE},
+    FORK_WALLET_PROFILE: {FORK_DOMAIN_CLOSURE, FORK_WALLET_REVIEW_DOMAIN_CLOSURE},
+    V6_WALLET_PROFILE: {V6_DOMAIN_CLOSURE},
+    V7_WALLET_PROFILE: {V7_DOMAIN_CLOSURE},
+    COMBINED_WALLET_PROFILE: {COMBINED_DOMAIN_CLOSURE, FINITE_DECISION_DOMAIN_CLOSURE},
     OPENING_WALLET_PROFILE: {OPENING_DOMAIN_CLOSURE, CANDIDATE_DOMAIN_CLOSURE, HANDOFF_DOMAIN_CLOSURE, SERIAL_DOMAIN_CLOSURE, RETAINED_DOMAIN_CLOSURE, COMPLETE_DOMAIN_CLOSURE, STEWARDSHIP_DOMAIN_CLOSURE, MIXED_DOMAIN_CLOSURE},
     PANEL_TEST_WALLET_PROFILE: {PANEL_TEST_DOMAIN_CLOSURE, SPAN_TEST_DOMAIN_CLOSURE, ROSTER_TEST_DOMAIN_CLOSURE},
     CHARTER_TEST_WALLET_PROFILE: {CHARTER_TEST_DOMAIN_CLOSURE},
@@ -507,6 +563,15 @@ REPOSITORY_REPLAY_FILES_BY_PROFILE = {
 }
 REPOSITORY_REPLAY_FILES_BY_PROFILE[FORK_WALLET_PROFILE] = (
     REPOSITORY_REPLAY_FILES_BY_PROFILE[OPENING_WALLET_PROFILE] + FORK_REPLAY_FILES
+)
+REPOSITORY_REPLAY_FILES_BY_PROFILE[V6_WALLET_PROFILE] = (
+    REPOSITORY_REPLAY_FILES_BY_PROFILE[FORK_WALLET_PROFILE] + V6_REPLAY_FILES
+)
+REPOSITORY_REPLAY_FILES_BY_PROFILE[V7_WALLET_PROFILE] = (
+    REPOSITORY_REPLAY_FILES_BY_PROFILE[V6_WALLET_PROFILE] + V7_REPLAY_FILES
+)
+REPOSITORY_REPLAY_FILES_BY_PROFILE[COMBINED_WALLET_PROFILE] = (
+    REPOSITORY_REPLAY_FILES_BY_PROFILE[V7_WALLET_PROFILE] + COMBINED_REPLAY_FILES
 )
 BROWSER_WALLET_REPLAY_CLOSURES = {
     DYNASTY_WALLET_PROFILE: {"67f09649bebe4ac89104a5660a2a1862ab970f69e47bead3a86633a4b1fd0771"},
@@ -739,6 +804,15 @@ def verify_source_files(source, recorded, installed_root):
                                      if installed["qualification/repository_distribution.py"] == SUCCESSOR_DISTRIBUTION_SHA256
                                      else {RECONCILED_DOMAIN_CLOSURE, PREVIOUS_RECONCILED_DOMAIN_CLOSURE})
             approved = sha256(canonical(installed)).hexdigest() in expected_closures
+            if wallet_profile == COMBINED_WALLET_PROFILE:
+                path = installed_root / CAPACITY_WALLET_RPC_SOURCE
+                check(path.is_file(),
+                      "installed wallet and native inspection dependencies differ from the enrolled replay profiles")
+                installed[CAPACITY_WALLET_RPC_SOURCE] = sha256(path.read_bytes()).hexdigest()
+                if approved:
+                    approved = installed[CAPACITY_WALLET_RPC_SOURCE] == PRIOR_CAPACITY_WALLET_RPC_SHA256
+                else:
+                    approved = sha256(canonical(installed)).hexdigest() == CAPACITY_WALLET_RPC_DOMAIN_CLOSURE
             if not approved and wallet_profile == PANEL_TEST_WALLET_PROFILE:
                 # The panel and span readers predate the interpreter. Their full
                 # digests are the only accepted shorter inventories for this selector.

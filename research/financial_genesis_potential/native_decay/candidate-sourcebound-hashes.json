@@ -1,0 +1,30 @@
+{
+  "cryptogenesis/ledger.py": {
+    "after": "18fc20f5d8bef8d86bacf23589f229ed2b2fd2839e2c4e51a6b0b3148829777c",
+    "before": "dce1f7f16f2f3cb762c72bc0fd45b535baec884e01a810bd61e023741d0d1f1b"
+  },
+  "cryptogenesis/necessity_decay_policy.py": {
+    "after": "4e2a74fc414ec1ad0fdbbf17cc918f2e1590851f817d199d9211fe47038fb5ee",
+    "before": null
+  },
+  "cryptogenesis/potential_research.py": {
+    "after": "434cc0229d95a3e4c01427100d8f3fdefcac79b809a1696bcd6b1fe6ff74b42c",
+    "before": null
+  },
+  "cryptogenesis/sdk.py": {
+    "after": "c6c299e4db014265bc4680e2185279c6776df45fee20fbd060b8dea3779de9c4",
+    "before": "c0e0d5ad3073e2296f7393721d05f28ae4a282a2b09f76f6e293a4dd901c1c77"
+  },
+  "qualification/checkpoint_sync.py": {
+    "after": "1d9c9b34ee6b906da5c7e712e3952318186310cbc2e2c3b4f806f72f35646051",
+    "before": "5534c985c725ac3af78edbe6ba9c2dbd36f6ed5c2e5dd6db5ebc9bde2ab18c9b"
+  },
+  "qualification/live_admission.py": {
+    "after": "c69fb7943dd1287364b36a3e241e1d360673c6af1913d4a760aa6b63d513a097",
+    "before": "53183239aa729eb7ab0b289d012f6d10be516058c5b000b46cf7060a327c5cfc"
+  },
+  "qualification/unified_rules.py": {
+    "after": "dc7bd31341e215333339c6aae0233f12ab7327275ec5dc79c0f3c5fb9cb9f17d",
+    "before": "909ed8e99222285e463898f9de9cd01cd931270f46c61451242a214ba0ffca5d"
+  }
+}

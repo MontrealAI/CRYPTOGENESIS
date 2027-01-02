@@ -1,0 +1,61 @@
+{
+  "actual_application_reserves": {
+    "lockedAgentBonds": "0",
+    "lockedClaims": "0",
+    "lockedDisputeBonds": "0",
+    "lockedEscrow": "0",
+    "lockedValidatorBonds": "0"
+  },
+  "certified_height": 43,
+  "compiler_reconstruction": {
+    "all_match": true,
+    "exact_artifacts": 4,
+    "runtime_template_bytes": 24477,
+    "source_units": 249
+  },
+  "created": 18,
+  "detached_replay": {
+    "height": 43,
+    "per_height_receipts": 36,
+    "recent_receipt_count": 32,
+    "scope": "second fresh H43 history replayed by its earlier producer runtime and the exact current 28df reader; common administration, distinct from first independent producer",
+    "supply_match_every_height": true,
+    "terminal_root_match": true
+  },
+  "expected_reverts": 5,
+  "native_contracts": [
+    {
+      "gas": 503918,
+      "label": "agi:deploy:AGIJobManagerOriginal",
+      "outcome": "reverted"
+    },
+    {
+      "gas": 504092,
+      "label": "agi:deploy:AGIJobManager",
+      "outcome": "reverted"
+    },
+    {
+      "gas": 5638446,
+      "label": "agi:deploy:AGIJobManager",
+      "outcome": "success"
+    },
+    {
+      "gas": 3255976,
+      "label": "agi:deploy:ENSJobPages",
+      "outcome": "success"
+    }
+  ],
+  "scope": "disposable local certified-time Prague, shared administration; not deployed R3.18 mixed-lab or AWS",
+  "source": "28dfd9c3105380e664f02aea4174e08075b7a060",
+  "source_provenance": {
+    "exact_reader_wheel_sha256": "c18cb1f38c2bb5b947d7d755850079a175f240461529f76118515e8c0147519d",
+    "first_independent_producer": "28dfd9c3105380e664f02aea4174e08075b7a060",
+    "second_history_exact_reader": "28dfd9c3105380e664f02aea4174e08075b7a060",
+    "second_history_exact_reader_result": "PASS, 36 original-height receipt proofs, head and state roots and supply match",
+    "second_producer_runtime": "7d8c4ddc9dfd4700c85c7dd5e571369ad5b65903",
+    "second_runner_declared_descriptor": "28dfd9c3105380e664f02aea4174e08075b7a060"
+  },
+  "successful_calls": 13,
+  "supply": "8000260000",
+  "upstream": "4d59ede09854e43b7c2928c8e8b2978fd01a3eb2"
+}

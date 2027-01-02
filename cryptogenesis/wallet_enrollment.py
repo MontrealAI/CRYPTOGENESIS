@@ -1,23 +1,31 @@
 """Complete sponsored wallet enrollment under an independently pinned funding policy."""
 
+from base64 import b64decode
 from contextlib import closing
+from hashlib import sha256
 import sqlite3
 
 from . import browser_access, custody, wallet_sdk
 from .codec import canonical, digest, loads
-from .ledger import LedgerError, _identifier, _integer, _object, proof_message
+from .ledger import LedgerError, PQ_ONLY_ALGORITHMS, _identifier, _integer, _object, proof_message
 from .wallet_storage import private_directory
 
 
 POLICY = "cryptogenesis.wallet.enrollment-policy.v1"
 SOV_POLICY = "sovereign.wallet.enrollment-policy.v1"
 GRANT = "cryptogenesis.wallet.enrollment-grant.v1"
+OPEN_AUTHORITY = "cryptogenesis.wallet.open-test-authority.v1"
+OPEN_DOMAIN = b"CRYPTOGENESIS/wallet-open-test-authority/v1\x00"
 DOMAIN = b"CRYPTOGENESIS/wallet-enrollment-grant/v1\x00"
 FIELDS = {"schema", "chain_id", "sponsor", "issuer", "amount", "fee_limit", "budget", "valid_until"}
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS policy (
     singleton INTEGER PRIMARY KEY CHECK (singleton = 0),
     pin TEXT NOT NULL, height INTEGER NOT NULL, tip TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS open_authority (
+    singleton INTEGER PRIMARY KEY CHECK (singleton = 0), pin TEXT NOT NULL,
+    activated INTEGER NOT NULL CHECK (activated IN (0,1))
 );
 CREATE TABLE IF NOT EXISTS enrollment (
     account TEXT PRIMARY KEY, card TEXT NOT NULL, nonce INTEGER NOT NULL, expires INTEGER NOT NULL,
@@ -34,10 +42,28 @@ def grant_message(statement):
     return DOMAIN + canonical(statement)
 
 
+def open_authority_message(statement):
+    return OPEN_DOMAIN + canonical(statement)
+
+
+def open_authority_statement(ledger, policy):
+    """Exact witnessed opening head for an explicitly authorized TEST sponsor."""
+    if (policy["schema"] != POLICY or policy["chain_id"] != ledger.chain_id
+            or not browser_access.test_network(ledger)):
+        raise LedgerError("open authority requires its exact valueless TEST chain")
+    sponsor = ledger.state["accounts"].get(policy["sponsor"])
+    if sponsor is None or ledger.height >= policy["valid_until"]:
+        raise LedgerError("open authority requires an active funded sponsor policy")
+    return {"schema": OPEN_AUTHORITY, "policy": policy_pin(policy), "chain_id": ledger.chain_id,
+            "valid_until": policy["valid_until"],
+            "opening": {"height": ledger.height, "tip": ledger.tip, "sponsor_nonce": sponsor["nonce"]}}
+
+
+
 class SponsoredEnrollment:
     """A bounded sponsor worker using a certified head and a protected signing callback."""
 
-    def __init__(self, root, policy, expected_pin, pool, sponsor_fragments, *, admitted=None):
+    def __init__(self, root, policy, expected_pin, pool, sponsor_fragments, *, admitted=None, open_test_authority=None):
         _object(policy, FIELDS | ({"browser_profile"} if admitted is not None else set()), "enrollment policy")
         if (policy["schema"] != (SOV_POLICY if admitted is not None else POLICY)
                 or policy_pin(policy) != expected_pin or policy["chain_id"] != pool.chain_id
@@ -49,6 +75,22 @@ class SponsoredEnrollment:
         self.pool = pool
         self.admitted = admitted
         self.sponsor_fragments = sponsor_fragments
+        self._open_test_authority = None
+        if open_test_authority is not None:
+            if admitted is not None or policy["schema"] != POLICY:
+                raise LedgerError("open issuer authority is strictly TEST-only")
+            authority = _object(open_test_authority, {"statement", "signatures"}, "open TEST authority")
+            statement = _object(authority["statement"], {"schema", "policy", "chain_id", "valid_until", "opening"},
+                                "open TEST statement")
+            opening = _object(statement["opening"], {"height", "tip", "sponsor_nonce"}, "open TEST opening")
+            _integer(opening["height"], label="open TEST opening height")
+            _integer(opening["sponsor_nonce"], label="open TEST opening sponsor nonce")
+            custody._commitment(opening["tip"], "open TEST opening tip")
+            expected = {"schema": OPEN_AUTHORITY, "policy": expected_pin, "chain_id": pool.chain_id,
+                        "valid_until": policy["valid_until"], "opening": opening}
+            if statement != expected:
+                raise LedgerError("open TEST authority differs from the exact sponsor policy")
+            self._open_test_authority = loads(canonical(authority))
         self.sponsor = _identifier(policy["sponsor"], "enrollment sponsor")
         amount = _integer(policy["amount"], 1, label="enrollment funding")
         _integer(policy["fee_limit"], label="registration fee limit")
@@ -63,6 +105,15 @@ class SponsoredEnrollment:
             conn.execute("INSERT OR IGNORE INTO policy VALUES (0, ?, 0, ?)", (expected_pin, pool.chain_id))
             if conn.execute("SELECT pin FROM policy").fetchone()[0] != expected_pin:
                 raise LedgerError("retain a separate enrollment journal for each authorized policy")
+            if self._open_test_authority is not None:
+                authority_pin = digest("wallet-open-test-authority", self._open_test_authority)
+                conn.execute("INSERT OR IGNORE INTO open_authority VALUES (0, ?, 0)", (authority_pin,))
+                if conn.execute("SELECT pin FROM open_authority").fetchone()[0] != authority_pin:
+                    raise LedgerError("retain the exact open TEST authority across restart")
+
+    @property
+    def open_test_enabled(self):
+        return self._open_test_authority is not None
 
     def _connect(self):
         conn = sqlite3.connect(self.database, timeout=2, isolation_level=None)
@@ -86,17 +137,69 @@ class SponsoredEnrollment:
         if expected != card:
             raise LedgerError("the receive card differs from its expected native commitment")
         _object(grant, {"statement", "signatures"}, "enrollment grant")
-        statement = _object(grant["statement"], {"schema", "policy", "card", "valid_until"}, "grant statement")
-        if statement["schema"] != GRANT or statement["policy"] != self.pin or statement["card"] != card["fingerprint"]:
-            raise LedgerError("the grant covers a different sponsor policy or wallet")
+        statement = _object(grant["statement"], label="grant statement")
+        opened = statement.get("schema") == OPEN_AUTHORITY
+        if opened:
+            if (self.admitted is not None or self._open_test_authority is None
+                    or grant != self._open_test_authority):
+                raise LedgerError("open TEST issuer authority is not configured")
+            _object(statement, {"schema", "policy", "chain_id", "valid_until", "opening"}, "open TEST statement")
+            if statement != {"schema": OPEN_AUTHORITY, "policy": self.pin, "chain_id": ledger.chain_id,
+                              "valid_until": self.policy["valid_until"], "opening": statement["opening"]}:
+                raise LedgerError("open TEST issuer authority differs from the policy")
+            self._check_open_card(ledger, card)
+            return self.activate_open_test_authority(ledger)
+        else:
+            _object(statement, {"schema", "policy", "card", "valid_until"}, "grant statement")
+            if statement["schema"] != GRANT or statement["policy"] != self.pin or statement["card"] != card["fingerprint"]:
+                raise LedgerError("the grant covers a different sponsor policy or wallet")
+            message = grant_message(statement)
         expiry = _integer(statement["valid_until"], 1, self.policy["valid_until"], "enrollment grant expiry")
         state = ledger.state
         issuer = self.policy["issuer"]
         ledger._policy(issuer, state["retired_families"], admitted=ledger.active_algorithms)
         ledger._ensure_distinct_keys(state, issuer)
-        ledger._authorize(issuer, grant["signatures"], grant_message(statement), state["retired_families"],
+        ledger._authorize(issuer, grant["signatures"], message, state["retired_families"],
                           exclude_retired=True)
         return expiry
+
+    def activate_open_test_authority(self, ledger):
+        """Verify and activate at the signed witnessed head before public access.
+
+        No participant card or grant is issued, and no private signer is used.
+        Subsequent exact journal restart remains valid after head advancement.
+        """
+        if (self.admitted is not None or self._open_test_authority is None
+                or ledger.chain_id != self.pool.chain_id or not browser_access.test_network(ledger)):
+            raise LedgerError("open TEST issuer authority is not configured for this TEST chain")
+        authority = self._open_test_authority
+        statement = authority["statement"]
+        expiry = _integer(statement["valid_until"], 1, self.policy["valid_until"], "open TEST expiry")
+        state = ledger.state
+        issuer = self.policy["issuer"]
+        ledger._policy(issuer, state["retired_families"], admitted=ledger.active_algorithms)
+        ledger._ensure_distinct_keys(state, issuer)
+        ledger._authorize(issuer, authority["signatures"], open_authority_message(statement),
+                          state["retired_families"], exclude_retired=True)
+        self._activate_open_test(ledger, statement)
+        return expiry
+
+    def _activate_open_test(self, ledger, statement):
+        # A lost/fresh local journal cannot silently reset an already advanced
+        # authority. Exact certified opening is required only once. Copies of
+        # an already activated journal still require operator-side fencing.
+        with closing(self._connect()) as conn, conn:
+            conn.execute("BEGIN IMMEDIATE")
+            row = conn.execute("SELECT activated FROM open_authority WHERE singleton=0").fetchone()
+            if row is None:
+                raise LedgerError("open TEST authority journal unavailable")
+            if row["activated"]:
+                return
+            current = open_authority_statement(ledger, self.policy)
+            if current != statement:
+                raise LedgerError("fresh open TEST journal differs from its signed opening head")
+            conn.execute("UPDATE open_authority SET activated=1 WHERE singleton=0")
+
 
     def _prepare(self, ledger, card, expiry):
         if ledger.height >= expiry:
@@ -112,6 +215,52 @@ class SponsoredEnrollment:
         if planned["request"]["transaction"]["payload"]["fee"] > self.policy["fee_limit"]:
             raise LedgerError("the certified registration fee exceeds the sponsor limit")
         return planned
+
+    def _check_open_card(self, ledger, card):
+        # Public guard only. No issuance/reservation before native possession.
+        with closing(self._connect()) as conn:
+            retained = self._retained(conn, ledger, card)
+            exists = card["account"] in ledger.state["accounts"]
+            if exists and retained is None:
+                raise LedgerError("wallet was not enrolled under this sponsor policy")
+            wallet_sdk.inspect_receive(card, ledger, fresh=not exists)
+            if not exists and retained is None:
+                ledger._ensure_distinct_keys(ledger.state, card["policy"])
+                # Match the browser/agent's independently derivable initial
+                # account. Arbitrary textual identities remain available only
+                # through the legacy explicitly signed grant path.
+                keys = card["policy"]["keys"]
+                if set(keys) != set(PQ_ONLY_ALGORITHMS):
+                    raise LedgerError("open TEST wallet requires the admitted dual-family policy")
+                identity = b"SOVEREIGN/native-account/v1\x00" + ledger.chain_id.encode("ascii")
+                for name in PQ_ONLY_ALGORITHMS:
+                    public = b64decode(keys[name], validate=True)
+                    identity += b"\x00" + name.encode("ascii") + b"\x00" + len(public).to_bytes(4, "big") + public
+                if card["account"] != sha256(identity).hexdigest():
+                    raise LedgerError("open TEST account must match its initial public policy")
+            if retained is None:
+                if ledger.height >= self.policy["valid_until"]:
+                    raise LedgerError("open enrollment policy has expired")
+                fee = ledger.genesis["native_fees"]["registration"]
+                reserved = conn.execute("SELECT coalesce(sum(debit),0) FROM enrollment").fetchone()[0]
+                debit = self.policy["amount"] + fee
+                sponsor = ledger.state["accounts"].get(self.sponsor)
+                if (fee > self.policy["fee_limit"] or reserved + debit > self.policy["budget"]
+                        or sponsor is None or sponsor["balance"] < debit):
+                    raise LedgerError("the authorized enrollment budget is exhausted")
+    def open_test_grant(self, ledger, card):
+        """Return a single retained issuer-signed TEST authorization.
+
+        No grant issuer key or signing callback is reachable from this path.
+        The immutable permission covers only this pinned policy and TEST chain;
+        native client possession and the durable debit reservation remain
+        mandatory for any grant of funds.
+        """
+        if self._open_test_authority is None:
+            raise LedgerError("open TEST issuer authority is not configured")
+        grant = loads(canonical(self._open_test_authority))
+        self._check_grant(ledger, card, grant)
+        return grant
 
     def prepare(self, ledger, card, grant):
         """Produce a keyless request for possession by the wallet's local signer."""

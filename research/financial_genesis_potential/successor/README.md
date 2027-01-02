@@ -16,6 +16,13 @@ node ui/logic.cjs
 python3 -B ui/browser.py
 ```
 
+For a newer integrated source checkout, preserve the historical comparator instead of pretending the current runtime is unchanged. Fetch the immutable #464 predecessor and explicitly run:
+```sh
+git fetch --no-tags --depth=1 origin 773b254d5b6702645566a241e036ad6ef5d23d1b
+python3 -B bootstrap.py --tree --historical-revision 773b254d5b6702645566a241e036ad6ef5d23d1b
+```
+The 19 archived object checks still apply. The comparator separately checks the current tracked source bytes against its exact HEAD and reports changed files. Historical execution remains the archived TEST, not qualification of those new runtime files.
+
 The last command needs Chrome and matching ChromeDriver. [Open the offline bilingual Observatory](ui/Successor-Observatory-EN-FR.html) by saving the HTML and opening the downloaded file. The contained accounting illustrations do not send transactions. See [Finance](finance/README.md), [signed control](native/README.md) and [process recovery](field/README.md). The CI transfer between hosted machines tests a signed archive and receipt under a single account. It cannot establish independent operation.
 
 **Reprise en français.** Télécharger le dossier complet avec la [trousse antérieure](../README.md). Lancer les commandes ci-dessus depuis ce répertoire. Le premier programme contrôle 19 objets du dépôt. Les clés jetables ne représentent aucun participant réel. Les 52 200 000 TEST personnels restent distincts des quatre plafonds sans émission. Le rejeu sur plusieurs machines sous un seul compte ne démontre pas l’indépendance des exploitants. Le projet n’a aucun effet financier ou constitutionnel. Pour utiliser l’Observatoire, enregistrer le fichier HTML et l’ouvrir localement.

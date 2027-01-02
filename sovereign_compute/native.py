@@ -157,6 +157,12 @@ def required_fee(config, payload, *, economic=False):
         return _integer(config["base_fee"] + config["fuel_price"] * fuel, 1, label="portable runtime fee")
     if action in evm.ACTIONS:
         profile = config.get("evm")
+        from . import capacity_v6_intent
+        if profile == capacity_v6_intent.PROFILE:
+            if "batch" in fields: raise LedgerError("capacity v6 requires an exclusive native block")
+            reservation=config["capacity_v6"]
+            capacity_v6_intent.prepare(action,data,reservation)
+            return capacity_v6_intent.required_fee(data,reservation)
         if (profile not in (evm.PROFILE, *forks.PROFILES, prague.PROFILE, prague_resources.PROFILE,
                             prague_temporal_intent.PROFILE, prague_state_intent.PROFILE)
                 or "batch" in fields):
@@ -237,6 +243,9 @@ def declared_fuel(payload):
     if action == portable_runtime.ACTION:
         return portable_runtime.inputs(data)[2]
     if action in evm.ACTIONS:
+        from . import capacity_v6_intent
+        if data.get("runtime")==capacity_v6_intent.PROFILE:
+            return _integer(data["gas"],1,label="capacity declared gas")
         if data.get("runtime") == prague_state_intent.PROFILE:
             return prague_state_intent.prepare(action, data)["gas"]
         if data.get("runtime") == prague_temporal_intent.PROFILE:
@@ -516,7 +525,8 @@ def apply(ledger, state, item, height, *, charge=True):
     payer["balance"] -= fee
 
     status, result, used, events = "committed", 0, 0, []
-    evm_receipt = economic_receipt = evm_meter = wide_receipt = None
+    evm_receipt = economic_receipt = evm_meter = wide_receipt = capacity_meter = None
+    from . import capacity_v6_intent
     if action == wide_economy.ACTION:
         from .runtime import ExecutionFailure
 
@@ -534,6 +544,32 @@ def apply(ledger, state, item, height, *, charge=True):
             result, used = portable_runtime.evaluate(state, actor, data)
         except ExecutionFailure:
             status, result, used = "reverted", -1, None
+    elif action in evm.ACTIONS and config.get("evm")==capacity_v6_intent.PROFILE:
+        from . import capacity_v6_execution as adapter,capacity_policy_v6
+        profile=config["evm"]
+        reservation=config["capacity_v6"]
+        compute=state["compute"]
+        staged={**state,"accounts":deepcopy(accounts),"compute":{**compute,"evm":compute["evm"].copy()}}
+        evm_receipt,actual,outcome=adapter.execute(ledger,staged,actor,action,data,height,len(canonical(item)))
+        if outcome=="success":
+            try: state_pages.check_application_reservation(staged["compute"])
+            except ValueError:
+                # Execute work was real, but no durable effect can be committed.
+                evm_receipt=None
+                actual["storage_growth_bytes"]=0
+                outcome="reverted"
+        settlement=capacity_policy_v6.settle(reservation["policy"],reservation=data["reservation"],
+                       actual=actual,outcome=outcome,worker_gas_used=actual["gas"])
+        if settlement["reserved_fee"]!=fee: raise LedgerError("capacity prefund mismatch")
+        if settlement["commit_effects"]:
+            state.update(staged)
+            result,used=1,actual["gas"]
+        else:
+            status,result,used,events="reverted",-1,None,[]
+        payer_id=payload.get("fee_sponsor",{}).get("account",actor)
+        state["accounts"][payer_id]["balance"]+=settlement["refund"]
+        fee=settlement["charged_fee"]
+        capacity_meter={"actual":actual,"settlement":settlement}
     elif action in evm.ACTIONS:
         from .runtime import ExecutionFailure
         profile = config["evm"]
@@ -659,6 +695,9 @@ def apply(ledger, state, item, height, *, charge=True):
     if evm_meter is not None:
         receipt["evm_profile"] = prague_state_intent.PROFILE
         receipt["evm_meter"] = evm_meter
+    if capacity_meter is not None:
+        receipt["evm_profile"]=capacity_v6_intent.PROFILE
+        receipt["capacity_meter"]=capacity_meter
     if "fee_sponsor" in payload:
         receipt["fee_sponsor"] = payload["fee_sponsor"]["account"]
     omega_capital.stamp(ledger, state, body, receipt)
@@ -668,6 +707,8 @@ def apply(ledger, state, item, height, *, charge=True):
             oldest = min(receipts, key=lambda key: (receipts[key]["height"], key))
             del receipts[oldest]
         receipts[sha256(canonical(item)).hexdigest()] = receipt
+        from . import capacity_v7_renewal
+        capacity_v7_renewal.prune(state)
     return receipt
 
 
@@ -693,15 +734,22 @@ def validate_snapshot(ledger, state, height):
         fields.update({ordinary_job_archive.SECTION, ordinary_job_archive.BYTES})
     registered = config["profile"] == STRICT_PROFILE and "evolution_registry" in ledger.genesis
     profile = config.get("evm")
-    resource_profiles = (prague_resources.PROFILE, prague_temporal_intent.PROFILE, prague_state_intent.PROFILE)
+    from . import capacity_v6_intent
+    resource_profiles = (prague_resources.PROFILE, prague_temporal_intent.PROFILE, prague_state_intent.PROFILE, capacity_v6_intent.PROFILE)
     resource_activation = temporal_activation = storage_activation = None
+    from . import capacity_v7_renewal
+    renewal=capacity_v7_renewal.active(state)
+    capacity_activation=(config["capacity_v6"]["policy"]["activation_height"] if profile==capacity_v6_intent.PROFILE else None)
+    if renewal:
+        capacity_activation=capacity_v7_renewal.first_activation(state["evolution_registry"]["active"]["evm"])
+        capacity_v7_renewal.validate_history(state,height)
     if profile in resource_profiles:
         resource_activation = next((entry["height"] for entry in state["evolution_registry"]["transitions"]
                                     if entry["component"] == "evm"
                                     and entry["successor"]["implementation"] == prague_resources.PROFILE), None)
-    if profile in (prague_temporal_intent.PROFILE, prague_state_intent.PROFILE):
+    if profile in (prague_temporal_intent.PROFILE, prague_state_intent.PROFILE, capacity_v6_intent.PROFILE):
         temporal_activation = state["certified_time"]["activation_height"]
-    if profile == prague_state_intent.PROFILE:
+    if profile in (prague_state_intent.PROFILE,capacity_v6_intent.PROFILE):
         from cryptogenesis import evm_storage
 
         fields.add(evm_storage.ACTIVATION)
@@ -709,18 +757,21 @@ def validate_snapshot(ledger, state, height):
                                       temporal_activation + 1, height, "storage activation height")
         registry = state["evolution_registry"]
         recent = next((entry["height"] for entry in registry["transitions"] if entry["component"] == "evm"
-                       and entry["successor"]["implementation"] == profile), None)
+                       and entry["successor"]["implementation"] == prague_state_intent.PROFILE), None)
         archive = registry.get("archive", {})
         if (recent is not None and storage_activation != recent) or (recent is None and (
                 storage_activation > archive.get("height", 0)
-                or archive.get("active", {}).get("evm") != registry["active"]["evm"])):
+                or (archive.get("active", {}).get("evm") != registry["active"]["evm"]
+                    if profile==prague_state_intent.PROFILE else
+                    archive.get("active",{}).get("evm",{}).get("implementation") not in
+                    (prague_state_intent.PROFILE,*capacity_v7_renewal.PROFILES)))):
             raise LedgerError("storage activation differs from its governed lineage")
         if "evm" not in state["compute"]:
             raise LedgerError("authenticated-storage snapshot omits its contract store")
     if registered and "evm" in state["compute"]:
         fields.add("evm")
         records = _object(state["compute"]["evm"], label="Prague accounts")
-        if profile == prague_state_intent.PROFILE:
+        if profile in (prague_state_intent.PROFILE,capacity_v6_intent.PROFILE):
             for address, row in records.items():
                 evm_storage.validate_record(address, row)
         elif profile in (*forks.PROFILES, prague.PROFILE, *resource_profiles):
@@ -820,8 +871,17 @@ def validate_snapshot(ledger, state, height):
             portable_runtime.validate_receipt(state, receipt.get("runtime"))
         if receipt.get("action") in evm.ACTIONS and (not registered or (receipt.get("status") == "committed" and "evm" not in receipt)):
             raise LedgerError("Prague receipt lacks an authenticated runtime record or profile")
+        capacity_receipt=(capacity_activation is not None and receipt_height>capacity_activation
+                          and receipt.get("action") in capacity_v6_intent.ACTIONS)
+        if capacity_receipt:
+            fields.update({"capacity_meter","evm_profile"})
+            if receipt.get("evm_profile")!=capacity_v6_intent.PROFILE:
+                raise LedgerError("receipt lacks its admitted capacity profile")
+            reservation=(capacity_v7_renewal.historical_reservation(state,receipt)
+                         if renewal else config["capacity_v6"])
+            capacity_v6_intent.validate_meter(receipt,reservation)
         slot_receipt = (storage_activation is not None and receipt_height > storage_activation
-                        and receipt.get("action") in evm.ACTIONS)
+                        and receipt.get("action") in evm.ACTIONS and not capacity_receipt)
         if slot_receipt:
             fields.update({"evm_meter", "evm_profile"})
             if receipt.get("evm_profile") != prague_state_intent.PROFILE:
@@ -831,15 +891,18 @@ def validate_snapshot(ledger, state, height):
             fields.add("evm")
             marked = "evm_profile" in receipt
             marker = receipt.get("evm_profile")
-            if not slot_receipt:
+            if not slot_receipt and not capacity_receipt:
                 if temporal_activation is not None and receipt_height > temporal_activation:
                     if marker != prague_temporal_intent.PROFILE:
                         raise LedgerError("Prague receipt profile differs from its certified-time activation height")
                 elif (marker in (prague_temporal_intent.PROFILE, prague_state_intent.PROFILE)
                       or (resource_activation is not None and marked != (receipt_height > resource_activation))):
                     raise LedgerError("Prague receipt profile differs from its certified-time activation height")
-            if marked:
-                if profile not in resource_profiles or marker not in resource_profiles:
+            if capacity_receipt:
+                if marker!=capacity_v6_intent.PROFILE: raise LedgerError("wrong capacity receipt marker")
+                max_fuel=receipt["capacity_meter"]["settlement"]["reserved"]["gas"]
+            elif marked:
+                if profile not in resource_profiles or marker not in resource_profiles or marker==capacity_v6_intent.PROFILE:
                     raise LedgerError("Prague resource receipt requires the certified profile")
                 from . import prague_resource_execution
 

@@ -15,6 +15,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(HERE))
 from verify_delivery import check, PIN, WHEEL
+from build_installed import RC9_SOURCE, RC9_TREE
 
 # The release-independent wallet payloads match the earlier reviewed browser kit.
 BROWSER = {
@@ -40,12 +41,13 @@ def pack(folder, files):
 
 
 def kits(source, wheel):
-    check(re.fullmatch("[0-9a-f]{40}", source) and git("rev-parse", "HEAD") == (source+"\n").encode(),
-          "wrong source")
+    check(re.fullmatch("[0-9a-f]{40}", source) and source == RC9_SOURCE
+          and git("rev-parse", "HEAD") == (source+"\n").encode(), "use the exact historical RC9 checkout")
     check(not git("status", "--porcelain"), "clean checkout required")
     body = wheel.read_bytes()
     check(wheel.name == WHEEL and sha256(body).hexdigest() == PIN, "wrong installed TEST payload")
     head = git("rev-parse", "HEAD^{tree}")
+    check(head == (RC9_TREE+"\n").encode(), "wrong historical RC9 tree")
     def blob(name):
         return git("show", source+":"+name)
     def helper(name):

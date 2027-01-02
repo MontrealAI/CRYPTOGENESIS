@@ -38,7 +38,7 @@ SUBMISSION_RECEIPT = "intake-receipt.json"
 SUBMISSION_WAIT = 12
 
 
-def _wire_intent(item, *, governed, standard=False, committee_test=False):
+def _wire_intent(item, *, governed, standard=False, committee_test=False, potential=False):
     _object(item, {"body", "signatures", "proof", "approvals"}, "live intent envelope")
     kind = _object(item["body"], label="live intent body").get("kind")
     committee_transfer = standard and kind == "transfer" and bool(item["approvals"])
@@ -49,7 +49,8 @@ def _wire_intent(item, *, governed, standard=False, committee_test=False):
             raise LedgerError("live transfers cannot include possession or governance approvals")
     elif standard:
         if (type(kind) is not str or kind not in STANDARD_LIVE_KINDS
-                and not (committee_test and kind == SOV_DYNAMIC_ROSTER_OPERATION)):
+                and not (committee_test and kind == SOV_DYNAMIC_ROSTER_OPERATION)
+                and not (potential and kind == "potential_test_action")):
             raise LedgerError("intent is outside standard live admission")
     elif not governed:
         raise LedgerError("ordinary intake accepts owner-signed transfers only")
@@ -61,6 +62,10 @@ def _wire_intent(item, *, governed, standard=False, committee_test=False):
     transfer_limit = MAX_MIGRATION_BYTES if committee_transfer else MAX_TRANSFER_BYTES
     maximum = {"transfer": transfer_limit, "sponsor_accounts": MAX_NATIVE_BATCH_BYTES}
     limit = maximum.get(kind, MAX_MIGRATION_BYTES)
+    if standard and potential and kind == "potential_test_action":
+        # Exact inherited governed-roster wire budget leaves room for the
+        # repeated proposal and signed round transcript.
+        limit = SOV_DYNAMIC_ROSTER_BODY_BYTES - 4096
     if standard and kind in FEDERATION_KINDS:
         limit = FEDERATION_BODY_BYTES
     if standard and committee_test and kind == SOV_DYNAMIC_ROSTER_OPERATION:
@@ -254,7 +259,8 @@ class LiveRoutes(Routes):
         transactions = live_intents(self.ledger, proposal, standard=self.standard, governed=self.governed)
         for transaction in transactions:
             _wire_intent(transaction, governed=self.governed, standard=self.standard,
-                         committee_test=self.standard and self.ledger.committee_test)
+                         committee_test=self.standard and self.ledger.committee_test,
+                         potential=self.standard and "potential_research" in self.ledger.genesis)
             if self.validate_intent is not None:
                 self.validate_intent(self.ledger, transaction)
         return transactions[0]["body"]

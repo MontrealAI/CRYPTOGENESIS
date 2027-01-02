@@ -1,0 +1,338 @@
+{
+  "above_2m": {
+    "capacity_meter": {
+      "actual": {
+        "account_reads": 2,
+        "account_writes": 1,
+        "calldata_bytes": 0,
+        "gas": 2210600,
+        "log_bytes": 2,
+        "return_bytes": 0,
+        "runtime_code_bytes": 0,
+        "slot_reads": 100,
+        "slot_writes": 100,
+        "state_reply_bytes": 2501,
+        "storage_growth_bytes": 76800,
+        "wire_bytes": 90000
+      },
+      "settlement": {
+        "charged": {
+          "account_reads": 2,
+          "account_writes": 1,
+          "calldata_bytes": 0,
+          "gas": 2210600,
+          "log_bytes": 2,
+          "return_bytes": 0,
+          "runtime_code_bytes": 0,
+          "slot_reads": 100,
+          "slot_writes": 100,
+          "state_reply_bytes": 2501,
+          "storage_growth_bytes": 76800,
+          "wire_bytes": 90000
+        },
+        "charged_fee": 2380109,
+        "commit_effects": true,
+        "outcome": "success",
+        "policy": "c364e6ac6667afba648fb093e1c7de1e79029b9f68fe127a3eb876fca5597dc7",
+        "refund": 1209118,
+        "reserved": {
+          "account_reads": 128,
+          "account_writes": 24,
+          "calldata_bytes": 49152,
+          "gas": 3000000,
+          "log_bytes": 8192,
+          "return_bytes": 16384,
+          "runtime_code_bytes": 24576,
+          "slot_reads": 512,
+          "slot_writes": 256,
+          "state_reply_bytes": 200000,
+          "storage_growth_bytes": 200000,
+          "wire_bytes": 90000
+        },
+        "reserved_fee": 3589227
+      }
+    },
+    "evm_profile": "eels-prague-authenticated-capacity-v6-test",
+    "fee": 2380109,
+    "fuel_used": 2210600,
+    "height": 9,
+    "status": "committed"
+  },
+  "archive_count": 16,
+  "archive_height": 22,
+  "checks": [
+    "missing-quorum",
+    "gas-over-signed-policy",
+    "wrong-policy",
+    "cross-domain-capacity",
+    "unqualified-v6-successor",
+    "stale-renewal-predecessor",
+    "cross-domain-renewal",
+    "wrong-first-activation",
+    "renewal-missing-quorum",
+    "old-policy-identity",
+    "missing-retired-policy",
+    "receipt-outside-old-interval",
+    "future-activation-in-archive"
+  ],
+  "creation": {
+    "capacity_meter": {
+      "actual": {
+        "account_reads": 2,
+        "account_writes": 1,
+        "calldata_bytes": 515,
+        "gas": 100314,
+        "log_bytes": 2,
+        "return_bytes": 0,
+        "runtime_code_bytes": 501,
+        "slot_reads": 0,
+        "slot_writes": 0,
+        "state_reply_bytes": 52,
+        "storage_growth_bytes": 65536,
+        "wire_bytes": 90000
+      },
+      "settlement": {
+        "charged": {
+          "account_reads": 2,
+          "account_writes": 1,
+          "calldata_bytes": 515,
+          "gas": 100314,
+          "log_bytes": 2,
+          "return_bytes": 0,
+          "runtime_code_bytes": 501,
+          "slot_reads": 0,
+          "slot_writes": 0,
+          "state_reply_bytes": 52,
+          "storage_growth_bytes": 65536,
+          "wire_bytes": 90000
+        },
+        "charged_fee": 256926,
+        "commit_effects": true,
+        "outcome": "success",
+        "policy": "c364e6ac6667afba648fb093e1c7de1e79029b9f68fe127a3eb876fca5597dc7",
+        "refund": 1332301,
+        "reserved": {
+          "account_reads": 128,
+          "account_writes": 24,
+          "calldata_bytes": 49152,
+          "gas": 1000000,
+          "log_bytes": 8192,
+          "return_bytes": 16384,
+          "runtime_code_bytes": 24576,
+          "slot_reads": 512,
+          "slot_writes": 256,
+          "state_reply_bytes": 200000,
+          "storage_growth_bytes": 200000,
+          "wire_bytes": 90000
+        },
+        "reserved_fee": 1589227
+      }
+    },
+    "evm_profile": "eels-prague-authenticated-capacity-v6-test",
+    "fee": 256926,
+    "fuel_used": 100314,
+    "height": 8,
+    "status": "committed"
+  },
+  "head": {
+    "block_id": "91710ae520fd085956e17e23392aa3c95e81d0c98faad9eaaded575c78e9e64189019da87ddee667a464faf388d0729a:a6a20a37c733c79e94cf3894a35e03d8978abd1e76eb1301c956cd2f21c3b7fb8235b217e616c4b7f7f1e0f15afc2e5a",
+    "chain_id": "803390c76aefdec2d5f3fb3765933e750a243422d1909e7e5ae1fc2a85ef270ac61672ee9ba120d8a89289ab1f943909:38e772a4cd035359d5b7d36e4a57bddd19c612ee1ef19e9a6eef86e0b9577448b98e3a6e4db340e7a77aa9289da0024f",
+    "height": 25,
+    "state_root": "a21182c5efcfe43fbedda982ead4688510eb1d6dd7fee77acf350cde775549eff19d768ebdfdc678fead76d2ca8c353b:e9e60a0f28fd5c98f1a95c027cc3552f091ee7bb3a3f5e1d03c479faa2a32bb78bcdf8b5479a89cd1a8ce4daec98a387"
+  },
+  "independent_replay": "INDEPENDENT KEYLESS REPLAY PASS 25/25; six exact receipts, two historical policies, archived 16 transitions, supply 100260000",
+  "independent_replay_sha256": "8afd6885343642266786acc7ddf94a83cf15d9eecb5a5346d89ed34add8d5a3e",
+  "old_v5": {
+    "evm_profile": "eels-prague-authenticated-storage-v5",
+    "fee": 2049,
+    "fuel_used": 2024,
+    "height": 6,
+    "status": "committed"
+  },
+  "renewal1": {
+    "capacity_meter": {
+      "actual": {
+        "account_reads": 2,
+        "account_writes": 1,
+        "calldata_bytes": 0,
+        "gas": 2210600,
+        "log_bytes": 2,
+        "return_bytes": 0,
+        "runtime_code_bytes": 0,
+        "slot_reads": 100,
+        "slot_writes": 100,
+        "state_reply_bytes": 2501,
+        "storage_growth_bytes": 76800,
+        "wire_bytes": 90000
+      },
+      "settlement": {
+        "charged": {
+          "account_reads": 2,
+          "account_writes": 1,
+          "calldata_bytes": 0,
+          "gas": 2210600,
+          "log_bytes": 2,
+          "return_bytes": 0,
+          "runtime_code_bytes": 0,
+          "slot_reads": 100,
+          "slot_writes": 100,
+          "state_reply_bytes": 2501,
+          "storage_growth_bytes": 76800,
+          "wire_bytes": 90000
+        },
+        "charged_fee": 4590709,
+        "commit_effects": true,
+        "outcome": "success",
+        "policy": "49b516af88717f2361f36467abef5bf2d3b8ad8e21baf853476c5e93cbd84af0",
+        "refund": 3998518,
+        "reserved": {
+          "account_reads": 128,
+          "account_writes": 24,
+          "calldata_bytes": 49152,
+          "gas": 4000000,
+          "log_bytes": 8192,
+          "return_bytes": 16384,
+          "runtime_code_bytes": 24576,
+          "slot_reads": 512,
+          "slot_writes": 256,
+          "state_reply_bytes": 200000,
+          "storage_growth_bytes": 200000,
+          "wire_bytes": 90000
+        },
+        "reserved_fee": 8589227
+      }
+    },
+    "evm_profile": "eels-prague-authenticated-capacity-v6-test",
+    "fee": 4590709,
+    "fuel_used": 2210600,
+    "height": 13,
+    "status": "committed"
+  },
+  "renewal2": {
+    "capacity_meter": {
+      "actual": {
+        "account_reads": 2,
+        "account_writes": 0,
+        "calldata_bytes": 0,
+        "gas": 220600,
+        "log_bytes": 2,
+        "return_bytes": 0,
+        "runtime_code_bytes": 0,
+        "slot_reads": 100,
+        "slot_writes": 0,
+        "state_reply_bytes": 8703,
+        "storage_growth_bytes": 0,
+        "wire_bytes": 90000
+      },
+      "settlement": {
+        "charged": {
+          "account_reads": 2,
+          "account_writes": 0,
+          "calldata_bytes": 0,
+          "gas": 220600,
+          "log_bytes": 2,
+          "return_bytes": 0,
+          "runtime_code_bytes": 0,
+          "slot_reads": 100,
+          "slot_writes": 0,
+          "state_reply_bytes": 8703,
+          "storage_growth_bytes": 0,
+          "wire_bytes": 90000
+        },
+        "charged_fee": 760610,
+        "commit_effects": true,
+        "outcome": "success",
+        "policy": "a7e98547af909eb6d6b9d10fc2c800a222221b5e90a44aad318209fef3b9a350",
+        "refund": 14828617,
+        "reserved": {
+          "account_reads": 128,
+          "account_writes": 24,
+          "calldata_bytes": 49152,
+          "gas": 5000000,
+          "log_bytes": 8192,
+          "return_bytes": 16384,
+          "runtime_code_bytes": 24576,
+          "slot_reads": 512,
+          "slot_writes": 256,
+          "state_reply_bytes": 200000,
+          "storage_growth_bytes": 200000,
+          "wire_bytes": 90000
+        },
+        "reserved_fee": 15589227
+      }
+    },
+    "evm_profile": "eels-prague-authenticated-capacity-v6-test",
+    "fee": 760610,
+    "fuel_used": 220600,
+    "height": 25,
+    "status": "committed"
+  },
+  "resource_exhaustion": {
+    "capacity_meter": {
+      "actual": {
+        "account_reads": 0,
+        "account_writes": 0,
+        "calldata_bytes": 0,
+        "gas": 0,
+        "log_bytes": 0,
+        "return_bytes": 0,
+        "runtime_code_bytes": 0,
+        "slot_reads": 2,
+        "slot_writes": 0,
+        "state_reply_bytes": 0,
+        "storage_growth_bytes": 0,
+        "wire_bytes": 90000
+      },
+      "settlement": {
+        "charged": {
+          "account_reads": 128,
+          "account_writes": 24,
+          "calldata_bytes": 49152,
+          "gas": 3000000,
+          "log_bytes": 8192,
+          "return_bytes": 16384,
+          "runtime_code_bytes": 24576,
+          "slot_reads": 1,
+          "slot_writes": 256,
+          "state_reply_bytes": 200000,
+          "storage_growth_bytes": 200000,
+          "wire_bytes": 90000
+        },
+        "charged_fee": 3588716,
+        "commit_effects": false,
+        "outcome": "resource-exhausted",
+        "policy": "c364e6ac6667afba648fb093e1c7de1e79029b9f68fe127a3eb876fca5597dc7",
+        "refund": 0,
+        "reserved": {
+          "account_reads": 128,
+          "account_writes": 24,
+          "calldata_bytes": 49152,
+          "gas": 3000000,
+          "log_bytes": 8192,
+          "return_bytes": 16384,
+          "runtime_code_bytes": 24576,
+          "slot_reads": 1,
+          "slot_writes": 256,
+          "state_reply_bytes": 200000,
+          "storage_growth_bytes": 200000,
+          "wire_bytes": 90000
+        },
+        "reserved_fee": 3588716
+      }
+    },
+    "evm_profile": "eels-prague-authenticated-capacity-v6-test",
+    "fee": 3588716,
+    "fuel_used": null,
+    "height": 10,
+    "status": "reverted"
+  },
+  "result": "PASS",
+  "retained_policies": [
+    "49b516af88717f2361f36467abef5bf2d3b8ad8e21baf853476c5e93cbd84af0",
+    "c364e6ac6667afba648fb093e1c7de1e79029b9f68fe127a3eb876fca5597dc7"
+  ],
+  "scope": "isolated one-controller TEST; synthetic descriptor evidence; not field capacity or R3.18 qualification",
+  "source": "b32ce178041e9470d4f3449518acfea2fc9de0e5",
+  "summary_sha256": "a0cfef1097c38e8b8dc4de2a930fc61bc2eb93ef562085dd09ed6cb1728f8695",
+  "supply": "100260000"
+}

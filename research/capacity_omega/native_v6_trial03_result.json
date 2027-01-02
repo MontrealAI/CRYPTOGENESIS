@@ -1,0 +1,63 @@
+{
+  "actual_gas": 2210600,
+  "actual_slot_writes": 100,
+  "archive_count": 16,
+  "archive_height": 20,
+  "controls": [
+    "missing-quorum",
+    "gas-over-signed-policy",
+    "wrong-policy",
+    "cross-domain-capacity",
+    "unqualified-v6-successor",
+    "future-activation-in-archive"
+  ],
+  "fee_settlement": {
+    "charged": {
+      "account_reads": 2,
+      "account_writes": 1,
+      "calldata_bytes": 0,
+      "gas": 2210600,
+      "log_bytes": 2,
+      "return_bytes": 0,
+      "runtime_code_bytes": 0,
+      "slot_reads": 100,
+      "slot_writes": 100,
+      "state_reply_bytes": 2501,
+      "storage_growth_bytes": 76800,
+      "wire_bytes": 90000
+    },
+    "charged_fee": 2380109,
+    "commit_effects": true,
+    "outcome": "success",
+    "policy": "38719fdbea8df92719075f6d87ac9bac6f40e33e047a924ce1e30265161026ee",
+    "refund": 1209118,
+    "reserved": {
+      "account_reads": 128,
+      "account_writes": 24,
+      "calldata_bytes": 49152,
+      "gas": 3000000,
+      "log_bytes": 8192,
+      "return_bytes": 16384,
+      "runtime_code_bytes": 24576,
+      "slot_reads": 512,
+      "slot_writes": 256,
+      "state_reply_bytes": 200000,
+      "storage_growth_bytes": 200000,
+      "wire_bytes": 90000
+    },
+    "reserved_fee": 3589227
+  },
+  "head": {
+    "block_id": "d395712b25c3eb7fd3adf424048261b504a2193cb4b32c349227206c479eadb76e5c0a03144cc0a8d9a264c8bd32bb3a:ad209fb85df927e35cc2eb1df996403e1b73a77717e08d6299cdad7ccdd86bdc1e25798c18d202e598eeff6cc97c6718",
+    "chain_id": "0669280ebc2bc6e872fc0fdcca1a667dfc823aa224690083947b53d52a439133d1a4d15cda70798d783616800561845c:dc3fd76275f1fdda2096a870ae99c87a299e9ee895362546c992d9be555718a805510117ecca3714d3004bd1d1ff227c",
+    "height": 21,
+    "state_root": "024b34a681dd7a48628270916767f22182c737373a8e355e92a9bdcd8c213b8d8617a22f06cefe5825a18053742bbd65:689472e418e0ec8a162d4d0e378a5766de17809dfc614b4d7586f84d22b6e64046dd3818163f22a8b30d768960efb1c3"
+  },
+  "independent_replay": "INDEPENDENT KEYLESS REPLAY PASS 21/21 blocks; 16 archived transitions; exact v5/v6 receipts; supply 100260000",
+  "resource_exhaustion_status": "reverted",
+  "result": "PASS",
+  "scope": "isolated one-controller TEST; synthetic descriptor evidence; not field capacity or R3.18 qualification",
+  "source_local": "ff0d7169c778f0a62e1b51b87f161e6c8505f833",
+  "summary_sha256": "537ba0b65f972b1006e0d005cc4fdf87e4a4ea2910b758573c0318f2e5dee84b",
+  "supply": "100260000"
+}

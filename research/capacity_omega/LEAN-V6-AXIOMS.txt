@@ -1,0 +1,16 @@
+'SovereignV6.accepted_next_height' does not depend on any axioms
+'SovereignV6.accepted_preserves_origin_supply_history' does not depend on any axioms
+'SovereignV6.stale_predecessor_refused' does not depend on any axioms
+'SovereignV6.altered_checkpoint_refused' does not depend on any axioms
+'SovereignV6.old_activation_refused' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SovereignV6.no_authorization_bypass' does not depend on any axioms
+'SovereignV6.unqualified_policy_refused' does not depend on any axioms
+'SovereignV6.no_unqualified_resource' does not depend on any axioms
+'SovereignV6.exact_fee_partition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SovereignV6.payer_debit_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SovereignV6.fee_only_conservation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SovereignV6.payment_fee_conservation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SovereignV6.outage_not_settlement' depends on axioms: [propext, Classical.choice]
+'SovereignV6.exhaustion_rolls_back' depends on axioms: [propext, Classical.choice]
+'SovereignV6.revert_rolls_back' depends on axioms: [propext, Classical.choice]
+'SovereignV6.checked_prefix_within_native_integer' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,354 @@
+path,line,call,expression,disposition
+cryptogenesis/active_commissions.py,21,_integer,"_integer(cfg[""pages""], 1, MAX_PAGES, ""opening commission pages"")",REVIEW — purpose and execution path must be established
+cryptogenesis/archive.py,149,read,stream.read(1),REVIEW — purpose and execution path must be established
+cryptogenesis/certified_fees.py,30,_integer,"_integer(receipt[""fee""], 1, fee, ""certified fee"")",REVIEW — purpose and execution path must be established
+cryptogenesis/certified_time.py,19,_integer,"_integer(value[""anchor""], 1, MAX_UTC, ""certified-time Unix anchor"")",REVIEW — purpose and execution path must be established
+cryptogenesis/certified_time.py,20,_integer,"_integer(value[""max_clock_error""], 1, 15, ""certified-time clock error seconds"")",REVIEW — purpose and execution path must be established
+cryptogenesis/certified_time.py,21,_integer,"_integer(value[""max_staleness""], 2 * error + 1, 120, ""certified-time maximum staleness seconds"")",REVIEW — purpose and execution path must be established
+cryptogenesis/certified_time.py,28,_integer,"_integer(slot, 0, MAX_UTC - policy[""anchor""], ""block time slot"")",REVIEW — purpose and execution path must be established
+cryptogenesis/certified_time.py,38,_integer,"_integer(local_seconds, 1, MAX_UTC, ""local Unix clock observation"")",REVIEW — purpose and execution path must be established
+cryptogenesis/certified_time.py,59,_integer,"_integer(wall // NS_PER_SECOND, 1, MAX_UTC, ""local Unix clock observation"")",REVIEW — purpose and execution path must be established
+cryptogenesis/chartered_procedure.py,75,_integer,"_integer(value, 1, FULL, ""coverage report"")",REVIEW — purpose and execution path must be established
+cryptogenesis/chartered_procedure.py,87,_integer,"_integer(left, 0, len(regs) - 1, ""earlier register"")",REVIEW — purpose and execution path must be established
+cryptogenesis/chartered_procedure.py,89,_integer,"_integer(right, 1, 7, ""rotation"")",REVIEW — purpose and execution path must be established
+cryptogenesis/chartered_procedure.py,92,_integer,"_integer(right, 0, FULL, ""mask"")",REVIEW — purpose and execution path must be established
+cryptogenesis/chartered_procedure.py,94,_integer,"_integer(right, 0, len(regs) - 1, ""earlier register"")",REVIEW — purpose and execution path must be established
+cryptogenesis/chartered_test.py,86,_integer,"_integer(cfg[""minimum_heights""], 1, 1_000_000)",REVIEW — purpose and execution path must be established
+cryptogenesis/chartered_test.py,87,_integer,"_integer(cfg[""minimum_seconds""], 1, 365 * DAY)",REVIEW — purpose and execution path must be established
+cryptogenesis/chartered_test.py,88,_integer,"_integer(cfg[""legal_expiry""], 1, 253_402_300_799)",REVIEW — purpose and execution path must be established
+cryptogenesis/chartered_test.py,201,_integer,"_integer(rule[""target""], 1, 2**32 - 1)",REVIEW — purpose and execution path must be established
+cryptogenesis/chartered_test.py,216,_integer,"_integer(row[""mask""], 1, 2**32 - 1)",REVIEW — purpose and execution path must be established
+cryptogenesis/chartered_test.py,158,_integer,"_integer(node[""minimum""], 1, len(refs))",REVIEW — purpose and execution path must be established
+cryptogenesis/commission_archive.py,52,_integer,"_integer(row[0], previous + 1, 255, ""archive level"")",REVIEW — purpose and execution path must be established
+cryptogenesis/continuity_machine.py,42,_integer,"_integer(w, -65535, 65535, ""linear coefficient"")",REVIEW — purpose and execution path must be established
+cryptogenesis/contribution_pool.py,70,_integer,"_integer(data[""amount""], 1, state[""accounts""][payer][""balance""], ""funded contribution"")",REVIEW — purpose and execution path must be established
+cryptogenesis/contribution_pool.py,201,_integer,"_integer(amount, 1, sale[""gross""] - fee, ""allocated native proceeds"")",REVIEW — purpose and execution path must be established
+cryptogenesis/dynamic_roster_policy.py,39,_integer,"_integer(policy[""minimum_fault_domains""], 1, minimum, ""minimum attested fault domains"")",REVIEW — purpose and execution path must be established
+cryptogenesis/dynamic_roster_policy.py,93,_integer,"_integer(change[""version""], 1, label=""cancelled roster policy version"")",REVIEW — purpose and execution path must be established
+cryptogenesis/dynamic_roster_policy.py,94,_integer,"_integer(change[""effective_epoch""], 1, label=""cancelled roster policy epoch"")",REVIEW — purpose and execution path must be established
+cryptogenesis/evolution_archive.py,66,_integer,"_integer(checkpoint[""count""], 0, height, ""archived transitions"")",REVIEW — purpose and execution path must be established
+cryptogenesis/evolution_receipt.py,20,_integer,"_integer(segment, 1, label='evolution segment number')",REVIEW — purpose and execution path must be established
+cryptogenesis/evolution_receipt.py,46,_integer,"_integer(segment, 1, label='evolution segment number')",REVIEW — purpose and execution path must be established
+cryptogenesis/evolution_registry.py,222,_integer,"_integer(payload[""height""], 1, label=""activation height"")",REVIEW — purpose and execution path must be established
+cryptogenesis/extensions.py,46,_integer,"_integer(registry[""version""], 1, label=""extension registry version"")",REVIEW — purpose and execution path must be established
+cryptogenesis/extensions.py,91,_integer,"_integer(body[""sequence""], 1, label=""extension evidence sequence"")",REVIEW — purpose and execution path must be established
+cryptogenesis/extensions.py,100,_integer,"_integer(artifact[""size""], 1, ARTIFACT_LIMIT, ""extension artifact size"")",REVIEW — purpose and execution path must be established
+cryptogenesis/extensions.py,188,_integer,"_integer(limit, 1, 64, ""extension result limit"")",REVIEW — purpose and execution path must be established
+cryptogenesis/frontier_institution.py,238,_integer,"_integer(meta[""position""], 0, JOB_PAGE_SIZE - 1, ""milestone position"")",REVIEW — purpose and execution path must be established
+cryptogenesis/frontier_institution.py,128,_integer,"_integer(step[""amount""], 1, label=""funded milestone amount"")",REVIEW — purpose and execution path must be established
+cryptogenesis/frontier_institution.py,289,_integer,"_integer(state[FIELD][""returned""], 0, archive_state[""issued""], ""archived escrow returns"")",REVIEW — purpose and execution path must be established
+cryptogenesis/guardian_test.py,194,read,"self.pull.read(self.peers[name], HEAD_PATH, 4096, MANIFEST_TYPE)",REVIEW — purpose and execution path must be established
+cryptogenesis/history.py,61,_integer,"_integer(policy[""version""], 1, ""witness policy version"")",REVIEW — purpose and execution path must be established
+cryptogenesis/history.py,62,_integer,"_integer(policy[""minimum_height""], 1, ""witness policy minimum height"")",REVIEW — purpose and execution path must be established
+cryptogenesis/history.py,63,_integer,"_integer(policy[""maximum_age_seconds""], 1, ""witness policy maximum age"")",REVIEW — purpose and execution path must be established
+cryptogenesis/history.py,101,_integer,"_integer(minimum_height, 0, ""operator minimum height"")",REVIEW — purpose and execution path must be established
+cryptogenesis/history.py,105,_integer,"_integer(at_unix, 0, ""verification time"")",REVIEW — purpose and execution path must be established
+cryptogenesis/history.py,106,_integer,"_integer(statement[""issued_at""], 0, ""checkpoint issuance time"")",REVIEW — purpose and execution path must be established
+cryptogenesis/history.py,128,_integer,"_integer(previous[""policy_version""], 1, ""retained witness policy version"")",REVIEW — purpose and execution path must be established
+cryptogenesis/history.py,129,_integer,"_integer(previous[""height""], 1, ""retained height"")",REVIEW — purpose and execution path must be established
+cryptogenesis/history.py,130,_integer,"_integer(previous[""issued_at""], 0, ""retained issuance time"")",REVIEW — purpose and execution path must be established
+cryptogenesis/history.py,78,_integer,"_integer(configuration[""threshold""], 2, ""witness family threshold"")",REVIEW — purpose and execution path must be established
+cryptogenesis/history_renewal.py,71,_integer,"history._integer(record[""minimum_height""], 1, ""retained minimum height"")",REVIEW — purpose and execution path must be established
+cryptogenesis/history_renewal.py,455,_integer,"history._integer(now, 1, ""demonstration clock"")",REVIEW — purpose and execution path must be established
+cryptogenesis/ledger.py,113,_integer,"_integer(asset[""decimals""], 0, 18, ""native asset decimals"")",REVIEW — purpose and execution path must be established
+cryptogenesis/ledger.py,789,_integer,"_integer(policy[""version""], 1, label=""policy version"")",REVIEW — purpose and execution path must be established
+cryptogenesis/ledger.py,807,_integer,"_integer(policy[""threshold""], 2, len(families), ""family threshold"")",REVIEW — purpose and execution path must be established
+cryptogenesis/ledger.py,998,_integer,"_integer(valid_for, 1, 100_000, ""validity window"")",REVIEW — purpose and execution path must be established
+cryptogenesis/ledger.py,1015,_integer,"_integer(self.height + valid_for, 1, label=""expiry height"")",REVIEW — purpose and execution path must be established
+cryptogenesis/ledger.py,1307,_integer,"_integer(sponsorship[""nonce""], 0, MAX_INT - 1, ""fee sponsor nonce"")",REVIEW — purpose and execution path must be established
+cryptogenesis/ledger.py,1308,_integer,"_integer(sponsorship[""policy_version""], 1, MAX_INT - 1, ""fee sponsor policy version"")",REVIEW — purpose and execution path must be established
+cryptogenesis/ledger.py,1394,_integer,"_integer(body[""nonce""], 0, MAX_INT - 1, ""nonce"")",REVIEW — purpose and execution path must be established
+cryptogenesis/ledger.py,1395,_integer,"_integer(body[""policy_version""], 0, MAX_INT - 1, ""policy version"")",REVIEW — purpose and execution path must be established
+cryptogenesis/ledger.py,1804,_integer,"_integer(self.height + 1, 1, label=""height"")",REVIEW — purpose and execution path must be established
+cryptogenesis/ledger.py,1834,_integer,"_integer(body[""height""], 1, label=""height"")",REVIEW — purpose and execution path must be established
+cryptogenesis/ledger.py,348,_integer,"_integer(economics[""share_bps""], 1, 10_000, ""validator allocation basis points"")",REVIEW — purpose and execution path must be established
+cryptogenesis/ledger.py,354,_integer,"_integer(batch[""max_transfers""], 2, MAX_TRANSACTIONS, ""maximum batch transfers"")",REVIEW — purpose and execution path must be established
+cryptogenesis/ledger.py,355,_integer,"_integer(batch[""collect_ms""], 0, 5000, ""batch collection milliseconds"")",REVIEW — purpose and execution path must be established
+cryptogenesis/ledger.py,1360,_integer,"_integer(payload[""amount""], 1, label=""amount"")",REVIEW — purpose and execution path must be established
+cryptogenesis/ledger.py,1807,_integer,"_integer(timestamp, 1, label=""certified block timestamp"")",REVIEW — purpose and execution path must be established
+cryptogenesis/membership_qualification.py,30,range,"range(1, size + 1)",REVIEW — purpose and execution path must be established
+cryptogenesis/monetary_activity.py,243,_integer,"_integer(evidence[""size""], 1, extensions.ARTIFACT_LIMIT, ""artifact size"")",REVIEW — purpose and execution path must be established
+cryptogenesis/monetary_constitution.py,73,_integer,"_integer(config[""annual_limit""], 0, genesis[omega_reserve.FIELD][""ceiling""], ""annual gross release limit"")",REVIEW — purpose and execution path must be established
+cryptogenesis/monetary_constitution.py,19,_integer,"_integer(seconds, 0, UTC_MAX, ""UTC second"")",REVIEW — purpose and execution path must be established
+cryptogenesis/monetary_constitution.py,81,_integer,"_integer(terms[""term_months""], 1, (9999-origin.year)*12 + 12-origin.month, ""vesting duration"")",REVIEW — purpose and execution path must be established
+cryptogenesis/monetary_constitution.py,82,_integer,"_integer(terms[""cliff_months""], 0, term, ""vesting cliff"")",REVIEW — purpose and execution path must be established
+cryptogenesis/monetary_constitution.py,252,_integer,"_integer(book[""current_year_total""], 0, min(genesis[FIELD][""annual_limit""], cumulative), ""annual reserve paid"")",REVIEW — purpose and execution path must be established
+cryptogenesis/monetary_treasury.py,54,_integer,"_integer(payload[""amount""], 1, label=""treasury amount"")",REVIEW — purpose and execution path must be established
+cryptogenesis/multihost.py,346,read,"os.read(stream.fileno(), 65536)",REVIEW — purpose and execution path must be established
+cryptogenesis/native_accounts.py,34,_integer,"_integer(terms[""accounts""], 1, MAX_INT, ""native account reservation"")",REVIEW — purpose and execution path must be established
+cryptogenesis/native_committee_handoff.py,47,_integer,"_integer(enrollment[""minimum_domains""], 1, size, ""committee domain minimum"")",REVIEW — purpose and execution path must be established
+cryptogenesis/native_federation.py,61,_integer,"_integer(len(geneses), 2, label=""number of genesis domains"")",REVIEW — purpose and execution path must be established
+cryptogenesis/native_federation.py,99,_integer,"_integer(registry[""domains""], 2, label=""number of genesis domains"")",REVIEW — purpose and execution path must be established
+cryptogenesis/native_federation.py,100,_integer,"_integer(registry[""supply""], 1, label=""federation supply"")",REVIEW — purpose and execution path must be established
+cryptogenesis/native_federation.py,104,_integer,"_integer(leaf[""slot""], 0, count - 1, ""genesis domain slot"")",REVIEW — purpose and execution path must be established
+cryptogenesis/native_federation.py,105,_integer,"_integer(leaf[""allocation""], 0, registry[""supply""], ""domain allocation"")",REVIEW — purpose and execution path must be established
+cryptogenesis/native_federation.py,190,_integer,"_integer(output[""to""], 0, registry[""domains""] - 1, ""destination domain"")",REVIEW — purpose and execution path must be established
+cryptogenesis/native_federation.py,220,_integer,"_integer(body[""height""], 1, label=""remote height"")",REVIEW — purpose and execution path must be established
+cryptogenesis/native_federation.py,223,_integer,"_integer(body[""epoch""], 0, height - 1 if _evolving(registry) else 0, ""fixed remote epoch"")",REVIEW — purpose and execution path must be established
+cryptogenesis/native_federation.py,349,_integer,"_integer(state[FIELD][""circulating""], 0, genesis[FIELD][""registry""][""supply""], ""local circulating allocation"")",REVIEW — purpose and execution path must be established
+cryptogenesis/native_federation.py,85,_integer,"_integer(head[""units""], 1, label=""federation supply"")",REVIEW — purpose and execution path must be established
+cryptogenesis/native_federation.py,115,_integer,"_integer(sibling[""units""], 0, registry[""supply""], ""registry sibling allocation"")",REVIEW — purpose and execution path must be established
+cryptogenesis/native_federation.py,195,_integer,"_integer(output[""amount""], 1, registry[""supply""], ""reservation amount"")",REVIEW — purpose and execution path must be established
+cryptogenesis/native_federation.py,277,_integer,"_integer(payload[""output""], 0, len(values) - 1, ""certified output index"")",REVIEW — purpose and execution path must be established
+cryptogenesis/native_federation.py,362,_integer,"_integer(record[""origin""], 0, registry[""domains""] - 1, ""source domain"")",REVIEW — purpose and execution path must be established
+cryptogenesis/native_federation.py,363,_integer,"_integer(record[""destination""], 0, registry[""domains""] - 1, ""destination domain"")",REVIEW — purpose and execution path must be established
+cryptogenesis/native_federation.py,364,_integer,"_integer(record[""amount""], 1, registry[""supply""], ""entitlement amount"")",REVIEW — purpose and execution path must be established
+cryptogenesis/node.py,409,settimeout,socket.settimeout(10),REVIEW — purpose and execution path must be established
+cryptogenesis/oci_approval.py,132,read,stream.read(1),REVIEW — purpose and execution path must be established
+cryptogenesis/omega_reserve.py,59,_integer,"_integer(config[""threshold""], 2, len(reviewers), ""reviewer threshold"")",REVIEW — purpose and execution path must be established
+cryptogenesis/omega_reserve.py,99,_integer,"_integer(terms[""amount""], 1, label=""contribution amount"")",REVIEW — purpose and execution path must be established
+cryptogenesis/omega_reserve.py,40,_integer,"_integer(config[""ceiling""], 1, label=""fixed supply ceiling"")",REVIEW — purpose and execution path must be established
+cryptogenesis/omega_reserve.py,252,_integer,"_integer(stored[""issued""], 0, height * (16 if ""frontier_institution"" in genesis else 1), ""archived commissions"")",REVIEW — purpose and execution path must be established
+cryptogenesis/omega_reserve.py,253,_integer,"_integer(stored[""settled""], 0, issued, ""archived awards"")",REVIEW — purpose and execution path must be established
+cryptogenesis/omega_reserve.py,295,_integer,"_integer(order[""commission_height""], 1, height, ""commission height"")",REVIEW — purpose and execution path must be established
+cryptogenesis/operator.py,265,settimeout,self.connection.settimeout(3),REVIEW — purpose and execution path must be established
+cryptogenesis/partitioned_import.py,19,_integer,"_integer(max_records, 1, MAX_ROWS, ""record budget"")",REVIEW — purpose and execution path must be established
+cryptogenesis/partitioned_import.py,21,_integer,"_integer(pin[""height""], 1, label=""certified native height"")",REVIEW — purpose and execution path must be established
+cryptogenesis/pin_floor.py,36,_integer,"history._integer(at_unix, 0, ""challenge creation time"")",REVIEW — purpose and execution path must be established
+cryptogenesis/pin_floor.py,54,_integer,"history._integer(at_unix, 0, ""pin challenge verification time"")",REVIEW — purpose and execution path must be established
+cryptogenesis/pin_floor.py,55,_integer,"history._integer(request[""issued_at""], 0, ""pin challenge issuance"")",REVIEW — purpose and execution path must be established
+cryptogenesis/research.py,196,_integer,"_integer(objective[""min_improvement_bps""], ""minimum improvement"", 1, 1_000_000)",REVIEW — purpose and execution path must be established
+cryptogenesis/research.py,209,_integer,"_integer(guardrail[""max_regression_bps""], ""maximum regression"", 0, 10_000)",REVIEW — purpose and execution path must be established
+cryptogenesis/reserve_mandates.py,32,_integer,"_integer(terms[""total_atoms""], 0, state[""accounts""][account][""balance""], ""reserve mandate ceiling"")",REVIEW — purpose and execution path must be established
+cryptogenesis/reserve_mandates.py,85,_integer,"_integer(payload.get(""amount""), 1, label=""reserve payment amount"")",REVIEW — purpose and execution path must be established
+cryptogenesis/reserve_mandates.py,38,_integer,"_integer(version, 1, label=""reserve mandate version"")",REVIEW — purpose and execution path must be established
+cryptogenesis/sov_constitution.py,128,_integer,"_integer(height, 1, label=""certified roster transition height"")",REVIEW — purpose and execution path must be established
+cryptogenesis/sovereign_pq.py,296,read,executable.read(20),REVIEW — purpose and execution path must be established
+cryptogenesis/sovereign_pq.py,99,read,err.read(2500),REVIEW — purpose and execution path must be established
+cryptogenesis/state_pages.py,98,range,"range(0, len(names), size)",REVIEW — purpose and execution path must be established
+cryptogenesis/state_pages.py,386,range,"range(0, count, size)",REVIEW — purpose and execution path must be established
+cryptogenesis/test_recovery.py,45,read,src.read(1),REVIEW — purpose and execution path must be established
+cryptogenesis/test_recovery.py,111,read,f.read(1),REVIEW — purpose and execution path must be established
+cryptogenesis/transport_renewal.py,61,_integer,"_integer(statement[""revision""], 1, MAX_STEPS, ""transport rotation revision"")",REVIEW — purpose and execution path must be established
+cryptogenesis/transport_renewal.py,70,_integer,"_integer(statement[""issued_at""], 0, label=""transport approval issuance"")",REVIEW — purpose and execution path must be established
+cryptogenesis/transport_renewal.py,72,_integer,"_integer(at_unix, 0, label=""transport clock"")",REVIEW — purpose and execution path must be established
+cryptogenesis/validator_registry.py,173,_integer,"_integer(summary[""count""], 0, MAX_INT)",REVIEW — purpose and execution path must be established
+cryptogenesis/validator_registry.py,182,_integer,"_integer(ordinal, 0, population - 1)",REVIEW — purpose and execution path must be established
+cryptogenesis/validator_registry.py,270,_integer,"_integer(size, 4, min(population, MAX_COMMITTEE_SIZE))",REVIEW — purpose and execution path must be established
+cryptogenesis/validator_registry.py,270,_integer,"_integer(epoch, 1, MAX_INT)",REVIEW — purpose and execution path must be established
+cryptogenesis/validator_registry.py,287,_integer,"_integer(minimum_domains, 1, size)",REVIEW — purpose and execution path must be established
+cryptogenesis/validator_registry.py,139,_integer,"_integer(ordinal, 0, node.count - 1)",REVIEW — purpose and execution path must be established
+cryptogenesis/validator_registry.py,192,_integer,"_integer(bit, previous_bit + 1, 255)",REVIEW — purpose and execution path must be established
+cryptogenesis/validator_registry.py,192,_integer,"_integer(sibling_count, 1, population - count)",REVIEW — purpose and execution path must be established
+cryptogenesis/wallet_app.py,932,settimeout,request.settimeout(5),REVIEW — purpose and execution path must be established
+cryptogenesis/wallet_enrollment.py,53,_integer,"_integer(policy[""amount""], 1, label=""enrollment funding"")",REVIEW — purpose and execution path must be established
+cryptogenesis/wallet_enrollment.py,56,_integer,"_integer(policy[""valid_until""], 1, label=""enrollment policy expiry"")",REVIEW — purpose and execution path must be established
+cryptogenesis/wallet_enrollment.py,92,_integer,"_integer(statement[""valid_until""], 1, self.policy[""valid_until""], ""enrollment grant expiry"")",REVIEW — purpose and execution path must be established
+cryptogenesis/wallet_sdk.py,30,_integer,"_integer(int(value), 0, MAX_INT, ""amount"")",REVIEW — purpose and execution path must be established
+cryptogenesis/wallet_sdk.py,34,_integer,"_integer(decimals, 0, 18, ""native decimal precision"")",REVIEW — purpose and execution path must be established
+cryptogenesis/wallet_sdk.py,40,_integer,"_integer(int(whole + fraction.ljust(decimals, ""0"")), 0, MAX_INT, ""amount"")",REVIEW — purpose and execution path must be established
+cryptogenesis/wallet_sdk.py,304,_integer,"_integer(limit, 1, 48, ""activity page length"")",REVIEW — purpose and execution path must be established
+cryptogenesis/wallet_sdk.py,307,_integer,"_integer(before[""height""], 1, label=""activity height"")",REVIEW — purpose and execution path must be established
+cryptogenesis/wallet_sdk.py,308,_integer,"_integer(before[""index""], 0, 63, ""activity position"")",REVIEW — purpose and execution path must be established
+cryptogenesis/wallet_update.py,90,_integer,"_integer(policy[""minimum_sequence""], 1, label=""minimum release sequence"")",REVIEW — purpose and execution path must be established
+cryptogenesis/wallet_update.py,110,_integer,"_integer(target[""size""], 1, 512 * 1024 * 1024, ""wallet package bytes"")",REVIEW — purpose and execution path must be established
+cryptogenesis/wallet_update.py,260,read,response.read(1),REVIEW — purpose and execution path must be established
+sovereign_compute/agent.py,43,_integer,"_integer(inputs.get(""amount""), 1, label=""planned escrow"")",REVIEW — purpose and execution path must be established
+sovereign_compute/agent.py,45,_integer,"_integer(inputs.get(""amount""), 1, label=""planned licence price"")",REVIEW — purpose and execution path must be established
+sovereign_compute/agent.py,62,_integer,"_integer(value[""maximum""], 1, label=""lot spending ceiling"")",REVIEW — purpose and execution path must be established
+sovereign_compute/agent.py,85,_integer,"_integer(statement[""policy_version""], 1, label=""owner policy version"")",REVIEW — purpose and execution path must be established
+sovereign_compute/agent.py,58,_integer,"_integer(value[""payment_contract""], 1, label=""payment collection"")",REVIEW — purpose and execution path must be established
+sovereign_compute/agent.py,59,_integer,"_integer(value[""payment_lot""], 1, 1024, ""payment lot"")",REVIEW — purpose and execution path must be established
+sovereign_compute/agent.py,48,_integer,"_integer(step.get(""amount""), 1, label=""planned milestone escrow"")",REVIEW — purpose and execution path must be established
+sovereign_compute/agent.py,122,_integer,"_integer(inputs[""amount""], 1, label=""planned application payment"")",REVIEW — purpose and execution path must be established
+sovereign_compute/assets.py,63,_integer,"_integer(asset, 1, 1024, ""collection asset"")",REVIEW — purpose and execution path must be established
+sovereign_compute/assets.py,68,_integer,"_integer(amount, 1, label=""asset quantity"")",REVIEW — purpose and execution path must be established
+sovereign_compute/assets.py,82,_integer,"_integer(asset, 1, 1024, ""collection asset"")",REVIEW — purpose and execution path must be established
+sovereign_compute/assets.py,37,_integer,"_integer(identity, 1, native.storage_contract_limit(compute), ""collection contract"")",REVIEW — purpose and execution path must be established
+sovereign_compute/assets.py,58,_integer,"_integer(contract, 1, native.storage_contract_limit(compute), ""collection contract"")",REVIEW — purpose and execution path must be established
+sovereign_compute/assets.py,65,_integer,"_integer(other, 1, 3, ""asset form"")",REVIEW — purpose and execution path must be established
+sovereign_compute/capability_index.py,95,_integer,"_integer(first, 0, checkpoint['count']-1, 'first catalogue ordinal')",REVIEW — purpose and execution path must be established
+sovereign_compute/capability_index.py,96,_integer,"_integer(rows, 1, PARTITION_ROWS, 'catalogue partition rows')",REVIEW — purpose and execution path must be established
+sovereign_compute/capability_index.py,173,_integer,"_integer(path['position'], 0, width-1, 'catalogue ordinal')",REVIEW — purpose and execution path must be established
+sovereign_compute/capability_index.py,178,_integer,"_integer(row[1], 1, label='contract address')",REVIEW — purpose and execution path must be established
+sovereign_compute/capability_index.py,206,_integer,"_integer(packet['start'], 0, checkpoint['count'], 'first result ordinal')",REVIEW — purpose and execution path must be established
+sovereign_compute/capability_index.py,256,_integer,"_integer(principal, 1, label='independently selected native principal')",REVIEW — purpose and execution path must be established
+sovereign_compute/collection_cli.py,27,read,source.read(65536),REVIEW — purpose and execution path must be established
+sovereign_compute/economic_delegation.py,136,_integer,"_integer(data[""limit""], 1, label=""combined spending ceiling"")",REVIEW — purpose and execution path must be established
+sovereign_compute/economic_delegation.py,140,_integer,"_integer(data[""per_use""], 1, limit, ""per-use combined ceiling"")",REVIEW — purpose and execution path must be established
+sovereign_compute/economic_delegation.py,142,_integer,"_integer(data[""stage_size""], 1, LIMIT, ""execution stage length"")",REVIEW — purpose and execution path must be established
+sovereign_compute/economic_delegation.py,143,_integer,"_integer(data[""stage_limit""], 1, limit, ""stage spending ceiling"")",REVIEW — purpose and execution path must be established
+sovereign_compute/economic_delegation.py,144,_integer,"_integer(data[""max_uses""], 1, label=""mission stopping count"")",REVIEW — purpose and execution path must be established
+sovereign_compute/economic_delegation.py,285,_integer,"_integer(rec[""stage_size""], 1, LIMIT)",REVIEW — purpose and execution path must be established
+sovereign_compute/economic_delegation.py,286,_integer,"_integer(rec[""stage_limit""], 1, rec[""limit""])",REVIEW — purpose and execution path must be established
+sovereign_compute/economic_delegation.py,287,_integer,"_integer(rec[""stage_spent""], 0, rec[""stage_limit""])",REVIEW — purpose and execution path must be established
+sovereign_compute/economic_delegation.py,288,_integer,"_integer(rec[""per_use""], 1, rec[""limit""])",REVIEW — purpose and execution path must be established
+sovereign_compute/economic_delegation.py,289,_integer,"_integer(rec[""uses""], 0, rec[""max_uses""])",REVIEW — purpose and execution path must be established
+sovereign_compute/economic_delegation.py,351,_integer,"_integer(step[""sequence""], 1, record[""uses""])",REVIEW — purpose and execution path must be established
+sovereign_compute/economic_delegation.py,58,_integer,"_integer(scope[""until""], 1)",REVIEW — purpose and execution path must be established
+sovereign_compute/economic_delegation.py,275,_integer,"_integer(rec[role+""_version""], 1, accounts[rec[role]][""policy""][""version""])",REVIEW — purpose and execution path must be established
+sovereign_compute/economic_delegation.py,283,_integer,"_integer(rec[k], 1)",REVIEW — purpose and execution path must be established
+sovereign_compute/economic_delegation.py,186,_integer,"_integer(data[""next_use""], 1)",REVIEW — purpose and execution path must be established
+sovereign_compute/economic_delegation.py,230,_integer,"_integer(request[""sequence""], 1)",REVIEW — purpose and execution path must be established
+sovereign_compute/economic_delegation.py,68,_integer,"_integer(scope[field], 1, label=field)",REVIEW — purpose and execution path must be established
+sovereign_compute/evm.py,86,_integer,"_integer(data[""gas""], 1, MAX_GAS, ""EVM message gas"")",REVIEW — purpose and execution path must be established
+sovereign_compute/evm.py,124,_integer,"_integer(meta[""gas_used""], 0, MAX_GAS, ""consumed message gas"")",REVIEW — purpose and execution path must be established
+sovereign_compute/evm.py,195,_integer,"_integer(int(number), 1, len(accounts), ""changed EVM principal"")",REVIEW — purpose and execution path must be established
+sovereign_compute/evm.py,58,_integer,"_integer(compute_id, 1, label=""native address"")",REVIEW — purpose and execution path must be established
+sovereign_compute/frontier_capture.py,88,_integer,"_integer(limits[""evidence_bytes""], 1, MAX_BYTES, ""evidence bytes"")",REVIEW — purpose and execution path must be established
+sovereign_compute/frontier_capture.py,89,_integer,"_integer(limits[""verification_cpu_ms""], 1, label=""verification CPU milliseconds"")",REVIEW — purpose and execution path must be established
+sovereign_compute/frontier_capture.py,112,_integer,"_integer(document[""amount""], 1, label=""funded principal"")",REVIEW — purpose and execution path must be established
+sovereign_compute/frontier_capture.py,113,_integer,"_integer(document[""expires""], 1, label=""native review deadline"")",REVIEW — purpose and execution path must be established
+sovereign_compute/frontier_capture.py,259,_integer,"_integer(location[""height""], 1, history.ledger.height, f""{phase} height"")",REVIEW — purpose and execution path must be established
+sovereign_compute/frontier_capture.py,314,_integer,"_integer(trusted_head[""height""], 1, label=""trusted native height"")",REVIEW — purpose and execution path must be established
+sovereign_compute/graph_catalogue.py,54,_integer,"_integer(after['contract'], 1, ceiling, 'discovery contract')",REVIEW — purpose and execution path must be established
+sovereign_compute/graph_catalogue.py,55,_integer,"_integer(after['offset'], 0, 31, 'discovery capability offset')",REVIEW — purpose and execution path must be established
+sovereign_compute/isolated_vm.py,161,_integer,"_integer(result[""fuel""], 0, fuel, ""isolated fuel"")",REVIEW — purpose and execution path must be established
+sovereign_compute/isolated_vm.py,147,_integer,"_integer(target, 1, len(payable), ""isolated payee"")",REVIEW — purpose and execution path must be established
+sovereign_compute/isolated_vm.py,148,_integer,"_integer(volume, 1, label=""isolated payment"")",REVIEW — purpose and execution path must be established
+sovereign_compute/isolated_vm.py,145,_integer,"_integer(source, 1, label=""contract payer"")",REVIEW — purpose and execution path must be established
+sovereign_compute/isolated_vm.py,151,_integer,"_integer(event[""contract""], 1, label=""event contract"")",REVIEW — purpose and execution path must be established
+sovereign_compute/mandate_resume.py,24,_integer,"_integer(max_blocks, 1, LIMIT, ""recovery block budget"")",REVIEW — purpose and execution path must be established
+sovereign_compute/mandate_resume.py,26,_integer,"_integer(pins[""height""], 1, label=""pinned mandate height"")",REVIEW — purpose and execution path must be established
+sovereign_compute/mission_tree.py,28,_integer,"_integer(node[""budget""], 1, label=""node budget"")",REVIEW — purpose and execution path must be established
+sovereign_compute/mission_tree.py,37,_integer,"_integer(child[""budget""], 1, budget, ""child allocation"")",REVIEW — purpose and execution path must be established
+sovereign_compute/native.py,92,_integer,"_integer(config[""base_fee""], 1, MAX_INT // 2, ""Compute base fee"")",REVIEW — purpose and execution path must be established
+sovereign_compute/native.py,93,_integer,"_integer(config[""fuel_price""], 1, MAX_INT // (2 * MAX_FUEL), ""Compute fuel price"")",REVIEW — purpose and execution path must be established
+sovereign_compute/native.py,275,_integer,"_integer(epoch, 1, label=""contract epoch"")",REVIEW — purpose and execution path must be established
+sovereign_compute/native.py,352,_integer,"_integer(data.get(""contract""), 1, address_limit, ""contract ID"")",REVIEW — purpose and execution path must be established
+sovereign_compute/native.py,488,_integer,"_integer(data[""per_use""], 0, limit, ""per-use grant budget"")",REVIEW — purpose and execution path must be established
+sovereign_compute/native.py,875,_integer,"_integer(meter[""gas_limit""], 1, maximum, ""reserved Prague gas"")",REVIEW — purpose and execution path must be established
+sovereign_compute/native.py,876,_integer,"_integer(meter[""charged_gas""], 0, gas, ""charged Prague gas"")",REVIEW — purpose and execution path must be established
+sovereign_compute/native.py,95,_integer,"_integer(config[""compile_byte_fee""], 1, MAX_INT // (4 * MAX_CODE), ""Wasm compilation byte fee"")",REVIEW — purpose and execution path must be established
+sovereign_compute/native.py,96,_integer,"_integer(config[""base_fee""] + MAX_FUEL * config[""fuel_price""] + MAX_CODE * config[""compile_byte_fee""], 1, label=""maximum strict execution fee"")",REVIEW — purpose and execution path must be established
+sovereign_compute/native.py,100,_integer,"_integer(limits[""actions""], 2, MAX_TRANSACTIONS, ""Compute batch actions"")",REVIEW — purpose and execution path must be established
+sovereign_compute/native.py,101,_integer,"_integer(limits[""bytes""], 1, MAX_NATIVE_BATCH_BYTES, ""Compute batch bytes"")",REVIEW — purpose and execution path must be established
+sovereign_compute/native.py,102,_integer,"_integer(limits[""fuel""], 1, MAX_FUEL, ""aggregate Compute batch fuel"")",REVIEW — purpose and execution path must be established
+sovereign_compute/native.py,103,_integer,"_integer(limits[""collect_ms""], 0, 5_000, ""Compute collection milliseconds"")",REVIEW — purpose and execution path must be established
+sovereign_compute/native.py,137,_integer,"_integer(arguments[""fuel""], 1, MAX_FUEL, ""Compute fuel"")",REVIEW — purpose and execution path must be established
+sovereign_compute/native.py,157,_integer,"_integer(config[""base_fee""] + config[""fuel_price""] * fuel, 1, label=""portable runtime fee"")",REVIEW — purpose and execution path must be established
+sovereign_compute/native.py,177,_integer,"_integer(config[""base_fee""] + gas * config[""fuel_price""] + compilation, 1, label=""Prague fee"")",REVIEW — purpose and execution path must be established
+sovereign_compute/native.py,184,_integer,"_integer(authorizations * config[""base_fee""] + declared_fuel(payload) * config[""fuel_price""], 1, label=""mandate fee"")",REVIEW — purpose and execution path must be established
+sovereign_compute/native.py,203,_integer,"_integer(config[""base_fee""] * len(native_jobs.bundle_steps(data)), 1, label=""milestone fee"")",REVIEW — purpose and execution path must be established
+sovereign_compute/native.py,229,_integer,"_integer(config[""base_fee""] + fuel * config[""fuel_price""] + compilation, 1, label=""Compute fee"")",REVIEW — purpose and execution path must be established
+sovereign_compute/native.py,274,_integer,"_integer(identity, 1, address_limit, ""contract ID"")",REVIEW — purpose and execution path must be established
+sovereign_compute/native.py,685,_integer,"_integer(item[""compute_id""], 1, len(accounts), ""Compute account ID"")",REVIEW — purpose and execution path must be established
+sovereign_compute/native.py,751,_integer,"_integer(contract[""owner""], 1, len(accounts), ""contract owner"")",REVIEW — purpose and execution path must be established
+sovereign_compute/native.py,752,_integer,"_integer(contract[""epoch""], 1, label=""contract epoch"")",REVIEW — purpose and execution path must be established
+sovereign_compute/native.py,792,_integer,"_integer(grant[""epoch""], 1, compute[""contracts""][identity][""epoch""], ""grant epoch"")",REVIEW — purpose and execution path must be established
+sovereign_compute/native.py,793,_integer,"_integer(grant[""policy_version""], 1, accounts[grant[""owner""]][""policy""][""version""], ""grant policy version"")",REVIEW — purpose and execution path must be established
+sovereign_compute/native.py,795,_integer,"_integer(grant[""expires""], 1, label=""grant expiry"")",REVIEW — purpose and execution path must be established
+sovereign_compute/native.py,803,_integer,"_integer(receipt.get(""height""), 1, height, ""receipt height"")",REVIEW — purpose and execution path must be established
+sovereign_compute/native.py,862,_integer,"_integer(receipt[""fee""], 1, label=""receipt fee"")",REVIEW — purpose and execution path must be established
+sovereign_compute/native.py,182,_integer,"_integer(data.get(""revocation_fee""), 1, label=""reserved mandate revocation fee"")",REVIEW — purpose and execution path must be established
+sovereign_compute/native.py,210,_integer,"_integer(config[""base_fee""] * len(omega_meter.funding_steps(data)), 1, label=""metered funding fee"")",REVIEW — purpose and execution path must be established
+sovereign_compute/native.py,301,_integer,"_integer(pin[""epoch""], 1, label=""dependency epoch"")",REVIEW — purpose and execution path must be established
+sovereign_compute/native.py,428,_integer,"_integer(amount, 1, vault[""balance""], ""contract payout"")",REVIEW — purpose and execution path must be established
+sovereign_compute/native.py,788,_integer,"_integer(grant[""contract""], 1, address_limit, ""grant contract"")",REVIEW — purpose and execution path must be established
+sovereign_compute/native.py,798,_integer,"_integer(grant[name], 0, limit, f""grant {name}"")",REVIEW — purpose and execution path must be established
+sovereign_compute/native.py,868,_integer,"_integer(receipt[""fuel_used""], 0, max_fuel, ""receipt fuel"")",REVIEW — purpose and execution path must be established
+sovereign_compute/native_jobs.py,87,_integer,"_integer(data[""amount""], 1, accounts[actor][""balance""], ""escrow amount"")",REVIEW — purpose and execution path must be established
+sovereign_compute/native_jobs.py,122,_integer,"_integer(step[""amount""], 1, balance, ""milestone escrow amount"")",REVIEW — purpose and execution path must be established
+sovereign_compute/native_jobs.py,261,_integer,"_integer(job[""amount""], 1, label=""Job amount"")",REVIEW — purpose and execution path must be established
+sovereign_compute/native_jobs.py,262,_integer,"_integer(job[""expires""], 1, label=""Job expiry"")",REVIEW — purpose and execution path must be established
+sovereign_compute/native_jobs.py,249,_integer,"_integer(record[""position""], 0, JOB_PAGE_SIZE - 1, ""milestone position"")",REVIEW — purpose and execution path must be established
+sovereign_compute/omega_arrangements.py,22,_integer,"_integer(document[""amount""], 1, label=""agreed Job escrow"")",REVIEW — purpose and execution path must be established
+sovereign_compute/omega_arrangements.py,23,_integer,"_integer(document[""expires""], 1, label=""agreed Job deadline"")",REVIEW — purpose and execution path must be established
+sovereign_compute/omega_arrangements.py,72,_integer,"_integer(document[""price""], 1, label=""price in native base units"")",REVIEW — purpose and execution path must be established
+sovereign_compute/omega_arrangements.py,73,_integer,"_integer(document[""cap""], 1, label=""total approved escrow ceiling"")",REVIEW — purpose and execution path must be established
+sovereign_compute/omega_arrangements.py,83,_integer,"_integer(period[""units""], 1, 1 if document[""kind""] == ""subscription"" else MAX_UNITS, ""reviewed work units"")",REVIEW — purpose and execution path must be established
+sovereign_compute/omega_arrangements.py,85,_integer,"_integer(price * units, 1, label=""period escrow"")",REVIEW — purpose and execution path must be established
+sovereign_compute/omega_arrangements.py,124,_integer,"_integer(index, 0, len(steps) - 1, ""service period"")",REVIEW — purpose and execution path must be established
+sovereign_compute/omega_assets.py,125,_integer,"_integer(until, 1, MAX_INT // 64, ""exclusive expiry block"")",REVIEW — purpose and execution path must be established
+sovereign_compute/omega_assets.py,164,_integer,"_integer(contract, 1, native.storage_contract_limit(compute), ""asset contract"")",REVIEW — purpose and execution path must be established
+sovereign_compute/omega_assets.py,251,_integer,"_integer(pins[""height""], 1, label=""verified asset height"")",REVIEW — purpose and execution path must be established
+sovereign_compute/omega_assets.py,252,_integer,"_integer(proof[""contract""], 1, label=""asset contract"")",REVIEW — purpose and execution path must be established
+sovereign_compute/omega_assets.py,104,_integer,"_integer(contract, 1, native.storage_contract_limit(compute), ""asset contract"")",REVIEW — purpose and execution path must be established
+sovereign_compute/omega_assets.py,283,_integer,"_integer(principal, 1, label=""native principal ID"")",REVIEW — purpose and execution path must be established
+sovereign_compute/omega_assets.py,84,read,file.read(1),REVIEW — purpose and execution path must be established
+sovereign_compute/omega_assets.py,90,_integer,"_integer(contract, 1, label=""contract ID"")",REVIEW — purpose and execution path must be established
+sovereign_compute/omega_assets.py,214,_integer,"_integer(values[""exact_terms""], 1, label=""reviewed terms"")",REVIEW — purpose and execution path must be established
+sovereign_compute/omega_assets.py,221,_integer,"_integer(values[""capability""], 1, label=""operating capability"")",REVIEW — purpose and execution path must be established
+sovereign_compute/omega_capital.py,146,_integer,"_integer(terms[""amount""], 1, label=""successor escrow"")",REVIEW — purpose and execution path must be established
+sovereign_compute/omega_capital.py,71,_integer,"_integer(sale[""gross""], 1, label=""native sale proceeds"")",REVIEW — purpose and execution path must be established
+sovereign_compute/omega_capital.py,165,_integer,"_integer(basis[field], 1, label=field)",REVIEW — purpose and execution path must be established
+sovereign_compute/omega_capital.py,60,_integer,"_integer(fee[""contract""], 1, label=""capital contract"")",REVIEW — purpose and execution path must be established
+sovereign_compute/omega_cli.py,55,_integer,"_integer( incoming[""expected_contract""], 1, label=""requested asset contract"")",REVIEW — purpose and execution path must be established
+sovereign_compute/omega_commerce.py,32,_integer,"_integer(buyer, 1, (MAX_INT - MIN_ADDRESS) // len(FIELDS), ""quote buyer"")",REVIEW — purpose and execution path must be established
+sovereign_compute/omega_commerce.py,82,_integer,"_integer(data[""buyer""], 1, label=""quote buyer"")",REVIEW — purpose and execution path must be established
+sovereign_compute/omega_commerce.py,50,_integer,"_integer(data.get(key), 1, label=key)",REVIEW — purpose and execution path must be established
+sovereign_compute/omega_commerce.py,84,_integer,"_integer(data[""amount""], 1, label=""quote price"")",REVIEW — purpose and execution path must be established
+sovereign_compute/omega_commerce.py,85,_integer,"_integer(data[""deadline""], 1, label=""quote deadline"")",REVIEW — purpose and execution path must be established
+sovereign_compute/omega_commerce.py,86,_integer,"_integer(data[""terms""], 1, label=""quoted licence rights"")",REVIEW — purpose and execution path must be established
+sovereign_compute/omega_commerce.py,90,_integer,"_integer(data[""sequence""], 1, label=""quote sequence"")",REVIEW — purpose and execution path must be established
+sovereign_compute/omega_commerce.py,92,_integer,"_integer(data[""seller""], 1, label=""quote seller"")",REVIEW — purpose and execution path must be established
+sovereign_compute/omega_commerce.py,93,_integer,"_integer(data[""revision""], 1, label=""quote ownership revision"")",REVIEW — purpose and execution path must be established
+sovereign_compute/omega_commerce.py,145,_integer,"_integer(data[""payment_lot""], 1, 1024, ""payment lot"")",REVIEW — purpose and execution path must be established
+sovereign_compute/omega_commerce.py,155,_integer,"_integer(recorded[""sequence""] + 1, 1, label=""next quote sequence"")",REVIEW — purpose and execution path must be established
+sovereign_compute/omega_commerce.py,203,_integer,"_integer(asset[""words""][INVALIDATED_WORD], 1, height, ""certified invalidation height"")",REVIEW — purpose and execution path must be established
+sovereign_compute/omega_commerce.py,218,_integer,"_integer(record[""sequence""], 1, label=""snapshot quote sequence"")",REVIEW — purpose and execution path must be established
+sovereign_compute/omega_commerce.py,223,_integer,"_integer(record[""payment_lot""], 1, 1024, ""snapshot payment lot"")",REVIEW — purpose and execution path must be established
+sovereign_compute/omega_evm.py,39,_integer,"_integer(amount, 1, int(view[""deposited_native""]), ""native escrow charge"")",REVIEW — purpose and execution path must be established
+sovereign_compute/omega_evm.py,42,_integer,"_integer(capability, 1)",REVIEW — purpose and execution path must be established
+sovereign_compute/omega_graph.py,204,_integer,"_integer(contract, 1, label=""portfolio contract"")",REVIEW — purpose and execution path must be established
+sovereign_compute/omega_graph.py,23,_integer,"_integer(contract, 1, label=""enrolled contract"")",REVIEW — purpose and execution path must be established
+sovereign_compute/omega_graph.py,27,_integer,"_integer(entry[""contract""], 1, label=""catalogue contract"")",REVIEW — purpose and execution path must be established
+sovereign_compute/omega_market.py,26,_integer,"_integer(terms, 1, label=""exact licence terms"")",REVIEW — purpose and execution path must be established
+sovereign_compute/omega_market.py,76,_integer,"_integer(contract, 1, label=""selected market contract"")",REVIEW — purpose and execution path must be established
+sovereign_compute/omega_meter.py,44,_integer,"_integer(data[""rate""], 1, label=""native price per operating unit"")",REVIEW — purpose and execution path must be established
+sovereign_compute/omega_meter.py,46,_integer,"_integer(data[""contract""], 1, native.storage_contract_limit(compute), ""metered Asset contract"")",REVIEW — purpose and execution path must be established
+sovereign_compute/omega_meter.py,95,_integer,"_integer(data[""sequence""], 1, label=""native operation sequence"")",REVIEW — purpose and execution path must be established
+sovereign_compute/omega_meter.py,96,_integer,"_integer(data[""capability""], 1, label=""operating capability"")",REVIEW — purpose and execution path must be established
+sovereign_compute/omega_meter.py,127,_integer,"_integer(meter[""contract""], 1, label=""authenticated billed contract"")",REVIEW — purpose and execution path must be established
+sovereign_compute/omega_meter.py,131,_integer,"_integer(meter[""start""], 1, label=""authenticated service start"")",REVIEW — purpose and execution path must be established
+sovereign_compute/omega_meter.py,133,_integer,"_integer(meter[""rate""], 1, label=""authenticated usage price"")",REVIEW — purpose and execution path must be established
+sovereign_compute/omega_meter.py,134,_integer,"_integer(meter[""units""], 1, MAX_INT // rate, ""authenticated usage maximum"")",REVIEW — purpose and execution path must be established
+sovereign_compute/omega_meter.py,135,_integer,"_integer(meter[""used""], 0, units, ""authenticated usage count"")",REVIEW — purpose and execution path must be established
+sovereign_compute/omega_meter.py,74,_integer,"_integer(window[""units""], 1, MAX_INT // rate, ""metered units"")",REVIEW — purpose and execution path must be established
+sovereign_compute/open_collections.py,87,_integer,"_integer(contract, 1, label=""collection contract"")",REVIEW — purpose and execution path must be established
+sovereign_compute/open_collections.py,97,_integer,"_integer(asset, 1, 1024, ""collection asset"")",REVIEW — purpose and execution path must be established
+sovereign_compute/open_collections.py,117,_integer,"_integer(asset, 1, 1024, ""collection asset"")",REVIEW — purpose and execution path must be established
+sovereign_compute/open_collections.py,130,_integer,"_integer(asset, 1, 1024, ""collection asset"")",REVIEW — purpose and execution path must be established
+sovereign_compute/open_collections.py,131,_integer,"_integer(contract, 1, label=""collection contract"")",REVIEW — purpose and execution path must be established
+sovereign_compute/open_collections.py,79,_integer,"_integer(contract, 1, native.storage_contract_limit(compute), ""collection contract"")",REVIEW — purpose and execution path must be established
+sovereign_compute/open_collections.py,106,_integer,"_integer(other, 1, 3, ""asset form"")",REVIEW — purpose and execution path must be established
+sovereign_compute/planning.py,52,_integer,"_integer(catalogue[""lifetime""], 1, 100_000, ""planning lifetime in certified blocks"")",REVIEW — purpose and execution path must be established
+sovereign_compute/prague_resource_execution.py,35,_integer,"_integer(receipt[""gas_used""], 0, gas_limit, ""consumed resource-profile gas"")",REVIEW — purpose and execution path must be established
+sovereign_compute/prague_resource_execution.py,42,_integer,"_integer(creation[""runtime_bytes""], 0, evm.MAX_CODE_BYTES, ""created runtime length"")",REVIEW — purpose and execution path must be established
+sovereign_compute/prague_resources.py,40,_integer,"_integer(message[""gas""], 1, MAX_CREATE_GAS, ""Prague creation gas"")",REVIEW — purpose and execution path must be established
+sovereign_compute/prague_rpc.py,429,settimeout,client.settimeout(8),REVIEW — purpose and execution path must be established
+sovereign_compute/prague_state_worker.py,195,_integer,"_integer(request[""height""], 1, label=""sparse execution height"")",REVIEW — purpose and execution path must be established
+sovereign_compute/prague_state_worker.py,196,_integer,"_integer(request[""timestamp""], 1, label=""certified Unix timestamp"")",REVIEW — purpose and execution path must be established
+sovereign_compute/prague_state_worker.py,122,_integer,"_integer(row[""storage_count""], 0, label=""predecessor storage count"")",REVIEW — purpose and execution path must be established
+sovereign_compute/prague_temporal_execution.py,40,_integer,"_integer(height, 1, label=""temporal execution height"")",REVIEW — purpose and execution path must be established
+sovereign_compute/prague_temporal_execution.py,41,_integer,"_integer(head[""activation_height""], 0, height - 1, ""prior certified-time activation height"")",REVIEW — purpose and execution path must be established
+sovereign_compute/prague_temporal_execution.py,43,_integer,"_integer(head[""slot""], 1, label=""certified elapsed slot"")",REVIEW — purpose and execution path must be established
+sovereign_compute/prague_temporal_execution.py,44,_integer,"_integer(head[""timestamp""], 1, label=""certified Unix timestamp"")",REVIEW — purpose and execution path must be established
+sovereign_compute/prague_temporal_worker.py,32,_integer,"_integer(request[""height""], 1, label=""temporal execution height"")",REVIEW — purpose and execution path must be established
+sovereign_compute/prague_temporal_worker.py,33,_integer,"_integer(request[""timestamp""], 1, label=""certified Unix timestamp"")",REVIEW — purpose and execution path must be established
+sovereign_compute/proof_bundle.py,57,range,"range(0, count, size)",REVIEW — purpose and execution path must be established
+sovereign_compute/query_continuation.py,17,_integer,"_integer(step['contract'], 1, label='contract address')",REVIEW — purpose and execution path must be established
+sovereign_compute/query_continuation.py,18,_integer,"_integer(step['epoch'], 1, label='contract epoch')",REVIEW — purpose and execution path must be established
+sovereign_compute/query_continuation.py,40,_integer,"_integer(max_steps, 1, label='mission step budget')",REVIEW — purpose and execution path must be established
+sovereign_compute/query_continuation.py,41,_integer,"_integer(max_fuel, 1, label='mission fuel budget')",REVIEW — purpose and execution path must be established
+sovereign_compute/query_continuation.py,74,_integer,"_integer(result['fuel_used'], 0, step['fuel'], 'consumed query fuel')",REVIEW — purpose and execution path must be established
+sovereign_compute/research_intake.py,33,_integer,"_integer(value['numerator'],0,label=name)",REVIEW — purpose and execution path must be established
+sovereign_compute/research_intake.py,33,_integer,"_integer(value['denominator'],1,label=name)",REVIEW — purpose and execution path must be established
+sovereign_compute/runtime.py,288,_integer,"_integer(contract, 1, MAX_CONTRACTS, 'contract id')",REVIEW — purpose and execution path must be established
+sovereign_compute/runtime.py,132,_integer,"_integer(payload['operation'], 0, MAX_INT, 'application operation')",REVIEW — purpose and execution path must be established
+sovereign_compute/runtime.py,133,_integer,"_integer(payload['fuel'], 1, MAX_FUEL, 'application fuel')",REVIEW — purpose and execution path must be established
+sovereign_compute/runtime.py,242,_integer,"_integer(contract, 1, MAX_CONTRACTS, 'contract id')",REVIEW — purpose and execution path must be established
+sovereign_compute/runtime.py,160,_integer,"_integer(key, 0, MAX_INT, 'storage word')",REVIEW — purpose and execution path must be established
+sovereign_compute/runtime.py,154,_integer,"_integer(key, 0, MAX_INT, 'storage word')",REVIEW — purpose and execution path must be established
+sovereign_compute/service_batch.py,43,_integer,"_integer(_integer(terms[""unit_price""], 1) * len(terms[""requests""]), 1, MAX_INT, ""gross settlement"")",REVIEW — purpose and execution path must be established
+sovereign_compute/service_batch.py,43,_integer,"_integer(terms[""unit_price""], 1)",REVIEW — purpose and execution path must be established
+sovereign_compute/service_order.py,42,_integer,"_integer(offer[""expires""], 1, label=""service offer expiry"")",REVIEW — purpose and execution path must be established
+sovereign_compute/service_order.py,43,_integer,"_integer(offer[""amount""], 1, label=""exact native Job order amount"")",REVIEW — purpose and execution path must be established
+sovereign_compute/service_order.py,91,_integer,"_integer(approval[""version""], 1, label=""owner policy"")",REVIEW — purpose and execution path must be established
+sovereign_compute/service_order.py,92,_integer,"_integer(approval[""expires""], 1, label=""supplier consent expiry"")",REVIEW — purpose and execution path must be established
+sovereign_compute/supplier_cli.py,76,settimeout,self.request.settimeout(15),REVIEW — purpose and execution path must be established
+sovereign_compute/vm_worker.py,163,_integer,"_integer(amount, 1, vault[""balance""], ""isolated transfer"")",REVIEW — purpose and execution path must be established
+sovereign_compute/vm_worker.py,197,read,"os.read(0, min(65536, remaining))",REVIEW — purpose and execution path must be established
+sovereign_compute/wide_economy.py,34,_integer,"_integer(policy[""records""], 3, MAX_RECORDS, ""economic record reservation"")",REVIEW — purpose and execution path must be established
+sovereign_compute/wide_economy.py,114,_integer,"_integer(licence[""contract""], 1, label=""licence contract"")",REVIEW — purpose and execution path must be established
+sovereign_compute/wide_economy.py,116,_integer,"_integer(licence[""terms""], 1, label=""licence terms"")",REVIEW — purpose and execution path must be established
+sovereign_compute/wide_economy.py,119,_integer,"_integer(licence[""revision""], 1, label=""licence ownership revision"")",REVIEW — purpose and execution path must be established
+sovereign_compute/wide_economy.py,313,_integer,"_integer(asset[""count""] + 1, 1, label=""economic operation sequence"")",REVIEW — purpose and execution path must be established
+sovereign_compute/wide_economy.py,329,_integer,"_integer(event[""sequence""], 1, label=""economic operation sequence"")",REVIEW — purpose and execution path must be established
+sovereign_compute/wide_economy.py,138,_integer,"_integer(data[""deadline""], 1, label=""economic deadline"")",REVIEW — purpose and execution path must be established
+sovereign_compute/wide_economy.py,207,_integer,"_integer(parent[""depth""] + 1, 2, MAX_DEPTH, ""settlement depth"")",REVIEW — purpose and execution path must be established
+sovereign_compute/wide_economy.py,355,_integer,"_integer(entry[""count""], 1, height, ""economic operation count"")",REVIEW — purpose and execution path must be established
+sovereign_compute/wide_economy.py,356,_integer,"_integer(entry[""gross_high""], 0, count - 1, ""economic turnover segment"")",REVIEW — purpose and execution path must be established
+sovereign_compute/wide_economy.py,380,_integer,"_integer(entry[""deadline""], 1, min(MAX_INT, height + MAX_WINDOW), ""economic deadline"")",REVIEW — purpose and execution path must be established
+sovereign_compute/wide_economy.py,383,_integer,"_integer(entry[""depth""], 1, MAX_DEPTH, ""prefunded depth"")",REVIEW — purpose and execution path must be established
+sovereign_compute/wide_economy.py,384,_integer,"_integer(entry[""children""], 0, policy[""records""], ""open instrument child count"")",REVIEW — purpose and execution path must be established

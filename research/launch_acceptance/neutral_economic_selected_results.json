@@ -1,0 +1,462 @@
+{
+  "capacity": 3,
+  "cohorts": {
+    "cash|0|unequal|fifo|3|2|80|2|0|uniform_fee_budget": {
+      "denied": 0,
+      "eligible": 0,
+      "full_service_paths": 0,
+      "groups_denied": [
+        0,
+        0,
+        0
+      ],
+      "groups_requested": [
+        0,
+        0,
+        0
+      ],
+      "groups_served": [
+        0,
+        0,
+        0
+      ],
+      "mean_backlog": 0,
+      "mean_backlog_age": null,
+      "mean_closing_available": 0.0,
+      "mean_collected_fee_income": 0.0,
+      "mean_jain_on_rates": null,
+      "mean_min_service_rate": null,
+      "mean_normalized_service_rate_gap": null,
+      "mean_path_max_backlog_age": null,
+      "mean_path_p95_backlog_age": null,
+      "mean_path_p95_wait": null,
+      "mean_pending_collections": 0.0,
+      "mean_ready_periods": 20,
+      "mean_service_cost": 80.0,
+      "mean_total_payer_fees": 0.0,
+      "mean_wait_served": null,
+      "requested": 0,
+      "runs": 32,
+      "served": 0,
+      "served_of_eligible": null,
+      "served_of_requested": null
+    },
+    "cash|8|unequal|fifo|3|2|80|2|0|small_fee_budget": {
+      "denied": 8467,
+      "eligible": 6878,
+      "full_service_paths": 32,
+      "groups_denied": [
+        8467,
+        0,
+        0
+      ],
+      "groups_requested": [
+        8467,
+        3796,
+        3082
+      ],
+      "groups_served": [
+        0,
+        3161,
+        2565
+      ],
+      "mean_backlog": 36,
+      "mean_backlog_age": 4.70535,
+      "mean_closing_available": 9.9375,
+      "mean_collected_fee_income": 527.8125,
+      "mean_jain_on_rates": 0.99718,
+      "mean_min_service_rate": 0.78244,
+      "mean_normalized_service_rate_gap": 0.10234,
+      "mean_path_max_backlog_age": 9.65625,
+      "mean_path_p95_backlog_age": 9.40625,
+      "mean_path_p95_wait": 10.125,
+      "mean_pending_collections": 9.0,
+      "mean_ready_periods": 60,
+      "mean_service_cost": 597.875,
+      "mean_total_payer_fees": 536.8125,
+      "mean_wait_served": 5.40489,
+      "requested": 15345,
+      "runs": 32,
+      "served": 5726,
+      "served_of_eligible": 0.832509,
+      "served_of_requested": 0.373151
+    },
+    "cash|8|unequal|fifo|3|2|80|2|0|uniform_fee_budget": {
+      "denied": 0,
+      "eligible": 15345,
+      "full_service_paths": 32,
+      "groups_denied": [
+        0,
+        0,
+        0
+      ],
+      "groups_requested": [
+        8467,
+        3796,
+        3082
+      ],
+      "groups_served": [
+        3171,
+        1422,
+        1167
+      ],
+      "mean_backlog": 299.53125,
+      "mean_backlog_age": 18.49034,
+      "mean_closing_available": 11.0,
+      "mean_collected_fee_income": 531.0,
+      "mean_jain_on_rates": 0.98004,
+      "mean_min_service_rate": 0.3078,
+      "mean_normalized_service_rate_gap": 0.15096,
+      "mean_path_max_backlog_age": 37.15625,
+      "mean_path_p95_backlog_age": 35.34375,
+      "mean_path_p95_wait": 35.5,
+      "mean_pending_collections": 9.0,
+      "mean_ready_periods": 60,
+      "mean_service_cost": 600.0,
+      "mean_total_payer_fees": 540.0,
+      "mean_wait_served": 18.79097,
+      "requested": 15345,
+      "runs": 32,
+      "served": 5760,
+      "served_of_eligible": 0.375367,
+      "served_of_requested": 0.375367
+    },
+    "cash|8|unequal|fifo|4|2|80|1|2|small_fee_budget": {
+      "denied": 12263,
+      "eligible": 3082,
+      "full_service_paths": 0,
+      "groups_denied": [
+        8467,
+        3796,
+        0
+      ],
+      "groups_requested": [
+        8467,
+        3796,
+        3082
+      ],
+      "groups_served": [
+        0,
+        0,
+        905
+      ],
+      "mean_backlog": 68.03125,
+      "mean_backlog_age": 20.96638,
+      "mean_closing_available": 5.25,
+      "mean_collected_fee_income": 56.5625,
+      "mean_jain_on_rates": 0.9746,
+      "mean_min_service_rate": 0.2517,
+      "mean_normalized_service_rate_gap": 0.08285,
+      "mean_path_max_backlog_age": 41.6875,
+      "mean_path_p95_backlog_age": 40.125,
+      "mean_path_p95_wait": 0.375,
+      "mean_pending_collections": 0.0,
+      "mean_ready_periods": 18.6875,
+      "mean_service_cost": 131.3125,
+      "mean_total_payer_fees": 113.125,
+      "mean_wait_served": 0.05675,
+      "requested": 15345,
+      "runs": 32,
+      "served": 905,
+      "served_of_eligible": 0.29364,
+      "served_of_requested": 0.058977
+    },
+    "cash|8|unequal|fifo|4|2|80|1|2|uniform_fee_budget": {
+      "denied": 0,
+      "eligible": 15345,
+      "full_service_paths": 0,
+      "groups_denied": [
+        0,
+        0,
+        0
+      ],
+      "groups_requested": [
+        8467,
+        3796,
+        3082
+      ],
+      "groups_served": [
+        859,
+        390,
+        319
+      ],
+      "mean_backlog": 430.53125,
+      "mean_backlog_age": 26.63696,
+      "mean_closing_available": 4.0,
+      "mean_collected_fee_income": 98.0,
+      "mean_jain_on_rates": 0.91446,
+      "mean_min_service_rate": 0.05673,
+      "mean_normalized_service_rate_gap": 0.08638,
+      "mean_path_max_backlog_age": 53.375,
+      "mean_path_p95_backlog_age": 50.625,
+      "mean_path_p95_wait": 9.875,
+      "mean_pending_collections": 0.0,
+      "mean_ready_periods": 19,
+      "mean_service_cost": 174.0,
+      "mean_total_payer_fees": 196.0,
+      "mean_wait_served": 5.14668,
+      "requested": 15345,
+      "runs": 32,
+      "served": 1568,
+      "served_of_eligible": 0.102183,
+      "served_of_requested": 0.102183
+    },
+    "cash|8|unequal|fifo|4|2|80|2|0|small_fee_budget": {
+      "denied": 12263,
+      "eligible": 3082,
+      "full_service_paths": 29,
+      "groups_denied": [
+        8467,
+        3796,
+        0
+      ],
+      "groups_requested": [
+        8467,
+        3796,
+        3082
+      ],
+      "groups_served": [
+        0,
+        0,
+        3043
+      ],
+      "mean_backlog": 1.21875,
+      "mean_backlog_age": 1.7221,
+      "mean_closing_available": 26.6875,
+      "mean_collected_fee_income": 374.5,
+      "mean_jain_on_rates": 0.99952,
+      "mean_min_service_rate": 0.97985,
+      "mean_normalized_service_rate_gap": 0.01057,
+      "mean_path_max_backlog_age": 3.33333,
+      "mean_path_p95_backlog_age": 3.33333,
+      "mean_path_p95_wait": 0.78125,
+      "mean_pending_collections": 5.875,
+      "mean_ready_periods": 59.40625,
+      "mean_service_cost": 427.8125,
+      "mean_total_payer_fees": 380.375,
+      "mean_wait_served": 0.08749,
+      "requested": 15345,
+      "runs": 32,
+      "served": 3043,
+      "served_of_eligible": 0.987346,
+      "served_of_requested": 0.198306
+    },
+    "cash|8|unequal|fifo|4|2|80|2|0|uniform_fee_budget": {
+      "denied": 0,
+      "eligible": 15345,
+      "full_service_paths": 32,
+      "groups_denied": [
+        0,
+        0,
+        0
+      ],
+      "groups_requested": [
+        8467,
+        3796,
+        3082
+      ],
+      "groups_served": [
+        3171,
+        1422,
+        1167
+      ],
+      "mean_backlog": 299.53125,
+      "mean_backlog_age": 18.49034,
+      "mean_closing_available": 188.0,
+      "mean_collected_fee_income": 708.0,
+      "mean_jain_on_rates": 0.98004,
+      "mean_min_service_rate": 0.3078,
+      "mean_normalized_service_rate_gap": 0.15096,
+      "mean_path_max_backlog_age": 37.15625,
+      "mean_path_p95_backlog_age": 35.34375,
+      "mean_path_p95_wait": 35.5,
+      "mean_pending_collections": 12.0,
+      "mean_ready_periods": 60,
+      "mean_service_cost": 600.0,
+      "mean_total_payer_fees": 720.0,
+      "mean_wait_served": 18.79097,
+      "requested": 15345,
+      "runs": 32,
+      "served": 5760,
+      "served_of_eligible": 0.375367,
+      "served_of_requested": 0.375367
+    },
+    "fairness|5|unequal|fifo|3|2|10000|2|0|uniform_fee_budget": {
+      "denied": 0,
+      "eligible": 9616,
+      "full_service_paths": 32,
+      "groups_denied": [
+        0,
+        0,
+        0
+      ],
+      "groups_requested": [
+        5334,
+        2379,
+        1903
+      ],
+      "groups_served": [
+        3194,
+        1439,
+        1118
+      ],
+      "mean_backlog": 120.78125,
+      "mean_backlog_age": 11.6223,
+      "mean_closing_available": 9930.71875,
+      "mean_collected_fee_income": 530.15625,
+      "mean_jain_on_rates": 0.98622,
+      "mean_min_service_rate": 0.50389,
+      "mean_normalized_service_rate_gap": 0.19144,
+      "mean_path_max_backlog_age": 23.65625,
+      "mean_path_p95_backlog_age": 22.59375,
+      "mean_path_p95_wait": 23.0625,
+      "mean_pending_collections": 9.0,
+      "mean_ready_periods": 60,
+      "mean_service_cost": 599.4375,
+      "mean_total_payer_fees": 539.15625,
+      "mean_wait_served": 12.12001,
+      "requested": 9616,
+      "runs": 32,
+      "served": 5751,
+      "served_of_eligible": 0.598066,
+      "served_of_requested": 0.598066
+    },
+    "fairness|5|unequal|neutral_rank|3|2|10000|2|0|uniform_fee_budget": {
+      "denied": 0,
+      "eligible": 9616,
+      "full_service_paths": 32,
+      "groups_denied": [
+        0,
+        0,
+        0
+      ],
+      "groups_requested": [
+        5334,
+        2379,
+        1903
+      ],
+      "groups_served": [
+        3202,
+        1413,
+        1136
+      ],
+      "mean_backlog": 120.78125,
+      "mean_backlog_age": 27.53182,
+      "mean_closing_available": 9930.71875,
+      "mean_collected_fee_income": 530.15625,
+      "mean_jain_on_rates": 0.98573,
+      "mean_min_service_rate": 0.50077,
+      "mean_normalized_service_rate_gap": 0.20009,
+      "mean_path_max_backlog_age": 58.375,
+      "mean_path_p95_backlog_age": 55.15625,
+      "mean_path_p95_wait": 8.84375,
+      "mean_pending_collections": 9.0,
+      "mean_ready_periods": 60,
+      "mean_service_cost": 599.4375,
+      "mean_total_payer_fees": 539.15625,
+      "mean_wait_served": 1.47047,
+      "requested": 9616,
+      "runs": 32,
+      "served": 5751,
+      "served_of_eligible": 0.598066,
+      "served_of_requested": 0.598066
+    },
+    "fairness|5|unequal|rotation|3|2|10000|2|0|uniform_fee_budget": {
+      "denied": 0,
+      "eligible": 9616,
+      "full_service_paths": 32,
+      "groups_denied": [
+        0,
+        0,
+        0
+      ],
+      "groups_requested": [
+        5334,
+        2379,
+        1903
+      ],
+      "groups_served": [
+        2151,
+        1892,
+        1708
+      ],
+      "mean_backlog": 120.78125,
+      "mean_backlog_age": 15.84993,
+      "mean_closing_available": 9930.71875,
+      "mean_collected_fee_income": 530.15625,
+      "mean_jain_on_rates": 0.90649,
+      "mean_min_service_rate": 0.37216,
+      "mean_normalized_service_rate_gap": 0.59547,
+      "mean_path_max_backlog_age": 37.78125,
+      "mean_path_p95_backlog_age": 34.96875,
+      "mean_path_p95_wait": 29.59375,
+      "mean_pending_collections": 9.0,
+      "mean_ready_periods": 60,
+      "mean_service_cost": 599.4375,
+      "mean_total_payer_fees": 539.15625,
+      "mean_wait_served": 9.29784,
+      "requested": 9616,
+      "runs": 32,
+      "served": 5751,
+      "served_of_eligible": 0.598066,
+      "served_of_requested": 0.598066
+    }
+  },
+  "complete_result_bytes": 2346390,
+  "complete_result_sha256": "7a2c5a3ac687ea5e0c3988216c8ac4ae1ec95b1268040e3f07117bad7d791ae1",
+  "configurations": 2190,
+  "fairness_initial_liquid": 10000,
+  "fee_budgets": {
+    "small_fee_budget": [
+      1,
+      1,
+      3,
+      3,
+      6,
+      6
+    ],
+    "uniform_fee_budget": [
+      7,
+      7,
+      7,
+      7,
+      7,
+      7
+    ]
+  },
+  "funded_initial_liquid": 80,
+  "horizon": 60,
+  "patterns": {
+    "unequal": [
+      30,
+      25,
+      15,
+      10,
+      10,
+      10
+    ],
+    "uniform": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ]
+  },
+  "principals": [
+    1,
+    1,
+    4,
+    4,
+    10,
+    10
+  ],
+  "protected_earned_claims": 40,
+  "protected_recovery_reserve": 40,
+  "readiness_cost": 4,
+  "reps": 32,
+  "runs": 70080,
+  "scope": "Pure synthetic conditional arithmetic; no adoption, real money, network, demand inference, or actual security costs.",
+  "seed": "neutral-tokenogenesis-20270102-v1"
+}

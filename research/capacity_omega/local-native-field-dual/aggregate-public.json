@@ -1,0 +1,1100 @@
+{
+  "combined": {
+    "certified_blocks": 25,
+    "exact_once_receipts": 6,
+    "intentional_clean_pause_count": 1,
+    "separate_role_process_invocations_successful": 926,
+    "signature_components": 820
+  },
+  "exact_source_manifest_sha256": "de6e5b51a35054b422393356d9700ad395789e5d5778f2e4d6a00120e77da3d9",
+  "modes": {
+    "early": {
+      "certified_receipts": {
+        "AB": {
+          "atoms": 10000000,
+          "exact_once": true,
+          "height": 11
+        },
+        "ECO": {
+          "atoms": 3000,
+          "exact_once": true,
+          "height": 12
+        },
+        "SEC": {
+          "atoms": 4000,
+          "exact_once": true,
+          "height": 4
+        }
+      },
+      "common_head_equality_verified": true,
+      "common_height": 12,
+      "completed": true,
+      "detached_cold_verified": true,
+      "dual_pq_component_self_check_per_role": 2,
+      "durable_archived_heights": {
+        "checkpoint1": 12,
+        "checkpoint2": 12,
+        "checkpoint3": 12,
+        "v1": 12,
+        "v2": 12,
+        "v3": 12,
+        "v4": 12
+      },
+      "exact_package_members_per_role": 1036,
+      "final_matching_witnesses": 3,
+      "financial_checkpoints": {
+        "1": {
+          "claims": {},
+          "escrow": {},
+          "issued": {
+            "ECOSYSTEM": 0,
+            "FRONTIER": 0,
+            "SECURITY": 0,
+            "TREASURY": 0
+          },
+          "optional_reapproval": null,
+          "reserved": {
+            "ECOSYSTEM": 0,
+            "FRONTIER": 0,
+            "SECURITY": 0,
+            "TREASURY": 0
+          },
+          "supply": {
+            "accounts": "52200000000000000",
+            "contracts": "0",
+            "job_escrow": "0",
+            "necessity_escrow": "0",
+            "total": "52200000000000000"
+          }
+        },
+        "10": {
+          "claims": {
+            "AB": {
+              "earned": 9,
+              "opened": 8,
+              "paid": 0,
+              "status": "earned"
+            },
+            "ECO": {
+              "earned": 7,
+              "opened": 6,
+              "paid": 0,
+              "status": "earned"
+            },
+            "SEC": {
+              "earned": 3,
+              "opened": 2,
+              "paid": 4,
+              "status": "paid"
+            }
+          },
+          "escrow": {
+            "ECO": 50
+          },
+          "issued": {
+            "ECOSYSTEM": 0,
+            "FRONTIER": 0,
+            "SECURITY": 4000,
+            "TREASURY": 0
+          },
+          "optional_reapproval": null,
+          "reserved": {
+            "ECOSYSTEM": 3000,
+            "FRONTIER": 10000000,
+            "SECURITY": 0,
+            "TREASURY": 0
+          },
+          "supply": {
+            "accounts": "52200000000003950",
+            "contracts": "0",
+            "job_escrow": "0",
+            "necessity_escrow": "50",
+            "total": "52200000000004000"
+          }
+        },
+        "11": {
+          "claims": {
+            "AB": {
+              "earned": 9,
+              "opened": 8,
+              "paid": 11,
+              "status": "paid"
+            },
+            "ECO": {
+              "earned": 7,
+              "opened": 6,
+              "paid": 0,
+              "status": "earned"
+            },
+            "SEC": {
+              "earned": 3,
+              "opened": 2,
+              "paid": 4,
+              "status": "paid"
+            }
+          },
+          "escrow": {
+            "ECO": 50
+          },
+          "issued": {
+            "ECOSYSTEM": 0,
+            "FRONTIER": 10000000,
+            "SECURITY": 4000,
+            "TREASURY": 0
+          },
+          "optional_reapproval": null,
+          "reserved": {
+            "ECOSYSTEM": 3000,
+            "FRONTIER": 0,
+            "SECURITY": 0,
+            "TREASURY": 0
+          },
+          "supply": {
+            "accounts": "52200000010003950",
+            "contracts": "0",
+            "job_escrow": "0",
+            "necessity_escrow": "50",
+            "total": "52200000010004000"
+          }
+        },
+        "12": {
+          "claims": {
+            "AB": {
+              "earned": 9,
+              "opened": 8,
+              "paid": 11,
+              "status": "paid"
+            },
+            "ECO": {
+              "earned": 7,
+              "opened": 6,
+              "paid": 12,
+              "status": "paid"
+            },
+            "SEC": {
+              "earned": 3,
+              "opened": 2,
+              "paid": 4,
+              "status": "paid"
+            }
+          },
+          "escrow": {},
+          "issued": {
+            "ECOSYSTEM": 3000,
+            "FRONTIER": 10000000,
+            "SECURITY": 4000,
+            "TREASURY": 0
+          },
+          "optional_reapproval": null,
+          "reserved": {
+            "ECOSYSTEM": 0,
+            "FRONTIER": 0,
+            "SECURITY": 0,
+            "TREASURY": 0
+          },
+          "supply": {
+            "accounts": "52200000010007000",
+            "contracts": "0",
+            "job_escrow": "0",
+            "necessity_escrow": "0",
+            "total": "52200000010007000"
+          }
+        },
+        "2": {
+          "claims": {
+            "SEC": {
+              "earned": 0,
+              "opened": 2,
+              "paid": 0,
+              "status": "open"
+            }
+          },
+          "escrow": {},
+          "issued": {
+            "ECOSYSTEM": 0,
+            "FRONTIER": 0,
+            "SECURITY": 0,
+            "TREASURY": 0
+          },
+          "optional_reapproval": null,
+          "reserved": {
+            "ECOSYSTEM": 0,
+            "FRONTIER": 0,
+            "SECURITY": 4000,
+            "TREASURY": 0
+          },
+          "supply": {
+            "accounts": "52200000000000000",
+            "contracts": "0",
+            "job_escrow": "0",
+            "necessity_escrow": "0",
+            "total": "52200000000000000"
+          }
+        },
+        "3": {
+          "claims": {
+            "SEC": {
+              "earned": 3,
+              "opened": 2,
+              "paid": 0,
+              "status": "earned"
+            }
+          },
+          "escrow": {},
+          "issued": {
+            "ECOSYSTEM": 0,
+            "FRONTIER": 0,
+            "SECURITY": 0,
+            "TREASURY": 0
+          },
+          "optional_reapproval": null,
+          "reserved": {
+            "ECOSYSTEM": 0,
+            "FRONTIER": 0,
+            "SECURITY": 4000,
+            "TREASURY": 0
+          },
+          "supply": {
+            "accounts": "52200000000000000",
+            "contracts": "0",
+            "job_escrow": "0",
+            "necessity_escrow": "0",
+            "total": "52200000000000000"
+          }
+        },
+        "4": {
+          "claims": {
+            "SEC": {
+              "earned": 3,
+              "opened": 2,
+              "paid": 4,
+              "status": "paid"
+            }
+          },
+          "escrow": {},
+          "issued": {
+            "ECOSYSTEM": 0,
+            "FRONTIER": 0,
+            "SECURITY": 4000,
+            "TREASURY": 0
+          },
+          "optional_reapproval": null,
+          "reserved": {
+            "ECOSYSTEM": 0,
+            "FRONTIER": 0,
+            "SECURITY": 0,
+            "TREASURY": 0
+          },
+          "supply": {
+            "accounts": "52200000000004000",
+            "contracts": "0",
+            "job_escrow": "0",
+            "necessity_escrow": "0",
+            "total": "52200000000004000"
+          }
+        },
+        "5": {
+          "claims": {
+            "SEC": {
+              "earned": 3,
+              "opened": 2,
+              "paid": 4,
+              "status": "paid"
+            }
+          },
+          "escrow": {},
+          "issued": {
+            "ECOSYSTEM": 0,
+            "FRONTIER": 0,
+            "SECURITY": 4000,
+            "TREASURY": 0
+          },
+          "optional_reapproval": null,
+          "reserved": {
+            "ECOSYSTEM": 0,
+            "FRONTIER": 0,
+            "SECURITY": 0,
+            "TREASURY": 0
+          },
+          "supply": {
+            "accounts": "52200000000004000",
+            "contracts": "0",
+            "job_escrow": "0",
+            "necessity_escrow": "0",
+            "total": "52200000000004000"
+          }
+        },
+        "6": {
+          "claims": {
+            "ECO": {
+              "earned": 0,
+              "opened": 6,
+              "paid": 0,
+              "status": "open"
+            },
+            "SEC": {
+              "earned": 3,
+              "opened": 2,
+              "paid": 4,
+              "status": "paid"
+            }
+          },
+          "escrow": {
+            "ECO": 50
+          },
+          "issued": {
+            "ECOSYSTEM": 0,
+            "FRONTIER": 0,
+            "SECURITY": 4000,
+            "TREASURY": 0
+          },
+          "optional_reapproval": null,
+          "reserved": {
+            "ECOSYSTEM": 3000,
+            "FRONTIER": 0,
+            "SECURITY": 0,
+            "TREASURY": 0
+          },
+          "supply": {
+            "accounts": "52200000000003950",
+            "contracts": "0",
+            "job_escrow": "0",
+            "necessity_escrow": "50",
+            "total": "52200000000004000"
+          }
+        },
+        "7": {
+          "claims": {
+            "ECO": {
+              "earned": 7,
+              "opened": 6,
+              "paid": 0,
+              "status": "earned"
+            },
+            "SEC": {
+              "earned": 3,
+              "opened": 2,
+              "paid": 4,
+              "status": "paid"
+            }
+          },
+          "escrow": {
+            "ECO": 50
+          },
+          "issued": {
+            "ECOSYSTEM": 0,
+            "FRONTIER": 0,
+            "SECURITY": 4000,
+            "TREASURY": 0
+          },
+          "optional_reapproval": null,
+          "reserved": {
+            "ECOSYSTEM": 3000,
+            "FRONTIER": 0,
+            "SECURITY": 0,
+            "TREASURY": 0
+          },
+          "supply": {
+            "accounts": "52200000000003950",
+            "contracts": "0",
+            "job_escrow": "0",
+            "necessity_escrow": "50",
+            "total": "52200000000004000"
+          }
+        },
+        "8": {
+          "claims": {
+            "AB": {
+              "earned": 0,
+              "opened": 8,
+              "paid": 0,
+              "status": "open"
+            },
+            "ECO": {
+              "earned": 7,
+              "opened": 6,
+              "paid": 0,
+              "status": "earned"
+            },
+            "SEC": {
+              "earned": 3,
+              "opened": 2,
+              "paid": 4,
+              "status": "paid"
+            }
+          },
+          "escrow": {
+            "ECO": 50
+          },
+          "issued": {
+            "ECOSYSTEM": 0,
+            "FRONTIER": 0,
+            "SECURITY": 4000,
+            "TREASURY": 0
+          },
+          "optional_reapproval": null,
+          "reserved": {
+            "ECOSYSTEM": 3000,
+            "FRONTIER": 10000000,
+            "SECURITY": 0,
+            "TREASURY": 0
+          },
+          "supply": {
+            "accounts": "52200000000003950",
+            "contracts": "0",
+            "job_escrow": "0",
+            "necessity_escrow": "50",
+            "total": "52200000000004000"
+          }
+        },
+        "9": {
+          "claims": {
+            "AB": {
+              "earned": 9,
+              "opened": 8,
+              "paid": 0,
+              "status": "earned"
+            },
+            "ECO": {
+              "earned": 7,
+              "opened": 6,
+              "paid": 0,
+              "status": "earned"
+            },
+            "SEC": {
+              "earned": 3,
+              "opened": 2,
+              "paid": 4,
+              "status": "paid"
+            }
+          },
+          "escrow": {
+            "ECO": 50
+          },
+          "issued": {
+            "ECOSYSTEM": 0,
+            "FRONTIER": 0,
+            "SECURITY": 4000,
+            "TREASURY": 0
+          },
+          "optional_reapproval": null,
+          "reserved": {
+            "ECOSYSTEM": 3000,
+            "FRONTIER": 10000000,
+            "SECURITY": 0,
+            "TREASURY": 0
+          },
+          "supply": {
+            "accounts": "52200000000003950",
+            "contracts": "0",
+            "job_escrow": "0",
+            "necessity_escrow": "50",
+            "total": "52200000000004000"
+          }
+        }
+      },
+      "founder_opening_unchanged": true,
+      "latest_reader_supply": {
+        "accounts": "52200000010007000",
+        "contracts": "0",
+        "job_escrow": "0",
+        "necessity_escrow": "0",
+        "total": "52200000010007000"
+      },
+      "negative_overcap_probe": null,
+      "operation_exit_codes": {
+        "0": 453,
+        "75": 1
+      },
+      "optional_ceiling_after_progress_atoms": 187,
+      "private_key_mode_0600_count": 22,
+      "proof_components": {
+        "actor_components": 24,
+        "application_components": 72,
+        "authority_components": 116,
+        "round_components": 168,
+        "witness_components": 12
+      },
+      "reader_height": 12,
+      "records_count": 454,
+      "same_genesis_continuity_within_origin": true,
+      "separate_role_roots": 7,
+      "source_bound_illustrative_progress": {
+        "base": 2080,
+        "doublings": 5,
+        "new": 64
+      },
+      "summary_invariants_passed": true
+    },
+    "fallback": {
+      "certified_receipts": {
+        "AB": {
+          "atoms": 10000000,
+          "exact_once": true,
+          "height": 13
+        },
+        "ECO": {
+          "atoms": 3000,
+          "exact_once": true,
+          "height": 12
+        },
+        "SEC": {
+          "atoms": 4000,
+          "exact_once": true,
+          "height": 7
+        }
+      },
+      "common_head_equality_verified": true,
+      "common_height": 13,
+      "completed": true,
+      "detached_cold_verified": true,
+      "dual_pq_component_self_check_per_role": 2,
+      "durable_archived_heights": {
+        "checkpoint1": 13,
+        "checkpoint2": 13,
+        "checkpoint3": 13,
+        "v1": 13,
+        "v2": 13,
+        "v3": 13,
+        "v4": 13
+      },
+      "exact_package_members_per_role": 1036,
+      "final_matching_witnesses": 3,
+      "financial_checkpoints": {
+        "1": {
+          "claims": {},
+          "escrow": {},
+          "issued": {
+            "ECOSYSTEM": 0,
+            "FRONTIER": 0,
+            "SECURITY": 0,
+            "TREASURY": 0
+          },
+          "optional_reapproval": null,
+          "reserved": {
+            "ECOSYSTEM": 0,
+            "FRONTIER": 0,
+            "SECURITY": 0,
+            "TREASURY": 0
+          },
+          "supply": {
+            "accounts": "52200000000000000",
+            "contracts": "0",
+            "job_escrow": "0",
+            "necessity_escrow": "0",
+            "total": "52200000000000000"
+          }
+        },
+        "10": {
+          "claims": {
+            "AB": {
+              "earned": 3,
+              "opened": 2,
+              "paid": 0,
+              "status": "earned"
+            },
+            "ECO": {
+              "earned": 0,
+              "opened": 10,
+              "paid": 0,
+              "status": "open"
+            },
+            "SEC": {
+              "earned": 6,
+              "opened": 5,
+              "paid": 7,
+              "status": "paid"
+            }
+          },
+          "escrow": {
+            "ECO": 50
+          },
+          "issued": {
+            "ECOSYSTEM": 0,
+            "FRONTIER": 0,
+            "SECURITY": 4000,
+            "TREASURY": 0
+          },
+          "optional_reapproval": {
+            "at": 9,
+            "consumed": true
+          },
+          "reserved": {
+            "ECOSYSTEM": 3000,
+            "FRONTIER": 10000000,
+            "SECURITY": 0,
+            "TREASURY": 0
+          },
+          "supply": {
+            "accounts": "52200000000003950",
+            "contracts": "0",
+            "job_escrow": "0",
+            "necessity_escrow": "50",
+            "total": "52200000000004000"
+          }
+        },
+        "11": {
+          "claims": {
+            "AB": {
+              "earned": 3,
+              "opened": 2,
+              "paid": 0,
+              "status": "earned"
+            },
+            "ECO": {
+              "earned": 11,
+              "opened": 10,
+              "paid": 0,
+              "status": "earned"
+            },
+            "SEC": {
+              "earned": 6,
+              "opened": 5,
+              "paid": 7,
+              "status": "paid"
+            }
+          },
+          "escrow": {
+            "ECO": 50
+          },
+          "issued": {
+            "ECOSYSTEM": 0,
+            "FRONTIER": 0,
+            "SECURITY": 4000,
+            "TREASURY": 0
+          },
+          "optional_reapproval": {
+            "at": 9,
+            "consumed": true
+          },
+          "reserved": {
+            "ECOSYSTEM": 3000,
+            "FRONTIER": 10000000,
+            "SECURITY": 0,
+            "TREASURY": 0
+          },
+          "supply": {
+            "accounts": "52200000000003950",
+            "contracts": "0",
+            "job_escrow": "0",
+            "necessity_escrow": "50",
+            "total": "52200000000004000"
+          }
+        },
+        "12": {
+          "claims": {
+            "AB": {
+              "earned": 3,
+              "opened": 2,
+              "paid": 0,
+              "status": "earned"
+            },
+            "ECO": {
+              "earned": 11,
+              "opened": 10,
+              "paid": 12,
+              "status": "paid"
+            },
+            "SEC": {
+              "earned": 6,
+              "opened": 5,
+              "paid": 7,
+              "status": "paid"
+            }
+          },
+          "escrow": {},
+          "issued": {
+            "ECOSYSTEM": 3000,
+            "FRONTIER": 0,
+            "SECURITY": 4000,
+            "TREASURY": 0
+          },
+          "optional_reapproval": {
+            "at": 9,
+            "consumed": true
+          },
+          "reserved": {
+            "ECOSYSTEM": 0,
+            "FRONTIER": 10000000,
+            "SECURITY": 0,
+            "TREASURY": 0
+          },
+          "supply": {
+            "accounts": "52200000000007000",
+            "contracts": "0",
+            "job_escrow": "0",
+            "necessity_escrow": "0",
+            "total": "52200000000007000"
+          }
+        },
+        "13": {
+          "claims": {
+            "AB": {
+              "earned": 3,
+              "opened": 2,
+              "paid": 13,
+              "status": "paid"
+            },
+            "ECO": {
+              "earned": 11,
+              "opened": 10,
+              "paid": 12,
+              "status": "paid"
+            },
+            "SEC": {
+              "earned": 6,
+              "opened": 5,
+              "paid": 7,
+              "status": "paid"
+            }
+          },
+          "escrow": {},
+          "issued": {
+            "ECOSYSTEM": 3000,
+            "FRONTIER": 10000000,
+            "SECURITY": 4000,
+            "TREASURY": 0
+          },
+          "optional_reapproval": {
+            "at": 9,
+            "consumed": true
+          },
+          "reserved": {
+            "ECOSYSTEM": 0,
+            "FRONTIER": 0,
+            "SECURITY": 0,
+            "TREASURY": 0
+          },
+          "supply": {
+            "accounts": "52200000010007000",
+            "contracts": "0",
+            "job_escrow": "0",
+            "necessity_escrow": "0",
+            "total": "52200000010007000"
+          }
+        },
+        "2": {
+          "claims": {
+            "AB": {
+              "earned": 0,
+              "opened": 2,
+              "paid": 0,
+              "status": "open"
+            }
+          },
+          "escrow": {},
+          "issued": {
+            "ECOSYSTEM": 0,
+            "FRONTIER": 0,
+            "SECURITY": 0,
+            "TREASURY": 0
+          },
+          "optional_reapproval": null,
+          "reserved": {
+            "ECOSYSTEM": 0,
+            "FRONTIER": 10000000,
+            "SECURITY": 0,
+            "TREASURY": 0
+          },
+          "supply": {
+            "accounts": "52200000000000000",
+            "contracts": "0",
+            "job_escrow": "0",
+            "necessity_escrow": "0",
+            "total": "52200000000000000"
+          }
+        },
+        "3": {
+          "claims": {
+            "AB": {
+              "earned": 3,
+              "opened": 2,
+              "paid": 0,
+              "status": "earned"
+            }
+          },
+          "escrow": {},
+          "issued": {
+            "ECOSYSTEM": 0,
+            "FRONTIER": 0,
+            "SECURITY": 0,
+            "TREASURY": 0
+          },
+          "optional_reapproval": null,
+          "reserved": {
+            "ECOSYSTEM": 0,
+            "FRONTIER": 10000000,
+            "SECURITY": 0,
+            "TREASURY": 0
+          },
+          "supply": {
+            "accounts": "52200000000000000",
+            "contracts": "0",
+            "job_escrow": "0",
+            "necessity_escrow": "0",
+            "total": "52200000000000000"
+          }
+        },
+        "4": {
+          "claims": {
+            "AB": {
+              "earned": 3,
+              "opened": 2,
+              "paid": 0,
+              "status": "earned"
+            }
+          },
+          "escrow": {},
+          "issued": {
+            "ECOSYSTEM": 0,
+            "FRONTIER": 0,
+            "SECURITY": 0,
+            "TREASURY": 0
+          },
+          "optional_reapproval": null,
+          "reserved": {
+            "ECOSYSTEM": 0,
+            "FRONTIER": 10000000,
+            "SECURITY": 0,
+            "TREASURY": 0
+          },
+          "supply": {
+            "accounts": "52200000000000000",
+            "contracts": "0",
+            "job_escrow": "0",
+            "necessity_escrow": "0",
+            "total": "52200000000000000"
+          }
+        },
+        "5": {
+          "claims": {
+            "AB": {
+              "earned": 3,
+              "opened": 2,
+              "paid": 0,
+              "status": "earned"
+            },
+            "SEC": {
+              "earned": 0,
+              "opened": 5,
+              "paid": 0,
+              "status": "open"
+            }
+          },
+          "escrow": {},
+          "issued": {
+            "ECOSYSTEM": 0,
+            "FRONTIER": 0,
+            "SECURITY": 0,
+            "TREASURY": 0
+          },
+          "optional_reapproval": null,
+          "reserved": {
+            "ECOSYSTEM": 0,
+            "FRONTIER": 10000000,
+            "SECURITY": 4000,
+            "TREASURY": 0
+          },
+          "supply": {
+            "accounts": "52200000000000000",
+            "contracts": "0",
+            "job_escrow": "0",
+            "necessity_escrow": "0",
+            "total": "52200000000000000"
+          }
+        },
+        "6": {
+          "claims": {
+            "AB": {
+              "earned": 3,
+              "opened": 2,
+              "paid": 0,
+              "status": "earned"
+            },
+            "SEC": {
+              "earned": 6,
+              "opened": 5,
+              "paid": 0,
+              "status": "earned"
+            }
+          },
+          "escrow": {},
+          "issued": {
+            "ECOSYSTEM": 0,
+            "FRONTIER": 0,
+            "SECURITY": 0,
+            "TREASURY": 0
+          },
+          "optional_reapproval": null,
+          "reserved": {
+            "ECOSYSTEM": 0,
+            "FRONTIER": 10000000,
+            "SECURITY": 4000,
+            "TREASURY": 0
+          },
+          "supply": {
+            "accounts": "52200000000000000",
+            "contracts": "0",
+            "job_escrow": "0",
+            "necessity_escrow": "0",
+            "total": "52200000000000000"
+          }
+        },
+        "7": {
+          "claims": {
+            "AB": {
+              "earned": 3,
+              "opened": 2,
+              "paid": 0,
+              "status": "earned"
+            },
+            "SEC": {
+              "earned": 6,
+              "opened": 5,
+              "paid": 7,
+              "status": "paid"
+            }
+          },
+          "escrow": {},
+          "issued": {
+            "ECOSYSTEM": 0,
+            "FRONTIER": 0,
+            "SECURITY": 4000,
+            "TREASURY": 0
+          },
+          "optional_reapproval": null,
+          "reserved": {
+            "ECOSYSTEM": 0,
+            "FRONTIER": 10000000,
+            "SECURITY": 0,
+            "TREASURY": 0
+          },
+          "supply": {
+            "accounts": "52200000000004000",
+            "contracts": "0",
+            "job_escrow": "0",
+            "necessity_escrow": "0",
+            "total": "52200000000004000"
+          }
+        },
+        "8": {
+          "claims": {
+            "AB": {
+              "earned": 3,
+              "opened": 2,
+              "paid": 0,
+              "status": "earned"
+            },
+            "SEC": {
+              "earned": 6,
+              "opened": 5,
+              "paid": 7,
+              "status": "paid"
+            }
+          },
+          "escrow": {},
+          "issued": {
+            "ECOSYSTEM": 0,
+            "FRONTIER": 0,
+            "SECURITY": 4000,
+            "TREASURY": 0
+          },
+          "optional_reapproval": null,
+          "reserved": {
+            "ECOSYSTEM": 0,
+            "FRONTIER": 10000000,
+            "SECURITY": 0,
+            "TREASURY": 0
+          },
+          "supply": {
+            "accounts": "52200000000004000",
+            "contracts": "0",
+            "job_escrow": "0",
+            "necessity_escrow": "0",
+            "total": "52200000000004000"
+          }
+        },
+        "9": {
+          "claims": {
+            "AB": {
+              "earned": 3,
+              "opened": 2,
+              "paid": 0,
+              "status": "earned"
+            },
+            "SEC": {
+              "earned": 6,
+              "opened": 5,
+              "paid": 7,
+              "status": "paid"
+            }
+          },
+          "escrow": {},
+          "issued": {
+            "ECOSYSTEM": 0,
+            "FRONTIER": 0,
+            "SECURITY": 4000,
+            "TREASURY": 0
+          },
+          "optional_reapproval": {
+            "at": 9,
+            "consumed": false
+          },
+          "reserved": {
+            "ECOSYSTEM": 0,
+            "FRONTIER": 10000000,
+            "SECURITY": 0,
+            "TREASURY": 0
+          },
+          "supply": {
+            "accounts": "52200000000004000",
+            "contracts": "0",
+            "job_escrow": "0",
+            "necessity_escrow": "0",
+            "total": "52200000000004000"
+          }
+        }
+      },
+      "founder_opening_unchanged": true,
+      "latest_reader_supply": {
+        "accounts": "52200000010007000",
+        "contracts": "0",
+        "job_escrow": "0",
+        "necessity_escrow": "0",
+        "total": "52200000010007000"
+      },
+      "negative_overcap_probe": {
+        "head_unchanged_height": 8,
+        "reason": "TEST optional prospective ceiling",
+        "refused": true
+      },
+      "operation_exit_codes": {
+        "0": 473
+      },
+      "optional_ceiling_after_progress_atoms": 187,
+      "private_key_mode_0600_count": 22,
+      "proof_components": {
+        "actor_components": 26,
+        "application_components": 78,
+        "authority_components": 130,
+        "round_components": 182,
+        "witness_components": 12
+      },
+      "reader_height": 13,
+      "records_count": 473,
+      "same_genesis_continuity_within_origin": true,
+      "separate_role_roots": 7,
+      "source_bound_illustrative_progress": {
+        "base": 2080,
+        "doublings": 5,
+        "new": 64
+      },
+      "summary_invariants_passed": true
+    }
+  },
+  "private_aggregate_sha256": "d8985f66070fa5034e74b9da4ad26be2e2a0f5e50d609709d79b91e39550769d",
+  "scope": "Actual local native role-process experiments under one OS administrator; NOT AWS or independent physical control; fixed opening synthetic four-G TEST, not frozen zero-G R3.18 or flexible-opening successor.",
+  "source_commit": "28dfd9c3105380e664f02aea4174e08075b7a060",
+  "source_tree": "0dd75ad5771ae8d9d950d652e1750b9100213ed8",
+  "wheel_sha256": "c18cb1f38c2bb5b947d7d755850079a175f240461529f76118515e8c0147519d"
+}

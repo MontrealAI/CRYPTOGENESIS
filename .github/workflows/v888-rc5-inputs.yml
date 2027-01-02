@@ -42,7 +42,12 @@ on:
 permissions:
   contents: read
 env:
-  SOURCE: ${{ github.event.pull_request.head.sha || github.sha }}
+  # This gate reproduces the explicitly frozen RC9 artifacts across the
+  # original platform matrix. The triggering candidate is qualified by its
+  # own native/Capacity workflows; never relabel historical bytes as its build.
+  CANDIDATE_SOURCE: ${{ github.event.pull_request.head.sha || github.sha }}
+  SOURCE: 57f4ff29c9b96f35ace6738464b591ad2e8c3b7c
+  SOURCE_TREE: d9d35a888a9ab0ca470a92eee74c771f6d75c256
   WHEEL: cryptogenesis_omega_constitutional_test-8.8.8rc9-py3-none-any.whl
   SHA256: 785925266c7e47f359e506531ecd0d9a6faed6cf8995e5cb2e149cbc4dd3ceaa
   Q: research/genesis_test/constitutional_testnet
@@ -77,6 +82,8 @@ jobs:
           set -euo pipefail
           umask 077
           test "$(git rev-parse HEAD)" = "$SOURCE"
+          test "$(git rev-parse 'HEAD^{tree}')" = "$SOURCE_TREE"
+          printf 'Frozen RC9 source: %s\nTriggering candidate: %s (not qualified by RC9)\n' "$SOURCE" "$CANDIDATE_SOURCE" >> "$GITHUB_STEP_SUMMARY"
           python -m pip install --disable-pip-version-check --force-reinstall --require-hashes --only-binary=:all: -r "$Q/requirements-build.txt"
           out="$RUNNER_TEMP/rc9"
           mkdir -m 700 "$out"
@@ -95,7 +102,7 @@ jobs:
       - id: upload
         uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
         with:
-          name: constitutional-TEST-rc9-candidate-${{ env.SOURCE }}-${{ github.run_attempt }}
+          name: constitutional-TEST-rc9-historical-${{ env.SOURCE }}-for-${{ env.CANDIDATE_SOURCE }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/rc9/
           if-no-files-found: error
           compression-level: 0
@@ -116,10 +123,27 @@ jobs:
       - id: kits
         uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
         with:
-          name: TEST-kits-${{ env.SOURCE }}-${{ github.run_attempt }}
+          name: TEST-kits-${{ env.SOURCE }}-for-${{ env.CANDIDATE_SOURCE }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/kits/
           if-no-files-found: error
           retention-days: 14
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          ref: ${{ env.CANDIDATE_SOURCE }}
+          path: candidate-review
+          persist-credentials: false
+      - name: Rebuild historical bytes with the triggering candidate's reproduction code
+        working-directory: candidate-review
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          test "$(git rev-parse HEAD)" = "$CANDIDATE_SOURCE"
+          git fetch --no-tags --depth=1 origin "$SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          python -B "$Q/build_installed.py" "$RUNNER_TEMP/candidate-rebuild"
+          cmp "$RUNNER_TEMP/rc9/$WHEEL" "$RUNNER_TEMP/candidate-rebuild/$WHEEL"
+          python -B "$Q/build_installed.py" "$RUNNER_TEMP/candidate-stock" --stock
   consume:
     needs: stage
     runs-on: ubuntu-24.04
@@ -508,12 +532,25 @@ jobs:
     needs: [stage, consume]
     runs-on: ubuntu-24.04
     container: python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+    env:
+      # #424 added the independently qualified lost-response fixture after
+      # #423. Its published RC9 wheel is byte-identical, but source is distinct.
+      DEVELOPER_SOURCE: d7fff46df42c710583a2a89cd70e12de75cf0b7a
+      DEVELOPER_TREE: e3dd280c3174188d619f1bfd63bc429bc5e7f6bf
     steps:
       - run: apt-get update && apt-get install -y --no-install-recommends git ca-certificates openssl libsodium23 libseccomp2
       - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
         with:
           ref: ${{ env.SOURCE }}
           persist-credentials: false
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          ref: ${{ env.DEVELOPER_SOURCE }}
+          path: developer-comparator
+          persist-credentials: false
+          sparse-checkout: |
+            research/prague_admission
+            qualification/prague/developer
       - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
         with:
           artifact-ids: ${{ needs.stage.outputs.kits }}
@@ -555,9 +592,35 @@ jobs:
           grep -F 'ValueError: use a new, unlinked path' "$RUNNER_TEMP/reused.log"
           "$dest/bin/python" -IB check_desktop.py ./*.whl > "$result/wallet.json"
           "$dest/bin/python" -IB compute/verify_profiles.py > "$result/profiles.json"
-          lab="$GITHUB_WORKSPACE/research/prague_admission"
+          comparator="$GITHUB_WORKSPACE/developer-comparator"
+          git config --global --add safe.directory "$comparator"
+          test "$(git -C "$comparator" rev-parse HEAD)" = "$DEVELOPER_SOURCE"
+          test "$(git -C "$comparator" rev-parse 'HEAD^{tree}')" = "$DEVELOPER_TREE"
+          lab="$comparator/research/prague_admission"
+          # These three exact fixture files are from the independently
+          # passing #424 run, not current candidate source.
+          (
+            cd "$lab"
+            printf '%s  %s\n' \
+              65cb2beb71f0ad789240569ae4e6f0469f109f6402586a3dcc7dfd7c1e1c5397 admission.py \
+              0b7f212598d14b3abae6aab99587ac3a0e4a232bebea869242f7ca43109c3c07 clients.patch \
+              12805b45633c66399bb02f1f942d6de2d940f877d9c19184a1677f7f3ad02fa4 test_admission.py \
+              > "$result/DEVELOPER-FILES.sha256"
+            sha256sum --check --strict "$result/DEVELOPER-FILES.sha256"
+          )
+          # The six unpatched client target blobs must match the frozen #423
+          # source and #424's reviewed comparator before applying the check.
+          for path in browser.cjs client.cjs hardhat.config.cjs rpc.py run.py test/journal.cjs; do
+            path="qualification/prague/developer/$path"
+            original=$(git -C "$GITHUB_WORKSPACE" rev-parse "HEAD:$path")
+            test "$original" = "$(git -C "$comparator" rev-parse "HEAD:$path")"
+            test "$original" = "$(git -C "$GITHUB_WORKSPACE" hash-object "$path")"
+            test "$original" = "$(git -C "$comparator" hash-object "$path")"
+          done
           git -C "$GITHUB_WORKSPACE" apply --check --directory=qualification/prague/developer "$lab/clients.patch"
           "$dest/bin/python" -IB "$lab/test_admission.py" -v
+          printf '%s\n' "$DEVELOPER_SOURCE" > "$result/DEVELOPER-SOURCE"
+          printf '%s\n' "$DEVELOPER_TREE" > "$result/DEVELOPER-TREE"
           cp SOURCE TREE "$result/"
           cd "$result"
           python -IB - <<'PY'

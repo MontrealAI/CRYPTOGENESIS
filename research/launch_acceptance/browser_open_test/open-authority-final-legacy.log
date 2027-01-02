@@ -1,0 +1,8 @@
+test_bounded_retry_reconciles_after_interrupted_delivery_and_certification (test_wallet_enrollment.SponsoredEnrollmentTests.test_bounded_retry_reconciles_after_interrupted_delivery_and_certification) ... ok
+test_distinct_financial_asset_and_unpinned_policy_are_refused (test_wallet_enrollment.SponsoredEnrollmentTests.test_distinct_financial_asset_and_unpinned_policy_are_refused) ... ok
+test_checkpoint_covers_slow_hosted_journey_and_expires_at_policy_limit (test_wallet_enrollment.WalletJourneyCheckpointTests.test_checkpoint_covers_slow_hosted_journey_and_expires_at_policy_limit) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 1.468s
+
+OK

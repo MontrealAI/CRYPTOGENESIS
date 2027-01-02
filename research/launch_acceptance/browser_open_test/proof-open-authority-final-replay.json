@@ -1,0 +1,22 @@
+{
+  "archive_evaluated_at": 1798902505,
+  "archive_sha256": "becd3fc55a28b2ad1b2bde178928891979deda41a4014a240cd08cd4bb9d6334",
+  "evaluated_at": 1798902460,
+  "fee": 9,
+  "final_tip": "5067f36e13db7bade626192d33e13a0911ca9f3ec7179e5f0290f02c27234bfb0200751d64e696dda365637cb72325d6:dba735e83924613e471a8cd1b50633a128333122add587f8444715f6ef9a4cb187cbb5bbfcadb37c4c5199912c50ce99",
+  "height": 4,
+  "historical": true,
+  "native_copies_of_payment": 1,
+  "native_rounds": 15,
+  "nonce": 1,
+  "paid": 31,
+  "payer_remaining": 60,
+  "refused": [],
+  "scope": "isolated TEST, witnessed native replay",
+  "source": "183bab74d125c7ec1d520e78363c01b29b3cd19d",
+  "supply_after": 9007199254840993,
+  "supply_before": 9007199254840993,
+  "through_height": 15,
+  "tip": "7aaa8339f556ef7c29df8bc9bacf7789013eb3083f463fde0153a6bdc39b6187c4ba603b01304f3a8422001af64c33a4:eee2b5ef4b376c740e03af5862565f770260c2a18b93acc163fd13faf0ea77e198b2ad0d07115b7ab2c1e9c819a54c4c",
+  "transaction_id": "d5f24f9b952fdcc36e621b2a78263f6f7f09cec4ec8d5b4bf5152f0f9fba83d9"
+}

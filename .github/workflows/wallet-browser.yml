@@ -28,6 +28,8 @@ on:
       - 'cryptogenesis/wallet_sdk.py'
       - 'cryptogenesis/wallet_update.py'
       - 'qualification/browser_wallet_journey.py'
+      - 'research/launch_acceptance/browser_open_test/**'
+      - 'tests/test_open_authority.py'
       - 'research/genesis_test/constitutional_testnet/browser_gate.py'
       - 'research/genesis_test/constitutional_testnet/browser_preflight.py'
       - 'research/genesis_test/constitutional_testnet/test_browser_gate.py'
@@ -99,6 +101,21 @@ jobs:
             python -m qualification.check_browser_recovery "$proof" "$proof-receipt.json" \
               --source "$EXPECTED_SOURCE" $replay > "$proof-replay.json"
           done
+      - name: Certify ordinary no-invitation TEST with explicit native sponsor authority
+        run: |
+          set -eu
+          wallet_crypto="$(ldd "$(command -v openssl)" | awk '$1 == "libcrypto.so.3" && $2 == "=>" {print $3}')"
+          test -f "$wallet_crypto"
+          export CRYPTOGENESIS_BUNDLED_LIBCRYPTO="$wallet_crypto"
+          release="$RUNNER_TEMP/browser-evidence/release"
+          short="$(printf %.12s "$EXPECTED_SOURCE")"
+          proof="$RUNNER_TEMP/browser-evidence/open-authority"
+          PYTHONPATH="$PWD" python -B research/launch_acceptance/browser_open_test/open_authority_driver.py \
+            --wallet "$release/SOVEREIGN-WALLET-$short-browser.html" \
+            --relay "$release/SOVEREIGN-WALLET-$short-browser-relay.html" \
+            --source "$EXPECTED_SOURCE" --output "$proof-receipt.json" --public-evidence "$proof"
+          python -m qualification.check_browser_recovery "$proof" "$proof-receipt.json" \
+            --source "$EXPECTED_SOURCE" > "$proof-replay.json"
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
         if: always()
         with:

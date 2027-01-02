@@ -34,9 +34,14 @@ def _validate_archived_evm(genesis, previous, successor):
     from sovereign_compute import prague, prague_resource_execution, prague_resources
     from sovereign_compute import prague_state_intent, prague_temporal_intent
 
-    from sovereign_compute import forks
+    from sovereign_compute import forks, capacity_v7_renewal
 
     implementation = successor["implementation"]
+    if implementation in capacity_v7_renewal.PROFILES:
+        if ("financial_authority" in genesis or "certified_time" not in genesis
+                or not capacity_v7_renewal.matched(successor)):
+            raise LedgerError("unsupported archived TEST capacity")
+        return
     if implementation in forks.PROFILES:
         if "financial_authority" in genesis or not forks.matches(successor):
             raise LedgerError("unsupported archived TEST fork")
@@ -83,6 +88,10 @@ def validate_anchor(genesis, checkpoint, height):
             if successor != baseline[name]:
                 if name == "evm":
                     _validate_archived_evm(genesis, baseline[name], successor)
+                    from sovereign_compute import capacity_v7_renewal
+                    if (successor["implementation"] in capacity_v7_renewal.PROFILES
+                            and successor["reservation"]["policy"]["activation_height"] > checkpoint["height"]):
+                        raise LedgerError("archived capacity activation is outside the authenticated segment")
                 else:
                     ev._edge(name, baseline[name], successor)
                 if name == ev.application_storage.COMPONENT:
@@ -90,6 +99,12 @@ def validate_anchor(genesis, checkpoint, height):
                 ev._validate_approved_code(name, successor)
         else:
             role = ev.authority(name)
+            from sovereign_compute import erc1820_predeploy
+            if name == erc1820_predeploy.COMPONENT:
+                if role!="evm" or "financial_authority" in genesis or "certified_time" not in genesis:
+                    raise LedgerError("unsupported archived ERC1820 compatibility slot")
+                erc1820_predeploy.validate_edge(installed[role],successor)
+                continue
             if role not in ("wasm", "storage") or role == name:
                 raise LedgerError("unknown archived capability slot")
             ev._edge(name, installed[role], successor)

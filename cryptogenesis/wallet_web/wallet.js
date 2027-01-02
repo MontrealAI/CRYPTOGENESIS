@@ -116,6 +116,24 @@ Object.assign(fr, {wideAccountingSource:"Calculé à partir du point de contrôl
   wideSupply:"Quantité émise",wideLiquid:"Soldes disponibles",wideEscrow:"Montants sous séquestre",
   wideTurnover:"Cumul des transferts et des règlements"});
 en.evmPreviewTime = "Earliest EVM preview time (UTC)";
+Object.assign(en, {evmAction:"EVM action",evmRuntime:"EVM runtime",evmMethod:"Decoded method (enrolled contract)",
+  evmArguments:"Decoded arguments",evmAddress:"Target contract",evmCode:"Certified runtime code commitment",
+  evmSelector:"Call selector",evmInput:"Exact input commitment",evmBytes:"Input bytes",evmGas:"Gas limit",
+  evmValue:"Native value in base units",evmDebit:"Declared native debit including unsponsored fee reserve (base units)",
+  evmEscrowDebit:"Requested escrow withdrawal (base units)",evmFirst:"First atomic leg",
+  evmWasmContract:"Wasm contract",evmWasmCode:"Wasm code commitment",evmWasmValue:"Wasm native value (base units)",
+  evmSettlement:"Fee settlement rule",evmReviewCaution:"Review limitation",
+  evmDecoded:"Decoded arguments do not establish all contract effects or future allowances. Review the exact code and requested permission.",
+  evmOpaque:"No enrolled ABI decoder identified these call arguments. Meaning and future allowances are not established. Do not authorize an unexpected or unrecognized request."});
+Object.assign(fr, {evmAction:"Action EVM",evmRuntime:"Exécuteur EVM",evmMethod:"Méthode décodée (contrat inscrit)",
+  evmArguments:"Arguments décodés",evmAddress:"Contrat cible",evmCode:"Engagement du code certifié",
+  evmSelector:"Sélecteur d’appel",evmInput:"Engagement exact des données",evmBytes:"Octets d’entrée",evmGas:"Limite de gaz",
+  evmValue:"Valeur native en unités minimales",evmDebit:"Débit natif déclaré, réserve de frais non parrainés comprise (unités minimales)",
+  evmEscrowDebit:"Retrait demandé du séquestre (unités minimales)",evmFirst:"Premier volet atomique",
+  evmWasmContract:"Contrat Wasm",evmWasmCode:"Engagement du code Wasm",evmWasmValue:"Valeur native Wasm (unités minimales)",
+  evmSettlement:"Règle de règlement des frais",evmReviewCaution:"Limites de la vérification",
+  evmDecoded:"Le décodage des arguments ne prouve pas tous les effets ni les autorisations futures. Vérifiez le code exact et l’autorisation demandée.",
+  evmOpaque:"Aucun décodeur ABI inscrit n’a identifié ces arguments. Leur signification et les autorisations futures ne sont pas établies. N’autorisez pas une demande inattendue ou inconnue."});
 en.reviewQueued = "Review";
 en.dismissQueued = "Dismiss";
 en.milestoneCount = "Milestones";
@@ -580,6 +598,14 @@ function reviewFields() {
     ["grantPerUse",r.grant_per_use === undefined ? null : units(r.grant_per_use)],
     ["grantRemaining",r.grant_remaining === undefined ? null : units(r.grant_remaining)],
     ["grantExpires",r.grant_expires === undefined ? null : number(r.grant_expires)],
+    ["evmReviewCaution",r.evm_action ? translate(r.evm_method ? "evmDecoded" : "evmOpaque") : null],
+    ["evmAction",r.evm_action],["evmRuntime",r.evm_runtime],
+    ["evmAddress",r.evm_address ? "0x" + r.evm_address : null],["evmCode",r.evm_code],
+    ["evmMethod",r.evm_method],["evmArguments",r.evm_arguments],["evmSelector",r.evm_selector],
+    ["evmInput",r.evm_input],["evmBytes",r.evm_bytes],["evmGas",r.evm_gas],
+    ["evmValue",r.evm_value],["evmDebit",r.evm_native_debit],["evmEscrowDebit",r.evm_escrow_debit],
+    ["evmFirst",r.evm_first],["evmWasmContract",r.evm_wasm_contract],
+    ["evmWasmCode",r.evm_wasm_code],["evmWasmValue",r.evm_wasm_value],["evmSettlement",r.evm_fee_settlement],
     ["computeDetails",r.compute],["evmPreviewTime",previewTime],
     ["newKeys",r.new_keys],["chainCommitment",r.chain_id],
     ["anchor",r.tip],["approval",r.approval]];
@@ -592,8 +618,8 @@ function reviewFields() {
     const dd = document.createElement("dd");
     dt.textContent = translate(name);
     dd.textContent = value;
-    if (name === "computeDetails") dd.classList.add("compute-record");
-    if (["anchor","approval","newKeys","chainCommitment"].includes(name)) dd.classList.add("mono");
+    if (["computeDetails","evmArguments","evmReviewCaution"].includes(name)) dd.classList.add("compute-record");
+    if (["anchor","approval","newKeys","chainCommitment","evmAddress","evmCode","evmSelector","evmInput","evmWasmCode"].includes(name)) dd.classList.add("mono");
     row.append(dt, dd);
     facts.append(row);
   }

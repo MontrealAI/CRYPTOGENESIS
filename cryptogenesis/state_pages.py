@@ -210,7 +210,8 @@ def _pooled_schema(state):
     from sovereign_compute import forks, prague, prague_resources, prague_state_intent, prague_temporal_intent
 
     descriptor = state.get("evolution_registry", {}).get("active", {}).get("evm", {})
-    if descriptor.get("implementation") == prague_state_intent.PROFILE:
+    from sovereign_compute import capacity_v7_renewal
+    if descriptor.get("implementation") in (prague_state_intent.PROFILE, *capacity_v7_renewal.PROFILES):
         return SLOT_EVM_COMPUTE_SCHEMA
     sparse = (*forks.PROFILES, prague.PROFILE, prague_resources.PROFILE, prague_temporal_intent.PROFILE)
     return (SPARSE_EVM_COMPUTE_SCHEMA if descriptor.get("implementation") in sparse

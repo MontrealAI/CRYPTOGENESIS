@@ -27,3 +27,7 @@ Un substitut équivalent a égalé les 7 776 résultats de la mission 10. Dans l
 Ouvrir le fichier HTML localement. Extraire les sources dans un dossier vide, puis suivre START.md. Les 25 blocs et les 560 composantes de signature du premier essai relèvent d’une seule administration. Une autre origine atteint le plafond en 26 blocs et refuse douze dépassements. Aucune acceptation opérationnelle ou juridique ne s’en déduit. Aucun déploiement, aucune conversion et aucune émission réelle.
 
 Base · [4980c5a](https://github.com/MontrealAI/CRYPTOGENESIS/commit/4980c5ab5c2266a2675450f4debba27e22a5629b) · [Engineering handoff](https://github.com/MontrealAI/CRYPTOGENESIS/issues/184)
+
+## Exponential Necessity Ω — prospective optional programme / programme facultatif prospectif
+
+[English research and executable reproduction](exponential_necessity/README.md) · [Recherche et reproduction en français](exponential_necessity/README.fr.md). Separate valueless TEST derivatives, not adoption; earned commitments and immutable ceilings preserved, no automatic issuance.

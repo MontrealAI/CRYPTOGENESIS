@@ -1,0 +1,58 @@
+[
+  {
+    "case": "changed exact source hash",
+    "reason": "unrecognized necessity research enrollment"
+  },
+  {
+    "case": "changed immutable ceiling",
+    "reason": "unrecognized necessity research enrollment"
+  },
+  {
+    "case": "non-TEST monetary profile",
+    "reason": "necessity TEST requires sustained valueless native rounds"
+  },
+  {
+    "case": "unapproved decay half-life",
+    "reason": "unrecognized necessity research enrollment"
+  },
+  {
+    "case": "changed fallback source manifest",
+    "reason": "unrecognized necessity research enrollment"
+  },
+  {
+    "checks": [
+      {
+        "case": "invented lifetime issuance",
+        "reason": "monetary reconciliation differs"
+      },
+      {
+        "case": "unbacked reservation",
+        "reason": "monetary reconciliation differs"
+      },
+      {
+        "case": "erased escrow reconciliation",
+        "reason": "monetary reconciliation differs"
+      },
+      {
+        "case": "changed earned terms",
+        "reason": "obligation terms differ"
+      },
+      {
+        "case": "false advancement",
+        "reason": "progress is not an earned exact benchmark"
+      },
+      {
+        "case": "later monetary snapshot without suffix",
+        "reason": "necessity research snapshot requires exact H1 pre-issuance state and full suffix replay"
+      }
+    ],
+    "origin": "b2e8d9d8cf4fa04d0fb7db982207578ec4e9805e5213bec6fb09bc8cec90af27b80b1ed1bfd4456ded363c2622f88eac:6939b0fb8bdcb45509d8034ffe315be324e01e443527cee5f1293747fc457f022ddd09411d330d300951f3b10c95dda0",
+    "total": {
+      "accounts": "52200000010007000",
+      "contracts": "0",
+      "job_escrow": "0",
+      "necessity_escrow": "0",
+      "total": "52200000010007000"
+    }
+  }
+]

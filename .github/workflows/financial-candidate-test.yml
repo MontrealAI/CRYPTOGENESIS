@@ -33,7 +33,9 @@ jobs:
         working-directory: research/financial_genesis_potential
         run: |
           set -eu
-          python -B successor/bootstrap.py --tree
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git fetch --no-tags --depth=1 origin 773b254d5b6702645566a241e036ad6ef5d23d1b
+          python -B successor/bootstrap.py --tree --historical-revision 773b254d5b6702645566a241e036ad6ef5d23d1b
           python -B candidate/build.py candidate.zip
           python -m zipfile -e candidate.zip app
           python -IB app/assurance.py
@@ -70,7 +72,9 @@ jobs:
         run: |
           set -eu
           test "$(uname -m)" = aarch64
-          python -B successor/bootstrap.py --tree
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git fetch --no-tags --depth=1 origin 773b254d5b6702645566a241e036ad6ef5d23d1b
+          python -B successor/bootstrap.py --tree --historical-revision 773b254d5b6702645566a241e036ad6ef5d23d1b
           python -B candidate/build.py candidate.zip
           python -m zipfile -e candidate.zip app
           python -IB app/assurance.py

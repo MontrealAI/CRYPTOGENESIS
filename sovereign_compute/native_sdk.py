@@ -77,6 +77,10 @@ def proposal(ledger, actor, action, inputs, *, fee_sponsor=None):
         profile = (ledger.compute_config() or {}).get("evm")
         if profile in prague_client.PROFILES and profile != evm.PROFILE:
             inputs = {"runtime": profile, **inputs}
+        from . import capacity_v6_intent
+        if profile == capacity_v6_intent.PROFILE:
+            reservation=ledger.compute_config()["capacity_v6"]
+            inputs={"policy":capacity_v6_intent.verify_reservation(reservation),**inputs}
     terms = {"action": action, "input": inputs}
     if fee_sponsor is not None:
         terms["fee_sponsor"] = fee_sponsor_reference(ledger, fee_sponsor)
@@ -107,6 +111,9 @@ def read_ethereum_call(ledger, selected_account, handoff):
     _object(handoff, {"schema", "chain_id", "code", "max_fee", "call"}, "Ethereum call handoff")
     if handoff["schema"] != ETHEREUM_CALL_HANDOFF or handoff["chain_id"] != ledger.chain_id:
         raise LedgerError("Ethereum call handoff belongs to a different native chain")
+    from . import capacity_v6_intent
+    if (ledger.compute_config() or {}).get("evm")==capacity_v6_intent.PROFILE:
+        raise LedgerError("capacity v6 requires an explicit native resource-reservation proposal")
     actor = _identifier(selected_account, "selected wallet account")
     state = ledger._state
     owner = state["accounts"].get(actor)

@@ -1,0 +1,1 @@
+17 schedule controls PASS; no automatic funding, bypass, or inferior substitution
