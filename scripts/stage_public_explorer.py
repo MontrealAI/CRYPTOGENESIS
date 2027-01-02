@@ -103,6 +103,8 @@ SECTIONS['century'] = ('index.html', 'fr.html', *CENTURY_PINS, 'Living-Frontier.
                        'Framing-EN-FR.pdf', 'Collection.sha256', 'Century-Millennium-1.1.zip')
 SECTIONS['node'] = node_edition.FILES
 SECTIONS['node-internet'] = internet_edition.FILES
+SECTIONS['necessity'] = ('index.html', 'fr.html', 'style.css', 'lab.js', 'en.webp', 'fr.webp',
+                         'The-Necessity-Principle.pdf', 'Le-Principe-de-Necessite.pdf')
 SECTIONS['foundation'] = ('index.html', 'fr.html', 'light.css', 'verify.js', 'dawn.webp', 'return.webp')
 STATIC_PUBLIC_FILES = ROOT_FILES | {f'{section}/{name}' for section, names in SECTIONS.items() for name in names}
 SECTIONS['continuity'] = (*CONTINUITY, *CONTINUITY_HOME, NODE_R2, NODE_R7, portable_test.PROOF, mirror.CAR)
@@ -644,6 +646,7 @@ def _without_millennium_fast(root=ROOT):
     files.update({'node-internet/'+name: raw for name, raw in internet_edition.publish(root, read_file).items()})
     files.update({'node/'+name: raw for name, raw in node_edition.publish(root, read_file).items()})
     files.update({'test-y/'+name: raw for name, raw in test_y_portal.publish(root, read_file).items()})
+    files.update({'necessity/'+name: read_file(root, 'docs/necessity/'+name) for name in SECTIONS['necessity']})
     files.update({'foundation/'+name: read_file(root, 'docs/foundation/'+name) for name in SECTIONS['foundation']})
     files.update({'developers/'+name: read_file(root, 'docs/developer/'+name) for name in DEVELOPERS})
     for name, lang in PORTALS.items():
@@ -671,6 +674,8 @@ def _without_millennium_fast(root=ROOT):
                  f'<a href="governance/{committee_milestone.route(lang)}">COMMITTEE Ω</a>')
         entry, title = ('index.html', 'Verify a receipt') if lang == 'en' else ('fr.html', 'Vérifier un reçu')
         links += f' <a href="foundation/{entry}">{title}</a>'
+        principle = 'The Necessity Principle Ω' if lang == 'en' else 'Le Principe de nécessité Ω'
+        links += f' <a href="necessity/{entry}">{principle}</a>'
         economy = 'Productive economy' if lang == 'en' else 'Économie productive'
         links += f' <a href="productive-economy/{lab["home"]}">{economy}</a>'
         links += f' <a href="productive-economy-2/{lab["home"]}">{economy} II</a>'
@@ -1074,7 +1079,7 @@ def current_inputs(root, previous, candidate):
     paths = [internet_edition.SOURCE, 'scripts/internet_edition.py',
              node_edition.SOURCE, 'scripts/node_edition.py',
              'docs/productive-economy', 'docs/productive-economy-2', FRAMING_SOURCE, LIVING_SOURCE, CENTURY_SOURCE, test_y_portal.SOURCE, 'scripts/test_y_portal.py', 'scripts/test_y_pages.py', 'scripts/test_y_wallet.py',
-             'explorer', 'docs/developer', 'docs/foundation', constitution_editions.SOURCE, constitution_editions.CURRENT_SOURCE, 'scripts/constitution_editions.py', encyclopedia_editions.SOURCE, 'scripts/encyclopedia_editions.py', encyclopedia_reconstruction.SOURCE, 'scripts/encyclopedia_reconstruction.py',
+             'explorer', 'docs/developer', 'docs/foundation', 'docs/necessity', constitution_editions.SOURCE, constitution_editions.CURRENT_SOURCE, 'scripts/constitution_editions.py', encyclopedia_editions.SOURCE, 'scripts/encyclopedia_editions.py', encyclopedia_reconstruction.SOURCE, 'scripts/encyclopedia_reconstruction.py',
              encyclopedia_edition10.SOURCE, 'scripts/encyclopedia_edition10.py', film_editions.SOURCE, 'scripts/film_editions.py', governance_companion.SOURCE, 'scripts/governance_companion.py', 'scripts/millennium_milestone.py', 'scripts/committee_milestone.py', CONTINUITY_SOURCE, 'scripts/portable_test.py', 'scripts/stage_public_explorer.py', 'scripts/verify_explorer_snapshot.py',
              'qualification/tokenogenesis', 'docs/evidence/tokenogenesis', VALIDATION_SOURCE, DISCOVERY_SOURCE, GENESIS_SOURCE,
              *public_gateway.INPUTS, public_gateway.READBACK, *sorted(set(MODELS.values()))]
