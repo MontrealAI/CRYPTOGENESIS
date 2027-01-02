@@ -633,7 +633,11 @@ class Ledger:
             if "reservation" in storage:
                 config["storage"] = deepcopy(storage["reservation"])
             if config["profile"] == native.STRICT_PROFILE:
-                if prague_state_intent.active(state):
+                from sovereign_compute import capacity_v6_intent
+                if capacity_v6_intent.active(state):
+                    profile = capacity_v6_intent.PROFILE
+                    config["capacity_v6"] = deepcopy(state["evolution_registry"]["active"]["evm"]["reservation"])
+                elif prague_state_intent.active(state):
                     profile = prague_state_intent.PROFILE
                 elif prague_temporal_intent.active(state):
                     profile = prague_temporal_intent.PROFILE

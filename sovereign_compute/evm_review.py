@@ -17,6 +17,11 @@ def signing_review(ledger, payload):
     if payload.get("action") not in evm.ACTIONS:
         return {}
     profile = (ledger.compute_config() or {}).get("evm")
+    from . import capacity_v6_intent
+    if profile == capacity_v6_intent.PROFILE:
+        reservation=ledger.compute_config()["capacity_v6"]
+        capacity_v6_intent.prepare(payload["action"],payload["input"],reservation)
+        return capacity_v6_intent.review(payload,reservation)
     if profile == prague_state_intent.PROFILE:
         data = prague_state_intent.prepare(payload["action"], payload["input"])
         fields = prague_state_intent.signing_review(payload, data)

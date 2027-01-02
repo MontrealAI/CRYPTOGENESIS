@@ -66,3 +66,7 @@ Use actual installed code and public-safe evidence, not speculative claims of ab
 ### Executed follow-through, January 2
 
 The [first adversarial completeness results](ADVERSARIAL-RESULTS.md) record actual independent EVM/reference fixtures, the wallet signing-review correction, externally pinned NODE release verification, exact same-history alternate-source recovery and neutral economic funding/queue sensitivity. Each result has a reproducible source and scoped disposition; full field qualification and measured capacity integration remain open.
+
+### Native capacity integration milestone
+
+[Governed v6 TEST implementation and evidence](../capacity_omega/NATIVE-V6-RESULT.md): actual source-bound 21-block isolated TEST executes 2,210,600 message gas, 100 authenticated slots, preserves v5 receipts and folds 16 governance transitions with independently replayed same-Genesis history. Synthetic resource declaration is not field capacity. Draft code and exact-head CI, historical-reader compatibility, policy renewal lineage, inherited limits, full signed Ethereum transaction semantics and distributed proof remain outstanding.
