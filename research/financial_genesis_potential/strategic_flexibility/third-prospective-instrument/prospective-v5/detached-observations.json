@@ -1,0 +1,77 @@
+{
+  "height": 53,
+  "detached_exact_root": true,
+  "required3_even_active2": true,
+  "roster_change_observations": [
+    {
+      "height": 10,
+      "full": 4,
+      "active": 3,
+      "required": 3
+    },
+    {
+      "height": 24,
+      "full": 4,
+      "active": 4,
+      "required": 3
+    },
+    {
+      "height": 25,
+      "full": 4,
+      "active": 2,
+      "required": 3
+    },
+    {
+      "height": 26,
+      "full": 4,
+      "active": 3,
+      "required": 3
+    },
+    {
+      "height": 27,
+      "full": 4,
+      "active": 2,
+      "required": 3
+    },
+    {
+      "height": 35,
+      "full": 4,
+      "active": 3,
+      "required": 3
+    },
+    {
+      "height": 37,
+      "full": 4,
+      "active": 2,
+      "required": 3
+    },
+    {
+      "height": 39,
+      "full": 4,
+      "active": 3,
+      "required": 3
+    }
+  ],
+  "restorations": [
+    {
+      "height": 35,
+      "full": 4,
+      "threshold": 3,
+      "active": 3,
+      "permanent_unfilled": 1,
+      "notice_full_days_passed": true,
+      "appeal_determined": true
+    },
+    {
+      "height": 39,
+      "full": 4,
+      "threshold": 3,
+      "active": 3,
+      "permanent_unfilled": 1,
+      "notice_full_days_passed": true,
+      "appeal_determined": false
+    }
+  ],
+  "source_import_local": true,
+  "scope": "keyless replay of signed synthetic TEST timeline; no real calendar duration or actual legal event"
+}

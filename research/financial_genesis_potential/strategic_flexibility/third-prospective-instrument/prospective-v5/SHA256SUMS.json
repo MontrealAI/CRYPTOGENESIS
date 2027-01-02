@@ -1,0 +1,10 @@
+{
+  "README.fr.md": "4b16a0db5b22c7fa58cfaa024b05fe12a3f12594309fbadabd0ad2e57329c0af",
+  "README.md": "b53904fdf783172c4cf37c2cbd79cdff8afeda797e0324711ac41f2de4a97e43",
+  "detached-observations.json": "66d10c685d5b554beb2b85aa0be39fc5c1b74a4a0f8db885ac0440beb2089cb2",
+  "patch-manifest.json": "bd80857803992a46673adee44b14428138c7221677953625bc5d240bed38aea5",
+  "prospective-v5.patch": "40b4d7768014dbe67a21402d20129d82ac15a992acb3e72552d56d3d9a1ff084",
+  "run-recovery-additive.patch": "d8345cb1178d71c3a88ba9250ac95cd5ee430879f2e2583e5d94ea4e78d881c8",
+  "summary-aggregate.json": "d63b2f64a0350bc76ca4456721c65f6c07c070cbbdaa810e8eee8153adb3acf1",
+  "verify_detached.py": "23c2e78c49a382b38b53c5cddb0c651239f3eed2b6fc4f4654c1d89b40347072"
+}

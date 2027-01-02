@@ -1,0 +1,193 @@
+--- run_recovery_v4.py
++++ run_recovery_v5.py
+@@ -13,18 +13,20 @@
+ from qualification.checkpoint_sync import state_head
+ from sovereign_compute import native,omega_campaign as O,evm,prague,prague_resources as P,prague_resource_execution as X,prague_temporal_intent as T,prague_temporal_execution as U,prague_state_intent as SI,prague_state_execution as W,capacity_v6_intent as V,capacity_policy_v6 as pol,capacity_v7_renewal as Y,native_sdk as N
+ from cryptogenesis.submission import transaction_id
++from cryptogenesis import prospective_continuity_v5 as CV
+ F="strategy";PERSONAL="personal";OP="executor";PAYER="fixture-payer";PAYEE="fixture-recipient";USER="fixture-wallet";FEES="fee-collector";OTHER="fixture-counterparty"
+ REV=[f"review-{i}" for i in range(4)]
+ CAND=[f"candidate-{i}" for i in range(4)]
+ PA=[f"panel-a-{i}" for i in range(4)];PB=[f"panel-b-{i}" for i in range(4)];RESERVE="prior-reserve";NEXT="same-holder-next"
++HEAR=[f"hearing-{i}" for i in range(4)];APPEAL=[f"appeal-{i}" for i in range(4)];ALT="ordinary-alternate";RESERVE2="renewal-reserve"
+ VAL=tuple(f"validator-{i}" for i in range(4));CAPREV={k:"capreview-"+k for k in R.BASE}
+ ANCHOR=1800000000
+ c=StandardCrypto(memory_library="/lib/x86_64-linux-gnu/libcrypto.so.3")
+-names=[F,PERSONAL,OP,PAYER,PAYEE,USER,FEES,OTHER,*REV,*CAND,*VAL,*CAPREV.values(),*PA,*PB,RESERVE,NEXT]
++names=[F,PERSONAL,OP,PAYER,PAYEE,USER,FEES,OTHER,*REV,*CAND,*VAL,*CAPREV.values(),*PA,*PB,RESERVE,NEXT,*HEAR,*APPEAL,ALT,RESERVE2]
+ keys={n:wallet.new_keys(c,L.PQ_ONLY_ALGORITHMS) for n in names}
+ policy=lambda n:L.make_policy(keys[n].values())
+ def signs(n,msg):return {k:wallet.sign_message(c,keys[k],msg) for k in n}
+-accounts={n:dict(balance=0,policy=policy(n)) for n in [F,PERSONAL,OP,PAYER,PAYEE,FEES,OTHER,*REV,*PA,*PB]}
++accounts={n:dict(balance=0,policy=policy(n)) for n in [F,PERSONAL,OP,PAYER,PAYEE,FEES,OTHER,*REV,*PA,*PB,*HEAR,*APPEAL]}
+ accounts[PERSONAL]["balance"]=S.OPEN
+ # Generic TEST fixtures only, no address or real plan disclosed.
+ accounts[PAYER]["balance"]=10**8
+@@ -39,9 +41,9 @@
+ opening=[dict(lot="fixture-opening",purpose="ECOSYSTEM",recipient=PAYER,atoms=10**8,
+  justification="reviewed-opening-TEST-only",evidence=digest("fixture-opening-qualification",ev))]
+ inst=S.opening_record(g,founder=F,personal=PERSONAL,operator=OP,reviewers=REV,candidates=CAND,
+-    candidate_policies={n:policy(n) for n in CAND},through=60,opening=opening,recovery_book=dict(panel_a=PA,panel_b=PB,reserve=dict(identity=RESERVE,policy=policy(RESERVE)),next_founder=dict(identity=NEXT,policy=L.make_policy(keys[NEXT].values(),version=2)),expiry=200))
+-g[S.FIELD]={"instrument":inst,"signatures":signs([F,PERSONAL,OP,PAYER,*REV[:3],*VAL,*PA,*PB,RESERVE,NEXT],S.prior_message(inst))}
+-failures=[];events=[]
++    candidate_policies={n:policy(n) for n in CAND},through=60,opening=opening,recovery_book=dict(panel_a=PA,panel_b=PB,reserve=dict(identity=RESERVE,policy=policy(RESERVE)),next_founder=dict(identity=NEXT,policy=L.make_policy(keys[NEXT].values(),version=2)),expiry=300,supplement=dict(hearing=HEAR,appeal=APPEAL,alternates={CAND[0]:dict(identity=ALT,policy=policy(ALT))},reserves=[dict(identity=RESERVE2,policy=policy(RESERVE2))],expiry_utc=ANCHOR+365*CV.DAY,appeal_days=2)))
++g[S.FIELD]={"instrument":inst,"signatures":signs([F,PERSONAL,OP,PAYER,*REV[:3],*VAL,*PA,*PB,RESERVE,NEXT,*HEAR,*APPEAL,ALT,RESERVE2],S.prior_message(inst))}
++failures=[];events=[];CLOCK=ANCHOR
+ def check(v,m):
+  if not v:raise AssertionError(m)
+ def refused(fn,label,expected=None):
+@@ -58,14 +60,16 @@
+ refused(lambda:StandardNativeLedger(bad,c),"dual monetary profiles refused")
+ f=SealingFixture(StandardNativeLedger(g,c),VAL,keys)
+ def include(tx,label):
+- f.include(tx,timestamp=ANCHOR+f.ledger.height+1 if f.ledger.requires_certified_time else None)
++ global CLOCK
++ CLOCK=max(CLOCK+1,ANCHOR+f.ledger.height+1)
++ f.include(tx,timestamp=CLOCK if f.ledger.requires_certified_time else None)
+  l=f.ledger;m=l.state[S.FIELD]
+  check(l.state["accounts"][PERSONAL]["balance"]==S.OPEN,"personal custody unchanged")
+  check(int(sdk.native_supply(l)["total"])==S.OPEN+sum(m["issued"].values()),"aggregate native circulation")
+  events.append(dict(height=l.height,kind=label))
+ def deny(tx,label,expected=None):
+  old=f.ledger.state_commitment()
+- refused(lambda:f.ledger.prepare_block([tx],timestamp=ANCHOR+f.ledger.height+1 if f.ledger.requires_certified_time else None),label,expected)
++ refused(lambda:f.ledger.prepare_block([tx],timestamp=max(CLOCK+1,ANCHOR+f.ledger.height+1) if f.ledger.requires_certified_time else None),label,expected)
+  check(old==f.ledger.state_commitment(),"rejected state changed")
+ def packet(action,data,roles=()):
+  l=f.ledger;b=l.transaction(S.KIND,OP,dict(action=action,parent=l.tip,height=l.height+1,input=data),valid_for=1)
+@@ -113,6 +117,21 @@
+ act("constitute",dict(roster=CAND[:3]),[F,*CAND[:3],*REV[:3]])
+ check(set(f.ledger.state["governors"])==set(CAND[:3]),"actual native governors not established")
+ deny(packet("appoint",dict(candidate=CAND[3]),[F,CAND[3],*REV[:3]]),"retired-B-no-revival")
++G=list(CAND[:3])
++def motion(desc,admit=True):
++ l=f.ledger;prior=R.active(l.state,"evm")
++ terms={"component":"evm","successor":desc,"previous":digest("evolution-capability-v1",prior),"constitution":C.pin()}
++ def tx():
++    l=f.ledger;b=l.transaction(R.KIND,"governance",dict(terms,parent=l.tip,state_root=l.state_commitment(),height=l.height+1),valid_for=1)
++    return L.envelope(b,approvals=signs(G,L.tx_message(b)),proof=signs([CAPREV["evm"]],L.proof_message(b))[CAPREV["evm"]])
++ deny(tx(),"no-F-capability-review","missing exact current Founder capability review")
++ act("capability-review",dict(terms=terms),[F,*REV[:3],*G])
++ pkt=tx();bad=dict(pkt,approvals=signs(VAL[:3],L.tx_message(pkt["body"])))
++ deny(bad,"validator-not-governor")
++ include(pkt,"native capability activation "+desc["implementation"])
++for profile,spec in ((evm.PROFILE,evm.specification()),(prague.PROFILE,prague.specification()),(P.PROFILE,X.specification()),(T.PROFILE,U.specification())):
++ motion(R.descriptor(profile,source,prague.dependencies(),spec,ev))
++check(f.ledger.requires_certified_time,"UTC capability not certified")
+ # Loss/ambiguity controls without inventing authority: no native roster repair route
+ # is pre-admitted, so verify safe refusal for apparent vacancy and role unavailability.
+ # Simulate withheld signer sets, not permanent legal findings or independent custody.
+@@ -141,24 +160,67 @@
+ deny(packet("settle",dict(lot="fixture-benchmark",proof=claim["instruction"])),"unresolved-second-ground-refuses-payment")
+ act("resolve",dict(lot="fixture-benchmark",proof=hold2),REV[:3])
+ check(before==sdk.native_supply(f.ledger),"resolution altered monetary supply")
+-# Actual fourth eligible Governor additive appointment without incumbent votes, current threshold 3.
++# Full 4-seat roster, ordinary alternate ordered first, and two repeated exact minimal repairs.
+ act("add-governor",dict(candidate=CAND[3]),[F,CAND[3],*REV[:3]])
+ check(len(f.ledger.state["governors"])==4,"additive roster not active")
+-notice=dict(losses=CAND[:2],temporary=[CAND[2]],evidence=digest("synthetic-permanent-vacancies",ev),event="synthetic-permanent-incapacity")
+-deny(packet("restoration-notice",dict(notice,event="synthetic-temporary-absence"),[F,*PA[:3],*PB[:3]]),"temporary-absence-not-permanent")
+-deny(packet("restoration-notice",dict(notice,losses=CAND[:1],temporary=CAND[1:3]),[F,*PA[:3],*PB[:3]]),"temporary-absence-cannot-increase-replacement")
+-deny(packet("restoration-notice",notice,[F,*PA[:3],*PB[:2]]),"missing-confirmation-quorum")
+-deny(packet("restore-governors",dict(notice=digest("premature",ev)),[F,RESERVE,*PA[:3],*PB[:3]]),"premature-replacement")
+-act("restoration-notice",notice,[F,*PA[:3],*PB[:3]])
+-actual=f.ledger.state[S.FIELD]["continuity_notice"]
+-act("restore-governors",dict(notice=digest("v4-repair-notice",actual)),[F,RESERVE,*PA[:3],*PB[:3]])
+-G=[*CAND[2:],RESERVE]
+-check(set(f.ledger.state["governors"])==set(G) and S.quorum(G)==3,"minimal structural repair incorrect")
+-# Two returning/available signers cannot take decision, even though structural roster repaired.
+-deny(packet("optional-reapproval",dict(order=optional,basis="ordinary-procurement-fallback-TEST-only"),[F,PAYEE,PAYER,*REV[:3],CAND[3],RESERVE]),"partial-repair-not-operative-quorum")
+-deny(packet("optional-reapproval",dict(order=optional,basis="ordinary-procurement-fallback-TEST-only"),[F,PAYEE,PAYER,*REV[:3],CAND[0],CAND[3],RESERVE]),"retired-governor-cannot-vote")
+-deny(packet("restore-governors",dict(notice=digest("v4-repair-notice",actual)),[F,RESERVE,*PA[:3],*PB[:3]]),"no-repeat-restoration")
+-
++def cstate():return f.ledger.state[S.FIELD]["continuity_v5"]
++def event(seat,holder,kind="synthetic-permanent-incapacity"):
++ return dict(seat=seat,holder=holder,event=kind,evidence=digest("synthetic-event",[seat,holder,kind]))
++def both(*roles):return [*roles,*PA[:3],*PB[:3]]
++def losses(*rows):return dict(events=list(rows))
++def notice(transition,temporary):
++ return dict(notification=digest("synthetic-affected-notification",transition),publication=digest("synthetic-protected-publication",transition),transition=transition,temporary=temporary)
++deny(packet("record-vacancies",losses(event(CAND[0],CAND[0],"synthetic-temporary-absence")),both(F)),"temporary-not-permanent")
++act("record-vacancies",losses(event(CAND[0],CAND[0]),event(CAND[1],CAND[1])),both(F))
++check(len(cstate()["seats"])==4 and len(f.ledger.state["governors"])==2,"full denominator shrank")
++deny(packet("restoration-notice",notice([[CAND[0],RESERVE]],[]),both(F)),"ordinary-alternate-must-be-exhausted")
++deny(packet("seat-ordinary-alternate",dict(seat=CAND[1],candidate=ALT),both(F,ALT)),"ordinary-alternate-wrong-seat")
++act("seat-ordinary-alternate",dict(seat=CAND[0],candidate=ALT),both(F,ALT))
++check(len(cstate()["seats"])==4 and len(f.ledger.state["governors"])==3,"ordinary alternate not seated")
++deny(packet("restoration-notice",notice([[CAND[1],RESERVE]],[CAND[2],CAND[3]]),both(F)),"temporary-absence-cannot-expand-repair")
++act("record-vacancies",losses(event(CAND[2],CAND[2])),both(F))
++d=notice([[CAND[1],RESERVE]],[CAND[3]])
++deny(packet("restoration-notice",d,[F,*PA[:3],*PB[:2]]),"missing-confirmation-quorum")
++act("restoration-notice",d,both(F))
++def restore_tx(candidate):return packet("restore-governors",dict(notice=digest("v5-restore-notice",cstate()["notice"])),both(F,candidate))
++deny(restore_tx(RESERVE),"premature-fourteen-full-UTC-days")
++act("restoration-challenge",dict(evidence=digest("synthetic-objection",ev)))
++deny(packet("hearing-disposition",dict(evidence=digest("synthetic-finding",ev),decision="dismiss"),PA[:3]),"certification-panel-cannot-judge")
++act("hearing-disposition",dict(evidence=digest("synthetic-finding",ev),decision="dismiss"),HEAR[:3])
++act("appeal-request",dict(evidence=digest("synthetic-appeal",ev)))
++deny(packet("appeal-disposition",dict(evidence=digest("synthetic-appeal-finding",ev),decision="dismiss"),HEAR[:3]),"hearing-panel-cannot-hear-own-appeal")
++# Preserve actual certified synthetic pending review through two timely independent status updates.
++# No elapsed real days claimed. The deadline alone cannot authorize a still-disputed restoration.
++deny(restore_tx(RESERVE),"unresolved-appeal-before-notice-deadline","fourteen full UTC")
++CLOCK=cstate()["notice"]["status_at"]+7*CV.DAY-1
++act("challenge-status",dict(evidence=digest("synthetic-appeal-status-one",ev)),APPEAL[:3])
++CLOCK=cstate()["notice"]["status_at"]+7*CV.DAY-1
++act("challenge-status",dict(evidence=digest("synthetic-appeal-status-two",ev)),APPEAL[:3])
++deadline=cstate()["notice"]["deadline"]
++CLOCK=deadline-2
++deny(restore_tx(RESERVE),"one-second-before-full-UTC-deadline","fourteen full UTC")
++CLOCK=deadline-1
++deny(restore_tx(RESERVE),"deadline-with-unresolved-appeal-still-barred","unresolved or sustained appeal")
++act("appeal-disposition",dict(evidence=digest("synthetic-appeal-finding",ev),decision="dismiss"),APPEAL[:3])
++include(restore_tx(RESERVE),"first exact minimal exceptional restoration following independent appeal")
++G=[ALT,CAND[3],RESERVE]
++check(set(f.ledger.state["governors"])==set(G) and len(cstate()["seats"])==4 and len(cstate()["vacancies"])==1,"first full seat denominator/repair incorrect")
++deny(packet("optional-reapproval",dict(order=optional,basis="ordinary-procurement-fallback-TEST-only"),[F,PAYEE,PAYER,*REV[:3],ALT,RESERVE]),"partial-repair-not-operative-quorum")
++deny(packet("optional-reapproval",dict(order=optional,basis="ordinary-procurement-fallback-TEST-only"),[F,PAYEE,PAYER,*REV[:3],CAND[0],ALT,RESERVE]),"retired-governor-cannot-vote")
++# Renew coverage only while competent G and distinct reviews can actually act; accept new candidate.
++renew=dict(pool=[RESERVE2],expiry=400,expiry_utc=ANCHOR+365*CV.DAY,evidence=digest("synthetic-renewal",ev))
++deny(packet("renew-coverage",renew,[F,RESERVE2,*REV[:3],ALT,RESERVE]),"renewal-without-full-G-refused")
++act("renew-coverage",renew,[F,RESERVE2,*REV[:3],*G])
++check(cstate()["generation"]==2,"fresh coverage generation missing")
++act("record-vacancies",losses(event(CAND[3],CAND[3])),both(F))
++d=notice([[CAND[2],RESERVE2]],[])
++act("restoration-notice",d,both(F))
++CLOCK=cstate()["notice"]["deadline"]-1
++deny(restore_tx(RESERVE),"used-retired-pool-candidate-refused","missing or unexpected independent authority")
++include(restore_tx(RESERVE2),"second exact minimal restoration after fresh authorized coverage")
++G=[ALT,RESERVE,RESERVE2]
++check(set(f.ledger.state["governors"])==set(G) and len(cstate()["seats"])==4 and len(cstate()["vacancies"])==1,"second exact roster repair differs")
++deny(packet("restore-governors",dict(notice=digest("v5-restore-notice",{})),both(F,RESERVE2)),"no-repeat-restoration")
+ # Earned claim retains exact pre-existing permission across B retirement.
+ claim=f.ledger.state[S.FIELD]["claims"]["fixture-benchmark"]
+ act("settle",dict(lot="fixture-benchmark",proof=claim["instruction"]))
+@@ -178,19 +240,7 @@
+ check(f.ledger.state[S.FIELD]["awards"]["fixture-strategic"]["net"]==0,"existing resources must precede issuance")
+ # One actual capability transition requires exact prior Founder+G review AND
+ # fresh ordinary native G+different component reviewer; no generic fallback.
+-def motion(desc,admit=True):
+- l=f.ledger;prior=R.active(l.state,"evm")
+- terms={"component":"evm","successor":desc,"previous":digest("evolution-capability-v1",prior),"constitution":C.pin()}
+- def tx():
+-    l=f.ledger;b=l.transaction(R.KIND,"governance",dict(terms,parent=l.tip,state_root=l.state_commitment(),height=l.height+1),valid_for=1)
+-    return L.envelope(b,approvals=signs(G,L.tx_message(b)),proof=signs([CAPREV["evm"]],L.proof_message(b))[CAPREV["evm"]])
+- deny(tx(),"no-F-capability-review","missing exact current Founder capability review")
+- act("capability-review",dict(terms=terms),[F,*REV[:3],*G])
+- pkt=tx();bad=dict(pkt,approvals=signs(VAL[:3],L.tx_message(pkt["body"])))
+- deny(bad,"validator-not-governor")
+- include(pkt,"native capability activation "+desc["implementation"])
+-for profile,spec in ((evm.PROFILE,evm.specification()),(prague.PROFILE,prague.specification()),(P.PROFILE,X.specification()),(T.PROFILE,U.specification()),(SI.PROFILE,W.specification())):
+- motion(R.descriptor(profile,source,prague.dependencies(),spec,ev))
++motion(R.descriptor(SI.PROFILE,source,prague.dependencies(),W.specification(),ev))
+ # Bounded v6 explicit measured policy admission at next post-review height; no fake field metrics.
+ prior=R.active(f.ledger.state,"evm")
+ t=dict.fromkeys(pol.DIMS,0);t.update(gas=3000000,wire_bytes=90000,calldata_bytes=49152,account_reads=128,account_writes=24,slot_reads=512,slot_writes=256,state_reply_bytes=200000,log_bytes=8192,return_bytes=16384,storage_growth_bytes=200000,runtime_code_bytes=24576)
+@@ -245,7 +295,7 @@
+ r,_=h.advance(head["height"],head["block_id"],checkpoint=head)
+ check(r.state_commitment()==l.state_commitment(),"detached replay differs")
+ result=dict(profile=S.PROFILE,source_pins=S.pins(),height=l.height,events=events,negative_controls=failures,detached_replay=True,ordinary_participation=True,actual_state_governors=True,
+- capacity_meter_present=True,renewed_v7=True,old_receipt_exact=True,held_claim_role_failure_controls=True,pre_enrolled_recovery=True,multi_ground_hold=True,actual_roster_repair=True,all_positive_native_circulation_reconciled=True,
++ capacity_meter_present=True,renewed_v7=True,old_receipt_exact=True,held_claim_role_failure_controls=True,pre_enrolled_recovery=True,multi_ground_hold=True,actual_roster_repair=True,repeated_coverage=True,ordinary_alternate_exhaustion=True,independent_appeal=True,full_seat_denominator=True,synthetic_UTC_only=True,all_positive_native_circulation_reconciled=True,
+  scope="Bounded same-origin synthetic TEST, no adoption, no actual independent operators or real evidence; measured policy synthetic, ordinary participation native not public browser.")
+ wallet.write_json(out/"summary-aggregate.json",result)
+ print(json.dumps(result,indent=2,sort_keys=True))
