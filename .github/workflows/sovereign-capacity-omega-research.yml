@@ -4,12 +4,14 @@ on:
     paths:
       - 'research/capacity_omega/**'
       - 'research/launch_acceptance/**'
+      - 'cryptogenesis/wallet_web/wallet.js'
       - '.github/workflows/sovereign-capacity-omega-research.yml'
   push:
     branches: [main]
     paths:
       - 'research/capacity_omega/**'
       - 'research/launch_acceptance/**'
+      - 'cryptogenesis/wallet_web/wallet.js'
       - '.github/workflows/sovereign-capacity-omega-research.yml'
   workflow_dispatch:
 permissions:
@@ -18,7 +20,11 @@ jobs:
   deterministic-policy-and-lean:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Structured EVM wallet review regression
+        run: node research/launch_acceptance/wallet_contract_review.test.cjs
       - name: Deterministic capacity research controls
         working-directory: research/capacity_omega
         run: |
