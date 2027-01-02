@@ -1,4 +1,4 @@
-import sys,pathlib,subprocess,concurrent.futures,csv
+import sys,pathlib,subprocess,concurrent.futures,csv,argparse
 sys.path.insert(0,str(pathlib.Path(__file__).resolve().parent))
 from common import *
 def audit(d,folder):
@@ -17,12 +17,16 @@ def audit(d,folder):
         return dict(pins=reads[0].result(),trials=rows)
 if __name__=='__main__':
     if not __debug__:raise RuntimeError('assertions required')
+    p=argparse.ArgumentParser()
+    p.add_argument('--build',action='store_true')
+    p.add_argument('--historical-revision')
+    args=p.parse_args()
     with tempfile.TemporaryDirectory() as t:
         d=Path(t)
-        install(d)
+        install(d,args.historical_revision)
         with (ROOT.parent/'matrix.csv').open() as f:
             check({r['triple']:r['return'] for r in csv.DictReader(f)}==matrix(),'historical assignment')
-        if '--build' in sys.argv:
+        if args.build:
             import necessity.native
             print('Historical profile reconstructed from 36 pinned repository modules')
         else:

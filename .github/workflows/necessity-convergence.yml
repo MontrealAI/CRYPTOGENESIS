@@ -36,11 +36,12 @@ jobs:
         working-directory: research/financial_genesis_potential
         run: |
           set -eu
-          python -B successor/bootstrap.py --tree
+          git fetch --no-tags --depth=1 origin 773b254d5b6702645566a241e036ad6ef5d23d1b
+          python -B successor/bootstrap.py --tree --historical-revision 773b254d5b6702645566a241e036ad6ef5d23d1b
           python -B candidate/build.py candidate.zip
           python -IB convergence/assemble.py candidate.zip app
           python -IB convergence/audit.py
-          python -IB convergence/history05/verify.py --build
+          python -IB convergence/history05/verify.py --build --historical-revision 773b254d5b6702645566a241e036ad6ef5d23d1b
           python -IB app/run.py new records
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
         with:
@@ -74,7 +75,8 @@ jobs:
         run: |
           set -eu
           test "$(uname -m)" = aarch64
-          python -B successor/bootstrap.py --tree
+          git fetch --no-tags --depth=1 origin 773b254d5b6702645566a241e036ad6ef5d23d1b
+          python -B successor/bootstrap.py --tree --historical-revision 773b254d5b6702645566a241e036ad6ef5d23d1b
           python -B candidate/build.py candidate.zip
           python -IB convergence/assemble.py candidate.zip app
           python -IB app/run.py read records "$EXPECTED"
