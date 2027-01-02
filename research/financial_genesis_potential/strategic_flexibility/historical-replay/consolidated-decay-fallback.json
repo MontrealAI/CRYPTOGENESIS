@@ -1,0 +1,23 @@
+{
+  "crypto_library_sha256": "95b6c56e628dbd98abd9b4a3c1b1e9784352d9209a05d29eb31e11aeb20178ab",
+  "enrolled_source_map": "5831d763f5f88d33dfbbfbd5b01eb937670a9ee24a6eb96381375cd3da1ab604",
+  "profile": "c1-native-valueless-decay-research-v2",
+  "replay": {
+    "native_supply": {
+      "accounts": "52200000010007000",
+      "contracts": "0",
+      "job_escrow": "0",
+      "necessity_escrow": "0",
+      "total": "52200000010007000"
+    },
+    "personal_preserved": true,
+    "scope": "historical keyless TEST replay; no activation or authority",
+    "settlement_receipts": 2,
+    "terminal_verified": true,
+    "verified_height": 13,
+    "wallet_balance_proof_verified": true
+  },
+  "runtime_closure": "afa0500e205ffdd1c9679f50f673a2fb7f2eafe99b1dd10efaf46d43f8367493",
+  "runtime_members": 1318,
+  "scope": "original combined 61f55559"
+}

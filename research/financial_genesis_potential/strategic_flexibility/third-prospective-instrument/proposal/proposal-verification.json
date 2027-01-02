@@ -1,0 +1,21 @@
+{
+  "authorized": false,
+  "c1_sha256": "d14aac0d63b1e433f9ec092c896ceff8cc8c532ef7ede26dac8b35bb29b004e9",
+  "frozen_text_changes": 0,
+  "old_fragments_exact_unique": 45,
+  "original_files": {
+    "source/01-Constitution-R3.18.md": "90d89e80ad491b6187f3673e13294197a3da658ffddf02b3bf635e1c24bdecaa",
+    "source/02-Dynasty-Charter-R3.18.md": "ffedfaeffe76c80df2a8651781e16c90b5b4fca0a59bf450a77248a20124185f",
+    "source/03-Adoption-and-Assurance-R3.18.md": "e7d21b78ac76e6cbd1d8f174f5d146ce9c25c6ec6001af57c7fc6ac913364462",
+    "source/04-TESTNET-Supplement-R3.18.md": "1fc5632648ed44c28a70dde7a6f24b8ebf95da01e1113ecbf6ee08acb6488894"
+  },
+  "overlapping_fragments": 0,
+  "purpose_schedule": "intentionally unresolved before actual lawful selection; no concrete future plan",
+  "reconstructed_english_sha256": {
+    "source/01-Constitution-R3.18.md": "cef571f15479ba23d7ac699fd55accc4058ac8fa29d0713773a1c39ac8272494",
+    "source/02-Dynasty-Charter-R3.18.md": "ffedfaeffe76c80df2a8651781e16c90b5b4fca0a59bf450a77248a20124185f",
+    "source/03-Adoption-and-Assurance-R3.18.md": "d227de8dddfa577a0afd74917e7ba1ded6321f71a66498790c3f868ee8b25734",
+    "source/04-TESTNET-Supplement-R3.18.md": "e0b8731433d1e4b0fdbe0fca2468a1e20bdac151c6b4b30c3e334748d263b610"
+  },
+  "review_sha256": "45ea0d04b54b3d5b508b0ac07260f0b73d0cc93fd9afdf2530a89aad5738810d"
+}

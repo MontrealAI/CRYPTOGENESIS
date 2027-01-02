@@ -1,0 +1,156 @@
+{
+  "composition_controls": [
+    {
+      "field": "potential_research",
+      "mode": "expiry",
+      "refused": true
+    },
+    {
+      "field": "founder_authority",
+      "mode": "expiry",
+      "refused": true
+    },
+    {
+      "field": "financial_authority",
+      "mode": "expiry",
+      "refused": true
+    },
+    {
+      "field": "test_federation",
+      "mode": "expiry",
+      "refused": true
+    },
+    {
+      "field": "omega_reserve",
+      "mode": "expiry",
+      "refused": true
+    },
+    {
+      "field": "omega_treasury",
+      "mode": "expiry",
+      "refused": true
+    },
+    {
+      "field": "monetary_constitution",
+      "mode": "expiry",
+      "refused": true
+    },
+    {
+      "field": "governors",
+      "mode": "expiry",
+      "refused": true
+    },
+    {
+      "field": "native_compute",
+      "mode": "expiry",
+      "refused": true
+    },
+    {
+      "field": "valueless_profile_progression",
+      "mode": "expiry",
+      "refused": true
+    },
+    {
+      "field": "continuity_test",
+      "mode": "expiry",
+      "refused": true
+    },
+    {
+      "field": "opening_continuity",
+      "mode": "expiry",
+      "refused": true
+    },
+    {
+      "field": "potential_research",
+      "mode": "flex",
+      "refused": true
+    },
+    {
+      "field": "founder_authority",
+      "mode": "flex",
+      "refused": true
+    },
+    {
+      "field": "financial_authority",
+      "mode": "flex",
+      "refused": true
+    },
+    {
+      "field": "test_federation",
+      "mode": "flex",
+      "refused": true
+    },
+    {
+      "field": "omega_reserve",
+      "mode": "flex",
+      "refused": true
+    },
+    {
+      "field": "omega_treasury",
+      "mode": "flex",
+      "refused": true
+    },
+    {
+      "field": "monetary_constitution",
+      "mode": "flex",
+      "refused": true
+    },
+    {
+      "field": "governors",
+      "mode": "flex",
+      "refused": true
+    },
+    {
+      "field": "native_compute",
+      "mode": "flex",
+      "refused": true
+    },
+    {
+      "field": "valueless_profile_progression",
+      "mode": "flex",
+      "refused": true
+    },
+    {
+      "field": "continuity_test",
+      "mode": "flex",
+      "refused": true
+    },
+    {
+      "field": "opening_continuity",
+      "mode": "flex",
+      "refused": true
+    }
+  ],
+  "history_results": [
+    {
+      "all_claims_paid": true,
+      "certified_root_matches": true,
+      "direct_strategic_award_observed": false,
+      "earned_claim_observed": true,
+      "exact_source_matches": true,
+      "height": 5,
+      "lifetime_cap_ok": true,
+      "mode": "no-additional-opening",
+      "personal_opening_and_holding_fixed": true,
+      "producer_negative_controls": 17,
+      "retirement_recorded": false
+    },
+    {
+      "all_claims_paid": true,
+      "certified_root_matches": true,
+      "direct_strategic_award_observed": true,
+      "earned_claim_observed": true,
+      "exact_source_matches": true,
+      "height": 12,
+      "lifetime_cap_ok": true,
+      "mode": "additional-opening",
+      "personal_opening_and_holding_fixed": true,
+      "producer_negative_controls": 22,
+      "retirement_recorded": true
+    }
+  ],
+  "operative_composed_profile": false,
+  "scope": "Exact synthetic signed native TEST replay. Separate keyless histories and actual configure gate, not external authority, public operation, real allocation or economic evidence. No balances, recipient identities, opening amounts, ledger origins or strategic plan disclosed.",
+  "source_module_sha256": "cd34c194571f69aabc06e05dbd70c0effe5506a7d963478f564830d2c5500a3f",
+  "source_revision": "5c0edbde6f0cecd8ee92a0dc1947d61b896349bb"
+}

@@ -1,0 +1,23 @@
+{
+  "crypto_library_sha256": "95b6c56e628dbd98abd9b4a3c1b1e9784352d9209a05d29eb31e11aeb20178ab",
+  "enrolled_source_map": "110e1a6357c527dce6cbb3e142559811887998d25f91e71dd9ad103e2a77a3df",
+  "profile": "strategic-allocation-valueless-research-v2",
+  "replay": {
+    "native_supply": {
+      "accounts": "52200000000001547",
+      "contracts": "0",
+      "job_escrow": "0",
+      "strategic_escrow": "0",
+      "total": "52200000000001547"
+    },
+    "personal_preserved": true,
+    "scope": "historical keyless TEST replay; no activation or authority",
+    "settlement_receipts": 2,
+    "terminal_verified": true,
+    "verified_height": 12,
+    "wallet_balance_proof_verified": true
+  },
+  "runtime_closure": "bc370cef6871ef2e72ac32a5ec96b76fea5441fa7a966ff22572fc308db3f5b3",
+  "runtime_members": 1319,
+  "scope": "original v2 5c0edbde"
+}

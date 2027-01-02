@@ -28,3 +28,10 @@ A separate fresh application of the v2 patch onto the exact public candidate's b
 
 ## Founder-local workflow
 The [Founder Control research package](founder-control/README.md) adds a separate bilingual local review and draft editor, exact native context readback, and a separate protected TEST-only multi-role encrypted vault authorization path. Actual browser and native signing controls are distinguished. No ordinary wallet permission is expanded, no raw keys enter the browser, and assembly does not submit or activate anything. The forthcoming production constitutional authority and actual deployment remain unqualified.
+
+## Exact prospective instrument and desktop review
+The [bilingual third-proposal redline](third-prospective-instrument/README.md) supplies 45 precisely anchored replacement provisions, preserving the prior source commitments and all 163 original qualification case definitions. It is a proposed, unsigned and unadopted instrument only. The 163 full operational qualifications are not yet established; the verified strategic and necessity research origins are still distinct.
+
+The [Founder-local desktop research](founder-control/desktop-research/README.md) provides a native review launcher, readback and secure local TEST signer handoff. The graphical cards passed real Chrome; the synthetic encrypted vault signing and protected assembly were independently verified. Physical native desktop display remains untested. No online signing, submission or external commitment.
+
+[Historical replay research](historical-replay/README.md) independently selects and verifies exact original source closures and historical receipts without rewriting their rules. It is not an automatic consensus migration or financial activation.

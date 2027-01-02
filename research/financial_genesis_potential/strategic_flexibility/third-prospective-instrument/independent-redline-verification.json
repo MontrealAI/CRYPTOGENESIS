@@ -1,0 +1,13 @@
+{
+  "adoption": false,
+  "changed_numbered_main_clauses": 15,
+  "charter_byte_identical": true,
+  "frozen_source_hashes_equal": true,
+  "numbered_main_clauses": 154,
+  "original_cases_hold": 163,
+  "original_cases_unchanged": 163,
+  "prospective_overlay_hash_checks": 4,
+  "replacement_span_checks": 45,
+  "specifically_protected_unmodified_clauses": 21,
+  "unchanged_numbered_main_clauses": 139
+}

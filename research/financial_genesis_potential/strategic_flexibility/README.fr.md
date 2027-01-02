@@ -11,3 +11,5 @@ Deux histoires TEST v1 et deux histoires TEST v2 ont été reproduites et vérif
 Voir la [reproduction anglaise](README.md), les correctifs sources indépendants et la matrice de rapprochement constitutionnel.
 
 Le [module de recherche du contrôle du Fondateur](founder-control/README.md) propose une interface bilingue locale pour examiner un brouillon, vérifier le contexte natif et préparer une autorisation TEST distincte avec des coffres locaux chiffrés. Aucun droit du portefeuille ordinaire n'est élargi, aucune clé secrète n'entre dans le navigateur et l'assemblage ne soumet ni n'active aucune opération.
+
+Le [troisième projet prospectif bilingue](third-prospective-instrument/README.md) expose 45 dispositions de remplacement précisément ancrées et préserve les 163 définitions de cas originales. Il est non signé, non adopté et ne vaut aucun engagement. Le [module de recherche local pour ordinateur](founder-control/desktop-research/README.md) présente les écrans d'examen et de vérification, puis délègue la signature TEST au coffre local protégé; l'affichage physique natif reste à qualifier.

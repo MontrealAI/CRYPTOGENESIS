@@ -1,0 +1,19 @@
+{
+  "cases": 163,
+  "distinct_cases": 163,
+  "known_original_technical": {
+    "HOLD": 151,
+    "PASS": 12
+  },
+  "original_matrix_sha256": "f3a9357e755798662eb0951d0bea4f5178c73b31ecbaa344cbddf523070c0ca7",
+  "original_operational": {
+    "HOLD": 163
+  },
+  "scope": "retains every historical expectation; replacement fragments do not supersede original case definitions; all actual authority, composition and case-specific acceptance remain independently held",
+  "strategic_scoped_mappings": 45,
+  "third_draft_sha256": "5a138da0ebe04f3fec998a630eb03a57bf253a21e73ff2568b9af78dc8870a0d",
+  "third_operational": {
+    "HOLD": 163
+  },
+  "third_replacement_case_fragments": 6
+}
