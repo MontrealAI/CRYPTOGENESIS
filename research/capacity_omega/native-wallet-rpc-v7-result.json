@@ -1,0 +1,25 @@
+{
+  "consumed_gas": 2024,
+  "head": {
+    "block_id": "92ab9e51d991672028e279a5a539fc9206c59d43fd2d569117b8bf74e73ad9589ffdafe021dd21a02a865fa80d545bbe:1b05674769466bf87f21cee8e726f7ef4f3bef966df1d577926156f90a39b218d1325700191157f962d158b4e5bed8fc",
+    "chain_id": "35286c5f1ddf878b9545e6f84a7793199be4c4fc28bb632b5449a28be8fe9b96d475da4d82f8cdc4fab4174fbefd5642:49c0b41ae8fd43e0fca0b9046f0c277bd540db47eb0cd958e1e49741ae02b0023f1c7a5277274190b74fc5509c895f3c",
+    "height": 8,
+    "state_root": "2d889e59f18822f8aefeea9980c5d99f2e49eda4a6d5498ea315bbbbf1cbebed97cfdb406b3e50cebd635a75762ec9c1:ea6ec69d1dce62f70cdcd686ff522e4bf240710bb4ffc3a8b39c57af169a8e5c7816feab8568ae5c38059437962dd9c1"
+  },
+  "refusals": [
+    "missing-quorum",
+    "missing wallet-controlled vector",
+    "mismatched signed gas vector",
+    "active gas excess",
+    "active slot excess",
+    "typed envelope refused",
+    "wallet max fee",
+    "foreign native chain",
+    "foreign projected chain",
+    "application reservation injection",
+    "RPC above admitted gas"
+  ],
+  "requested_gas": 4000000,
+  "scope": "signed native TEST, synthetic capacity; not Ethereum full envelope or field qualification",
+  "source": "50f25458688909d430f7ad46f3fe6250f98713b9"
+}

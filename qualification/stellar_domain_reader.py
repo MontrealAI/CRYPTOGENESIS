@@ -190,6 +190,13 @@ COMBINED_DOMAIN_CLOSURE = "974b84d478f187555fe168e575c9c8db9004fd43f4835649c802b
 # Exact finite decision scan successor; only distributed_peer.py changed,
 # SHA-256 deed4cdeee4e1e843b30cdc7f77a51d81b81cf0e1324533823ed87da4e775b56.
 FINITE_DECISION_DOMAIN_CLOSURE = "ac2f542b8f13497d8cfc79118f2fd695e117d3c31b1aec2389357f79fefad925"
+# Exact wallet/RPC preview successor 94ed003183e397e70b427d92d77ca7b741020f13,
+# tree 57847e8ec9209c80f8a5065050ef835edea89a6b. Earlier combined
+# closure pins remain immutable; the previously implicit RPC import is
+# independently bound for exact earlier and successor combined readers.
+CAPACITY_WALLET_RPC_DOMAIN_CLOSURE = "00ca3e16c36e89ef5ac43671bc7e0516220398c0ad6258ba1a01dfc3cc5ea94a"
+CAPACITY_WALLET_RPC_SOURCE = "sovereign_compute/prague_rpc.py"
+PRIOR_CAPACITY_WALLET_RPC_SHA256 = "20d2730df7c58966dbbd69860e511a31b5a234f70fbc418717279908d29b0731"
 COMBINED_REPLAY_FILES = (
     "cryptogenesis/_winfile.py",
     "cryptogenesis/enrollment_gateway.py",
@@ -797,6 +804,15 @@ def verify_source_files(source, recorded, installed_root):
                                      if installed["qualification/repository_distribution.py"] == SUCCESSOR_DISTRIBUTION_SHA256
                                      else {RECONCILED_DOMAIN_CLOSURE, PREVIOUS_RECONCILED_DOMAIN_CLOSURE})
             approved = sha256(canonical(installed)).hexdigest() in expected_closures
+            if wallet_profile == COMBINED_WALLET_PROFILE:
+                path = installed_root / CAPACITY_WALLET_RPC_SOURCE
+                check(path.is_file(),
+                      "installed wallet and native inspection dependencies differ from the enrolled replay profiles")
+                installed[CAPACITY_WALLET_RPC_SOURCE] = sha256(path.read_bytes()).hexdigest()
+                if approved:
+                    approved = installed[CAPACITY_WALLET_RPC_SOURCE] == PRIOR_CAPACITY_WALLET_RPC_SHA256
+                else:
+                    approved = sha256(canonical(installed)).hexdigest() == CAPACITY_WALLET_RPC_DOMAIN_CLOSURE
             if not approved and wallet_profile == PANEL_TEST_WALLET_PROFILE:
                 # The panel and span readers predate the interpreter. Their full
                 # digests are the only accepted shorter inventories for this selector.

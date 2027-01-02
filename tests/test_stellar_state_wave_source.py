@@ -9,7 +9,7 @@ from cryptogenesis.codec import canonical
 from qualification.native_account_expansion import REVIEWED
 from qualification.stellar_state_wave_source import (
     MACHINE_READER_FILES, FORK_STATE_READER_FILES, V7_STATE_PROFILE, V7_STATE_READER_FILES,
-    COMBINED_STATE_PROFILE,
+    COMBINED_STATE_PROFILE, CAPACITY_WALLET_RPC_SOURCE, CAPACITY_WALLET_RPC_STATE_CLOSURE,
     EXTENDED_READER_PROFILES, HISTORICAL_PRODUCER, REPOSITORY_ADMISSION_READER_FILES, WALLET_HANDOFF_CODEC,
     SUCCESSOR_QUALIFICATION_READER_FILES, SUCCESSOR_ROSTER_READER_FILES, SUCCESSION_READER_FILES, verify_source,
 )
@@ -27,6 +27,7 @@ class StateWaveSource(TestCase):
             "a8c7ff30d7f571665142852babecf8c7167d3689f0b518a94aec527be1d79058",
             "97e4a20159699b78c10a81b904bc22377f8e7023667c304997d48759995d18f8",
         })
+        self.assertEqual(CAPACITY_WALLET_RPC_STATE_CLOSURE, "fb13203309ca35acdd122854a760b4c4730518775fc3a616dccaa01e918a0dd0")
 
     def test_historical_producer_and_reviewed_reader_have_distinct_immutable_inputs(self):
         historical = wallet.read_json(SAMPLE)["files"]
@@ -57,6 +58,8 @@ class StateWaveSource(TestCase):
         profile = EXTENDED_READER_PROFILES.get(sha256(canonical(installed)).hexdigest())
         self.assertIsNotNone(profile)
         _, extra_files = profile
+        if sha256(canonical(installed)).hexdigest() == COMBINED_STATE_PROFILE:
+            extra_files += (CAPACITY_WALLET_RPC_SOURCE,)
         with TemporaryDirectory() as directory:
             root = Path(directory)
             for name in (NAMES + extra_files + (WALLET_HANDOFF_CODEC, "cryptogenesis/chartered_procedure.py", *MACHINE_READER_FILES)
@@ -68,7 +71,7 @@ class StateWaveSource(TestCase):
             verify_source(HISTORICAL_PRODUCER, historical, NAMES, root)
             # Check every enrolled successor member, including selector inputs.
             selected = sha256(canonical(installed)).hexdigest()
-            expected = {V7_STATE_PROFILE: 117, COMBINED_STATE_PROFILE: 177}
+            expected = {V7_STATE_PROFILE: 117, COMBINED_STATE_PROFILE: 178}
             if selected in expected:
                 complete = tuple(dict.fromkeys(NAMES + extra_files))
                 self.assertEqual(len(complete), expected[selected])

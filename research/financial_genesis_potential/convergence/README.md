@@ -1,6 +1,6 @@
 # SOVEREIGN Ω • Public convergence | Convergence publique
 
-**Research only. Production HOLD.** [Missions 01–22](Missions-EN.md) · [Missions 01 à 22](Missions-FR.md) · [35 cases](matrix.csv) · [Historical dispositions](dispositions.csv) · [Constitutional proposal](../Delta-EN-FR.md) · [C1](../candidate/README.md)
+**Research only. Production HOLD.** [Missions 01–22](Missions-EN.md) · [Missions 01 à 22](Missions-FR.md) · [35 cases](matrix.csv) · [Historical dispositions](dispositions.csv) · [Constitutional proposal](../Delta-EN-FR.md) · [C1](../candidate/README.md) · [Integration 06 EN](integration06/README.md) · [Intégration 06 FR](integration06/README.fr.md)
 
 This qualification builds from [merged C1](https://github.com/MontrealAI/CRYPTOGENESIS/pull/463). It leaves the installed runtime, the four-validator origin, all previous histories and operational controls unchanged. The executable is a separate seven-validator TEST derivative using the same financial engine. Neither this report nor a successful workflow adopts a constitution, appoints a custodian, launches a network or issues SOV.
 

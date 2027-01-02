@@ -419,6 +419,13 @@ COMBINED_STATE_CLOSURE = "a8c7ff30d7f571665142852babecf8c7167d3689f0b518a94aec52
 # Exact finite decision scan successor; only distributed_peer.py changed,
 # SHA-256 deed4cdeee4e1e843b30cdc7f77a51d81b81cf0e1324533823ed87da4e775b56.
 FINITE_DECISION_STATE_CLOSURE = "97e4a20159699b78c10a81b904bc22377f8e7023667c304997d48759995d18f8"
+# Exact wallet/RPC preview successor 94ed003183e397e70b427d92d77ca7b741020f13,
+# tree 57847e8ec9209c80f8a5065050ef835edea89a6b. Earlier combined
+# closure pins remain immutable; the previously implicit RPC import is
+# independently bound for exact earlier and successor combined readers.
+CAPACITY_WALLET_RPC_STATE_CLOSURE = "fb13203309ca35acdd122854a760b4c4730518775fc3a616dccaa01e918a0dd0"
+CAPACITY_WALLET_RPC_SOURCE = "sovereign_compute/prague_rpc.py"
+PRIOR_CAPACITY_WALLET_RPC_SHA256 = "20d2730df7c58966dbbd69860e511a31b5a234f70fbc418717279908d29b0731"
 COMBINED_STATE_READER_FILES = (
     "cryptogenesis/_wallet_qrcode.py",
     "cryptogenesis/_winfile.py",
@@ -560,6 +567,17 @@ def verify_source(source, recorded, names, installed_root):
                         REPOSITORY_ADMISSION_READER_CLOSURE, RECEIPT_READER_CLOSURE,
                         OBSERVED_RECEIPT_READER_CLOSURE, RETAINED_RELEASE_READER_CLOSURE):
                     return
+        if reviewed == COMBINED_STATE_PROFILE:
+            path = installed_root / CAPACITY_WALLET_RPC_SOURCE
+            if not path.is_file():
+                raise ValueError("installed state reader dependency closure differs from its enrolled replay profile")
+            installed[CAPACITY_WALLET_RPC_SOURCE] = sha256(path.read_bytes()).hexdigest()
+            if closure in expected:
+                if installed[CAPACITY_WALLET_RPC_SOURCE] != PRIOR_CAPACITY_WALLET_RPC_SHA256:
+                    raise ValueError("installed state reader dependency closure differs from its enrolled replay profile")
+            else:
+                closure = sha256(canonical(installed)).hexdigest()
+                expected = {CAPACITY_WALLET_RPC_STATE_CLOSURE}
         if closure not in expected:
             raise ValueError("installed state reader dependency closure differs from its enrolled replay profile")
     elif recorded != installed:

@@ -1,0 +1,47 @@
+{
+  "schema": "sovereign-node-wallet-integration-06-public-v1",
+  "scope": "historical private synthetic TEST observations; only aggregate new source and safe rerun procedure",
+  "source": {
+    "convergence_candidate": "444a0900be933d2a6193ce4c31349e6913cf3738",
+    "merged_canonical": "773b254d5b6702645566a241e036ad6ef5d23d1b",
+    "financial_candidate": "033627bfcc03dcf50490a1695c9de7d2d55551fb",
+    "public_blobs_verified": 29,
+    "derivative_id": "5bfbf2c3af58c296c3b45b242a4344aa93d0199b2aec999a7179b696f955f741"
+  },
+  "original_records": {
+    "crash_histories": 35,
+    "local_ceremonies": 35,
+    "joint_store_histories": 35,
+    "distinct_crash_and_joint_origins": 70,
+    "seat_returns_each": 5,
+    "reader_phase_refusals_each": 350,
+    "reader_duplicate_refusals_each": 35,
+    "journal_signature_components": 2940,
+    "local_ceremony_views_each": 8,
+    "local_ceremony_boot_tags_each": 1,
+    "transcript_replays": 3,
+    "transcript_negative_controls": 15,
+    "joint_store_refusals": 315,
+    "physical_trial_acceptance": 0,
+    "physical_trial_required": 35
+  },
+  "historical_not_new": {
+    "integration05_rerun": 35,
+    "portfolio_blocks": 30,
+    "portfolio_signature_components": 1418,
+    "certificate_subsets": 105,
+    "deficient_subsets": 35,
+    "paid_grant_fixtures": 5,
+    "fresh_workload_inputs": 205,
+    "denied_workload_requests": 25
+  },
+  "qualification": {
+    "actual_new_replay": "PASS — 35/35 fresh disposable joint-store histories; 315 refusal observations; exact original sanitized aggregate comparison",
+    "production": "HOLD",
+    "independent_physical_custody": "HOLD",
+    "lawful_authority": "HOLD",
+    "financial_genesis": "HOLD",
+    "scope": "No real SOV, live network changes or activation; no raw signed ledgers or access material published.",
+    "fresh_aggregate_sha256": "c8f2abee6821305bda7a0d37e4adcf762caee06db523cf447a19e268cde89527"
+  }
+}
