@@ -1,0 +1,13 @@
+{
+  "archive": "45ea0d04b54b3d5b508b0ac07260f0b73d0cc93fd9afdf2530a89aad5738810d",
+  "members": {
+    "Constitution-Omega-v8.8.8-R3.18.pdf": "9d6e96aebf632bb88b55d76758939b15a7aeb9c6a5403130ca436aa60674f065",
+    "R3.18-review-identity.json": "260b47e1dc3d24ef795ae58e5e23160cdcdff9db621a39c6a54b748dd2c76424",
+    "operations/R3.18-assurance-schedules.csv": "2ff8967c247e1191180544680413ca0d3d0fffe1da19cf97c531653772a5a273",
+    "operations/R3.18-case-routes.csv": "f8ec68ed7658fbf85cb1bcf368678419a7db3a4c3550843db0fe75af9ec3ee87",
+    "source/01-Constitution-R3.18.md": "90d89e80ad491b6187f3673e13294197a3da658ffddf02b3bf635e1c24bdecaa",
+    "source/02-Dynasty-Charter-R3.18.md": "ffedfaeffe76c80df2a8651781e16c90b5b4fca0a59bf450a77248a20124185f",
+    "source/03-Adoption-and-Assurance-R3.18.md": "e7d21b78ac76e6cbd1d8f174f5d146ce9c25c6ec6001af57c7fc6ac913364462",
+    "source/04-TESTNET-Supplement-R3.18.md": "1fc5632648ed44c28a70dde7a6f24b8ebf95da01e1113ecbf6ee08acb6488894"
+  }
+}
