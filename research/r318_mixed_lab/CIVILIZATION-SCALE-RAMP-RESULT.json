@@ -1,0 +1,959 @@
+{
+  "current_native_signed_integer_max": 9223372036854775807,
+  "current_native_wire_max": 2097152,
+  "explicit_small_population_comparisons": 96,
+  "full_node_ramp": [
+    {
+      "actual_this_count_tested_here": false,
+      "all_seat_quorum": 3,
+      "estimated_sample_scaled_certificate_bytes": 81724,
+      "full_round_seal_replication_bytes_across_all_nodes_per_sample": 2192272,
+      "note": "flat all-seat quorum comparison, not a required architecture or claimed supported capacity",
+      "raw_dual_signature_bytes_per_flat_certificate": 61191,
+      "validator_capable_full_nodes": 4
+    },
+    {
+      "actual_this_count_tested_here": false,
+      "all_seat_quorum": 5,
+      "estimated_sample_scaled_certificate_bytes": 136207,
+      "full_round_seal_replication_bytes_across_all_nodes_per_sample": 3836476,
+      "note": "flat all-seat quorum comparison, not a required architecture or claimed supported capacity",
+      "raw_dual_signature_bytes_per_flat_certificate": 101985,
+      "validator_capable_full_nodes": 7
+    },
+    {
+      "actual_this_count_tested_here": false,
+      "all_seat_quorum": 17,
+      "estimated_sample_scaled_certificate_bytes": 463103,
+      "full_round_seal_replication_bytes_across_all_nodes_per_sample": 13701700,
+      "note": "flat all-seat quorum comparison, not a required architecture or claimed supported capacity",
+      "raw_dual_signature_bytes_per_flat_certificate": 346749,
+      "validator_capable_full_nodes": 25
+    },
+    {
+      "actual_this_count_tested_here": false,
+      "all_seat_quorum": 33,
+      "estimated_sample_scaled_certificate_bytes": 898964,
+      "full_round_seal_replication_bytes_across_all_nodes_per_sample": 26855332,
+      "note": "flat all-seat quorum comparison, not a required architecture or claimed supported capacity",
+      "raw_dual_signature_bytes_per_flat_certificate": 673101,
+      "validator_capable_full_nodes": 49
+    },
+    {
+      "actual_this_count_tested_here": false,
+      "all_seat_quorum": 67,
+      "estimated_sample_scaled_certificate_bytes": 1825170,
+      "full_round_seal_replication_bytes_across_all_nodes_per_sample": 54806800,
+      "note": "flat all-seat quorum comparison, not a required architecture or claimed supported capacity",
+      "raw_dual_signature_bytes_per_flat_certificate": 1366599,
+      "validator_capable_full_nodes": 100
+    },
+    {
+      "actual_this_count_tested_here": false,
+      "all_seat_quorum": 667,
+      "estimated_sample_scaled_certificate_bytes": 18169970,
+      "full_round_seal_replication_bytes_across_all_nodes_per_sample": 548068000,
+      "note": "flat all-seat quorum comparison, not a required architecture or claimed supported capacity",
+      "raw_dual_signature_bytes_per_flat_certificate": 13604799,
+      "validator_capable_full_nodes": 1000
+    },
+    {
+      "actual_this_count_tested_here": false,
+      "all_seat_quorum": 6667,
+      "estimated_sample_scaled_certificate_bytes": 181617970,
+      "full_round_seal_replication_bytes_across_all_nodes_per_sample": 5480680000,
+      "note": "flat all-seat quorum comparison, not a required architecture or claimed supported capacity",
+      "raw_dual_signature_bytes_per_flat_certificate": 135986799,
+      "validator_capable_full_nodes": 10000
+    },
+    {
+      "actual_this_count_tested_here": false,
+      "all_seat_quorum": 66667,
+      "estimated_sample_scaled_certificate_bytes": 1816097970,
+      "full_round_seal_replication_bytes_across_all_nodes_per_sample": 54806800000,
+      "note": "flat all-seat quorum comparison, not a required architecture or claimed supported capacity",
+      "raw_dual_signature_bytes_per_flat_certificate": 1359806799,
+      "validator_capable_full_nodes": 100000
+    },
+    {
+      "actual_this_count_tested_here": false,
+      "all_seat_quorum": 666667,
+      "estimated_sample_scaled_certificate_bytes": 18160897970,
+      "full_round_seal_replication_bytes_across_all_nodes_per_sample": 548068000000,
+      "note": "flat all-seat quorum comparison, not a required architecture or claimed supported capacity",
+      "raw_dual_signature_bytes_per_flat_certificate": 13598006799,
+      "validator_capable_full_nodes": 1000000
+    },
+    {
+      "actual_this_count_tested_here": false,
+      "all_seat_quorum": 6666667,
+      "estimated_sample_scaled_certificate_bytes": 181608897970,
+      "full_round_seal_replication_bytes_across_all_nodes_per_sample": 5480680000000,
+      "note": "flat all-seat quorum comparison, not a required architecture or claimed supported capacity",
+      "raw_dual_signature_bytes_per_flat_certificate": 135980006799,
+      "validator_capable_full_nodes": 10000000
+    }
+  ],
+  "hypothetical_committee_comparisons": [
+    {
+      "full_nodes": 10000000,
+      "hypothetical_active_group_size": 4,
+      "hypothetical_group_count": 2500000,
+      "note": "arithmetic only; admission, disjoint custody, committee selection, cross-domain settlement and finality not demonstrated",
+      "quorum": 3,
+      "raw_dual_signature_bytes_per_group_certificate": 61191
+    },
+    {
+      "full_nodes": 10000000,
+      "hypothetical_active_group_size": 7,
+      "hypothetical_group_count": 1428572,
+      "note": "arithmetic only; admission, disjoint custody, committee selection, cross-domain settlement and finality not demonstrated",
+      "quorum": 5,
+      "raw_dual_signature_bytes_per_group_certificate": 101985
+    },
+    {
+      "full_nodes": 10000000,
+      "hypothetical_active_group_size": 25,
+      "hypothetical_group_count": 400000,
+      "note": "arithmetic only; admission, disjoint custody, committee selection, cross-domain settlement and finality not demonstrated",
+      "quorum": 17,
+      "raw_dual_signature_bytes_per_group_certificate": 346749
+    },
+    {
+      "full_nodes": 10000000,
+      "hypothetical_active_group_size": 49,
+      "hypothetical_group_count": 204082,
+      "note": "arithmetic only; admission, disjoint custody, committee selection, cross-domain settlement and finality not demonstrated",
+      "quorum": 33,
+      "raw_dual_signature_bytes_per_group_certificate": 673101
+    },
+    {
+      "full_nodes": 10000000,
+      "hypothetical_active_group_size": 100,
+      "hypothetical_group_count": 100000,
+      "note": "arithmetic only; admission, disjoint custody, committee selection, cross-domain settlement and finality not demonstrated",
+      "quorum": 67,
+      "raw_dual_signature_bytes_per_group_certificate": 1366599
+    },
+    {
+      "full_nodes": 10000000,
+      "hypothetical_active_group_size": 1000,
+      "hypothetical_group_count": 10000,
+      "note": "arithmetic only; admission, disjoint custody, committee selection, cross-domain settlement and finality not demonstrated",
+      "quorum": 667,
+      "raw_dual_signature_bytes_per_group_certificate": 13604799
+    }
+  ],
+  "participant_ramp": [
+    {
+      "allocation_atoms": 150000000000000000,
+      "ideal_uniform_atoms_per_identity": 1500000000000000,
+      "logical_participants": 100,
+      "real_authorization": false,
+      "rows": [
+        {
+          "atoms": 67500000000000000,
+          "count": 45,
+          "end": 45,
+          "start": 0,
+          "state": "paid"
+        },
+        {
+          "atoms": 30000000000000000,
+          "count": 20,
+          "end": 65,
+          "start": 45,
+          "state": "returned"
+        },
+        {
+          "atoms": 37500000000000000,
+          "count": 25,
+          "end": 90,
+          "start": 65,
+          "state": "held"
+        },
+        {
+          "atoms": 15000000000000000,
+          "count": 10,
+          "end": 100,
+          "start": 90,
+          "state": "unspent"
+        }
+      ]
+    },
+    {
+      "allocation_atoms": 150000000000000000,
+      "ideal_uniform_atoms_per_identity": 150000000000000,
+      "logical_participants": 1000,
+      "real_authorization": false,
+      "rows": [
+        {
+          "atoms": 67500000000000000,
+          "count": 450,
+          "end": 450,
+          "start": 0,
+          "state": "paid"
+        },
+        {
+          "atoms": 30000000000000000,
+          "count": 200,
+          "end": 650,
+          "start": 450,
+          "state": "returned"
+        },
+        {
+          "atoms": 37500000000000000,
+          "count": 250,
+          "end": 900,
+          "start": 650,
+          "state": "held"
+        },
+        {
+          "atoms": 15000000000000000,
+          "count": 100,
+          "end": 1000,
+          "start": 900,
+          "state": "unspent"
+        }
+      ]
+    },
+    {
+      "allocation_atoms": 150000000000000000,
+      "ideal_uniform_atoms_per_identity": 15000000000000,
+      "logical_participants": 10000,
+      "real_authorization": false,
+      "rows": [
+        {
+          "atoms": 67500000000000000,
+          "count": 4500,
+          "end": 4500,
+          "start": 0,
+          "state": "paid"
+        },
+        {
+          "atoms": 30000000000000000,
+          "count": 2000,
+          "end": 6500,
+          "start": 4500,
+          "state": "returned"
+        },
+        {
+          "atoms": 37500000000000000,
+          "count": 2500,
+          "end": 9000,
+          "start": 6500,
+          "state": "held"
+        },
+        {
+          "atoms": 15000000000000000,
+          "count": 1000,
+          "end": 10000,
+          "start": 9000,
+          "state": "unspent"
+        }
+      ]
+    },
+    {
+      "allocation_atoms": 150000000000000000,
+      "ideal_uniform_atoms_per_identity": 1500000000000,
+      "logical_participants": 100000,
+      "real_authorization": false,
+      "rows": [
+        {
+          "atoms": 67500000000000000,
+          "count": 45000,
+          "end": 45000,
+          "start": 0,
+          "state": "paid"
+        },
+        {
+          "atoms": 30000000000000000,
+          "count": 20000,
+          "end": 65000,
+          "start": 45000,
+          "state": "returned"
+        },
+        {
+          "atoms": 37500000000000000,
+          "count": 25000,
+          "end": 90000,
+          "start": 65000,
+          "state": "held"
+        },
+        {
+          "atoms": 15000000000000000,
+          "count": 10000,
+          "end": 100000,
+          "start": 90000,
+          "state": "unspent"
+        }
+      ]
+    },
+    {
+      "allocation_atoms": 150000000000000000,
+      "ideal_uniform_atoms_per_identity": 150000000000,
+      "logical_participants": 1000000,
+      "real_authorization": false,
+      "rows": [
+        {
+          "atoms": 67500000000000000,
+          "count": 450000,
+          "end": 450000,
+          "start": 0,
+          "state": "paid"
+        },
+        {
+          "atoms": 30000000000000000,
+          "count": 200000,
+          "end": 650000,
+          "start": 450000,
+          "state": "returned"
+        },
+        {
+          "atoms": 37500000000000000,
+          "count": 250000,
+          "end": 900000,
+          "start": 650000,
+          "state": "held"
+        },
+        {
+          "atoms": 15000000000000000,
+          "count": 100000,
+          "end": 1000000,
+          "start": 900000,
+          "state": "unspent"
+        }
+      ]
+    },
+    {
+      "allocation_atoms": 150000000000000000,
+      "ideal_uniform_atoms_per_identity": 15000000000,
+      "logical_participants": 10000000,
+      "real_authorization": false,
+      "rows": [
+        {
+          "atoms": 67500000000000000,
+          "count": 4500000,
+          "end": 4500000,
+          "start": 0,
+          "state": "paid"
+        },
+        {
+          "atoms": 30000000000000000,
+          "count": 2000000,
+          "end": 6500000,
+          "start": 4500000,
+          "state": "returned"
+        },
+        {
+          "atoms": 37500000000000000,
+          "count": 2500000,
+          "end": 9000000,
+          "start": 6500000,
+          "state": "held"
+        },
+        {
+          "atoms": 15000000000000000,
+          "count": 1000000,
+          "end": 10000000,
+          "start": 9000000,
+          "state": "unspent"
+        }
+      ]
+    },
+    {
+      "allocation_atoms": 150000000000000000,
+      "ideal_uniform_atoms_per_identity": 1500000000,
+      "logical_participants": 100000000,
+      "real_authorization": false,
+      "rows": [
+        {
+          "atoms": 67500000000000000,
+          "count": 45000000,
+          "end": 45000000,
+          "start": 0,
+          "state": "paid"
+        },
+        {
+          "atoms": 30000000000000000,
+          "count": 20000000,
+          "end": 65000000,
+          "start": 45000000,
+          "state": "returned"
+        },
+        {
+          "atoms": 37500000000000000,
+          "count": 25000000,
+          "end": 90000000,
+          "start": 65000000,
+          "state": "held"
+        },
+        {
+          "atoms": 15000000000000000,
+          "count": 10000000,
+          "end": 100000000,
+          "start": 90000000,
+          "state": "unspent"
+        }
+      ]
+    },
+    {
+      "allocation_atoms": 150000000000000000,
+      "ideal_uniform_atoms_per_identity": 150000000,
+      "logical_participants": 1000000000,
+      "real_authorization": false,
+      "rows": [
+        {
+          "atoms": 67500000000000000,
+          "count": 450000000,
+          "end": 450000000,
+          "start": 0,
+          "state": "paid"
+        },
+        {
+          "atoms": 30000000000000000,
+          "count": 200000000,
+          "end": 650000000,
+          "start": 450000000,
+          "state": "returned"
+        },
+        {
+          "atoms": 37500000000000000,
+          "count": 250000000,
+          "end": 900000000,
+          "start": 650000000,
+          "state": "held"
+        },
+        {
+          "atoms": 15000000000000000,
+          "count": 100000000,
+          "end": 1000000000,
+          "start": 900000000,
+          "state": "unspent"
+        }
+      ]
+    },
+    {
+      "allocation_atoms": 150000000000000000,
+      "ideal_uniform_atoms_per_identity": 15000000,
+      "logical_participants": 10000000000,
+      "real_authorization": false,
+      "rows": [
+        {
+          "atoms": 67500000000000000,
+          "count": 4500000000,
+          "end": 4500000000,
+          "start": 0,
+          "state": "paid"
+        },
+        {
+          "atoms": 30000000000000000,
+          "count": 2000000000,
+          "end": 6500000000,
+          "start": 4500000000,
+          "state": "returned"
+        },
+        {
+          "atoms": 37500000000000000,
+          "count": 2500000000,
+          "end": 9000000000,
+          "start": 6500000000,
+          "state": "held"
+        },
+        {
+          "atoms": 15000000000000000,
+          "count": 1000000000,
+          "end": 10000000000,
+          "start": 9000000000,
+          "state": "unspent"
+        }
+      ]
+    },
+    {
+      "allocation_atoms": 150000000000000000,
+      "ideal_uniform_atoms_per_identity": 1500000,
+      "logical_participants": 100000000000,
+      "real_authorization": false,
+      "rows": [
+        {
+          "atoms": 67500000000000000,
+          "count": 45000000000,
+          "end": 45000000000,
+          "start": 0,
+          "state": "paid"
+        },
+        {
+          "atoms": 30000000000000000,
+          "count": 20000000000,
+          "end": 65000000000,
+          "start": 45000000000,
+          "state": "returned"
+        },
+        {
+          "atoms": 37500000000000000,
+          "count": 25000000000,
+          "end": 90000000000,
+          "start": 65000000000,
+          "state": "held"
+        },
+        {
+          "atoms": 15000000000000000,
+          "count": 10000000000,
+          "end": 100000000000,
+          "start": 90000000000,
+          "state": "unspent"
+        }
+      ]
+    },
+    {
+      "allocation_atoms": 150000000000000000,
+      "ideal_uniform_atoms_per_identity": 150000,
+      "logical_participants": 1000000000000,
+      "real_authorization": false,
+      "rows": [
+        {
+          "atoms": 67500000000000000,
+          "count": 450000000000,
+          "end": 450000000000,
+          "start": 0,
+          "state": "paid"
+        },
+        {
+          "atoms": 30000000000000000,
+          "count": 200000000000,
+          "end": 650000000000,
+          "start": 450000000000,
+          "state": "returned"
+        },
+        {
+          "atoms": 37500000000000000,
+          "count": 250000000000,
+          "end": 900000000000,
+          "start": 650000000000,
+          "state": "held"
+        },
+        {
+          "atoms": 15000000000000000,
+          "count": 100000000000,
+          "end": 1000000000000,
+          "start": 900000000000,
+          "state": "unspent"
+        }
+      ]
+    }
+  ],
+  "qualification_disposition": "MODEL_ONLY; actual incremental load, resource costs, custody, settlement, economics, lawful authority and parity remain individually unqualified",
+  "raw_dual_signature_bytes": 20397,
+  "sample_native_certificate_bytes": 81724,
+  "sample_native_quorum": 3,
+  "sample_seal_bytes": 548068,
+  "sample_seal_sha256": "e1916fa4dd19c421c0eda78ecdce7eb7a9da9f3f16dd83ceda5691dd4aca938c",
+  "schema": "sovereign-civilization-scale-ramp/1",
+  "scope": "deterministic modeled arithmetic and prospective resource bounds; no actual large population, validators or productive value capture",
+  "source_atlas_1T_cases": 36,
+  "source_atlas_1T_labels": {
+    "BACKLOG_GREW_SECOND_DAY": 2,
+    "NO_REFUSAL_NO_SECOND_DAY_GROWTH": 15,
+    "REFUSALS": 19
+  },
+  "source_atlas_sha256": "aebf098bac820b0c9d196cb95bd6378589f49f56290eb73c806f092c1b2b1b7c",
+  "starting_native_supply_atoms": 1000000000000000000,
+  "value_cases": [
+    {
+      "actual_revenue": null,
+      "assumed_modeled_complete_cost_usd_cents": "3000000000000000",
+      "capture_percent": 1,
+      "collected_percent": 50,
+      "conditional_net_usd_cents": "4500000000000000",
+      "full_cost_percent_of_hypothetical_gross": 20,
+      "modeled_collected_usd_cents": "7500000000000000",
+      "modeled_gross_usd_cents": "15000000000000000",
+      "uncollected_or_refused_usd_cents": "7500000000000000"
+    },
+    {
+      "actual_revenue": null,
+      "assumed_modeled_complete_cost_usd_cents": "10500000000000000",
+      "capture_percent": 1,
+      "collected_percent": 50,
+      "conditional_net_usd_cents": "-3000000000000000",
+      "full_cost_percent_of_hypothetical_gross": 70,
+      "modeled_collected_usd_cents": "7500000000000000",
+      "modeled_gross_usd_cents": "15000000000000000",
+      "uncollected_or_refused_usd_cents": "7500000000000000"
+    },
+    {
+      "actual_revenue": null,
+      "assumed_modeled_complete_cost_usd_cents": "16500000000000000",
+      "capture_percent": 1,
+      "collected_percent": 50,
+      "conditional_net_usd_cents": "-9000000000000000",
+      "full_cost_percent_of_hypothetical_gross": 110,
+      "modeled_collected_usd_cents": "7500000000000000",
+      "modeled_gross_usd_cents": "15000000000000000",
+      "uncollected_or_refused_usd_cents": "7500000000000000"
+    },
+    {
+      "actual_revenue": null,
+      "assumed_modeled_complete_cost_usd_cents": "3000000000000000",
+      "capture_percent": 1,
+      "collected_percent": 80,
+      "conditional_net_usd_cents": "9000000000000000",
+      "full_cost_percent_of_hypothetical_gross": 20,
+      "modeled_collected_usd_cents": "12000000000000000",
+      "modeled_gross_usd_cents": "15000000000000000",
+      "uncollected_or_refused_usd_cents": "3000000000000000"
+    },
+    {
+      "actual_revenue": null,
+      "assumed_modeled_complete_cost_usd_cents": "10500000000000000",
+      "capture_percent": 1,
+      "collected_percent": 80,
+      "conditional_net_usd_cents": "1500000000000000",
+      "full_cost_percent_of_hypothetical_gross": 70,
+      "modeled_collected_usd_cents": "12000000000000000",
+      "modeled_gross_usd_cents": "15000000000000000",
+      "uncollected_or_refused_usd_cents": "3000000000000000"
+    },
+    {
+      "actual_revenue": null,
+      "assumed_modeled_complete_cost_usd_cents": "16500000000000000",
+      "capture_percent": 1,
+      "collected_percent": 80,
+      "conditional_net_usd_cents": "-4500000000000000",
+      "full_cost_percent_of_hypothetical_gross": 110,
+      "modeled_collected_usd_cents": "12000000000000000",
+      "modeled_gross_usd_cents": "15000000000000000",
+      "uncollected_or_refused_usd_cents": "3000000000000000"
+    },
+    {
+      "actual_revenue": null,
+      "assumed_modeled_complete_cost_usd_cents": "3000000000000000",
+      "capture_percent": 1,
+      "collected_percent": 100,
+      "conditional_net_usd_cents": "12000000000000000",
+      "full_cost_percent_of_hypothetical_gross": 20,
+      "modeled_collected_usd_cents": "15000000000000000",
+      "modeled_gross_usd_cents": "15000000000000000",
+      "uncollected_or_refused_usd_cents": "0"
+    },
+    {
+      "actual_revenue": null,
+      "assumed_modeled_complete_cost_usd_cents": "10500000000000000",
+      "capture_percent": 1,
+      "collected_percent": 100,
+      "conditional_net_usd_cents": "4500000000000000",
+      "full_cost_percent_of_hypothetical_gross": 70,
+      "modeled_collected_usd_cents": "15000000000000000",
+      "modeled_gross_usd_cents": "15000000000000000",
+      "uncollected_or_refused_usd_cents": "0"
+    },
+    {
+      "actual_revenue": null,
+      "assumed_modeled_complete_cost_usd_cents": "16500000000000000",
+      "capture_percent": 1,
+      "collected_percent": 100,
+      "conditional_net_usd_cents": "-1500000000000000",
+      "full_cost_percent_of_hypothetical_gross": 110,
+      "modeled_collected_usd_cents": "15000000000000000",
+      "modeled_gross_usd_cents": "15000000000000000",
+      "uncollected_or_refused_usd_cents": "0"
+    },
+    {
+      "actual_revenue": null,
+      "assumed_modeled_complete_cost_usd_cents": "30000000000000000",
+      "capture_percent": 10,
+      "collected_percent": 50,
+      "conditional_net_usd_cents": "45000000000000000",
+      "full_cost_percent_of_hypothetical_gross": 20,
+      "modeled_collected_usd_cents": "75000000000000000",
+      "modeled_gross_usd_cents": "150000000000000000",
+      "uncollected_or_refused_usd_cents": "75000000000000000"
+    },
+    {
+      "actual_revenue": null,
+      "assumed_modeled_complete_cost_usd_cents": "105000000000000000",
+      "capture_percent": 10,
+      "collected_percent": 50,
+      "conditional_net_usd_cents": "-30000000000000000",
+      "full_cost_percent_of_hypothetical_gross": 70,
+      "modeled_collected_usd_cents": "75000000000000000",
+      "modeled_gross_usd_cents": "150000000000000000",
+      "uncollected_or_refused_usd_cents": "75000000000000000"
+    },
+    {
+      "actual_revenue": null,
+      "assumed_modeled_complete_cost_usd_cents": "165000000000000000",
+      "capture_percent": 10,
+      "collected_percent": 50,
+      "conditional_net_usd_cents": "-90000000000000000",
+      "full_cost_percent_of_hypothetical_gross": 110,
+      "modeled_collected_usd_cents": "75000000000000000",
+      "modeled_gross_usd_cents": "150000000000000000",
+      "uncollected_or_refused_usd_cents": "75000000000000000"
+    },
+    {
+      "actual_revenue": null,
+      "assumed_modeled_complete_cost_usd_cents": "30000000000000000",
+      "capture_percent": 10,
+      "collected_percent": 80,
+      "conditional_net_usd_cents": "90000000000000000",
+      "full_cost_percent_of_hypothetical_gross": 20,
+      "modeled_collected_usd_cents": "120000000000000000",
+      "modeled_gross_usd_cents": "150000000000000000",
+      "uncollected_or_refused_usd_cents": "30000000000000000"
+    },
+    {
+      "actual_revenue": null,
+      "assumed_modeled_complete_cost_usd_cents": "105000000000000000",
+      "capture_percent": 10,
+      "collected_percent": 80,
+      "conditional_net_usd_cents": "15000000000000000",
+      "full_cost_percent_of_hypothetical_gross": 70,
+      "modeled_collected_usd_cents": "120000000000000000",
+      "modeled_gross_usd_cents": "150000000000000000",
+      "uncollected_or_refused_usd_cents": "30000000000000000"
+    },
+    {
+      "actual_revenue": null,
+      "assumed_modeled_complete_cost_usd_cents": "165000000000000000",
+      "capture_percent": 10,
+      "collected_percent": 80,
+      "conditional_net_usd_cents": "-45000000000000000",
+      "full_cost_percent_of_hypothetical_gross": 110,
+      "modeled_collected_usd_cents": "120000000000000000",
+      "modeled_gross_usd_cents": "150000000000000000",
+      "uncollected_or_refused_usd_cents": "30000000000000000"
+    },
+    {
+      "actual_revenue": null,
+      "assumed_modeled_complete_cost_usd_cents": "30000000000000000",
+      "capture_percent": 10,
+      "collected_percent": 100,
+      "conditional_net_usd_cents": "120000000000000000",
+      "full_cost_percent_of_hypothetical_gross": 20,
+      "modeled_collected_usd_cents": "150000000000000000",
+      "modeled_gross_usd_cents": "150000000000000000",
+      "uncollected_or_refused_usd_cents": "0"
+    },
+    {
+      "actual_revenue": null,
+      "assumed_modeled_complete_cost_usd_cents": "105000000000000000",
+      "capture_percent": 10,
+      "collected_percent": 100,
+      "conditional_net_usd_cents": "45000000000000000",
+      "full_cost_percent_of_hypothetical_gross": 70,
+      "modeled_collected_usd_cents": "150000000000000000",
+      "modeled_gross_usd_cents": "150000000000000000",
+      "uncollected_or_refused_usd_cents": "0"
+    },
+    {
+      "actual_revenue": null,
+      "assumed_modeled_complete_cost_usd_cents": "165000000000000000",
+      "capture_percent": 10,
+      "collected_percent": 100,
+      "conditional_net_usd_cents": "-15000000000000000",
+      "full_cost_percent_of_hypothetical_gross": 110,
+      "modeled_collected_usd_cents": "150000000000000000",
+      "modeled_gross_usd_cents": "150000000000000000",
+      "uncollected_or_refused_usd_cents": "0"
+    },
+    {
+      "actual_revenue": null,
+      "assumed_modeled_complete_cost_usd_cents": "75000000000000000",
+      "capture_percent": 25,
+      "collected_percent": 50,
+      "conditional_net_usd_cents": "112500000000000000",
+      "full_cost_percent_of_hypothetical_gross": 20,
+      "modeled_collected_usd_cents": "187500000000000000",
+      "modeled_gross_usd_cents": "375000000000000000",
+      "uncollected_or_refused_usd_cents": "187500000000000000"
+    },
+    {
+      "actual_revenue": null,
+      "assumed_modeled_complete_cost_usd_cents": "262500000000000000",
+      "capture_percent": 25,
+      "collected_percent": 50,
+      "conditional_net_usd_cents": "-75000000000000000",
+      "full_cost_percent_of_hypothetical_gross": 70,
+      "modeled_collected_usd_cents": "187500000000000000",
+      "modeled_gross_usd_cents": "375000000000000000",
+      "uncollected_or_refused_usd_cents": "187500000000000000"
+    },
+    {
+      "actual_revenue": null,
+      "assumed_modeled_complete_cost_usd_cents": "412500000000000000",
+      "capture_percent": 25,
+      "collected_percent": 50,
+      "conditional_net_usd_cents": "-225000000000000000",
+      "full_cost_percent_of_hypothetical_gross": 110,
+      "modeled_collected_usd_cents": "187500000000000000",
+      "modeled_gross_usd_cents": "375000000000000000",
+      "uncollected_or_refused_usd_cents": "187500000000000000"
+    },
+    {
+      "actual_revenue": null,
+      "assumed_modeled_complete_cost_usd_cents": "75000000000000000",
+      "capture_percent": 25,
+      "collected_percent": 80,
+      "conditional_net_usd_cents": "225000000000000000",
+      "full_cost_percent_of_hypothetical_gross": 20,
+      "modeled_collected_usd_cents": "300000000000000000",
+      "modeled_gross_usd_cents": "375000000000000000",
+      "uncollected_or_refused_usd_cents": "75000000000000000"
+    },
+    {
+      "actual_revenue": null,
+      "assumed_modeled_complete_cost_usd_cents": "262500000000000000",
+      "capture_percent": 25,
+      "collected_percent": 80,
+      "conditional_net_usd_cents": "37500000000000000",
+      "full_cost_percent_of_hypothetical_gross": 70,
+      "modeled_collected_usd_cents": "300000000000000000",
+      "modeled_gross_usd_cents": "375000000000000000",
+      "uncollected_or_refused_usd_cents": "75000000000000000"
+    },
+    {
+      "actual_revenue": null,
+      "assumed_modeled_complete_cost_usd_cents": "412500000000000000",
+      "capture_percent": 25,
+      "collected_percent": 80,
+      "conditional_net_usd_cents": "-112500000000000000",
+      "full_cost_percent_of_hypothetical_gross": 110,
+      "modeled_collected_usd_cents": "300000000000000000",
+      "modeled_gross_usd_cents": "375000000000000000",
+      "uncollected_or_refused_usd_cents": "75000000000000000"
+    },
+    {
+      "actual_revenue": null,
+      "assumed_modeled_complete_cost_usd_cents": "75000000000000000",
+      "capture_percent": 25,
+      "collected_percent": 100,
+      "conditional_net_usd_cents": "300000000000000000",
+      "full_cost_percent_of_hypothetical_gross": 20,
+      "modeled_collected_usd_cents": "375000000000000000",
+      "modeled_gross_usd_cents": "375000000000000000",
+      "uncollected_or_refused_usd_cents": "0"
+    },
+    {
+      "actual_revenue": null,
+      "assumed_modeled_complete_cost_usd_cents": "262500000000000000",
+      "capture_percent": 25,
+      "collected_percent": 100,
+      "conditional_net_usd_cents": "112500000000000000",
+      "full_cost_percent_of_hypothetical_gross": 70,
+      "modeled_collected_usd_cents": "375000000000000000",
+      "modeled_gross_usd_cents": "375000000000000000",
+      "uncollected_or_refused_usd_cents": "0"
+    },
+    {
+      "actual_revenue": null,
+      "assumed_modeled_complete_cost_usd_cents": "412500000000000000",
+      "capture_percent": 25,
+      "collected_percent": 100,
+      "conditional_net_usd_cents": "-37500000000000000",
+      "full_cost_percent_of_hypothetical_gross": 110,
+      "modeled_collected_usd_cents": "375000000000000000",
+      "modeled_gross_usd_cents": "375000000000000000",
+      "uncollected_or_refused_usd_cents": "0"
+    },
+    {
+      "actual_revenue": null,
+      "assumed_modeled_complete_cost_usd_cents": "150000000000000000",
+      "capture_percent": 50,
+      "collected_percent": 50,
+      "conditional_net_usd_cents": "225000000000000000",
+      "full_cost_percent_of_hypothetical_gross": 20,
+      "modeled_collected_usd_cents": "375000000000000000",
+      "modeled_gross_usd_cents": "750000000000000000",
+      "uncollected_or_refused_usd_cents": "375000000000000000"
+    },
+    {
+      "actual_revenue": null,
+      "assumed_modeled_complete_cost_usd_cents": "525000000000000000",
+      "capture_percent": 50,
+      "collected_percent": 50,
+      "conditional_net_usd_cents": "-150000000000000000",
+      "full_cost_percent_of_hypothetical_gross": 70,
+      "modeled_collected_usd_cents": "375000000000000000",
+      "modeled_gross_usd_cents": "750000000000000000",
+      "uncollected_or_refused_usd_cents": "375000000000000000"
+    },
+    {
+      "actual_revenue": null,
+      "assumed_modeled_complete_cost_usd_cents": "825000000000000000",
+      "capture_percent": 50,
+      "collected_percent": 50,
+      "conditional_net_usd_cents": "-450000000000000000",
+      "full_cost_percent_of_hypothetical_gross": 110,
+      "modeled_collected_usd_cents": "375000000000000000",
+      "modeled_gross_usd_cents": "750000000000000000",
+      "uncollected_or_refused_usd_cents": "375000000000000000"
+    },
+    {
+      "actual_revenue": null,
+      "assumed_modeled_complete_cost_usd_cents": "150000000000000000",
+      "capture_percent": 50,
+      "collected_percent": 80,
+      "conditional_net_usd_cents": "450000000000000000",
+      "full_cost_percent_of_hypothetical_gross": 20,
+      "modeled_collected_usd_cents": "600000000000000000",
+      "modeled_gross_usd_cents": "750000000000000000",
+      "uncollected_or_refused_usd_cents": "150000000000000000"
+    },
+    {
+      "actual_revenue": null,
+      "assumed_modeled_complete_cost_usd_cents": "525000000000000000",
+      "capture_percent": 50,
+      "collected_percent": 80,
+      "conditional_net_usd_cents": "75000000000000000",
+      "full_cost_percent_of_hypothetical_gross": 70,
+      "modeled_collected_usd_cents": "600000000000000000",
+      "modeled_gross_usd_cents": "750000000000000000",
+      "uncollected_or_refused_usd_cents": "150000000000000000"
+    },
+    {
+      "actual_revenue": null,
+      "assumed_modeled_complete_cost_usd_cents": "825000000000000000",
+      "capture_percent": 50,
+      "collected_percent": 80,
+      "conditional_net_usd_cents": "-225000000000000000",
+      "full_cost_percent_of_hypothetical_gross": 110,
+      "modeled_collected_usd_cents": "600000000000000000",
+      "modeled_gross_usd_cents": "750000000000000000",
+      "uncollected_or_refused_usd_cents": "150000000000000000"
+    },
+    {
+      "actual_revenue": null,
+      "assumed_modeled_complete_cost_usd_cents": "150000000000000000",
+      "capture_percent": 50,
+      "collected_percent": 100,
+      "conditional_net_usd_cents": "600000000000000000",
+      "full_cost_percent_of_hypothetical_gross": 20,
+      "modeled_collected_usd_cents": "750000000000000000",
+      "modeled_gross_usd_cents": "750000000000000000",
+      "uncollected_or_refused_usd_cents": "0"
+    },
+    {
+      "actual_revenue": null,
+      "assumed_modeled_complete_cost_usd_cents": "525000000000000000",
+      "capture_percent": 50,
+      "collected_percent": 100,
+      "conditional_net_usd_cents": "225000000000000000",
+      "full_cost_percent_of_hypothetical_gross": 70,
+      "modeled_collected_usd_cents": "750000000000000000",
+      "modeled_gross_usd_cents": "750000000000000000",
+      "uncollected_or_refused_usd_cents": "0"
+    },
+    {
+      "actual_revenue": null,
+      "assumed_modeled_complete_cost_usd_cents": "825000000000000000",
+      "capture_percent": 50,
+      "collected_percent": 100,
+      "conditional_net_usd_cents": "-75000000000000000",
+      "full_cost_percent_of_hypothetical_gross": 110,
+      "modeled_collected_usd_cents": "750000000000000000",
+      "modeled_gross_usd_cents": "750000000000000000",
+      "uncollected_or_refused_usd_cents": "0"
+    }
+  ]
+}

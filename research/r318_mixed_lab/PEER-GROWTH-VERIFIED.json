@@ -1,0 +1,107 @@
+{
+  "scope": "local actual peer-driven native additive R3.18 Class-C; synthetic common administration; field independence HOLD",
+  "native": {
+    "scope": "local actual peer-driven native additive R3.18 Class-C; synthetic common administration; field independence HOLD",
+    "height": 14,
+    "validators": 7,
+    "quorum": 5,
+    "joins": [
+      {
+        "height": 9,
+        "prior": 4,
+        "successor": 5,
+        "prior_quorum": 3,
+        "successor_quorum": 4
+      },
+      {
+        "height": 11,
+        "prior": 5,
+        "successor": 6,
+        "prior_quorum": 4,
+        "successor_quorum": 5
+      },
+      {
+        "height": 13,
+        "prior": 6,
+        "successor": 7,
+        "prior_quorum": 5,
+        "successor_quorum": 5
+      }
+    ],
+    "original_signatures_verified": 216,
+    "one_bit_signature_mutations_refused": 216,
+    "detached_membership_mutations_refused": 15,
+    "producer_refusals": 17,
+    "independent_balance_delta_checks": 14,
+    "supply_atoms": 1000000000000000000,
+    "original_payment_height": 8
+  },
+  "round": {
+    "origin": "ab6f60496f1431190571158a363a6b5929e3e2f62c304a06412ad55bf16770e097d384f1d663d45dae84a5877fb877f3:16898f26cbdf477dd33199dbb843f9bf58eb64690918df1e1419f13cdf7d55fd6035816ca2dbf0ff204b04750b9ace4e",
+    "height": 14,
+    "tip": "ea67cae502825d19f280815210f176a98ffcaf00e47bc99ce84bbaeb9427d7bc4021397abfa897133884f677f0ea650c:039c7816c7194b34aba1ba86ba1ada67e94b4b73ad4123e9831b701fc3289f5198df5e6b1955d91495a5c963b9c44246",
+    "openssl_original_pass": 328,
+    "openssl_one_bit_refused": 328,
+    "altered_seals_refused": 42,
+    "supply_atoms": 1000000000000000000,
+    "scope": "detached native peer additive TEST research replay; common admin; field independence HOLD"
+  },
+  "admissions": [
+    {
+      "height": 9,
+      "omitted": [
+        "v4"
+      ],
+      "predecessor_quorum": 3,
+      "successor_payment_certifiers": [
+        "v1",
+        "v2",
+        "v3",
+        "v5"
+      ],
+      "successor_quorum": 4,
+      "validator": "v5"
+    },
+    {
+      "height": 11,
+      "omitted": [
+        "v4"
+      ],
+      "predecessor_quorum": 4,
+      "successor_payment_certifiers": [
+        "v1",
+        "v2",
+        "v3",
+        "v5",
+        "v6"
+      ],
+      "successor_quorum": 5,
+      "validator": "v6"
+    },
+    {
+      "height": 13,
+      "omitted": [
+        "v4",
+        "v3"
+      ],
+      "predecessor_quorum": 5,
+      "successor_payment_certifiers": [
+        "v1",
+        "v2",
+        "v5",
+        "v6",
+        "v7"
+      ],
+      "successor_quorum": 5,
+      "validator": "v7"
+    }
+  ],
+  "uninterrupted_incumbents": [
+    "v1",
+    "v2"
+  ],
+  "final_peer_agreement": 7,
+  "cold_entrant_restart_verified": true,
+  "source_base": "6fbb1f082c1ebe6b89e3b45ea32d0d4821656e93",
+  "no_new_private_source": true
+}

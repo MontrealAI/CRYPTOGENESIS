@@ -1,0 +1,22 @@
+{
+  "scope": "Independent arithmetic recheck of hypothetical model, not actual economic evidence or native settlement",
+  "row_checks": 13000,
+  "trajectories": 13,
+  "each_year_supply_atoms": 1000000000000000000,
+  "CSV_sha256": "53ed5bc83d5646a64c96feeb2665055187ee613021f360962420c7a4779f9d65",
+  "terminal_net_USD": {
+    "low": "-12355",
+    "base": "7765000",
+    "high": "12848046300",
+    "stress": "6045750",
+    "frontier": "2955096375000000",
+    "frontier-stress": "2808848875000000",
+    "frontier-4x-reach": "11815048900000000",
+    "frontier-10x-reach": "29487932275000000",
+    "frontier-90pct-turnover": "702374650000000",
+    "frontier-double-cost": "1702452750000000",
+    "frontier-half-price": "-1714250000",
+    "frontier-weak-evidence": "-4685500000",
+    "frontier-no-reinvestment": "-2500000000"
+  }
+}

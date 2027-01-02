@@ -1,0 +1,35 @@
+{
+  "baseline": {
+    "actual_signatures_verified": 254,
+    "altered_signatures_refused": 254,
+    "bypasses": [],
+    "height": 13,
+    "independent_balance_checks": 13,
+    "origin": "6f216658c50076d23881dd4e48ddb8563faaedebbbf0dcca9f0bfdb7e3a54d32465490f8d0b14ccb91afeef32333160a:6a84ed26741b06b7a87313b9721adda88f8d1781faf2c78f5cb1430730562c93d1b51db390d92dec5250da72e2ad4927",
+    "payment_order": [
+      "earlier",
+      "later"
+    ],
+    "scope": "R3.18 signed common-admin scoped same-reserve claim queue baseline",
+    "tip": "8487e21f66c22c53175e6f23de1c02b0e413cecb843b57fc604093699c6721f4d99cf151c82cd1b6bdd0269c380d756f:f3d63879e1ccc6a043e592497804d7b9b88b8a59ff9267fdb44106fef2795118b2effa6979c8be7eedb973f6eecdc0a3",
+    "total_supply_atoms": 1000000000000000000
+  },
+  "protected": {
+    "actual_signatures_verified": 290,
+    "altered_signatures_refused": 290,
+    "bypasses": [
+      13
+    ],
+    "height": 15,
+    "independent_balance_checks": 15,
+    "origin": "1d48e8bd262c16e9d3d6ca5cb79b18ce32daed96f0ead12f07262bc05619e6c6198562406196f25b1278e6e909d3c8f0:5a3b2826a9d263514b345bcde691427f4ddebb4f0bc47d439f0446a7dc5e04e1b5e5ab040b4dd56f52c0cdcd425efe07",
+    "payment_order": [
+      "later",
+      "earlier"
+    ],
+    "scope": "R3.18 signed common-admin scoped same-reserve claim queue candidate",
+    "tip": "92afe82ee6937e2183da2ce5f446cae955341a108e0b2fbd60ad86bd6373fc06b36425f47f89dc128019e9bd61fb3847:f8889339b5110f01676f6577f95c9423df7d61f249895940c3e180bac709609d6747d78f8688839e8af14f749552142e",
+    "total_supply_atoms": 1000000000000000000
+  },
+  "scope": "Two separate source-bound signed TEST histories under common administration; no production authority or actual payment rights qualified."
+}

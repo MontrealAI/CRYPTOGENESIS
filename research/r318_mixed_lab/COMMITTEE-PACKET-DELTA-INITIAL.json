@@ -1,0 +1,60 @@
+{
+  "scope": "matched real loopback HTTP retrieval, constructed snapshot cadence with 89 authenticated packet objects from genuine H49; no live traffic measurement or deployment",
+  "origin": "fc69813f712e014420eaefdfdb8d8990f819e4dc71b8b04269058cd4f86e410c4c855c27783bcdb8ac5412a6795cec1d:80ca5f3147dcf9a82f9876d01d6db75a10bc9452f7018b1568ec18e873e9228ee0ba9cfe38f5fa704e24d01ad2958949",
+  "tip": "9ea7d1d43efe1ef65a720001aa3599c1c20b4e5e84f8a4f33b61bed8081b23257248c8f6fe26c25c44914922f50d4231:6ddd01237297b7eb1f6aaffa8e340af2dfdf9d28f1d514ad130dcf288245b33d2f3201386b67caca19c47c494b3b0a71",
+  "authenticated_original_packets": 89,
+  "signature_components": 178,
+  "scenarios": {
+    "quiet": {
+      "polls": 30,
+      "packet_readbacks": 2670,
+      "packet_sequence_sha256": "c38948bca4dc255c44177b49a871ad724720d19e004d87b0440ed8da02e6403f",
+      "baseline_body_bytes": 73301520,
+      "delta_body_bytes": 2691155,
+      "body_bytes_saved": 70610365,
+      "baseline_requests": 90,
+      "delta_requests": 32,
+      "baseline_request_target_bytes": 4800,
+      "delta_request_target_bytes": 6471,
+      "body_plus_request_target_reduction_numerator": 70608694,
+      "body_plus_request_target_reduction_denominator": 73306320
+    },
+    "progressive": {
+      "polls": 33,
+      "packet_readbacks": 1293,
+      "packet_sequence_sha256": "0416a7d798b883dfb7b8ff4e89e664d899b06b8876ea6b35ceafb0128e3559d0",
+      "baseline_body_bytes": 35442492,
+      "delta_body_bytes": 2564714,
+      "body_bytes_saved": 32877778,
+      "baseline_requests": 69,
+      "delta_requests": 44,
+      "baseline_request_target_bytes": 3120,
+      "delta_request_target_bytes": 6654,
+      "body_plus_request_target_reduction_numerator": 32874244,
+      "body_plus_request_target_reduction_denominator": 35445612
+    },
+    "churn": {
+      "polls": 20,
+      "packet_readbacks": 1340,
+      "packet_sequence_sha256": "d10fb70bd447a7ce33f0e4826ad52240979c6af51e8c2dbc12b91403adb77a0a",
+      "baseline_body_bytes": 36784444,
+      "delta_body_bytes": 14045182,
+      "body_bytes_saved": 22739262,
+      "baseline_requests": 48,
+      "delta_requests": 33,
+      "baseline_request_target_bytes": 2336,
+      "delta_request_target_bytes": 33564,
+      "body_plus_request_target_reduction_numerator": 22708034,
+      "body_plus_request_target_reduction_denominator": 36786780
+    }
+  },
+  "refusals": {
+    "transport_refusals": 11,
+    "native_refusals_after_valid_rehash": 1,
+    "valid_stale_read": true,
+    "changed_snapshot_failure_preserves_prior": true,
+    "cache_eviction_and_recovery": true
+  },
+  "native_codec_bytes": 2097152,
+  "existing_logical_packet_bound": 100
+}

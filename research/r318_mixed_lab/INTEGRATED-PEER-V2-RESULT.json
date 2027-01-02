@@ -1,0 +1,26 @@
+{
+  "scope": "distinct post-reset integrated local TEST; actual common-admin independent-process peer certificates, not independent custody or field",
+  "height": 39,
+  "tip": "2f86818286da703ddcf6c4b28391630320e8521404986d14bdc22b060c8643d897252958aac8bfaebb70afabb8e2c678:38e2b256e4f8fe749df3b432ed1a9362e6eb20b0f31225641beb5e4d2dfe9c6bc8c18ac034b0eeb8122ec7a7f109ecee",
+  "origin": "af53850f5554258e52c450a15e0a8c4b3401614fe906caeff1a6de3acb06e9ac226307d07f5d8405f6c7983ec6613161:d0910060b494ba14af55681ce05c0a230b8c3dd23389a71c0ba75d3ea7630b6f95b36d7e049aa20345cfde343ba76a97",
+  "native_authorization_signatures_verified": 766,
+  "round_signatures_verified": 714,
+  "signatures_verified": 1480,
+  "altered_signatures_refused": 1480,
+  "altered_round_seals_refused": 117,
+  "independent_balance_escrow_checks": 39,
+  "relay_without_contributor_signatures": 1,
+  "job_payment_height": 19,
+  "job_paid_atoms": 1000,
+  "queue_bypasses": 1,
+  "reserve_claims_paid": [
+    "later",
+    "earlier",
+    "retained",
+    "new-one",
+    "new-two"
+  ],
+  "reissues": 1,
+  "unused_released_atoms": 109,
+  "supply_atoms": 1000000000000000000
+}

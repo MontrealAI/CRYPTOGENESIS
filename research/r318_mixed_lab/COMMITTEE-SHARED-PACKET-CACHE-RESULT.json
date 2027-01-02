@@ -1,0 +1,89 @@
+{
+  "scope": "signer-free matched real HTTP, constructed 33 endpoint snapshot cadences using 133 genuine H66 signed objects; no measured field traffic or deployment",
+  "origin": "c0635b202e05316543338c8c08f4e0ebfdf372ee74d0e6e3c26d840e2b0a706679de44a8d8900667534b8cc50aa43e33:45865300b89eb0f572e0b40ef234df5b0d128018f3eb2e683417a9de94645b8a82ab6fac8be89639b973710a81cc646b",
+  "tip": "9b5f213c91fd55b79de64b875d3b1f1381ea372ec8628df39953fe9b4a060fad17fa5491e093239dda35892ce6bbcb5d:1fe248bfaac97b034a2ce5cde8f1beab83ab79162ae3900e40799463e99ccc7ccdaffec467b3e0d7280e642896629e9a",
+  "authenticated_original_packets": 133,
+  "signature_components": 266,
+  "scenarios": {
+    "late_snapshots_twice": {
+      "prior_per_endpoint": {
+        "polls": 66,
+        "packet_readbacks": 6602,
+        "transcript_sha256": "f033f9b26574706fc0b1fdcb2969c8c49f72064a46af6d3915c574cb5447592f",
+        "unique_native_packets": 133,
+        "pool_bytes": 3650795,
+        "packet_response_body_bytes": 91206861,
+        "packet_request_target_bytes": 219944,
+        "requests": 199,
+        "shared_hits": 0
+      },
+      "shared_authorized_cache": {
+        "polls": 66,
+        "packet_readbacks": 6602,
+        "transcript_sha256": "f033f9b26574706fc0b1fdcb2969c8c49f72064a46af6d3915c574cb5447592f",
+        "unique_native_packets": 133,
+        "pool_bytes": 3650795,
+        "packet_response_body_bytes": 4294221,
+        "packet_request_target_bytes": 10888,
+        "requests": 103,
+        "shared_hits": 3168
+      },
+      "body_plus_request_target_bytes_saved": 87121696,
+      "body_plus_request_target_baseline": 91426805
+    },
+    "progressive_formation": {
+      "prior_per_endpoint": {
+        "polls": 132,
+        "packet_readbacks": 6669,
+        "transcript_sha256": "12005937f101b7c15520a65cb55c981a66ef4d6ec57c4b68e4bf0f8f50ae8c3c",
+        "unique_native_packets": 133,
+        "pool_bytes": 3650795,
+        "packet_response_body_bytes": 91225582,
+        "packet_request_target_bytes": 224168,
+        "requests": 364,
+        "shared_hits": 0
+      },
+      "shared_authorized_cache": {
+        "polls": 132,
+        "packet_readbacks": 6669,
+        "transcript_sha256": "12005937f101b7c15520a65cb55c981a66ef4d6ec57c4b68e4bf0f8f50ae8c3c",
+        "unique_native_packets": 133,
+        "pool_bytes": 3650795,
+        "packet_response_body_bytes": 4312939,
+        "packet_request_target_bytes": 15014,
+        "requests": 265,
+        "shared_hits": 3168
+      },
+      "body_plus_request_target_bytes_saved": 87121797,
+      "body_plus_request_target_baseline": 91449750
+    },
+    "reordered_endpoint_polling": {
+      "prior_per_endpoint": {
+        "polls": 66,
+        "packet_readbacks": 6602,
+        "transcript_sha256": "56bd46e265c05f4c7f35851fd6be2f7a33674690394cddc51f9e88596f46e932",
+        "unique_native_packets": 133,
+        "pool_bytes": 3650795,
+        "packet_response_body_bytes": 91206861,
+        "packet_request_target_bytes": 219944,
+        "requests": 199,
+        "shared_hits": 0
+      },
+      "shared_authorized_cache": {
+        "polls": 66,
+        "packet_readbacks": 6602,
+        "transcript_sha256": "56bd46e265c05f4c7f35851fd6be2f7a33674690394cddc51f9e88596f46e932",
+        "unique_native_packets": 133,
+        "pool_bytes": 3650795,
+        "packet_response_body_bytes": 4294221,
+        "packet_request_target_bytes": 10888,
+        "requests": 103,
+        "shared_hits": 3168
+      },
+      "body_plus_request_target_bytes_saved": 87121696,
+      "body_plus_request_target_baseline": 91426805
+    }
+  },
+  "corrupted_shared_cache_refetched": true,
+  "correctly_rehashed_native_invalid_packet_refused_from_pool": true
+}

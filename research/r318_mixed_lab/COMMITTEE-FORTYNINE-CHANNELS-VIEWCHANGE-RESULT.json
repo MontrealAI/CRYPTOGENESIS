@@ -1,0 +1,105 @@
+{
+  "legacy_codec_refusal": "encoded JSON exceeds protocol byte limit",
+  "framed_bytes": 3655737,
+  "max_component_bytes": 927335,
+  "frame_extra_refusals": 8,
+  "captured_actual_over100_channel_snapshots": 1,
+  "packet_counts": [
+    101
+  ],
+  "packet_bytes": [
+    2770928
+  ],
+  "packet_frame_refusals": 3,
+  "actual_controller_transport_counters": {
+    "packet_body_bytes": 2931104044,
+    "packet_requests": 34572,
+    "unchanged_manifest_polls": 12019,
+    "unique_cached_packet_bytes": 119156414,
+    "max_packet_count": 101,
+    "max_channel_count": 5
+  },
+  "scope": "same-origin persistent-workspace disposable local 49-peer first-proposer-loss fixture, no field independence",
+  "native": {
+    "scope": "detached native dual-PQ group-index selection TEST, exact roots and rank proofs, synthetic common administration; no field independence or production claim",
+    "height": 66,
+    "tip": "9b5f213c91fd55b79de64b875d3b1f1381ea372ec8628df39953fe9b4a060fad17fa5491e093239dda35892ce6bbcb5d:1fe248bfaac97b034a2ce5cde8f1beab83ab79162ae3900e40799463e99ccc7ccdaffec467b3e0d7280e642896629e9a",
+    "origin": "c0635b202e05316543338c8c08f4e0ebfdf372ee74d0e6e3c26d840e2b0a706679de44a8d8900667534b8cc50aa43e33:45865300b89eb0f572e0b40ef234df5b0d128018f3eb2e683417a9de94645b8a82ab6fac8be89639b973710a81cc646b",
+    "eligible": 52,
+    "operator_labels": 49,
+    "transitions": [
+      {
+        "height": 60,
+        "prev_count": 4,
+        "next_count": 7,
+        "prior_q": 3,
+        "next_q": 5,
+        "eligible": 52,
+        "distinct_operator_labels": 7,
+        "incoming": 6,
+        "wire_bytes": 486065,
+        "payment_certificate_bytes": 136210
+      },
+      {
+        "height": 65,
+        "prev_count": 7,
+        "next_count": 49,
+        "prior_q": 5,
+        "next_q": 33,
+        "eligible": 52,
+        "distinct_operator_labels": 49,
+        "incoming": 42,
+        "wire_bytes": 1651244,
+        "payment_certificate_bytes": 898982
+      }
+    ],
+    "signatures_verified": 1608,
+    "one_bit_mutations_refused": 1608,
+    "extra_tampered_transitions_refused": 8,
+    "independent_balance_checks": 66,
+    "supply_atoms": 1000000000000000000
+  },
+  "actual_bootstrap_runs": [
+    {
+      "run": 1,
+      "bootstrap_only": false,
+      "milliseconds": 531900,
+      "boot_heights": [
+        65
+      ],
+      "distinct_pids": 49
+    }
+  ],
+  "final_actual_peer_seals": 33,
+  "final_active_peers": 33,
+  "native_quorum": 33,
+  "round": 1,
+  "initial_proposer": "v25",
+  "successor_proposer": "v26",
+  "stopped_processes": [
+    "v25",
+    "v10",
+    "v11",
+    "v12",
+    "v13",
+    "v14",
+    "v15",
+    "v16",
+    "v17",
+    "v18",
+    "v19",
+    "v2",
+    "v20",
+    "v21",
+    "v22",
+    "v23"
+  ],
+  "timeout_signature_pairs": 33,
+  "native_semantic_seal_bytes_unbounded_measurement": 3654867,
+  "round_signature_components_verified": 200,
+  "total_authentic_signatures": 1808,
+  "total_one_bit_mutations_refused": 1808,
+  "extra_rejections": 7,
+  "signed_command_sha256": "47ecc5ef6b4968a62c3264ab812c50069f6422a83d222eb485e4a584bbcde484",
+  "supply_atoms": 1000000000000000000
+}

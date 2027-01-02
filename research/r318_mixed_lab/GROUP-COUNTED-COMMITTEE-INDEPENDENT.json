@@ -1,0 +1,8 @@
+{
+  "scope": "independent fixture draw, native proof checks and exact zero-root incremental replay",
+  "selected_members_checked": 212,
+  "root_matched": true,
+  "common_fault_domain_refused": true,
+  "zero_root_atomic_edits": 16,
+  "zero_root_restored": true
+}

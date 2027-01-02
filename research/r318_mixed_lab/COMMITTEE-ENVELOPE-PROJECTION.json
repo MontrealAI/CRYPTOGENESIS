@@ -1,0 +1,134 @@
+{
+  "scope": "actual baseline H37 seal; other rows encoding-only, reused signature values NOT valid or independently certified; no timeout packet or bulk transport projection; variable body and identifiers matter",
+  "source_sha256": "3cb0e8cb29c159e06ee251d58321eefab8993de3b718d5385be8a5ed636171ed",
+  "codec_max_bytes": 2097152,
+  "codec_max_items": 20000,
+  "codec_max_string": 262144,
+  "codec_max_depth": 24,
+  "pq_signature_text_lengths": {
+    "ml-dsa-65": 4412,
+    "slh-dsa-sha2-128f": 22784
+  },
+  "rows": [
+    {
+      "roster": 4,
+      "quorum": 3,
+      "round_zero_bytes": 302328,
+      "headroom": 1794824,
+      "native_codec_accepts_shape": true,
+      "with_prior_prevote_shape_bytes": 384298
+    },
+    {
+      "roster": 7,
+      "quorum": 5,
+      "round_zero_bytes": 465774,
+      "headroom": 1631378,
+      "native_codec_accepts_shape": true,
+      "with_prior_prevote_shape_bytes": 602226
+    },
+    {
+      "roster": 20,
+      "quorum": 14,
+      "round_zero_bytes": 1201320,
+      "headroom": 895832,
+      "native_codec_accepts_shape": true,
+      "with_prior_prevote_shape_bytes": 1582954
+    },
+    {
+      "roster": 24,
+      "quorum": 17,
+      "round_zero_bytes": 1446474,
+      "headroom": 650678,
+      "native_codec_accepts_shape": true,
+      "with_prior_prevote_shape_bytes": 1909826
+    },
+    {
+      "roster": 28,
+      "quorum": 19,
+      "round_zero_bytes": 1609926,
+      "headroom": 487226,
+      "native_codec_accepts_shape": true,
+      "with_prior_prevote_shape_bytes": 2127762
+    },
+    {
+      "roster": 32,
+      "quorum": 22,
+      "round_zero_bytes": 1855104,
+      "headroom": 242048,
+      "native_codec_accepts_shape": true,
+      "with_prior_prevote_shape_bytes": 2454666
+    },
+    {
+      "roster": 35,
+      "quorum": 24,
+      "round_zero_bytes": 2018556,
+      "headroom": 78596,
+      "native_codec_accepts_shape": true,
+      "with_prior_prevote_shape_bytes": 2672602
+    },
+    {
+      "roster": 36,
+      "quorum": 25,
+      "round_zero_bytes": 2100282,
+      "headroom": -3130,
+      "native_codec_accepts_shape": false,
+      "with_prior_prevote_shape_bytes": 2781570
+    },
+    {
+      "roster": 37,
+      "quorum": 25,
+      "round_zero_bytes": 2100282,
+      "headroom": -3130,
+      "native_codec_accepts_shape": false,
+      "with_prior_prevote_shape_bytes": 2781570
+    },
+    {
+      "roster": 38,
+      "quorum": 26,
+      "round_zero_bytes": 2182008,
+      "headroom": -84856,
+      "native_codec_accepts_shape": false,
+      "with_prior_prevote_shape_bytes": 2890538
+    },
+    {
+      "roster": 39,
+      "quorum": 27,
+      "round_zero_bytes": 2263734,
+      "headroom": -166582,
+      "native_codec_accepts_shape": false,
+      "with_prior_prevote_shape_bytes": 2999506
+    },
+    {
+      "roster": 40,
+      "quorum": 27,
+      "round_zero_bytes": 2263734,
+      "headroom": -166582,
+      "native_codec_accepts_shape": false,
+      "with_prior_prevote_shape_bytes": 2999506
+    },
+    {
+      "roster": 49,
+      "quorum": 33,
+      "round_zero_bytes": 2754090,
+      "headroom": -656938,
+      "native_codec_accepts_shape": false,
+      "with_prior_prevote_shape_bytes": 3653314
+    },
+    {
+      "roster": 64,
+      "quorum": 43,
+      "round_zero_bytes": 3571350,
+      "headroom": -1474198,
+      "native_codec_accepts_shape": false,
+      "with_prior_prevote_shape_bytes": 4742994
+    },
+    {
+      "roster": 128,
+      "quorum": 86,
+      "round_zero_bytes": 7085568,
+      "headroom": -4988416,
+      "native_codec_accepts_shape": false,
+      "with_prior_prevote_shape_bytes": 9428618
+    }
+  ]
+}

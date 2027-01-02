@@ -1,0 +1,51 @@
+{
+  "scope": "signer-free genuine H66 native OpenSSL CLI transient-error injection and exact structural native preflight; no transport skip, deployed or field qualification",
+  "origin": "05e63d48abd74707114de5bac3b494643a0fd012bfa5f09c4964d81c3f644cd5c23b54ba83199ddc4a580f03d5e8d946:758e1428f818ffd587b58106ac7da5a6846ae64da48127f78dfd18db843a85f53a40c89e141a4b88e663a2f02693c0b1",
+  "tip": "7fd30c0b7c2841b9127ba65209ed0265bf80b1031c08e90d62f06e011201113a8e2188fbcefd2ab5ddfa9d163b6b80d3:be936730e7206270aa6eb629c675d4b219ca5cefe2bf762b6e5f118d637b219e76011b716c1fa384cbc7926c739a6b84",
+  "genuine_exact_packet_sha256": "514cd5179a46864361fd14e29c97297589949013ec26f8e61ba53a7f90f72e19",
+  "altered_packet_sha256": "973e236d612111e2b1cd392e9145a96c613fd25d73235890861b03a410f97821",
+  "same_native_refusal": "invalid cryptographic signature",
+  "transient_genuine_retry_accepted": true,
+  "naive_negative_cache_would_suppress_genuine": true,
+  "structural_guard_did_not_cache_either_crypto_result": true,
+  "genuine_preflight_counts": {
+    "requires-native-cryptography": 100,
+    "unknown-native-path": 33
+  },
+  "structural_cases": [
+    {
+      "case": "wrong-roster",
+      "native_refusal": "peer packet identity is outside the pinned roster",
+      "digest": "87ee4630ed467bd9d3e56156922f1a5ddcc2fbcd55f7cc4412df209a2d3d7bcd"
+    },
+    {
+      "case": "wrong-round",
+      "native_refusal": "invalid peer round",
+      "digest": "67c7d23c5c1747bed74a231ff228af9447f01240ae1b06e0b2ecd033a770187a"
+    },
+    {
+      "case": "wrong-proposal",
+      "native_refusal": "proposal signer or commitment is outside its round",
+      "digest": "807aee0fa8d99601593a5d0c56d1ae18ea5eed78645d86925847827fae1ff201"
+    },
+    {
+      "case": "wrong-vote-commitment",
+      "native_refusal": "invalid fixture phase or proposal commitment",
+      "digest": "e5f8f5b762465d481620a1cd59ae531ea3d9b05aa8c6c5ef7b6304f2756ea9e1"
+    },
+    {
+      "case": "extra-field",
+      "native_refusal": "peer packet has missing or unexpected fields",
+      "digest": "186e851e3ba13c8b55d8bfa0cd53bf5c4a7276a6d26d8108743aed5931d8bcff"
+    },
+    {
+      "case": "missing-field",
+      "native_refusal": "peer packet has missing or unexpected fields",
+      "digest": "670053dc9f887f731bc8e8519ec6857ad77822252020dc5893303485d8bef8f1"
+    }
+  ],
+  "source_context": "dbc1f757eb883c6c75bc1deddfb54965b11432c1a0fa49bed671b1a08e795fec",
+  "earlier_authenticated_context": "bbd4bf5bd07f350dd38aa593803b843d95ef3b7a624068bc265efec66e63cc4b",
+  "cross_context_negative_cache_cleared": true,
+  "unreferenced_metadata_cleared": true
+}

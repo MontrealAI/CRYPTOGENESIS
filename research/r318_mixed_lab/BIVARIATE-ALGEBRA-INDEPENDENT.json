@@ -1,0 +1,13 @@
+{
+  "scope": "independent enumeration by valid polynomial extensions and pair uniqueness",
+  "field": 5,
+  "qualified_assignment_count": 12125,
+  "all_assignments": 390625,
+  "qualified_clique_count_histogram": {
+    "0": 378500,
+    "1": 12000,
+    "4": 125
+  },
+  "pair_polynomial_tables": 6,
+  "every_clique_secret_agrees": true
+}

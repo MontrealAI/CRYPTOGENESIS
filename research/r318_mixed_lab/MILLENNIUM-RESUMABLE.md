@@ -1,0 +1,13 @@
+# MILLENNIUM Ω — reproducible, interruption-tolerant behavioral TEST fixture
+
+A fifth explicitly separate common-admin research origin uses **PUBLIC DERIVABLE DISPOSABLE FIXTURE KEYS**. The public seed derivation is domain separated by a unique fixture label, key generation index, name and algorithm. It invokes actual OpenSSL ML-DSA-65 and SLH-DSA-SHA2-128f key generation with corresponding public fixture seed lengths, then authentic native signature/check/replay paths. It does not save any raw key, consult production keys or treat public fixture identities as secure. This is strictly a behavioral and monetary reproducibility experiment, not evidence of private key protection, independent operators, malicious-signer resistance, secure custody, live deployment or physical time.
+
+The original random-key 400/300/100/200-year histories remain separate. V4 stopped at H445 with a durable complete checkpoint H386; no reconstruction of missing original signer keys. The new fixture preserves actual signed blocks byte-for-byte, replays the exact already-existing origin when restarting, compares each expected intent and signer set against the existing original signed record, and verifies the native certificate, receipt, state root and balance deltas. It refuses divergence and never replaces an existing signed height. It writes new signed records atomically. An exact archived prefix can be replayed without saving secrets; unarchived lost blocks may not be claimed as preserved. This fixture is never intended for network admission/real SOV.
+
+Actual new distinct origin: first process stopped after 5 modeled years/H13; second independently initialized process rederived public fixture keys and extended the same recorded chain to 15/H30. SHA-256 verification of all 13 earlier signed records, opening/bound/schedule/fixture inventory and earlier checkpoint was exact. Detached OpenSSL CLI verified 342 authentic signatures and rejected 342 individually altered signatures; all 30 independent balance checks passed, one settled claim, one billion TEST conserved. The exact source can be continued with the same path and signed prefix:
+```sh
+python millennium_resumable.py /private/new-fixture /authorized/R3.18-source-commitments.json --limit 5
+python millennium_resumable.py /private/new-fixture /authorized/R3.18-source-commitments.json --limit 15
+python verify_millennium_prefix.py /private/new-fixture 15
+```
+A later qualified horizon uses the same exact origin and source, not a concatenation with older experiments. No claim of 1000-year completion before observed evidence. Real security and operational cases remain independently HOLD.

@@ -1,0 +1,14 @@
+{
+  "scope": "native replay of distinct V2 H65 and exact bounded research archive record; no peer settlement",
+  "origin": "c0635b202e05316543338c8c08f4e0ebfdf372ee74d0e6e3c26d840e2b0a706679de44a8d8900667534b8cc50aa43e33:45865300b89eb0f572e0b40ef234df5b0d128018f3eb2e683417a9de94645b8a82ab6fac8be89639b973710a81cc646b",
+  "tip": "0867f0b4c79e91145eafd96399d1059b38dc2b9f8c6cbaeca768e2e2894d3066606e8bfe9e79006cab813238ae9a97a8:4847085bcfde02cca37c393bfb18c65bc7df436c68080e699e32a4dada74be8d782d9dda6e42ef7294d7ae292abdfb17",
+  "height": 65,
+  "roster": 49,
+  "native_block_bytes": 1651244,
+  "receipt_bytes": 448,
+  "state_bytes": 485365,
+  "legacy_combined_archive_bytes": 2137087,
+  "legacy_combined_archive_refused": true,
+  "record_component_tamper_refusals": 7,
+  "rehash_state_mutation_detected": true
+}

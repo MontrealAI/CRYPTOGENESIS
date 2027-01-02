@@ -1,0 +1,6 @@
+PASS reject public funding envelope Reject PUBLIC_KIND_REFUSED
+PASS reject wrong funding account Reject FUNDING_SCOPE
+PASS reject cross-origin transfer Reject WRONG_CHAIN
+PASS reject tampered transfer amount LedgerError invalid cryptographic signature
+PASS reject tampered transfer signature LedgerError invalid cryptographic signature
+PASS authentic human + AI enrollment historical signed grants, native transfer intake, queued retry, restart, witnessed certification and identical repeated receipt; no new signatures or payment

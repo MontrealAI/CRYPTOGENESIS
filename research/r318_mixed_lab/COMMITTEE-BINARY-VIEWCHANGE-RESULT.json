@@ -1,0 +1,38 @@
+{
+  "scope": "actual native peer-produced seals, including authenticated nonzero rounds when present; exact binary carrier roundtrips and unchanged native verifier, not deployed protocol or oversized native seal support",
+  "valid_exact_roundtrips": 1,
+  "mutations_refused": 14,
+  "rows": [
+    {
+      "history": "native-twenty-viewchange-v1",
+      "height": 37,
+      "round": 1,
+      "timeout_proofs": 1,
+      "original_bytes": 1583448,
+      "source_sha256": "80f0bcf5f5235c7c7ad2cdb9ca45c0306589f8df76af87111fcb232146d78cca",
+      "signature_pairs": 58,
+      "manifest_bytes": 5676,
+      "binary_bytes": 1183026,
+      "total_bytes": 1188702,
+      "savings_bytes": 394746,
+      "parts": 1,
+      "mutations_refused": [
+        "bad_hash",
+        "bad_source_hash",
+        "wrong_count",
+        "wrong_size",
+        "duplicate_part",
+        "extra_field",
+        "wrong_marker",
+        "missing_part",
+        "trailing_byte",
+        "noncanonical_manifest",
+        "rehash_wrong_parent",
+        "rehash_subquorum",
+        "rehash_altered_signature",
+        "rehash_wrong_phase"
+      ],
+      "tip": "e21fcbf6741cce6b35b3ab6abb995e23d2f65ffe5e7851049c370ead6d1e4cdbedcaebacbb7b2ae8d29f705cf7bc3658:6f0360690d8a045f5b46f85f096858c9772825f3b82fd2f80fce6f6caf908addb6fa3038c1cb5d52d972681d6860925a"
+    }
+  ]
+}

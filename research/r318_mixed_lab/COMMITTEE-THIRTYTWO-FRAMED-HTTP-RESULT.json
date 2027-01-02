@@ -1,0 +1,10 @@
+{
+  "scope": "signer-free real loopback HTTP transfer of preserved authentic H49 composite, not same live peer-sync",
+  "components": 8,
+  "bytes": 2456491,
+  "max_component": 627672,
+  "exact_semantic_reconstruction": true,
+  "native_tip": "9ea7d1d43efe1ef65a720001aa3599c1c20b4e5e84f8a4f33b61bed8081b23257248c8f6fe26c25c44914922f50d4231:6ddd01237297b7eb1f6aaffa8e340af2dfdf9d28f1d514ad130dcf288245b33d2f3201386b67caca19c47c494b3b0a71",
+  "native_state_root": "e2ab4e2aebbd513a0366aa156c33f823c1a825f195776145d979c30a3cba10a3fe25a3384e94e22fa1f61d200479b2fa:e617adb7b14a197900a08a9c3461c1bc13aabce0a0be807a81044042e868c566719882f16d41d9db2ee2eb0107a4027b",
+  "transport_and_native_tamper_refusals": 17
+}

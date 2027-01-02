@@ -1,0 +1,21 @@
+# COMMITTEE Ω — 20 actual local processes, native round finality with six unavailable
+
+A fresh source-bound isolated constitutional TEST, separate from the earlier 46-block direct experiment. Native H1–H36 were directly certified while eligibility grew from four to 23 disposable key identities across 20 synthetic operator labels and the active roster transitioned 4→7→20. These 36 blocks are **not** represented as peer-produced rounds.
+
+Twenty actual local processes each independently fetched the complete signed native prefix over loopback from a local archive fixture and replayed it in separate native Store databases, all matching the same exact H36 tip. Measured common-host bootstrap: 118,583ms. The 20 processes then used native signed proposal, prevote, precommit and application messages with durable per-process SQLite round journals. H37 was actually produced by the peer round, not by direct certificate assembly in the controller. Six non-proposer processes were stopped after H37; all 14 remaining distinct processes produced and verified H38 under the unchanged 14-of-20 threshold. The test's explicit 45-second local pacemaker observation setting did not alter native message domains, thresholds, or codec limits.
+
+| Height | Actual responding peer processes | Native / phase quorum | Round | Full native block | Complete round seal |
+|---:|---:|---:|---:|---:|---:|
+|37|20|14|0|409,741 bytes|1,201,320 bytes|
+|38|14|14|0|409,736 bytes|1,201,305 bytes|
+
+**Detached verification:** all 38 native blocks replayed, 850 native and 116 selected round signature components independently verified via OpenSSL CLI, all 966 one-bit alterations refused. Six additional altered round seals refused, eight native transition mutation tests refused as in the underlying verifier. Every one of the 34 actual peer-persisted seal files independently revalidated using the native round verifier and agreed on the exact final state for its height. All 54 exact status readbacks (20 bootstraps, 20 H37, 14 H38) matched their native stores, original process identities and state commitments; the final certificate set exactly equalled the 14 available processes. Exactly one billion TEST conserved.
+
+## Honest failure lineage
+
+- V1 stopped at preflight before peer startup: wrong predecessor Store import. Its partial direct history remained private and intact.
+- V2 genuinely certified both peer rounds, but the final summary failed canonical encoding on a floating-point elapsed-time field. The final per-peer status/PID report was lost on cleanup; all 38 signed native blocks, both selected round seals, 20 bootstrap records and controller participant logs were preserved and separately independently verified (966 genuine signatures and 966 alterations rejected). It is recovered cryptographic evidence, not full original report qualification.
+- V3 independently bootstrapped 20 processes and certified H37, retaining all bootstrap and H37 status arrays. Its copying guard incorrectly expected bare canonical bytes instead of the exact single terminal LF deliberately written by the native wallet writer. H38 was not attempted. The partial original history and failure were preserved.
+- V4 fresh origin corrected only the research harness reporting/framing defect, used integer milliseconds, explicitly preflighted the native writer's existing exact LF convention and preserved all per-peer seals and statuses before composing the final report. No prior history was rewritten, and neither native consensus nor scheduling authority was weakened.
+
+This is common-administration local TEST, not 20 independently operated remote validators, a deployed network, a full Byzantine fault/liveness proof or a production readiness claim. The test demonstrates the particular six-stopped availability condition with all remaining processes honest in this fixture, not arbitrary six Byzantine faults. Separate field custody, identity attestation, public network delivery, and larger full peer-round envelopes remain outstanding. W28 5 PASS/6 HOLD; all 163 operational qualification cases HOLD. No financial SOV activation, protected source changes, or incremental expenditure. The old 46-block direct history, frozen Constitution and all previous certified chains remain unchanged.

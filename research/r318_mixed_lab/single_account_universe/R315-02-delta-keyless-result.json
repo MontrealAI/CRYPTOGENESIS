@@ -1,0 +1,375 @@
+{
+  "scope": "isolated one-controller native OperatingLedger, real dual PQ, detached reader process and separate on-host storage paths; actual physical host replacement and field custody not proven",
+  "edition": "ec014c285cc6d027032bebac26a2057db791bb56eba25cd7014383c3a7e3b843",
+  "build": {
+    "model.py": "8272c7a02932a2c38abb07e273a28b7e45e326d8a085cb3e36a54abbe513633d",
+    "rules.js": "c8d4fffaec3fe23ba5efe36971251ae92d762be8098495aa94a697b6d2325516",
+    "decision.cjs": "085d03e71393798de49c5ed60dd655b6ea283ff6793d89a30b3d5fc31d2aa789",
+    "opening.py": "270b05af7c0d3985ae57fb745104b9f602becd7969d312e67a131a359325a7d2",
+    "reviewers.py": "a353be76aa408fe32c12c21f43a83d778e6a98426a8b83801119d73c4fe3c558",
+    "ledger.py": "5dc04e368d1d13022c14bf10addf37ca78e68a2da2fdd2709f13c0bc8faad500",
+    "sov_constitution.py": "5a6b30ebc2c60160e515f3f554e25450347c6fadbcc3b42f34e408e7945e2999",
+    "chartered_procedure.py": "5bcacbded6ebbbcf030a04e2b218e5c2ef86f0d605c2f9dbcd4dcc2bca76ead9",
+    "reserve_mandates.py": "f9a66370e33c25cc04752489bd12f428bc6a703613c1ae8d2b617801beadfbfa",
+    "codec.py": "3792aef0095b30616078aab2f29b47c1a45472c9ed98b38c7c7ff25f73cabb78"
+  },
+  "migration": {
+    "files": {
+      "3": "5e6c5b589adf13696eafe761807e58f4002d8dd07c99d4f9456daf7c4ce2c631",
+      "origin": "8be4c5509cf8d445e133fefbebe9db154e4bec9f2cfe29526fa8b9ea35085827",
+      "4": "88f83405d267753fcdb04f62af559385628db1350134841c5b53faab78fbd15b",
+      "opening-prior": "2cd54dd2edb43ae71801a0add249a5a6dc3a17dfba5b9f3d31eecc0766aa838f",
+      "1": "51877856a3a45049b8a3a7c7479246219f48b3ab6d0fc34181856eac4d124171",
+      "2": "304515c00ccd62883bf8b7dd4adf4005b97fd92e0cff20e9237fe912f117d95e"
+    },
+    "source": "original",
+    "destination": "replacement",
+    "pin": {
+      "origin": "b1015d316ef4545d8d0c844e6fc0ad8bfd42ef8bf1a1790bf098a57dc3f52d988c85d227381d42064d57e2b3a2dd6012:05a226f47030e8741f0ae31e3d8bb839f65b9754e93b7f46bff079c8abd211620a653a2192a41635801375dd7172b562",
+      "height": 4,
+      "tip": "979df8169ba16ec00fbdf6ed00fc5cfa71b0ac2027e9946a0a85ac08795e01195e13ad34a66d9f90bc09f5e668da2a0e:bc81dedc6d0c58875d92ecc95fa0cb387f9626adeb8fab46410738373b5ccfed6910067b5c18a78d365d455e5c8e930f",
+      "edition": "ec014c285cc6d027032bebac26a2057db791bb56eba25cd7014383c3a7e3b843",
+      "profile": "constitutional-test"
+    }
+  },
+  "before": {
+    "pin": {
+      "origin": "b1015d316ef4545d8d0c844e6fc0ad8bfd42ef8bf1a1790bf098a57dc3f52d988c85d227381d42064d57e2b3a2dd6012:05a226f47030e8741f0ae31e3d8bb839f65b9754e93b7f46bff079c8abd211620a653a2192a41635801375dd7172b562",
+      "height": 4,
+      "tip": "979df8169ba16ec00fbdf6ed00fc5cfa71b0ac2027e9946a0a85ac08795e01195e13ad34a66d9f90bc09f5e668da2a0e:bc81dedc6d0c58875d92ecc95fa0cb387f9626adeb8fab46410738373b5ccfed6910067b5c18a78d365d455e5c8e930f",
+      "edition": "ec014c285cc6d027032bebac26a2057db791bb56eba25cd7014383c3a7e3b843",
+      "profile": "constitutional-test"
+    },
+    "receipt": {
+      "block_hash": "979df8169ba16ec00fbdf6ed00fc5cfa71b0ac2027e9946a0a85ac08795e01195e13ad34a66d9f90bc09f5e668da2a0e:bc81dedc6d0c58875d92ecc95fa0cb387f9626adeb8fab46410738373b5ccfed6910067b5c18a78d365d455e5c8e930f",
+      "height": 4,
+      "state_root": "9d4cc73bc8567158a0f759db7b18f8dbf67490ff98a6181496857b8485cf04ecaa5ab752122d62b3b1b82f7753d65b12:a5c1e76f8d3597c73fcdacf5c79b2d9b1d1a6fbd4a1c8e2075bf540453b479cad0fc84b593f853b9a66026d47f6fbe9a",
+      "transactions": 1
+    },
+    "position": {
+      "principal": 60,
+      "fee": 5,
+      "reservation": "741b5cd3fc370c5384b6f26c8dc8f3b918b5190cbb817e6ae40a569281a39120c984091b853bb888e096369ee675802e:11a6d933700e1d5b505f052fab2bf5416426b2eddd9c7b1ba726ac8cfbbd42cb921acb0f10208c3ade7301c2dfed3c62",
+      "settled": [
+        "bridge:1"
+      ]
+    },
+    "balances": {
+      "ecosystem": 150000000000000000,
+      "fees": 4,
+      "frontier": 500000000000000000,
+      "personal": 52200000000000000,
+      "provider": 40,
+      "security": 200000000000000000,
+      "treasury": 97799999999999956
+    },
+    "conservation": 1000000000000000000
+  },
+  "after": {
+    "pin": {
+      "origin": "b1015d316ef4545d8d0c844e6fc0ad8bfd42ef8bf1a1790bf098a57dc3f52d988c85d227381d42064d57e2b3a2dd6012:05a226f47030e8741f0ae31e3d8bb839f65b9754e93b7f46bff079c8abd211620a653a2192a41635801375dd7172b562",
+      "height": 19,
+      "tip": "f40895739e136f6262cd6fce54bbdc05816de8d9c926ac88ff216572e56d5e150dee9948c34c3887b325e8f996dacd59:2139571aef56ebac3a8ccdf63c2dc320a659b48d0adc739a40e2866c111a7cc500108aae50739ae86fee8a76078c8f2c",
+      "edition": "ec014c285cc6d027032bebac26a2057db791bb56eba25cd7014383c3a7e3b843",
+      "profile": "constitutional-test"
+    },
+    "receipt": {
+      "block_hash": "f40895739e136f6262cd6fce54bbdc05816de8d9c926ac88ff216572e56d5e150dee9948c34c3887b325e8f996dacd59:2139571aef56ebac3a8ccdf63c2dc320a659b48d0adc739a40e2866c111a7cc500108aae50739ae86fee8a76078c8f2c",
+      "height": 19,
+      "state_root": "2d555d2e8c861fe2246d4463cb20724b7337ad8f78fde215cd8678e86d18e7509482652276f2c09e04e0ce13eab898d7:54330019b4daa3445843b826110dd5fd63deeb6e9ad9b2e3a348e09258bf8a29e13c81bf7ae85405c99408311ea1bfde",
+      "transactions": 1
+    },
+    "position": {
+      "principal": 0,
+      "fee": 0,
+      "reservation": "741b5cd3fc370c5384b6f26c8dc8f3b918b5190cbb817e6ae40a569281a39120c984091b853bb888e096369ee675802e:11a6d933700e1d5b505f052fab2bf5416426b2eddd9c7b1ba726ac8cfbbd42cb921acb0f10208c3ade7301c2dfed3c62",
+      "settled": [
+        "bridge:1",
+        "bridge:2"
+      ]
+    },
+    "balances": {
+      "ecosystem": 150000000000000000,
+      "fees": 9,
+      "frontier": 500000000000000000,
+      "personal": 52200000000000000,
+      "provider": 100,
+      "security": 200000000000000000,
+      "treasury": 97799999999999891
+    },
+    "conservation": 1000000000000000000
+  },
+  "original_final": {
+    "pin": {
+      "origin": "b1015d316ef4545d8d0c844e6fc0ad8bfd42ef8bf1a1790bf098a57dc3f52d988c85d227381d42064d57e2b3a2dd6012:05a226f47030e8741f0ae31e3d8bb839f65b9754e93b7f46bff079c8abd211620a653a2192a41635801375dd7172b562",
+      "height": 19,
+      "tip": "f40895739e136f6262cd6fce54bbdc05816de8d9c926ac88ff216572e56d5e150dee9948c34c3887b325e8f996dacd59:2139571aef56ebac3a8ccdf63c2dc320a659b48d0adc739a40e2866c111a7cc500108aae50739ae86fee8a76078c8f2c",
+      "edition": "ec014c285cc6d027032bebac26a2057db791bb56eba25cd7014383c3a7e3b843",
+      "profile": "constitutional-test"
+    },
+    "receipt": {
+      "block_hash": "979df8169ba16ec00fbdf6ed00fc5cfa71b0ac2027e9946a0a85ac08795e01195e13ad34a66d9f90bc09f5e668da2a0e:bc81dedc6d0c58875d92ecc95fa0cb387f9626adeb8fab46410738373b5ccfed6910067b5c18a78d365d455e5c8e930f",
+      "height": 4,
+      "state_root": "9d4cc73bc8567158a0f759db7b18f8dbf67490ff98a6181496857b8485cf04ecaa5ab752122d62b3b1b82f7753d65b12:a5c1e76f8d3597c73fcdacf5c79b2d9b1d1a6fbd4a1c8e2075bf540453b479cad0fc84b593f853b9a66026d47f6fbe9a",
+      "transactions": 1
+    },
+    "position": {
+      "principal": 0,
+      "fee": 0,
+      "reservation": "741b5cd3fc370c5384b6f26c8dc8f3b918b5190cbb817e6ae40a569281a39120c984091b853bb888e096369ee675802e:11a6d933700e1d5b505f052fab2bf5416426b2eddd9c7b1ba726ac8cfbbd42cb921acb0f10208c3ade7301c2dfed3c62",
+      "settled": [
+        "bridge:1",
+        "bridge:2"
+      ]
+    },
+    "balances": {
+      "ecosystem": 150000000000000000,
+      "fees": 9,
+      "frontier": 500000000000000000,
+      "personal": 52200000000000000,
+      "provider": 100,
+      "security": 200000000000000000,
+      "treasury": 97799999999999891
+    },
+    "conservation": 1000000000000000000
+  },
+  "final": {
+    "origin": "b1015d316ef4545d8d0c844e6fc0ad8bfd42ef8bf1a1790bf098a57dc3f52d988c85d227381d42064d57e2b3a2dd6012:05a226f47030e8741f0ae31e3d8bb839f65b9754e93b7f46bff079c8abd211620a653a2192a41635801375dd7172b562",
+    "height": 21,
+    "tip": "c44d10a2a164774d8ad6418d5c4bb2adfa2421f1007900c89dbbfa9f6f122a7b16bacda3e58029c5de4ab098a9845a5e:61acd7689aed9234be73db41032d852095d605e857041d71c0f06fb6ad295057f219e59289a5bd88b357068873f44184",
+    "edition": "ec014c285cc6d027032bebac26a2057db791bb56eba25cd7014383c3a7e3b843",
+    "profile": "constitutional-test"
+  },
+  "refusals": [
+    {
+      "height": 0,
+      "test": "wrong origin",
+      "reason": "UNTRUSTED_INSTRUMENT"
+    },
+    {
+      "height": 0,
+      "test": "wrong edition",
+      "reason": "UNTRUSTED_INSTRUMENT"
+    },
+    {
+      "height": 0,
+      "test": "no initial amendment authority",
+      "reason": "PRIOR_RULE_REQUIRED"
+    },
+    {
+      "height": 0,
+      "test": "no self-extension",
+      "reason": "ACTION_OUTSIDE_PROFILE"
+    },
+    {
+      "height": 0,
+      "test": "no stewardship debit",
+      "reason": "ACTION_OUTSIDE_PROFILE"
+    },
+    {
+      "height": 0,
+      "test": "over founding ceiling",
+      "reason": "FOUNDING_SCOPE"
+    },
+    {
+      "height": 1,
+      "test": "budget alone",
+      "reason": "STANDING_AUTHORITY_REQUIRED"
+    },
+    {
+      "height": 1,
+      "test": "mandate does not issue grant",
+      "reason": "MISSING_OR_UNEXPECTED_CAPACITY"
+    },
+    {
+      "height": 1,
+      "test": "undeclared exception",
+      "reason": "LIMITS"
+    },
+    {
+      "height": 1,
+      "test": "scope expansion",
+      "reason": "MANDATE_SCOPE"
+    },
+    {
+      "height": 1,
+      "test": "personal account is not a reserve",
+      "reason": "NOT_A_RESERVE"
+    },
+    {
+      "height": 1,
+      "test": "no custody",
+      "reason": "MISSING_OR_UNEXPECTED_CAPACITY"
+    },
+    {
+      "height": 1,
+      "test": "interested reviewer",
+      "reason": "CONFLICT_OF_INTEREST"
+    },
+    {
+      "height": 2,
+      "test": "no proof",
+      "reason": "UNPROVEN_SERVICE"
+    },
+    {
+      "height": 3,
+      "test": "service twice",
+      "reason": "DUPLICATE_SERVICE"
+    },
+    {
+      "height": 3,
+      "test": "missing per-use custody",
+      "reason": "MISSING_OR_UNEXPECTED_CAPACITY"
+    },
+    {
+      "height": 3,
+      "test": "unauthorized split",
+      "reason": "EFFECT_MISMATCH"
+    },
+    {
+      "height": 4,
+      "test": "attempt first effect twice",
+      "reason": "DUPLICATE_EFFECT"
+    },
+    {
+      "height": 5,
+      "test": "priority bypass while bridge outstanding",
+      "reason": "NOT_DUE_OR_OUT_OF_ORDER"
+    },
+    {
+      "height": 5,
+      "test": "linked appointment",
+      "reason": "NOT_PURE_ADDITION"
+    },
+    {
+      "height": 8,
+      "test": "cannot delay qualified appointment",
+      "reason": "READINESS_MISMATCH"
+    },
+    {
+      "height": 8,
+      "test": "missing readiness witness",
+      "reason": "MISSING_OR_UNEXPECTED_CAPACITY"
+    },
+    {
+      "height": 8,
+      "test": "interrupted incomplete finality",
+      "reason": "3 distinct validator approvals are required"
+    },
+    {
+      "height": 9,
+      "test": "pre-handoff approval stale",
+      "reason": "STALE_DECISION"
+    },
+    {
+      "height": 10,
+      "test": "missing witness replacement-custody",
+      "reason": "MISSING_OR_UNEXPECTED_CAPACITY"
+    },
+    {
+      "height": 15,
+      "test": "missing owner policy replacement-custody",
+      "reason": "MISSING_OR_UNEXPECTED_CAPACITY"
+    },
+    {
+      "height": 17,
+      "test": "coverage consumed replacement-custody",
+      "reason": "CASE_REUSE_OR_UNRENEWED"
+    },
+    {
+      "height": 17,
+      "test": "obsolete Founder keys replacement-custody",
+      "reason": "invalid cryptographic signature"
+    },
+    {
+      "height": 18,
+      "test": "same gross but 59 principal + 6 fee",
+      "reason": "EFFECT_MISMATCH"
+    },
+    {
+      "height": 18,
+      "test": "excess principal with same gross",
+      "reason": "EFFECT_MISMATCH"
+    },
+    {
+      "height": 18,
+      "test": "changed recipient",
+      "reason": "EFFECT_MISMATCH"
+    },
+    {
+      "height": 18,
+      "test": "missing current custody",
+      "reason": "MISSING_OR_UNEXPECTED_CAPACITY"
+    },
+    {
+      "height": 18,
+      "test": "missing current quorum",
+      "reason": "QUORUM_MISSING_governors"
+    },
+    {
+      "height": 18,
+      "test": "priority bypass after custody handoff",
+      "reason": "NOT_DUE_OR_OUT_OF_ORDER"
+    },
+    {
+      "height": 19,
+      "test": "first effect duplicate after full settlement",
+      "reason": "NOT_DUE_OR_OUT_OF_ORDER"
+    },
+    {
+      "height": 19,
+      "test": "second effect duplicate after full settlement",
+      "reason": "NOT_DUE_OR_OUT_OF_ORDER"
+    }
+  ],
+  "control": {
+    "pin": {
+      "origin": "bb41ef26941531be3e3fff96eb3e348127c4e463f24b06245157b45a00b3f35a1dabf4d5189a1ef062b2cc6a6d442e5b:09f38c625bdef467619c38f02507c6acd1643fd8bd5378245bc117c04cd58f15b9b2ff6f90a217ba4b76b3bfd0fe700a",
+      "height": 4,
+      "tip": "6adf2339fa3d300310469723acd3cbaf21f805ac43d590be4506e3cc076893a18fb48b6ddc988fa8872bfb21af3876c7:bff659622e0f7aa34b30920dbf55b7cafded458357dd0cc1e286cff88384c54d3f671124956695a53cc2203ebb580695",
+      "edition": "ec014c285cc6d027032bebac26a2057db791bb56eba25cd7014383c3a7e3b843",
+      "profile": "constitutional-test"
+    },
+    "receipt": {
+      "block_hash": "6adf2339fa3d300310469723acd3cbaf21f805ac43d590be4506e3cc076893a18fb48b6ddc988fa8872bfb21af3876c7:bff659622e0f7aa34b30920dbf55b7cafded458357dd0cc1e286cff88384c54d3f671124956695a53cc2203ebb580695",
+      "height": 4,
+      "state_root": "a69f874d8cddc7da63ad47535a5dbe8ef21a109f1b939450129c280069975d1cb51ec4ddc69f01d07909e5bdbfda6754:86eabe254fcfd95a428aae53d55aa38a30cca7e32c26e1e9ad60216c11e13ce63367e614b72705b50485581a661f2f7e",
+      "transactions": 1
+    },
+    "position": {
+      "principal": 0,
+      "fee": 0,
+      "reservation": "38c21bf6379f7df77476dd7429bf06ed93095ea703cafc08635a9baaa39b6b743dda5bf60aac7543f8785ed569cd74de:29d7b2179081e1ddd5047d440e149528eabb9f7658986fd34d7fe0a569d9cbd9b13638ddf1f8d87cabed4fddf4f8081e",
+      "settled": [
+        "control:1"
+      ]
+    },
+    "balances": {
+      "ecosystem": 150000000000000000,
+      "fees": 9,
+      "frontier": 500000000000000000,
+      "personal": 52200000000000000,
+      "provider": 100,
+      "security": 200000000000000000,
+      "treasury": 97799999999999891
+    },
+    "conservation": 1000000000000000000
+  },
+  "control_refusals": [
+    {
+      "height": 0,
+      "test": "wrong origin",
+      "reason": "UNTRUSTED_INSTRUMENT"
+    },
+    {
+      "height": 0,
+      "test": "wrong edition",
+      "reason": "UNTRUSTED_INSTRUMENT"
+    },
+    {
+      "height": 3,
+      "test": "control refuses 40+4",
+      "reason": "EFFECT_MISMATCH"
+    }
+  ]
+}

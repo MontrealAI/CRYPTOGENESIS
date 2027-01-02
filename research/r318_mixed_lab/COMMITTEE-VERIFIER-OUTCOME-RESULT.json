@@ -1,0 +1,50 @@
+{
+  "scope": "Signer-free research observation of actual native bool authorization for archived H66 transcripts; deliberately injected faults, no deployed retry integration or universal error classification",
+  "origin": "05e63d48abd74707114de5bac3b494643a0fd012bfa5f09c4964d81c3f644cd5c23b54ba83199ddc4a580f03d5e8d946:758e1428f818ffd587b58106ac7da5a6846ae64da48127f78dfd18db843a85f53a40c89e141a4b88e663a2f02693c0b1",
+  "tip": "7fd30c0b7c2841b9127ba65209ed0265bf80b1031c08e90d62f06e011201113a8e2188fbcefd2ab5ddfa9d163b6b80d3:be936730e7206270aa6eb629c675d4b219ca5cefe2bf762b6e5f118d637b219e76011b716c1fa384cbc7926c739a6b84",
+  "packets": 133,
+  "unique_component_transcripts": 266,
+  "observed_calls": 266,
+  "algorithms": {
+    "ml-dsa-65": 133,
+    "slh-dsa-sha2-128f": 133
+  },
+  "source_manifest": {
+    "cryptogenesis/crypto.py": "d4c7e0acf1ab229678b7eacf8ebc1c1625bafe6654eb067d57b9c44a56fc042a",
+    "cryptogenesis/_evp.py": "39be008f795763c24dd3939abedd227c5943a9b47b62014c821212589313e9ef",
+    "committee_verifier_outcome.py": "939c0fd1e3b2822deaaaff9f0da483179e7e8ff83b87b430b0fbba1981b63e19",
+    "verify_committee_verifier_outcome.py": "c1a42fdabe0c6d1d732f4ff211d7c6c73903941cfc2eef4d825c9e0f89c398d0"
+  },
+  "results": {
+    "cli": {
+      "version": "OpenSSL 3.5.10 1 Dec 2026 (Library: OpenSSL 3.5.10 1 Dec 2026)",
+      "counts": {
+        "valid": 266,
+        "refused_unclassified": 266
+      },
+      "injected_cases": [
+        "subprocess TimeoutExpired",
+        "opaque nonzero",
+        "negative signal status"
+      ],
+      "native_fail_closed": true,
+      "same_authentic_after_restoration": true,
+      "altered_after_restoration_refused": true
+    },
+    "memory": {
+      "version": "OpenSSL 3.5.10 1 Dec 2026",
+      "counts": {
+        "valid": 266,
+        "refused_unclassified": 266
+      },
+      "injected_cases": [
+        "injected wrapper OSError",
+        "opaque CryptoError",
+        "provider false"
+      ],
+      "native_fail_closed": true,
+      "same_authentic_after_restoration": true,
+      "altered_after_restoration_refused": true
+    }
+  }
+}

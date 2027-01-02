@@ -1,0 +1,20 @@
+{
+  "scope": "Reconstructed report from exact signed native TEST prefix; common administration and modeled UTC. Original producer report hit documentary codec item bound after certifying final block. Producer refusal list preserved only through year 300; detached verification of 400 years is separate. No actual field operation.",
+  "start": 2027,
+  "end": 2427,
+  "years": 400,
+  "height": 782,
+  "first": 7,
+  "retired": 7,
+  "recovery_generations": 13,
+  "validator_replacements": 13,
+  "settled_claims": 33,
+  "final_supply_atoms": 1000000000000000000,
+  "native_replay": "PASS: every original block, recorded receipt, state root and balance vector revalidated; terminal report derived, not original",
+  "annual_observations": 400,
+  "prior_refusal_history_through_year": 300,
+  "prior_refusal_count": 195,
+  "detached_signature_verification": "IN_PROGRESS",
+  "original_h15_unchanged": true,
+  "new_origin_for_v2": true
+}

@@ -1,0 +1,18 @@
+{
+  "scope": "independent parser, draw reconstruction and native membership checks",
+  "population": 100000,
+  "root": {
+    "schema": "research-operator-groups/1",
+    "global_registry": {
+      "count": 100000,
+      "root": "fcd9179e82d9d3056b492aed6822b2b704806b7fbf58e9502d4450d3bd3400a4e3dc275bd0c6ef5d20db1a5d9fd5c00d:a1e824edec57c42b5bc2ad2fcc34f4100c2d547d902abfbe9bbf587dae5631f245298b676136a05458890abb05bdea71"
+    },
+    "group_registry": {
+      "count": 10000,
+      "root": "2dbc4757135a2f242e858325d8b8bedba6018e45493bfeec50f1c3917aee89b6534b7026702103aeb92ba2f8ceda4ef5:d22d3238a028f2adf58f33881c97da9d503ea0c9744d31dc638b8adcc291f53ef5d3cff02b14525cd429fc97ea11af75"
+    }
+  },
+  "selected_records": 212,
+  "verified_paths": 636,
+  "exact_original_encoding": true
+}

@@ -1,0 +1,79 @@
+{
+  "scope": "independent model export arithmetic only; no factual economic forecast, issuance, prices or valuation",
+  "rows": 5304,
+  "scenarios": 13,
+  "simulated_supply_atoms_each_month": 1000000000000000000,
+  "csv_sha256": "bb0e891adc0d5ac59dbc91590eb1b540c519f8053965a8620a8c0ddb1fb7439d",
+  "main": {
+    "2027-12": {
+      "phase": "conditional-AGI",
+      "modeled_monthly_net_USD": "75269239936",
+      "AGI_cumulative_ref_pct": "0.00076825375344",
+      "ASI_annualized_IMF_pct": "",
+      "ASI_trailing_12_IMF_pct": ""
+    },
+    "2028-06": {
+      "phase": "conditional-AGI",
+      "modeled_monthly_net_USD": "4275031247024",
+      "AGI_cumulative_ref_pct": "0.06318436006117333333333333333",
+      "ASI_annualized_IMF_pct": "",
+      "ASI_trailing_12_IMF_pct": ""
+    },
+    "2028-12": {
+      "phase": "conditional-AGI",
+      "modeled_monthly_net_USD": "52384935439107",
+      "AGI_cumulative_ref_pct": "1.004417948730046666666666667",
+      "ASI_annualized_IMF_pct": "",
+      "ASI_trailing_12_IMF_pct": ""
+    },
+    "2029-06": {
+      "phase": "conditional-AGI",
+      "modeled_monthly_net_USD": "606319610000000",
+      "AGI_cumulative_ref_pct": "12.06270185048554",
+      "ASI_annualized_IMF_pct": "",
+      "ASI_trailing_12_IMF_pct": ""
+    },
+    "2029-12": {
+      "phase": "conditional-AGI",
+      "modeled_monthly_net_USD": "722538490000000",
+      "AGI_cumulative_ref_pct": "40.96424145048554",
+      "ASI_annualized_IMF_pct": "",
+      "ASI_trailing_12_IMF_pct": ""
+    },
+    "2030-06": {
+      "phase": "conditional-ASI",
+      "modeled_monthly_net_USD": "4030182215950000000",
+      "AGI_cumulative_ref_pct": "40.96424145048554",
+      "ASI_annualized_IMF_pct": "37.78295827453125",
+      "ASI_trailing_12_IMF_pct": ""
+    },
+    "2030-12": {
+      "phase": "conditional-ASI",
+      "modeled_monthly_net_USD": "8383860520950000000",
+      "AGI_cumulative_ref_pct": "40.96424145048554",
+      "ASI_annualized_IMF_pct": "78.59869238390625",
+      "ASI_trailing_12_IMF_pct": "41.776872417412109375"
+    },
+    "2031-12": {
+      "phase": "conditional-ASI",
+      "modeled_monthly_net_USD": "8735443199950000000",
+      "AGI_cumulative_ref_pct": "40.96424145048554",
+      "ASI_annualized_IMF_pct": "81.89477999953125",
+      "ASI_trailing_12_IMF_pct": "80.9141543159375"
+    },
+    "2032-12": {
+      "phase": "conditional-ASI",
+      "modeled_monthly_net_USD": "8735443199950000000",
+      "AGI_cumulative_ref_pct": "40.96424145048554",
+      "ASI_annualized_IMF_pct": "81.89477999953125",
+      "ASI_trailing_12_IMF_pct": "81.89477999953125"
+    },
+    "2060-12": {
+      "phase": "conditional-ASI",
+      "modeled_monthly_net_USD": "8735443199950000000",
+      "AGI_cumulative_ref_pct": "40.96424145048554",
+      "ASI_annualized_IMF_pct": "81.89477999953125",
+      "ASI_trailing_12_IMF_pct": "81.89477999953125"
+    }
+  }
+}

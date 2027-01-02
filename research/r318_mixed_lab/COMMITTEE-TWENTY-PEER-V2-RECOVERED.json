@@ -1,0 +1,109 @@
+{
+  "scope": "fresh direct native prefix H1-H36; actual 20 local peer processes H37 and 14 H38; common administration. Final controller summary failed JSON float encoding; signed blocks, seals, bootstrap records and observed participant log preserved, final per-peer status/PID summary not retained",
+  "prefix_height": 36,
+  "peer_heights": [
+    37,
+    38
+  ],
+  "native": {
+    "scope": "detached native dual-PQ group-index selection TEST, exact roots and rank proofs, synthetic common administration; no field independence or production claim",
+    "height": 38,
+    "tip": "864f2e47d06a56888942dcacfe81459fbe030386afddec2fba879a981a0f0eb88815c9957183aeff11380f57b2a89d1b:e9a75936b4faee6e5a6e4cae6421e9e5888286236c3804343acf3ada11af2899dd3bfc026473f9fb9353b1961e250ce6",
+    "origin": "fd36aef764e76ebff12f0e760b65dfb23e6ff0781a627c84087b44dac8349d2a4fa47958e28a78ca9064ab045837dbb8:b02a8df23f88bad9d9b4bae8fc716009eb9ec9336fc9c371aff1b223c8aa2a4893b37b44e09caca1562cfdc0c28bb411",
+    "eligible": 23,
+    "operator_labels": 20,
+    "transitions": [
+      {
+        "height": 31,
+        "prev_count": 4,
+        "next_count": 7,
+        "prior_q": 3,
+        "next_q": 5,
+        "eligible": 23,
+        "distinct_operator_labels": 7,
+        "incoming": 7,
+        "wire_bytes": 511626,
+        "payment_certificate_bytes": 136211
+      },
+      {
+        "height": 36,
+        "prev_count": 7,
+        "next_count": 20,
+        "prior_q": 5,
+        "next_q": 14,
+        "eligible": 23,
+        "distinct_operator_labels": 20,
+        "incoming": 13,
+        "wire_bytes": 792397,
+        "payment_certificate_bytes": 381386
+      }
+    ],
+    "signatures_verified": 850,
+    "one_bit_mutations_refused": 850,
+    "extra_tampered_transitions_refused": 8,
+    "independent_balance_checks": 38,
+    "supply_atoms": 1000000000000000000
+  },
+  "rounds": [
+    {
+      "height": 37,
+      "round": 0,
+      "phase_quorum": 14,
+      "native_quorum": 14,
+      "seal_bytes": 1201318,
+      "block_bytes": 409739,
+      "certifiers": [
+        "v10",
+        "v12",
+        "v13",
+        "v14",
+        "v16",
+        "v18",
+        "v19",
+        "v2",
+        "v20",
+        "v21",
+        "v22",
+        "v23",
+        "v3",
+        "v4"
+      ]
+    },
+    {
+      "height": 38,
+      "round": 0,
+      "phase_quorum": 14,
+      "native_quorum": 14,
+      "seal_bytes": 1201305,
+      "block_bytes": 409736,
+      "certifiers": [
+        "v16",
+        "v17",
+        "v18",
+        "v19",
+        "v2",
+        "v20",
+        "v21",
+        "v22",
+        "v23",
+        "v3",
+        "v4",
+        "v7",
+        "v8",
+        "v9"
+      ]
+    }
+  ],
+  "round_signature_components_verified": 116,
+  "round_bit_mutations_refused": 116,
+  "extra_mutated_seals_refused": 6,
+  "actual_peer_bootstraps": 20,
+  "offline": 6,
+  "logged_final_active_peers": 14,
+  "bootstrap_seconds_reported": "141.012",
+  "original_summary_serialization_failed": true,
+  "final_pid_and_state_report_retained": false,
+  "total_authentic_signatures": 966,
+  "total_one_bit_mutations_refused": 966,
+  "supply_atoms": 1000000000000000000
+}

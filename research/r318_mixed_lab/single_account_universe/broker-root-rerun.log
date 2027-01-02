@@ -1,0 +1,21 @@
+1 owner
+PASS existing protocol relay concurrency backpressure and retry
+PASS reject oversized request Reject REQUEST_LIMIT
+PASS reject duplicate JSON field CodecError duplicate JSON object key
+PASS reject cross-origin enrollment Reject WRONG_CHAIN
+PASS reject arbitrary sponsor amount Reject STALE_OR_UNAPPROVED_FUNDING_BODY
+PASS reject wrong participant proof LedgerError invalid cryptographic signature
+CERTIFIED 2 sponsor_account
+PASS reject concurrent independently prepared same sponsor nonce Reject STALE_OR_UNAPPROVED_FUNDING_BODY
+PASS one single-writer broker serializes competing signed possession requests; only one sponsor signature
+CERTIFIED 3 sponsor_account
+PASS reject wrong-chain payment Reject WRONG_CHAIN
+PASS reject altered signed payment LedgerError invalid cryptographic signature
+PASS reject arbitrary sponsor transfer Reject PARTICIPANT_SCOPE
+PASS reject arbitrary signer kind Reject PARTICIPANT_KIND
+CERTIFIED 4 transfer
+PASS reject distinct third policy after lawful grant budget exhausted Reject GRANT_BUDGET_EXHAUSTED
+5 owner
+PASS reject fresh balance does not enlarge approved grant budget Reject GRANT_BUDGET_EXHAUSTED
+PASS exact 1,800,028-atom approved grant budget conserved; 2 distinct grants incl native fees; third refused before signer both before/after provider top-up and broker restart
+PASS fresh disposable exact TEST origin, human and AI wallet proof, two one-time native grants, original transfer receipt H4, same wallet recovery, lost response and restart without duplicate, both languages contract, invalid/oversized rejection, no actual elapsed day or public browser verification

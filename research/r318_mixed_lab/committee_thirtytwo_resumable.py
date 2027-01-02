@@ -1,0 +1,172 @@
+"""Separate disposable TEST: actual 32 local peers, durable workspace restart.
+
+Each peer fetches and verifies the complete native certified prefix itself, then
+opens native Store with its existing authenticated checkpoint interface. This
+is not a direct-controller settlement and uses no production credentials.
+The exact H49 command and native per-identity round journals survive a local
+executor disconnect if workspace storage survives. A controller and the native
+Store both use exclusive local locks. No copying or cross-host signer fencing.
+"""
+import argparse,fcntl,os,socket,multiprocessing as mp,time
+from pathlib import Path
+from contextlib import suppress
+from threading import Thread
+from http.server import ThreadingHTTPServer
+from cryptogenesis import codec,crypto,wallet
+from qualification.chained_peer import verify_seal
+from qualification.distributed_peer import _Server,_Handler
+from committee_thirtytwo_peer_v2 import ThirtyTwoPeer,ThirtyTwoCohort,RegistryStore,PrefixHandler,get_prefix,prefix
+from registry_group_native_lab import RegistryBound
+from sustained_round_lab import need
+from verify_registry_group_native import read
+from research.operational_sovereignty.engine import exercise as e
+from hashlib import sha256
+
+class DurablePeer(ThirtyTwoPeer):
+    def __init__(self,identity,node,bound,commands,server,scenario):
+        self.identity,self.node,self.genesis,self.commands,self.server=identity,node,bound,Path(commands),server
+        self.backend=crypto.OpenSSLCrypto()
+        self.terminal_height=49;self.seals={};self.sources={};self.db=self.peer=None
+        self.status=node/'status.json';self.store_path=node/'validated';self.round_wait=scenario['round_wait']
+        base=RegistryBound(bound,self.backend);h=scenario['prefix_height']
+        for i in range(1,h+1):base.commit(get_prefix(scenario['prefix_port'],i))
+        need(h==48 and base.height==h and base.tip==scenario['prefix_tip'] and base.validator_count==32 and base.quorum==22 and identity in base.state['validators'],'AUTHENTICATED_PREFIX')
+        self.ledger=base.fork();self.initial_height=h
+        keys=wallet.load_wallet(node/'wallet.json',self.backend)
+        need({a:k.public_key for a,k in keys.items()}==base.state['validators'][identity]['keys'],'PINNED_DISPOSABLE_IDENTITY')
+        # Existing native Store certified_base entry point retains verified base
+        # identity and authenticates every subsequent native block and vote lock.
+        self.store=RegistryStore(self.store_path,bound,validator=identity,keys=keys,crypto=self.backend,wallet_resolver=self.resolve_wallet,certified_base=base)
+        try:
+            need(self.store.validator==identity and self.store.keys is not None,'ACTIVE_SIGNER')
+            p=self.seal_path(49)
+            if p.exists():
+                item=wallet.read_json(p);need(item['source'] in ('local-quorum','peer-sync'),'BAD_SEAL_SOURCE')
+                # Existing signed command is exactly the one accepted by the
+                # original process. Verify before touching durable Store.
+                self.accept(item['seal'],item['source'],durable=True)
+            need(self.store.ledger.height==self.ledger.height and self.store.ledger.tip==self.ledger.tip and self.store.ledger.state==self.ledger.state,'DURABLE_STORE_DIVERGENCE')
+            self.bootstrap=dict(validator=identity,received_blocks=h,tip=base.tip,native_store_height=h)
+            bp=node/'bootstrap.json'
+            if bp.exists():need(wallet.read_json(bp)==self.bootstrap,'BOOTSTRAP_REWRITE')
+            else:wallet.write_json(bp,self.bootstrap)
+            self.report()
+        except BaseException:self.store.close();raise
+
+def run_peer(identity,reservation,endpoints,bound,commands,root,scenario,ready,start,stop):
+    server=_Server(reservation.getsockname(),_Handler,bind_and_activate=False)
+    server.socket.close();server.socket=reservation;server.server_activate();server.wire,server.sealed=b'[]',{}
+    thread=Thread(target=server.serve_forever,daemon=True,kwargs={'poll_interval':.05});thread.start()
+    peer=None
+    try:
+        peer=DurablePeer(identity,Path(root)/identity,bound,commands,server,scenario);ready.value=1
+        while not start.value:
+            if stop.value:return
+            time.sleep(.025)
+        while not stop.value:
+            peer.poll(endpoints);time.sleep(.035)
+    finally:
+        if peer:peer.close()
+        server.shutdown();server.server_close()
+
+class DurableCohort(ThirtyTwoCohort):
+    def __init__(self,root,bound,commands,roster,scenario):
+        self.root,self.genesis,self.proposals=root,bound,commands
+        self.roster=tuple(sorted(roster));self.scenario=scenario;self.runner=run_peer
+        self.context=mp.get_context('spawn')
+        self.start_rounds=self.context.Value('b',0,lock=False);self.stop=self.context.Value('b',0,lock=False)
+        self.members={};self.reservations={};self.endpoints={}
+        for identity in self.roster:
+            # Never copy/rewrite the existing unique process wallet on restart.
+            p=root/identity/'wallet.json';need(p.is_file() and not p.is_symlink(),'WALLET_PATH')
+            reserved=socket.socket(socket.AF_INET,socket.SOCK_STREAM);reserved.bind(('127.0.0.1',0))
+            self.reservations[identity]=reserved;self.endpoints[identity]=reserved.getsockname()[1]
+
+def prepare(root,source):
+    t=prefix(root,source);need(t.ledger.height==48,'DIRECT_PREFIX')
+    roster=t.ledger.state['validators'];work=root/'peer-work';work.mkdir(mode=0o700)
+    for n in sorted(roster):
+        wallet.save_wallet(work/n/'wallet.json',t.keys[n])
+        need((work/n).stat().st_mode&0o077==0,'PRIVATE_WALLET_DIRECTORY')
+    commands=root/'intents';commands.mkdir(mode=0o700)
+    p=t.add_native(t.ledger.transaction('transfer','registryagent',dict(to='registryvisitor',amount=20,fee=9)))
+    proposal=t.ledger.prepare_block([p]);command=dict(parent=t.ledger.tip,height=49,intent=p,timestamp=proposal.get('timestamp'))
+    wallet.write_json(commands/'49.json',command)
+    # Key-free durable prepare marker binds exact command and certified origin.
+    marker=dict(origin=t.origin,prefix_tip=t.ledger.tip,height=48,roster=sorted(roster),command_sha256=sha256((commands/'49.json').read_bytes()).hexdigest(),scope='disposable locally retained TEST keys only')
+    wallet.write_json(root/'prepared.json',marker)
+    print('DURABLE_PREPARE_COMPLETE',t.ledger.tip,flush=True)
+
+def execute(root,source,bootstrap_only=False):
+    marker=wallet.read_json(root/'prepared.json');bound=read(root/'bound.json');base=RegistryBound(bound)
+    need(e.manifest(source)==bound['edition'],'EXACT_SOURCE')
+    for h in range(1,49):base.commit(read(root/str(h))['block'])
+    roster=tuple(sorted(base.state['validators']));commands=root/'intents';work=root/'peer-work'
+    raw=(commands/'49.json').read_bytes();command=codec.loads(raw)
+    need(marker['origin']==base.chain_id and marker['prefix_tip']==base.tip and marker['roster']==list(roster) and marker['command_sha256']==sha256(raw).hexdigest() and command['parent']==base.tip and command['height']==49 and len(roster)==32,'PREPARED_BINDING')
+    proposal=base.prepare_block([command['intent']],timestamp=command['timestamp'])
+    # Single declared run sequence; snapshots retained key-free separately.
+    evidence=root/'peer-round-evidence';evidence.mkdir(mode=0o700,exist_ok=True)
+    run=1
+    while (evidence/f'run-{run}-start.json').exists():run+=1
+    wallet.write_json(evidence/f'run-{run}-start.json',dict(run=run,command_sha256=marker['command_sha256'],prefix_tip=base.tip,bootstrap_only=bootstrap_only))
+    server=ThreadingHTTPServer(('127.0.0.1',0),PrefixHandler)
+    server.blocks={f'/prefix/{h}':codec.canonical(read(root/str(h))['block']) for h in range(1,49)}
+    Thread(target=server.serve_forever,daemon=True).start()
+    scenario=dict(prefix_port=server.server_port,prefix_height=48,prefix_tip=base.tip,terminal=49,round_wait=120)
+    try:
+      with DurableCohort(work,bound,str(commands.resolve()),roster,scenario) as c:
+        started=time.monotonic();c.start(roster)
+        def statuses():
+            out=[]
+            for n in roster:
+                p=work/n/'status.json'
+                if not p.exists():return None
+                v=wallet.read_json(p)
+                if v['pid']!=c.members[n][0].pid:return None
+                out.append(v)
+            return out
+        boot=c.wait(statuses,'durable bootstraps')
+        for v in boot:
+            n=v['identity'];b=wallet.read_json(work/n/'bootstrap.json')
+            need(b==dict(validator=n,received_blocks=48,tip=base.tip,native_store_height=48),'EXACT_BOOTSTRAP')
+            if v['height']==48:need(v['store_height']==48 and v['tip']==base.tip and v['state_root']==base.state_commitment(),'PREFIX_STATUS')
+            elif v['height']==49:
+                wrapped=wallet.read_json(work/n/'certificates/49.json');adv=verify_seal(base,wrapped['seal'],[proposal])
+                need(v['store_height']==49 and v['tip']==adv.tip and v['state_root']==adv.state_commitment(),'RESTORED_NATIVE_CERTIFICATE')
+            else:raise ValueError('UNEXPECTED_STORE_HEIGHT')
+        wallet.write_json(evidence/f'run-{run}-boot.json',dict(milliseconds=round((time.monotonic()-started)*1000),statuses=boot))
+        print('DURABLE_BOOTSTRAPS',run,len(boot),flush=True)
+        if bootstrap_only:
+            # All 32 peers must be shut down before the next controller starts.
+            need(all(v['height']==48 for v in boot),'UNEXPECTED_ALREADY_CERTIFIED')
+            return
+        c.start_rounds.value=1
+        def done():
+            out=statuses()
+            if out and all(v['height']==v['store_height']==49 for v in out):return out
+        final=c.wait(done,'all 32 native Stores certify same H49')
+        seals=[]
+        for v in final:
+            n=v['identity'];p=work/n/'certificates/49.json';payload=p.read_bytes();record=codec.loads(payload)
+            need(codec.canonical(record)+b'\n'==payload and record['source']==v['sources']['49'],'ACTUAL_PEER_SEAL')
+            adv=verify_seal(base,record['seal'],[proposal]);need(adv.tip==v['tip'] and adv.state_commitment()==v['state_root'],'EXACT_PEER_STATE')
+            seals.append(record['seal'])
+            (evidence/f'49-{n}.json').write_bytes(payload)
+        state=verify_seal(base,seals[0],[proposal]);need(all(verify_seal(base,z,[proposal]).state==state.state for z in seals),'FINAL_DIVERGENCE')
+        receipt=base.commit(seals[0]['native_block']);need(base.state==state.state,'CONTROLLER_REPLAY')
+        (root/'49').write_bytes(codec.canonical(dict(block=seals[0]['native_block'],receipt=receipt,state=base.state)))
+        (root/'seal-49.json').write_bytes(codec.canonical(seals[0]))
+        wallet.write_json(evidence/f'run-{run}-final.json',final)
+        wallet.write_json(root/'summary.json',dict(scope='same-origin persistent-workspace disposable local 32-peer fixture, no field independence',origin=base.chain_id,tip=base.tip,height=49,prefix_height=48,round=seals[0]['precommits']['round'],native_quorum=len(seals[0]['native_block']['certificate']),run=run,command_sha256=marker['command_sha256'],supply_atoms=sum(v['balance'] for v in base.state['accounts'].values())))
+        print('DURABLE_32_PEER_PAYMENT_CERTIFIED',base.height,base.tip,flush=True)
+    finally:server.shutdown();server.server_close()
+
+if __name__=='__main__':
+    p=argparse.ArgumentParser();p.add_argument('root',type=Path);p.add_argument('source',type=Path);p.add_argument('--prepare',action='store_true');p.add_argument('--bootstrap-only',action='store_true');a=p.parse_args()
+    root=a.root.resolve();lock=root.parent/(root.name+'.controller.lock')
+    fd=os.open(lock,os.O_RDWR|os.O_CREAT|getattr(os,'O_NOFOLLOW',0),0o600)
+    with os.fdopen(fd,'a+b') as guard:
+        fcntl.flock(guard,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        if a.prepare:prepare(root,a.source)
+        else:execute(root,a.source,a.bootstrap_only)

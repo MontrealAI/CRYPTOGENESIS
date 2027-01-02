@@ -1,0 +1,53 @@
+{
+  "scope": "fresh direct signed native 20-validator TEST ceremony, independently verified; common administration, no field consensus round or real operators",
+  "height": 46,
+  "tip": "cf6ee9dcb8d0fbf206d47e2ce79c50b9a52ff503d5865eea4a388991500dcfe6ada02490adc032ed799fa4fbdd50fdf3:906920872b357dd7514990e5555495715a6ecfac9e3b483a6b06702af723cdfcab5eb2821cdfb95c9fe3017cad936a5c",
+  "origin": "d754b2ac454bd5b2d4ef8099f3bddb8f0fd2f8faa835c40ba0a2f9039ccc8f146d17b13a4b103f55073858842b112cf7:e122df4a63acbd8be3cd2f798406a7a18bb3550f017e21bc2e652cfe225a49556f339fef073c0eebfcd14d4fc80f67e8",
+  "eligible": 27,
+  "operator_labels": 24,
+  "transitions": [
+    {
+      "height": 35,
+      "prev_count": 4,
+      "next_count": 7,
+      "prior_q": 3,
+      "next_q": 5,
+      "eligible": 27,
+      "distinct_operator_labels": 7,
+      "incoming": 4,
+      "wire_bytes": 457684,
+      "payment_certificate_bytes": 136209
+    },
+    {
+      "height": 40,
+      "prev_count": 7,
+      "next_count": 20,
+      "prior_q": 5,
+      "next_q": 14,
+      "eligible": 27,
+      "distinct_operator_labels": 20,
+      "incoming": 15,
+      "wire_bytes": 820774,
+      "payment_certificate_bytes": 381388
+    },
+    {
+      "height": 45,
+      "prev_count": 20,
+      "next_count": 4,
+      "prior_q": 14,
+      "next_q": 3,
+      "eligible": 27,
+      "distinct_operator_labels": 4,
+      "incoming": 0,
+      "wire_bytes": 694537,
+      "payment_certificate_bytes": 81726
+    }
+  ],
+  "signatures_verified": 1096,
+  "one_bit_mutations_refused": 1096,
+  "extra_tampered_transitions_refused": 12,
+  "independent_balance_checks": 46,
+  "supply_atoms": 1000000000000000000,
+  "original_payment_atoms": 888,
+  "native_original_payment_height": 8
+}

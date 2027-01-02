@@ -1,0 +1,73 @@
+{
+  "scope": "reconstructed packaging from actual signed H49 seals and retained 32 final native Store readbacks, no new signatures or re-execution of original payment; common local administration",
+  "native": {
+    "scope": "detached native dual-PQ group-index selection TEST, exact roots and rank proofs, synthetic common administration; no field independence or production claim",
+    "height": 49,
+    "tip": "208dabe5863ca08afa630e6f4078c24c70408a33ebf538573c3fef50b3c4417efe7ef2d2984e611acbec9425bc56ec82:643c274ab4c4ea06e78d43b440f05d693e7844a90c7b8b1ccb6edb31612516cc5ce19c22c20dac06d181cca8413ea9b3",
+    "origin": "5f2099859fc1399d7983d859928e62978e237dab75ceb58affb98d1aad446fe3fce0ea7f2240e52964da6cc4ef678df0:8f3713dc63c374eea3c55de58f8d22c87e842706f998c70b3d98de4fd46c2acf31de0b8eb5bf564da2b36c7d55dc4e4d",
+    "eligible": 35,
+    "operator_labels": 32,
+    "transitions": [
+      {
+        "height": 43,
+        "prev_count": 4,
+        "next_count": 7,
+        "prior_q": 3,
+        "next_q": 5,
+        "eligible": 35,
+        "distinct_operator_labels": 7,
+        "incoming": 7,
+        "wire_bytes": 514013,
+        "payment_certificate_bytes": 136211
+      },
+      {
+        "height": 48,
+        "prev_count": 7,
+        "next_count": 32,
+        "prior_q": 5,
+        "next_q": 22,
+        "eligible": 35,
+        "distinct_operator_labels": 32,
+        "incoming": 25,
+        "wire_bytes": 1131049,
+        "payment_certificate_bytes": 599322
+      }
+    ],
+    "signatures_verified": 1146,
+    "one_bit_mutations_refused": 1146,
+    "extra_tampered_transitions_refused": 8,
+    "independent_balance_checks": 49,
+    "supply_atoms": 1000000000000000000
+  },
+  "actual_bootstrap_runs": [
+    {
+      "run": 2,
+      "bootstrap_only": true,
+      "milliseconds": 199230,
+      "boot_heights": [
+        48
+      ],
+      "distinct_pids": 32
+    },
+    {
+      "run": 3,
+      "bootstrap_only": false,
+      "milliseconds": 218084,
+      "boot_heights": [
+        48
+      ],
+      "distinct_pids": 32
+    }
+  ],
+  "final_actual_peer_seals": 32,
+  "final_active_peers": 32,
+  "native_quorum": 22,
+  "round": 0,
+  "seal_bytes": 1855124,
+  "round_signature_components_verified": 90,
+  "total_authentic_signatures": 1236,
+  "total_one_bit_mutations_refused": 1236,
+  "extra_rejections": 4,
+  "signed_command_sha256": "d39cc11e43c3257308e9e2c794b148016fd2849ada8ed18383abf674504537f2",
+  "supply_atoms": 1000000000000000000
+}

@@ -1,0 +1,64 @@
+{
+  "scope": "signer-free exact existing SharedChannelReceiver real HTTP unchanged-manifest behavior under injected observable native OpenSSL CLI transient fault, no actual consensus/field integration",
+  "origin": "05e63d48abd74707114de5bac3b494643a0fd012bfa5f09c4964d81c3f644cd5c23b54ba83199ddc4a580f03d5e8d946:758e1428f818ffd587b58106ac7da5a6846ae64da48127f78dfd18db843a85f53a40c89e141a4b88e663a2f02693c0b1",
+  "tip": "7fd30c0b7c2841b9127ba65209ed0265bf80b1031c08e90d62f06e011201113a8e2188fbcefd2ab5ddfa9d163b6b80d3:be936730e7206270aa6eb629c675d4b219ca5cefe2bf762b6e5f118d637b219e76011b716c1fa384cbc7926c739a6b84",
+  "genuine_packet_sha256": "514cd5179a46864361fd14e29c97297589949013ec26f8e61ba53a7f90f72e19",
+  "altered_packet_sha256": "973e236d612111e2b1cd392e9145a96c613fd25d73235890861b03a410f97821",
+  "baseline": {
+    "approved": [],
+    "native_calls": 2,
+    "observed": [
+      {
+        "digest": "514cd5179a46864361fd14e29c97297589949013ec26f8e61ba53a7f90f72e19",
+        "approved": false,
+        "rejected": true,
+        "explicit_backend_interruption": true
+      },
+      {
+        "digest": "973e236d612111e2b1cd392e9145a96c613fd25d73235890861b03a410f97821",
+        "approved": false,
+        "rejected": true,
+        "explicit_backend_interruption": false
+      }
+    ],
+    "body_bytes": 55709,
+    "request_target_bytes": 207,
+    "requests": 4,
+    "unchanged_polls": 2,
+    "pending_count": 0
+  },
+  "explicit_pending_candidate": {
+    "approved": [
+      "514cd5179a46864361fd14e29c97297589949013ec26f8e61ba53a7f90f72e19"
+    ],
+    "native_calls": 3,
+    "observed": [
+      {
+        "digest": "514cd5179a46864361fd14e29c97297589949013ec26f8e61ba53a7f90f72e19",
+        "approved": false,
+        "rejected": true,
+        "explicit_backend_interruption": true
+      },
+      {
+        "digest": "973e236d612111e2b1cd392e9145a96c613fd25d73235890861b03a410f97821",
+        "approved": false,
+        "rejected": true,
+        "explicit_backend_interruption": false
+      },
+      {
+        "digest": "514cd5179a46864361fd14e29c97297589949013ec26f8e61ba53a7f90f72e19",
+        "approved": true,
+        "rejected": false,
+        "explicit_backend_interruption": false
+      }
+    ],
+    "body_bytes": 55709,
+    "request_target_bytes": 207,
+    "requests": 4,
+    "unchanged_polls": 2,
+    "pending_count": 0
+  },
+  "exact_snapshot_absence_clears_pending": true,
+  "exact_context_change_clears_pending": true,
+  "unknown_packet_not_queued": true
+}

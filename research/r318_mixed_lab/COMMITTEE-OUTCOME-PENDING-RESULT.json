@@ -1,0 +1,139 @@
+{
+  "scope": "Signer-free real HTTP research dispatch using actual native boolean authorization with explicit locally observed backend interruptions; deliberately injected failures; no deployed peer integration",
+  "origin": "05e63d48abd74707114de5bac3b494643a0fd012bfa5f09c4964d81c3f644cd5c23b54ba83199ddc4a580f03d5e8d946:758e1428f818ffd587b58106ac7da5a6846ae64da48127f78dfd18db843a85f53a40c89e141a4b88e663a2f02693c0b1",
+  "tip": "7fd30c0b7c2841b9127ba65209ed0265bf80b1031c08e90d62f06e011201113a8e2188fbcefd2ab5ddfa9d163b6b80d3:be936730e7206270aa6eb629c675d4b219ca5cefe2bf762b6e5f118d637b219e76011b716c1fa384cbc7926c739a6b84",
+  "genuine": "514cd5179a46864361fd14e29c97297589949013ec26f8e61ba53a7f90f72e19",
+  "altered": "973e236d612111e2b1cd392e9145a96c613fd25d73235890861b03a410f97821",
+  "results": {
+    "cli": {
+      "baseline": {
+        "approved": [],
+        "body_bytes": 55709,
+        "request_target_bytes": 207,
+        "requests": 4,
+        "unchanged_polls": 2,
+        "records": [
+          {
+            "packet": "514cd5179a46864361fd14e29c97297589949013ec26f8e61ba53a7f90f72e19",
+            "accepted": false,
+            "refused": true,
+            "observations": [
+              "explicit_local_interruption"
+            ]
+          },
+          {
+            "packet": "973e236d612111e2b1cd392e9145a96c613fd25d73235890861b03a410f97821",
+            "accepted": false,
+            "refused": true,
+            "observations": [
+              "refused_unclassified"
+            ]
+          }
+        ],
+        "pending": 0
+      },
+      "outcome_bound_pending": {
+        "approved": [
+          "514cd5179a46864361fd14e29c97297589949013ec26f8e61ba53a7f90f72e19"
+        ],
+        "body_bytes": 55709,
+        "request_target_bytes": 207,
+        "requests": 4,
+        "unchanged_polls": 2,
+        "records": [
+          {
+            "packet": "514cd5179a46864361fd14e29c97297589949013ec26f8e61ba53a7f90f72e19",
+            "accepted": false,
+            "refused": true,
+            "observations": [
+              "explicit_local_interruption"
+            ]
+          },
+          {
+            "packet": "973e236d612111e2b1cd392e9145a96c613fd25d73235890861b03a410f97821",
+            "accepted": false,
+            "refused": true,
+            "observations": [
+              "refused_unclassified"
+            ]
+          },
+          {
+            "packet": "514cd5179a46864361fd14e29c97297589949013ec26f8e61ba53a7f90f72e19",
+            "accepted": true,
+            "refused": false,
+            "observations": [
+              "valid",
+              "valid"
+            ]
+          }
+        ],
+        "pending": 0
+      }
+    },
+    "memory": {
+      "baseline": {
+        "approved": [],
+        "body_bytes": 55709,
+        "request_target_bytes": 207,
+        "requests": 4,
+        "unchanged_polls": 2,
+        "records": [
+          {
+            "packet": "514cd5179a46864361fd14e29c97297589949013ec26f8e61ba53a7f90f72e19",
+            "accepted": false,
+            "refused": true,
+            "observations": [
+              "explicit_local_interruption"
+            ]
+          },
+          {
+            "packet": "973e236d612111e2b1cd392e9145a96c613fd25d73235890861b03a410f97821",
+            "accepted": false,
+            "refused": true,
+            "observations": [
+              "refused_unclassified"
+            ]
+          }
+        ],
+        "pending": 0
+      },
+      "outcome_bound_pending": {
+        "approved": [
+          "514cd5179a46864361fd14e29c97297589949013ec26f8e61ba53a7f90f72e19"
+        ],
+        "body_bytes": 55709,
+        "request_target_bytes": 207,
+        "requests": 4,
+        "unchanged_polls": 2,
+        "records": [
+          {
+            "packet": "514cd5179a46864361fd14e29c97297589949013ec26f8e61ba53a7f90f72e19",
+            "accepted": false,
+            "refused": true,
+            "observations": [
+              "explicit_local_interruption"
+            ]
+          },
+          {
+            "packet": "973e236d612111e2b1cd392e9145a96c613fd25d73235890861b03a410f97821",
+            "accepted": false,
+            "refused": true,
+            "observations": [
+              "refused_unclassified"
+            ]
+          },
+          {
+            "packet": "514cd5179a46864361fd14e29c97297589949013ec26f8e61ba53a7f90f72e19",
+            "accepted": true,
+            "refused": false,
+            "observations": [
+              "valid",
+              "valid"
+            ]
+          }
+        ],
+        "pending": 0
+      }
+    }
+  }
+}

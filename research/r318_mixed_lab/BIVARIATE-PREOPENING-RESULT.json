@@ -1,0 +1,37 @@
+{
+  "scope": "finite small-field exhaustive algebra and local dual-PQ attestation component; no private transport or reliable agreement/PVSS/field qualification",
+  "algebra": {
+    "field": 5,
+    "all_assignments": 390625,
+    "cliques_checked": 1562500,
+    "qualified_clique_count_histogram": {
+      "0": 378500,
+      "1": 12000,
+      "4": 125
+    },
+    "pair_reconstructions_checked": 37500,
+    "one_row_observations_each": {
+      "1": 25,
+      "2": 25,
+      "3": 25,
+      "4": 25
+    },
+    "ideal_algebra_only": true
+  },
+  "field_bits": 521,
+  "actual_full_field_epochs": 4,
+  "qualified_set_trials": 16,
+  "original_attestation_components": 96,
+  "one_bit_mutations_refused": 96,
+  "exact_contribution_recoveries": 48,
+  "refusal_count": 176,
+  "refusal_classes": {
+    "one-bit attestation signature": 96,
+    "altered committed row": 16,
+    "one opening": 16,
+    "stale certified context": 16,
+    "validly signed false mutual edge": 16,
+    "dealer inconsistent row before freeze": 16
+  },
+  "no_private_keys_retained": true
+}

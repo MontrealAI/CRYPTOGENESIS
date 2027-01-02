@@ -1,0 +1,412 @@
+{
+  "actual_signed_rehearsal": {
+    "actual_signatures_verified": 354,
+    "altered_service_signatures_refused": 8,
+    "altered_signatures_refused": 354,
+    "height": 38,
+    "independent_balance_escrow_checks": 38,
+    "independent_service_signatures_verified": 8,
+    "origin": "23a3410356d80872e84f58970867cfe66469cc0d1381511937545269aa48562a11ae8f61293c34fe54fafb1a6e929735:85d31d4484866ceb92d5979b91c214ad2fee6ab130294f6d1d253c6c8a1c44d97f814e6ab836bf8a581190f4f1599036",
+    "paid": [
+      [
+        "service-payee-0",
+        "payee-0",
+        74
+      ],
+      [
+        "service-payee-1",
+        "payee-1",
+        82
+      ],
+      [
+        "service-payee-2",
+        "payee-2",
+        90
+      ],
+      [
+        "service-payee-3",
+        "payee-3",
+        98
+      ]
+    ],
+    "refunded": 30,
+    "scope": "Native signed common-admin R3.18 service-challenge settlement; explicitly synthetic economic inputs and separate funded absence control",
+    "terminal_jobs": {
+      "service-absent": {
+        "amount": 30,
+        "escrow": 0,
+        "reason": "expired",
+        "status": "refunded"
+      },
+      "service-payee-0": {
+        "amount": 74,
+        "escrow": 0,
+        "reason": "accepted",
+        "status": "settled"
+      },
+      "service-payee-1": {
+        "amount": 82,
+        "escrow": 0,
+        "reason": "accepted",
+        "status": "settled"
+      },
+      "service-payee-2": {
+        "amount": 90,
+        "escrow": 0,
+        "reason": "accepted",
+        "status": "settled"
+      },
+      "service-payee-3": {
+        "amount": 98,
+        "escrow": 0,
+        "reason": "accepted",
+        "status": "settled"
+      }
+    },
+    "tip": "26f85f918446414222f03bf040d206476c5bdd066b95983f6d82a1681142c3ef35d7dee41150edd914f00c8cdd052a09:2a78cc1ee5e762f955c2cb2ea425c4b6724d33e87c9ab756c86dbb5f7b5ddb28a4b7d782ae17c2230ca97d640831f848",
+    "total_supply_atoms": 1000000000000000000
+  },
+  "minimality_checks": 288,
+  "model_summary": [
+    {
+      "name": "calibration.json",
+      "sha256": "861f1fff7fef8c0bbd8bb3228a427b79464732ac64c408b912dbab3a1a1ded48",
+      "summary": [
+        {
+          "abstained": 1,
+          "failed": 0,
+          "passed": 4,
+          "rail": 0,
+          "uncertainty": 0
+        },
+        {
+          "abstained": 4,
+          "failed": 0,
+          "passed": 1,
+          "rail": 60,
+          "uncertainty": 0
+        },
+        {
+          "abstained": 3,
+          "failed": 0,
+          "passed": 2,
+          "rail": 0,
+          "uncertainty": 5
+        },
+        {
+          "abstained": 4,
+          "failed": 0,
+          "passed": 1,
+          "rail": 60,
+          "uncertainty": 5
+        },
+        {
+          "abstained": 3,
+          "failed": 0,
+          "passed": 2,
+          "rail": 0,
+          "uncertainty": 10
+        },
+        {
+          "abstained": 4,
+          "failed": 0,
+          "passed": 1,
+          "rail": 60,
+          "uncertainty": 10
+        },
+        {
+          "abstained": 3,
+          "failed": 0,
+          "passed": 2,
+          "rail": 0,
+          "uncertainty": 20
+        },
+        {
+          "abstained": 4,
+          "failed": 0,
+          "passed": 1,
+          "rail": 60,
+          "uncertainty": 20
+        }
+      ]
+    },
+    {
+      "name": "confirmation.json",
+      "sha256": "f7737944a1ccfe35ab167c25e102a9bfc682acea045c198371d7270ed9356afe",
+      "summary": [
+        {
+          "abstained": 4,
+          "failed": 1,
+          "passed": 5,
+          "rail": 0,
+          "uncertainty": 0
+        },
+        {
+          "abstained": 7,
+          "failed": 1,
+          "passed": 2,
+          "rail": 60,
+          "uncertainty": 0
+        },
+        {
+          "abstained": 5,
+          "failed": 1,
+          "passed": 4,
+          "rail": 0,
+          "uncertainty": 5
+        },
+        {
+          "abstained": 7,
+          "failed": 1,
+          "passed": 2,
+          "rail": 60,
+          "uncertainty": 5
+        },
+        {
+          "abstained": 6,
+          "failed": 1,
+          "passed": 3,
+          "rail": 0,
+          "uncertainty": 10
+        },
+        {
+          "abstained": 7,
+          "failed": 0,
+          "passed": 3,
+          "rail": 60,
+          "uncertainty": 10
+        },
+        {
+          "abstained": 6,
+          "failed": 0,
+          "passed": 4,
+          "rail": 0,
+          "uncertainty": 20
+        },
+        {
+          "abstained": 7,
+          "failed": 0,
+          "passed": 3,
+          "rail": 60,
+          "uncertainty": 20
+        }
+      ]
+    }
+  ],
+  "native_budget_cases": 144,
+  "runway": [
+    {
+      "initial_reserve": 120,
+      "intervals": [
+        {
+          "cash": 0,
+          "decision": "FUNDED_INTERVAL",
+          "draw": 40,
+          "received": 0,
+          "reserve": 80,
+          "t": 0
+        },
+        {
+          "cash": 0,
+          "decision": "FUNDED_INTERVAL",
+          "draw": 40,
+          "received": 0,
+          "reserve": 40,
+          "t": 1
+        },
+        {
+          "cash": 0,
+          "decision": "FUNDED_INTERVAL",
+          "draw": 40,
+          "received": 0,
+          "reserve": 0,
+          "t": 2
+        },
+        {
+          "cash": 0,
+          "decision": "HOLD_NEW_UNFUNDED_SERVICE",
+          "received": 0,
+          "reserve": 0,
+          "t": 3
+        },
+        {
+          "cash": 0,
+          "decision": "HOLD_NEW_UNFUNDED_SERVICE",
+          "received": 0,
+          "reserve": 0,
+          "t": 4
+        },
+        {
+          "cash": 0,
+          "decision": "HOLD_NEW_UNFUNDED_SERVICE",
+          "received": 0,
+          "reserve": 0,
+          "t": 5
+        },
+        {
+          "cash": 0,
+          "decision": "HOLD_NEW_UNFUNDED_SERVICE",
+          "received": 0,
+          "reserve": 0,
+          "t": 6
+        },
+        {
+          "cash": 0,
+          "decision": "HOLD_NEW_UNFUNDED_SERVICE",
+          "received": 0,
+          "reserve": 0,
+          "t": 7
+        }
+      ],
+      "name": "zero-demand",
+      "terminal_cash": 0,
+      "terminal_reserve": 0
+    },
+    {
+      "initial_reserve": 120,
+      "intervals": [
+        {
+          "cash": 0,
+          "decision": "FUNDED_INTERVAL",
+          "draw": 40,
+          "received": 0,
+          "reserve": 80,
+          "t": 0
+        },
+        {
+          "cash": 0,
+          "decision": "FUNDED_INTERVAL",
+          "draw": 40,
+          "received": 0,
+          "reserve": 40,
+          "t": 1
+        },
+        {
+          "cash": 0,
+          "decision": "FUNDED_INTERVAL",
+          "draw": 25,
+          "received": 15,
+          "reserve": 15,
+          "t": 2
+        },
+        {
+          "cash": 5,
+          "decision": "FUNDED_INTERVAL",
+          "draw": 0,
+          "received": 45,
+          "reserve": 15,
+          "t": 3
+        },
+        {
+          "cash": 25,
+          "decision": "FUNDED_INTERVAL",
+          "draw": 0,
+          "received": 60,
+          "reserve": 15,
+          "t": 4
+        },
+        {
+          "cash": 75,
+          "decision": "FUNDED_INTERVAL",
+          "draw": 0,
+          "received": 90,
+          "reserve": 15,
+          "t": 5
+        },
+        {
+          "cash": 125,
+          "decision": "FUNDED_INTERVAL",
+          "draw": 0,
+          "received": 90,
+          "reserve": 15,
+          "t": 6
+        },
+        {
+          "cash": 175,
+          "decision": "FUNDED_INTERVAL",
+          "draw": 0,
+          "received": 90,
+          "reserve": 15,
+          "t": 7
+        }
+      ],
+      "name": "recovery",
+      "terminal_cash": 175,
+      "terminal_reserve": 15
+    },
+    {
+      "initial_reserve": 120,
+      "intervals": [
+        {
+          "cash": 40,
+          "decision": "FUNDED_INTERVAL",
+          "draw": 0,
+          "received": 80,
+          "reserve": 120,
+          "t": 0
+        },
+        {
+          "cash": 80,
+          "decision": "FUNDED_INTERVAL",
+          "draw": 0,
+          "received": 80,
+          "reserve": 120,
+          "t": 1
+        },
+        {
+          "cash": 40,
+          "decision": "FUNDED_INTERVAL",
+          "draw": 0,
+          "received": 0,
+          "reserve": 120,
+          "t": 2
+        },
+        {
+          "cash": 0,
+          "decision": "FUNDED_INTERVAL",
+          "draw": 0,
+          "received": 0,
+          "reserve": 120,
+          "t": 3
+        },
+        {
+          "cash": 0,
+          "decision": "FUNDED_INTERVAL",
+          "draw": 40,
+          "received": 0,
+          "reserve": 80,
+          "t": 4
+        },
+        {
+          "cash": 0,
+          "decision": "FUNDED_INTERVAL",
+          "draw": 35,
+          "received": 5,
+          "reserve": 45,
+          "t": 5
+        },
+        {
+          "cash": 20,
+          "decision": "FUNDED_INTERVAL",
+          "draw": 0,
+          "received": 60,
+          "reserve": 45,
+          "t": 6
+        },
+        {
+          "cash": 70,
+          "decision": "FUNDED_INTERVAL",
+          "draw": 0,
+          "received": 90,
+          "reserve": 45,
+          "t": 7
+        }
+      ],
+      "name": "shock",
+      "terminal_cash": 70,
+      "terminal_reserve": 45
+    }
+  ],
+  "scope": "finite synthetic comparative economic cases; no observed price/cost or external revenue, no operational activation",
+  "zero_fee_positive_cost_refusals": 27
+}

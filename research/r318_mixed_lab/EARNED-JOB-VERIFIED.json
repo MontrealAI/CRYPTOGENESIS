@@ -1,0 +1,56 @@
+{
+  "baseline": {
+    "scope": "actual source-bound signed R3.18 native Job baseline; approval is reviewer assertion, not external measured work",
+    "height": 16,
+    "origin": "be01eaed178f783f693942a3ddb5a0eaa87b7695fc8b88e1f2e373d087cddeb2a083005154c8e3a2cb2ecdc5bcbdb4e6:1e0d0381b7336eb49d1a82c744cb27ca56b9be14d0cd93a94b216f04dca955a48c18a978e34f8dea46d3f3c0f94ca336",
+    "tip": "184c0618e53d521a808d7e77a2ad817f246c4acc13b2deba274b73c2a63f365cf2cde22d53d76f20b7ac185c8529618d:d6d396fa371de10ffee36749bdd045d5e5628e719b41230acd9ecc129c38812eaef1e1e3099a036bd93e81b78d56dbd2",
+    "actual_signatures_verified": 172,
+    "altered_signatures_refused": 172,
+    "independent_balance_escrow_checks": 16,
+    "total_supply_atoms": 1000000000000000000,
+    "terminal_jobs": {
+      "approved-job": {
+        "status": "refunded",
+        "amount": 1000,
+        "escrow": 0,
+        "reason": "expired"
+      }
+    }
+  },
+  "protected": {
+    "scope": "signed R3.18 opt-in objective fixture Job repair, not production authority or external useful service",
+    "height": 48,
+    "origin": "5c1bc450754d64c3cafe7a381dabd62b7787407f475a64e30051da4b0303442e3857a6ecb92b124eec0ec52823c6812a:82d0d0e49286e09f7af403f3f62a37a2c5281bd17e6a81e65c8aa1b27441b742cd84d582fb74f16082338ba8d0861fe5",
+    "tip": "5e8209a80739828a640e5ebbc5ac36a327bf89f06ffc7f3c5b8a1d331b360503956a50cf43b6f88c83286b17decc9030:957d4bd3d111d516aeb9b6412ee9a345b252c06641c7301053445437b8e313a7694c3ce368f8ee5dca25136096dbea80",
+    "actual_signatures_verified": 428,
+    "altered_signatures_refused": 428,
+    "independent_balance_escrow_checks": 48,
+    "total_supply_atoms": 1000000000000000000,
+    "terminal_jobs": {
+      "earned-approved": {
+        "status": "settled",
+        "amount": 1000,
+        "escrow": 0,
+        "reason": "accepted"
+      },
+      "earned-invalid": {
+        "status": "refunded",
+        "amount": 700,
+        "escrow": 0,
+        "reason": "expired"
+      },
+      "earned-disputed": {
+        "status": "settled",
+        "amount": 900,
+        "escrow": 0,
+        "reason": "accepted"
+      },
+      "earned-reviewer-absent": {
+        "status": "submitted",
+        "amount": 400,
+        "escrow": 400,
+        "reason": null
+      }
+    }
+  }
+}

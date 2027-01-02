@@ -1,0 +1,281 @@
+{
+  "scope": "real loopback HTTP constructed six-endpoint cadences; actual signer-free H66 signed corpus, altered signatures and exact native verification, no actual adversary/field, RSS or throughput claim",
+  "origin": "05e63d48abd74707114de5bac3b494643a0fd012bfa5f09c4964d81c3f644cd5c23b54ba83199ddc4a580f03d5e8d946:758e1428f818ffd587b58106ac7da5a6846ae64da48127f78dfd18db843a85f53a40c89e141a4b88e663a2f02693c0b1",
+  "tip": "7fd30c0b7c2841b9127ba65209ed0265bf80b1031c08e90d62f06e011201113a8e2188fbcefd2ab5ddfa9d163b6b80d3:be936730e7206270aa6eb629c675d4b219ca5cefe2bf762b6e5f118d637b219e76011b716c1fa384cbc7926c739a6b84",
+  "source_genuine_packets": 133,
+  "altered_packets_checked": 198,
+  "scenarios": {
+    "genuine_only": {
+      "retain_all_transport": {
+        "transcript_sha256": "55b8aa989b733ad154d87ba57744ab9666df9cc8ba10492186850ee3352141a2",
+        "readbacks": 798,
+        "accepted": 133,
+        "rejected": 0,
+        "approved_sha256": "07c26dbb6bd86ea3097e158999ad963ea89cdb878f3acc1a021f32a67ae30e4d",
+        "states": [
+          {
+            "approved_objects": 133,
+            "approved_bytes": 3650795,
+            "raw_references": 1064,
+            "unique_raw_objects": 133,
+            "unique_raw_bytes": 3650795,
+            "nonadmitted_distinct_raw_bytes": 0
+          },
+          {
+            "approved_objects": 133,
+            "approved_bytes": 3650795,
+            "raw_references": 1064,
+            "unique_raw_objects": 133,
+            "unique_raw_bytes": 3650795,
+            "nonadmitted_distinct_raw_bytes": 0
+          },
+          {
+            "approved_objects": 133,
+            "approved_bytes": 3650795,
+            "raw_references": 1064,
+            "unique_raw_objects": 133,
+            "unique_raw_bytes": 3650795,
+            "nonadmitted_distinct_raw_bytes": 0
+          }
+        ],
+        "removed_references": 0,
+        "removed_reference_bytes": 0,
+        "body_bytes": 3883007,
+        "request_target_bytes": 9080,
+        "requests": 23,
+        "unchanged_polls": 12
+      },
+      "retain_exact_admitted": {
+        "transcript_sha256": "55b8aa989b733ad154d87ba57744ab9666df9cc8ba10492186850ee3352141a2",
+        "readbacks": 798,
+        "accepted": 133,
+        "rejected": 0,
+        "approved_sha256": "07c26dbb6bd86ea3097e158999ad963ea89cdb878f3acc1a021f32a67ae30e4d",
+        "states": [
+          {
+            "approved_objects": 133,
+            "approved_bytes": 3650795,
+            "raw_references": 1064,
+            "unique_raw_objects": 133,
+            "unique_raw_bytes": 3650795,
+            "nonadmitted_distinct_raw_bytes": 0
+          },
+          {
+            "approved_objects": 133,
+            "approved_bytes": 3650795,
+            "raw_references": 1064,
+            "unique_raw_objects": 133,
+            "unique_raw_bytes": 3650795,
+            "nonadmitted_distinct_raw_bytes": 0
+          },
+          {
+            "approved_objects": 133,
+            "approved_bytes": 3650795,
+            "raw_references": 1064,
+            "unique_raw_objects": 133,
+            "unique_raw_bytes": 3650795,
+            "nonadmitted_distinct_raw_bytes": 0
+          }
+        ],
+        "removed_references": 0,
+        "removed_reference_bytes": 0,
+        "body_bytes": 3883007,
+        "request_target_bytes": 9080,
+        "requests": 23,
+        "unchanged_polls": 12
+      }
+    },
+    "stable_invalid": {
+      "retain_all_transport": {
+        "transcript_sha256": "bf55cb70cc4e1162273c40abb9bd9b5049afb9eaf2791a6b096b1c906e4ee934",
+        "readbacks": 1392,
+        "accepted": 133,
+        "rejected": 594,
+        "approved_sha256": "07c26dbb6bd86ea3097e158999ad963ea89cdb878f3acc1a021f32a67ae30e4d",
+        "states": [
+          {
+            "approved_objects": 133,
+            "approved_bytes": 3650795,
+            "raw_references": 1757,
+            "unique_raw_objects": 232,
+            "unique_raw_bytes": 6366713,
+            "nonadmitted_distinct_raw_bytes": 2715918
+          },
+          {
+            "approved_objects": 133,
+            "approved_bytes": 3650795,
+            "raw_references": 1757,
+            "unique_raw_objects": 232,
+            "unique_raw_bytes": 6366713,
+            "nonadmitted_distinct_raw_bytes": 2715918
+          },
+          {
+            "approved_objects": 133,
+            "approved_bytes": 3650795,
+            "raw_references": 1757,
+            "unique_raw_objects": 232,
+            "unique_raw_bytes": 6366713,
+            "nonadmitted_distinct_raw_bytes": 2715918
+          }
+        ],
+        "removed_references": 0,
+        "removed_reference_bytes": 0,
+        "body_bytes": 20343068,
+        "request_target_bytes": 48180,
+        "requests": 38,
+        "unchanged_polls": 12
+      },
+      "retain_exact_admitted": {
+        "transcript_sha256": "bf55cb70cc4e1162273c40abb9bd9b5049afb9eaf2791a6b096b1c906e4ee934",
+        "readbacks": 1392,
+        "accepted": 133,
+        "rejected": 594,
+        "approved_sha256": "07c26dbb6bd86ea3097e158999ad963ea89cdb878f3acc1a021f32a67ae30e4d",
+        "states": [
+          {
+            "approved_objects": 133,
+            "approved_bytes": 3650795,
+            "raw_references": 1064,
+            "unique_raw_objects": 133,
+            "unique_raw_bytes": 3650795,
+            "nonadmitted_distinct_raw_bytes": 0
+          },
+          {
+            "approved_objects": 133,
+            "approved_bytes": 3650795,
+            "raw_references": 1064,
+            "unique_raw_objects": 133,
+            "unique_raw_bytes": 3650795,
+            "nonadmitted_distinct_raw_bytes": 0
+          },
+          {
+            "approved_objects": 133,
+            "approved_bytes": 3650795,
+            "raw_references": 1064,
+            "unique_raw_objects": 133,
+            "unique_raw_bytes": 3650795,
+            "nonadmitted_distinct_raw_bytes": 0
+          }
+        ],
+        "removed_references": 594,
+        "removed_reference_bytes": 16295508,
+        "body_bytes": 20343068,
+        "request_target_bytes": 48180,
+        "requests": 38,
+        "unchanged_polls": 12
+      }
+    },
+    "invalid_reappearance_churn": {
+      "retain_all_transport": {
+        "transcript_sha256": "7a701b1d4211711288b7a8a51ea2553630b2e3676a14ea337b4d609222d8018d",
+        "readbacks": 6366,
+        "accepted": 133,
+        "rejected": 2376,
+        "approved_sha256": "07c26dbb6bd86ea3097e158999ad963ea89cdb878f3acc1a021f32a67ae30e4d",
+        "states": [
+          {
+            "approved_objects": 133,
+            "approved_bytes": 3650795,
+            "raw_references": 1757,
+            "unique_raw_objects": 232,
+            "unique_raw_bytes": 6366713,
+            "nonadmitted_distinct_raw_bytes": 2715918
+          },
+          {
+            "approved_objects": 133,
+            "approved_bytes": 3650795,
+            "raw_references": 1757,
+            "unique_raw_objects": 232,
+            "unique_raw_bytes": 6366713,
+            "nonadmitted_distinct_raw_bytes": 2715918
+          },
+          {
+            "approved_objects": 133,
+            "approved_bytes": 3650795,
+            "raw_references": 1757,
+            "unique_raw_objects": 232,
+            "unique_raw_bytes": 6366713,
+            "nonadmitted_distinct_raw_bytes": 2715918
+          },
+          {
+            "approved_objects": 133,
+            "approved_bytes": 3650795,
+            "raw_references": 1757,
+            "unique_raw_objects": 232,
+            "unique_raw_bytes": 6366713,
+            "nonadmitted_distinct_raw_bytes": 2715918
+          },
+          {
+            "approved_objects": 133,
+            "approved_bytes": 3650795,
+            "raw_references": 1064,
+            "unique_raw_objects": 133,
+            "unique_raw_bytes": 3650795,
+            "nonadmitted_distinct_raw_bytes": 0
+          }
+        ],
+        "removed_references": 0,
+        "removed_reference_bytes": 0,
+        "body_bytes": 53144672,
+        "request_target_bytes": 126756,
+        "requests": 86,
+        "unchanged_polls": 0
+      },
+      "retain_exact_admitted": {
+        "transcript_sha256": "7a701b1d4211711288b7a8a51ea2553630b2e3676a14ea337b4d609222d8018d",
+        "readbacks": 6366,
+        "accepted": 133,
+        "rejected": 2376,
+        "approved_sha256": "07c26dbb6bd86ea3097e158999ad963ea89cdb878f3acc1a021f32a67ae30e4d",
+        "states": [
+          {
+            "approved_objects": 133,
+            "approved_bytes": 3650795,
+            "raw_references": 1064,
+            "unique_raw_objects": 133,
+            "unique_raw_bytes": 3650795,
+            "nonadmitted_distinct_raw_bytes": 0
+          },
+          {
+            "approved_objects": 133,
+            "approved_bytes": 3650795,
+            "raw_references": 1064,
+            "unique_raw_objects": 133,
+            "unique_raw_bytes": 3650795,
+            "nonadmitted_distinct_raw_bytes": 0
+          },
+          {
+            "approved_objects": 133,
+            "approved_bytes": 3650795,
+            "raw_references": 1064,
+            "unique_raw_objects": 133,
+            "unique_raw_bytes": 3650795,
+            "nonadmitted_distinct_raw_bytes": 0
+          },
+          {
+            "approved_objects": 133,
+            "approved_bytes": 3650795,
+            "raw_references": 1064,
+            "unique_raw_objects": 133,
+            "unique_raw_bytes": 3650795,
+            "nonadmitted_distinct_raw_bytes": 0
+          },
+          {
+            "approved_objects": 133,
+            "approved_bytes": 3650795,
+            "raw_references": 1064,
+            "unique_raw_objects": 133,
+            "unique_raw_bytes": 3650795,
+            "nonadmitted_distinct_raw_bytes": 0
+          }
+        ],
+        "removed_references": 2376,
+        "removed_reference_bytes": 65182032,
+        "body_bytes": 69440792,
+        "request_target_bytes": 165954,
+        "requests": 104,
+        "unchanged_polls": 0
+      }
+    }
+  }
+}

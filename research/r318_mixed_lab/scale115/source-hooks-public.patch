@@ -1,0 +1,140 @@
+--- a/cryptogenesis/ledger.py
++++ b/cryptogenesis/ledger.py
+@@ -443,7 +443,7 @@
+         if not 1 <= len(accounts) <= MAX_ACCOUNTS:
+             raise LedgerError("invalid genesis account count")
+         if genesis.get("validator_capacity") == COMPONENT_TEST_PROFILE:
+-            if not VALIDATORS <= len(validators) <= COMPONENT_TEST_LIMIT:
++            if not VALIDATORS <= len(validators) <= self._component_genesis_limit(genesis):
+                 raise LedgerError("component TEST genesis requires four to 49 validators")
+         elif genesis.get("validator_capacity") == EXPANDED_TEST_PROFILE:
+             if not VALIDATORS <= len(validators) <= EXPANDED_TEST_LIMIT:
+@@ -481,7 +481,7 @@
+             state["validators"][name] = deepcopy(policy)
+         if "governors" in genesis:
+             governors = _object(genesis["governors"], label="genesis governors")
+-            if len(governors) not in (4, 7) or set(governors) & (set(accounts) | set(validators) | {"governance"}):
++            if len(governors) not in self._governor_sizes(genesis) or set(governors) & (set(accounts) | set(validators) | {"governance"}):
+                 raise LedgerError("separate governance requires four or seven disjoint identities")
+             if set(accounts) & set(validators) or "governance" in validators:
+                 raise LedgerError("separate governance requires disjoint account and validator identities")
+@@ -567,6 +567,15 @@
+                 if "panel_recovery" in genesis.get("continuity_test", {}):
+                     from . import panel_recovery_test
+                     panel_recovery_test.validate(self, state, genesis["continuity_test"]["panel_recovery"])
++
++    def _component_genesis_limit(self, genesis):
++        return COMPONENT_TEST_LIMIT
++
++    def _certified_wire(self, block):
++        _wire(block)
++
++    def _governor_sizes(self, genesis):
++        return (4, 7)
+ 
+     @staticmethod
+     def _unique_genesis_keys(policy: dict, seen: set[str]) -> None:
+@@ -1903,7 +1912,7 @@
+ 
+     def commit(self, block: dict) -> dict:
+         """Accept a fully certified block atomically, or leave state unchanged."""
+-        _wire(block)
++        self._certified_wire(block)
+         _object(block, {"body", "certificate"}, "certified block")
+         body = block["body"]
+         # Finality is governed by pre-block validator identities and keys. The
+--- a/cryptogenesis/node.py
++++ b/cryptogenesis/node.py
+@@ -147,7 +147,7 @@
+                 # before any validator-key rotation or family retirement.
+                 if height in votes:
+                     self._read_vote_lock(self.ledger, height, *votes.pop(height))
+-                block = loads(data)
++                block = self._decode_block(data)
+                 self.ledger.commit(block)
+                 if self.ledger.height != height or self.ledger.tip != identifier:
+                     raise NodeError("stored block index or commitment was altered")
+@@ -296,12 +296,18 @@
+             raise NodeError("validator wallet lacks the current active keys; install the rotated wallet or inspect retired families")
+         self.signing_policy_version = policy["version"]
+ 
++    def _encode_block(self, block):
++        return canonical(block).decode()
++
++    def _decode_block(self, data):
++        return loads(data)
++
+     def block(self, height):
+         with self.mutex:
+             row = self.db.execute("SELECT data FROM blocks WHERE height=?", (height,)).fetchone()
+             if row is None:
+                 raise NodeError("block not available")
+-            return loads(row[0])
++            return self._decode_block(row[0])
+ 
+     def pending_vote(self, context):
+         """Return the next durable signed lock without changing signer state."""
+@@ -361,7 +367,7 @@
+         with self.mutex:
+             if self._retired():
+                 raise NodeError("retired validators serve their historical archive read-only")
+-            encoded = canonical(block).decode()
++            encoded = self._encode_block(block)
+             if type(block) is not dict or type(block.get("body")) is not dict:
+                 raise NodeError("invalid block envelope")
+             height = block["body"].get("height")
+--- a/qualification/distributed_peer.py
++++ b/qualification/distributed_peer.py
+@@ -165,10 +165,10 @@
+         for number, phase, proposal, signatures in db.execute("SELECT * FROM votes"):
+             self.remember_own(self.vote_packet(PHASES[phase], number, proposal, loads(signatures)))
+         for number, encoded in db.execute("SELECT number, proof FROM peer_timeouts ORDER BY number"):
+-            self._load_timeout(number, loads(encoded))
++            self._load_timeout(number, self._decode_proof(encoded))
+         final = db.execute("SELECT record FROM peer_state WHERE name='finality'").fetchone()
+         if final is not None:
+-            self.finality = loads(final[0])
++            self.finality = self._decode_proof(final[0])
+             if self.finality["phase"] != "precommit":
+                 raise LedgerError("persisted finality must be a precommit quorum")
+             rules.verify(self.finality)
+@@ -177,6 +177,12 @@
+                 packet.update(kind="precommit", validator=name, signatures=signatures)
+                 self.inbox[self.index(packet)] = packet
+         self.publish()
++
++    def _encode_proof(self, proof):
++        return canonical(proof)
++
++    def _decode_proof(self, wire):
++        return loads(wire)
+ 
+     @staticmethod
+     def index(packet):
+@@ -213,7 +219,7 @@
+             proof = self.quorum("timeout", number)
+             if proof:
+                 with self.db:
+-                    self.db.execute("INSERT INTO peer_timeouts VALUES (?, ?)", (number, canonical(proof)))
++                    self.db.execute("INSERT INTO peer_timeouts VALUES (?, ?)", (number, self._encode_proof(proof)))
+                 self.timeout_quorums[number] = proof
+ 
+     def remember_own(self, packet):
+@@ -309,7 +315,7 @@
+         next_round = self.number + 1
+         with self.db:
+             self.db.execute("BEGIN IMMEDIATE")
+-            self.db.execute("INSERT INTO peer_timeouts VALUES (?, ?)", (self.number, canonical(proof)))
++            self.db.execute("INSERT INTO peer_timeouts VALUES (?, ?)", (self.number, self._encode_proof(proof)))
+             self.db.execute("INSERT OR REPLACE INTO peer_state VALUES ('round', ?)", (next_round,))
+         self.timeout_quorums[self.number] = proof
+         self.number = next_round
+@@ -321,7 +327,7 @@
+ 
+     def _remember_finality(self, proof):
+         self.rules.verify(proof)
+-        self.db.execute("INSERT INTO peer_state VALUES ('finality', ?)", (canonical(proof),))
++        self.db.execute("INSERT INTO peer_state VALUES ('finality', ?)", (self._encode_proof(proof),))
+         self.finality = proof
+ 
+     def _pace(self):
