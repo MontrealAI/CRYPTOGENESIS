@@ -1,0 +1,332 @@
+{
+  "historical-study": {
+    "clock": "one visit",
+    "components": {
+      "authorizations": 34,
+      "payments": 2,
+      "seal": 48,
+      "validators": 24,
+      "witnesses": 16
+    },
+    "control_invariants": [
+      "ancestry",
+      "claims",
+      "opening",
+      "supply",
+      "holder balances",
+      "escrow",
+      "nonces",
+      "exact actions"
+    ],
+    "custody": "one supervisor",
+    "flags": [
+      "committed frame survived lost reply",
+      "verified native observer bootstrap"
+    ],
+    "heights": 4,
+    "profile": "historical-study",
+    "refusal_count": 11,
+    "refusals": {
+      "already signed supplier intent": "ValueError: already authorized by this wallet",
+      "changed archive pin": "NodeError: archive differs from approved snapshot",
+      "different data for committed height": "NodeError: different data already committed at this height",
+      "one of three witnesses": "LedgerError: quorum absent",
+      "restored observer has no vote": "NodeError: this node has no signing role",
+      "stale payment retransmission": "LedgerError: stale account nonce or policy version",
+      "truncated archive": "NodeError: truncated or oversized archive block",
+      "two of four votes at commit": "LedgerError: 3 distinct validator approvals are required",
+      "two of four votes before witnessing": "LedgerError: 3 distinct validator approvals are required",
+      "wrong terminal pin": "NodeError: archive does not match the trusted final checkpoint",
+      "wrong trusted origin": "NodeError: invalid trusted checkpoint"
+    },
+    "roles": 28,
+    "roots": 5,
+    "states": [
+      {
+        "created": 0,
+        "destroyed": 0,
+        "escrow": 0,
+        "height": 0,
+        "owners": {
+          "Buyer": 0,
+          "Carrier": 0,
+          "Owner": 52200000000000000,
+          "Saver": 0,
+          "Supplier": 0
+        },
+        "reserved": 0
+      },
+      {
+        "created": 0,
+        "destroyed": 0,
+        "escrow": 0,
+        "height": 1,
+        "owners": {
+          "Buyer": 0,
+          "Carrier": 0,
+          "Owner": 52200000000000000,
+          "Saver": 0,
+          "Supplier": 0
+        },
+        "reserved": 4000
+      },
+      {
+        "created": 0,
+        "destroyed": 0,
+        "escrow": 0,
+        "height": 2,
+        "owners": {
+          "Buyer": 0,
+          "Carrier": 0,
+          "Owner": 52200000000000000,
+          "Saver": 0,
+          "Supplier": 0
+        },
+        "reserved": 4000
+      },
+      {
+        "created": 4000,
+        "destroyed": 0,
+        "escrow": 0,
+        "height": 3,
+        "owners": {
+          "Buyer": 0,
+          "Carrier": 0,
+          "Owner": 52200000000000000,
+          "Saver": 0,
+          "Supplier": 4000
+        },
+        "reserved": 0
+      },
+      {
+        "created": 4000,
+        "destroyed": 0,
+        "escrow": 0,
+        "height": 4,
+        "owners": {
+          "Buyer": 2300,
+          "Carrier": 1,
+          "Owner": 52200000000000000,
+          "Saver": 0,
+          "Supplier": 1699
+        },
+        "reserved": 0
+      }
+    ],
+    "stores": 16,
+    "total": 124,
+    "unique_receipts": 0
+  },
+  "successor": {
+    "clock": "two visits, simulated next day; no elapsed-time claim",
+    "components": {
+      "authorizations": 68,
+      "payments": 8,
+      "seal": 48,
+      "validators": 60,
+      "witnesses": 40
+    },
+    "control_invariants": [
+      "ancestry",
+      "claims",
+      "opening",
+      "supply",
+      "holder balances",
+      "escrow",
+      "nonces",
+      "exact actions"
+    ],
+    "custody": "one supervisor",
+    "flags": [
+      "committed frame survived lost reply",
+      "one archived receipt after interrupted response",
+      "all active processes relaunched on a later simulated visit",
+      "durable vote recovered",
+      "durable witness endorsement recovered",
+      "verified native observer bootstrap"
+    ],
+    "heights": 10,
+    "profile": "successor",
+    "refusal_count": 17,
+    "refusals": {
+      "already signed supplier intent": "ValueError: already authorized by this wallet",
+      "changed archive pin": "NodeError: archive differs from approved snapshot",
+      "different data for committed height": "NodeError: different data already committed at this height",
+      "different valid proposal after voter crash": "NodeError: validator is durably locked to a different proposal at this height",
+      "earlier archive against later checkpoint": "NodeError: archive stops before the trusted recent checkpoint",
+      "intent missing on earlier suffix": "ValueError: no unique confirmed receipt",
+      "one of three witnesses": "LedgerError: quorum absent",
+      "prior intent after return": "ValueError: already authorized by this wallet",
+      "restored observer has no vote": "NodeError: this node has no signing role",
+      "stale payment retransmission": "LedgerError: stale account nonce or policy version",
+      "stopped validator after restart": "ValueError: signing stopped",
+      "stopped witness after restart": "ValueError: signing stopped",
+      "truncated archive": "NodeError: truncated or oversized archive block",
+      "two of four votes at commit": "LedgerError: 3 distinct validator approvals are required",
+      "two of four votes before witnessing": "LedgerError: 3 distinct validator approvals are required",
+      "wrong terminal pin": "NodeError: archive does not match the trusted final checkpoint",
+      "wrong trusted origin": "NodeError: invalid trusted checkpoint"
+    },
+    "roles": 28,
+    "roots": 11,
+    "states": [
+      {
+        "created": 0,
+        "destroyed": 0,
+        "escrow": 0,
+        "height": 0,
+        "owners": {
+          "Buyer": 0,
+          "Carrier": 0,
+          "Owner": 52200000000000000,
+          "Saver": 0,
+          "Supplier": 0
+        },
+        "reserved": 0
+      },
+      {
+        "created": 0,
+        "destroyed": 0,
+        "escrow": 0,
+        "height": 1,
+        "owners": {
+          "Buyer": 0,
+          "Carrier": 0,
+          "Owner": 52200000000000000,
+          "Saver": 0,
+          "Supplier": 0
+        },
+        "reserved": 4000
+      },
+      {
+        "created": 0,
+        "destroyed": 0,
+        "escrow": 0,
+        "height": 2,
+        "owners": {
+          "Buyer": 0,
+          "Carrier": 0,
+          "Owner": 52200000000000000,
+          "Saver": 0,
+          "Supplier": 0
+        },
+        "reserved": 4000
+      },
+      {
+        "created": 4000,
+        "destroyed": 0,
+        "escrow": 0,
+        "height": 3,
+        "owners": {
+          "Buyer": 0,
+          "Carrier": 0,
+          "Owner": 52200000000000000,
+          "Saver": 0,
+          "Supplier": 4000
+        },
+        "reserved": 0
+      },
+      {
+        "created": 4000,
+        "destroyed": 0,
+        "escrow": 0,
+        "height": 4,
+        "owners": {
+          "Buyer": 2300,
+          "Carrier": 1,
+          "Owner": 52200000000000000,
+          "Saver": 0,
+          "Supplier": 1699
+        },
+        "reserved": 0
+      },
+      {
+        "created": 4000,
+        "destroyed": 0,
+        "escrow": 1000,
+        "height": 5,
+        "owners": {
+          "Buyer": 1300,
+          "Carrier": 1,
+          "Owner": 52200000000000000,
+          "Saver": 0,
+          "Supplier": 1699
+        },
+        "reserved": 1000000
+      },
+      {
+        "created": 4000,
+        "destroyed": 0,
+        "escrow": 1000,
+        "height": 6,
+        "owners": {
+          "Buyer": 1300,
+          "Carrier": 1,
+          "Owner": 52200000000000000,
+          "Saver": 0,
+          "Supplier": 1699
+        },
+        "reserved": 1000000
+      },
+      {
+        "created": 1004000,
+        "destroyed": 0,
+        "escrow": 0,
+        "height": 7,
+        "owners": {
+          "Buyer": 1300,
+          "Carrier": 1,
+          "Owner": 52200000000000000,
+          "Saver": 0,
+          "Supplier": 1002699
+        },
+        "reserved": 0
+      },
+      {
+        "created": 1004000,
+        "destroyed": 0,
+        "escrow": 0,
+        "height": 8,
+        "owners": {
+          "Buyer": 1300,
+          "Carrier": 2,
+          "Owner": 52200000000000000,
+          "Saver": 179,
+          "Supplier": 1002519
+        },
+        "reserved": 0
+      },
+      {
+        "created": 1004000,
+        "destroyed": 0,
+        "escrow": 0,
+        "height": 9,
+        "owners": {
+          "Buyer": 999,
+          "Carrier": 3,
+          "Owner": 52200000000000000,
+          "Saver": 479,
+          "Supplier": 1002519
+        },
+        "reserved": 0
+      },
+      {
+        "created": 1004000,
+        "destroyed": 0,
+        "escrow": 0,
+        "height": 10,
+        "owners": {
+          "Buyer": 898,
+          "Carrier": 4,
+          "Owner": 52200000000000000,
+          "Saver": 479,
+          "Supplier": 1002619
+        },
+        "reserved": 0
+      }
+    ],
+    "stores": 16,
+    "total": 224,
+    "unique_receipts": 1
+  }
+}

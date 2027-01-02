@@ -1,0 +1,92 @@
+{
+  "jobs": [
+    {
+      "reserve": 94,
+      "bid": 100,
+      "proceeds": 68,
+      "extra": 13,
+      "consents": true
+    },
+    {
+      "reserve": 67,
+      "bid": 100,
+      "proceeds": 114,
+      "extra": 5,
+      "consents": false
+    },
+    {
+      "reserve": 101,
+      "bid": 100,
+      "proceeds": 144,
+      "extra": 11,
+      "consents": true
+    },
+    {
+      "reserve": 74,
+      "bid": 100,
+      "proceeds": 171,
+      "extra": 3,
+      "consents": true
+    }
+  ],
+  "synergies": [
+    [
+      3,
+      45
+    ],
+    [
+      12,
+      40
+    ],
+    [
+      15,
+      81
+    ]
+  ],
+  "quotes": [
+    {
+      "fixed": 39,
+      "per": 22,
+      "setup_risk": 8,
+      "unit_risk": 5,
+      "capacity": 1
+    },
+    {
+      "fixed": 27,
+      "per": 32,
+      "setup_risk": 8,
+      "unit_risk": 5,
+      "capacity": 2
+    },
+    {
+      "fixed": 42,
+      "per": 31,
+      "setup_risk": 8,
+      "unit_risk": 5,
+      "capacity": 1
+    },
+    {
+      "fixed": 34,
+      "per": 8,
+      "setup_risk": 8,
+      "unit_risk": 5,
+      "capacity": 4
+    },
+    {
+      "fixed": 12,
+      "per": 14,
+      "setup_risk": 8,
+      "unit_risk": 5,
+      "capacity": 3
+    },
+    {
+      "fixed": 27,
+      "per": 29,
+      "setup_risk": 8,
+      "unit_risk": 5,
+      "capacity": 2
+    }
+  ],
+  "funds": 4,
+  "recovery": 1
+}

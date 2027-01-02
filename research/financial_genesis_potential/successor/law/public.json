@@ -1,0 +1,272 @@
+{
+  "interpretation": "Local TEST under common control. Independent acceptance remains HOLD.",
+  "profiles": {
+    "ordinary": {
+      "final": {
+        "Buyer": 950,
+        "Carrier": 2,
+        "Owner": 52200000000000000,
+        "Saver": 111,
+        "Supplier": 10007937
+      },
+      "height": 17,
+      "issued": {
+        "ECOSYSTEM": 3000,
+        "FRONTIER": 10000000,
+        "SECURITY": 4000,
+        "TREASURY": 2000
+      },
+      "observation": {
+        "blocks": 17,
+        "components": 426,
+        "issued": 52200000010009000,
+        "roots": 18,
+        "rotations": 3,
+        "settled": 4,
+        "signatures": {
+          "actions": 182,
+          "prior": 20,
+          "seal": 50,
+          "transfer": 4,
+          "validators": 102,
+          "witnesses": 68
+        }
+      },
+      "refusals": {
+        "activation": "REAL",
+        "conversion": "REAL",
+        "different edition": "BINDING",
+        "disputed holder": "CONFLICT",
+        "duplicate block": "refused",
+        "expired or revived B": "EXPIRED",
+        "false treasury": "SEAL",
+        "fictitious amendment": "PRIOR",
+        "full issuance": "ALLOCATION",
+        "institutional interest": "ALLOCATION",
+        "missing AlternateOwner": "missing distinct approval",
+        "missing F": "missing distinct approval",
+        "missing G3": "missing distinct approval",
+        "missing Operator": "missing distinct approval",
+        "missing Owner": "missing distinct approval",
+        "missing R3": "missing distinct approval",
+        "missing V4": "missing distinct approval",
+        "missing entry": "ALLOCATION",
+        "missing witness": "PREDECESSOR-CONSENT",
+        "other prior": "PIN",
+        "over budget": "MANDATE",
+        "recipient": "ALLOCATION",
+        "repeat": "ALREADY_USED",
+        "route change": "ROUTE",
+        "self approval": "SELF-SEAL",
+        "self review": "missing distinct approval",
+        "side benefit": "CONFLICT",
+        "title": "ALLOCATION",
+        "unadmitted vote": "unrecognized or stale role",
+        "wallet": "ALLOCATION",
+        "wrong asset": "SEAL"
+      }
+    },
+    "partial": {
+      "final": {
+        "Buyer": 950,
+        "Carrier": 2,
+        "Owner": 52200000000000000,
+        "Saver": 111,
+        "Supplier": 10007937
+      },
+      "height": 20,
+      "issued": {
+        "ECOSYSTEM": 3000,
+        "FRONTIER": 10000000,
+        "SECURITY": 4000,
+        "TREASURY": 2000
+      },
+      "observation": {
+        "blocks": 20,
+        "components": 490,
+        "issued": 52200000010009000,
+        "roots": 21,
+        "rotations": 3,
+        "settled": 4,
+        "signatures": {
+          "actions": 224,
+          "prior": 16,
+          "seal": 46,
+          "transfer": 4,
+          "validators": 120,
+          "witnesses": 80
+        }
+      },
+      "refusals": {
+        "activation": "REAL",
+        "conversion": "REAL",
+        "different edition": "BINDING",
+        "disputed holder": "CONFLICT",
+        "duplicate block": "refused",
+        "expired or revived B": "EXPIRED",
+        "expiry boundary": "EXPIRED",
+        "false treasury": "SEAL",
+        "fictitious amendment": "PRIOR",
+        "full issuance": "ALLOCATION",
+        "institutional interest": "ALLOCATION",
+        "missing AlternateOwner": "missing distinct approval",
+        "missing B": "missing distinct approval",
+        "missing F": "missing distinct approval",
+        "missing Operator": "missing distinct approval",
+        "missing Owner": "missing distinct approval",
+        "missing R3": "missing distinct approval",
+        "missing V4": "missing distinct approval",
+        "missing entry": "ALLOCATION",
+        "missing witness": "PREDECESSOR-CONSENT",
+        "other prior": "PIN",
+        "over budget": "MANDATE",
+        "recipient": "ALLOCATION",
+        "repeat": "ALREADY_USED",
+        "route change": "ROUTE",
+        "self approval": "SELF-SEAL",
+        "self review": "missing distinct approval",
+        "side benefit": "CONFLICT",
+        "title": "ALLOCATION",
+        "unadmitted vote": "unrecognized or stale role",
+        "wallet": "ALLOCATION",
+        "wrong asset": "SEAL"
+      }
+    },
+    "zero-A": {
+      "final": {
+        "Buyer": 950,
+        "Carrier": 2,
+        "Owner": 52200000000000000,
+        "Saver": 111,
+        "Supplier": 10007937
+      },
+      "height": 20,
+      "issued": {
+        "ECOSYSTEM": 3000,
+        "FRONTIER": 10000000,
+        "SECURITY": 4000,
+        "TREASURY": 2000
+      },
+      "observation": {
+        "blocks": 20,
+        "components": 486,
+        "issued": 52200000010009000,
+        "roots": 21,
+        "rotations": 3,
+        "settled": 4,
+        "signatures": {
+          "actions": 224,
+          "prior": 12,
+          "seal": 46,
+          "transfer": 4,
+          "validators": 120,
+          "witnesses": 80
+        }
+      },
+      "refusals": {
+        "activation": "REAL",
+        "conversion": "REAL",
+        "different edition": "BINDING",
+        "disputed holder": "CONFLICT",
+        "duplicate block": "refused",
+        "expired or revived B": "EXPIRED",
+        "expiry boundary": "EXPIRED",
+        "false treasury": "SEAL",
+        "fictitious amendment": "PRIOR",
+        "full issuance": "ALLOCATION",
+        "institutional interest": "ALLOCATION",
+        "missing AlternateOwner": "missing distinct approval",
+        "missing B": "missing distinct approval",
+        "missing F": "missing distinct approval",
+        "missing Operator": "missing distinct approval",
+        "missing Owner": "missing distinct approval",
+        "missing R3": "missing distinct approval",
+        "missing V4": "missing distinct approval",
+        "missing entry": "ALLOCATION",
+        "missing witness": "PREDECESSOR-CONSENT",
+        "other prior": "PIN",
+        "over budget": "MANDATE",
+        "recipient": "ALLOCATION",
+        "repeat": "ALREADY_USED",
+        "route change": "ROUTE",
+        "self approval": "SELF-SEAL",
+        "self review": "missing distinct approval",
+        "side benefit": "CONFLICT",
+        "title": "ALLOCATION",
+        "unadmitted vote": "unrecognized or stale role",
+        "wallet": "ALLOCATION",
+        "wrong asset": "SEAL"
+      }
+    },
+    "zero-B": {
+      "final": {
+        "Buyer": 950,
+        "Carrier": 2,
+        "Owner": 52200000000000000,
+        "Saver": 111,
+        "Supplier": 10007937
+      },
+      "height": 20,
+      "issued": {
+        "ECOSYSTEM": 3000,
+        "FRONTIER": 10000000,
+        "SECURITY": 4000,
+        "TREASURY": 2000
+      },
+      "observation": {
+        "blocks": 20,
+        "components": 486,
+        "issued": 52200000010009000,
+        "roots": 21,
+        "rotations": 3,
+        "settled": 4,
+        "signatures": {
+          "actions": 224,
+          "prior": 12,
+          "seal": 46,
+          "transfer": 4,
+          "validators": 120,
+          "witnesses": 80
+        }
+      },
+      "refusals": {
+        "activation": "REAL",
+        "conversion": "REAL",
+        "different edition": "BINDING",
+        "disputed holder": "CONFLICT",
+        "duplicate block": "refused",
+        "expired or revived B": "EXPIRED",
+        "expiry boundary": "EXPIRED",
+        "false treasury": "SEAL",
+        "fictitious amendment": "PRIOR",
+        "full issuance": "ALLOCATION",
+        "institutional interest": "ALLOCATION",
+        "missing AlternateOwner": "missing distinct approval",
+        "missing B": "missing distinct approval",
+        "missing F": "missing distinct approval",
+        "missing Operator": "missing distinct approval",
+        "missing Owner": "missing distinct approval",
+        "missing R3": "missing distinct approval",
+        "missing V4": "missing distinct approval",
+        "missing entry": "ALLOCATION",
+        "missing witness": "PREDECESSOR-CONSENT",
+        "other prior": "PIN",
+        "over budget": "MANDATE",
+        "recipient": "ALLOCATION",
+        "repeat": "ALREADY_USED",
+        "route change": "ROUTE",
+        "self approval": "SELF-SEAL",
+        "self review": "missing distinct approval",
+        "side benefit": "CONFLICT",
+        "title": "ALLOCATION",
+        "unadmitted vote": "unrecognized or stale role",
+        "wallet": "ALLOCATION",
+        "wrong asset": "SEAL"
+      }
+    }
+  },
+  "sources": {
+    "observer.py": "1655548a25b967a9000b8b5d409e35dc2f8131c80286bf15474369763f233ea3",
+    "seal.py": "f98b16507b054800262f33fdebfd78d8a13491eaac211e21c7aa68f3660eadea"
+  }
+}

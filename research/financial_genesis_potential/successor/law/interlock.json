@@ -1,0 +1,47 @@
+{
+  "origin": "44aadedb662dcadf55ec581401544e80ef84dd886c3d26885f150191a062d4a44a6137236838d6e8b27b0f7eefdfce85:b918cf56c1b9d5df32276ae7d695170eb81c3ffe0b4949c20b6734eece473a80d19746ae346d45199be8f15d9cfd5ac9",
+  "head": "c3a14363aba8675868b542cd91a68d181af6edc98c7b6ee36564a20fc8895652a5845b1de59ac174a7de2df3a6c13ef1:14767514d42ebb0f0aa886e32627d4eed7443bf7979894b2b847b712192e66cd2d3764a7ab2271fde31ad9ef5e2ed591",
+  "issued": 52200000001004000,
+  "personal": 52200000000000000,
+  "refusals": [
+    [
+      "office-is-not-personal-consent",
+      "invalid cryptographic signature"
+    ],
+    [
+      "B-after-G",
+      "quorum absent"
+    ],
+    [
+      "two-G",
+      "quorum absent"
+    ],
+    [
+      "outside-prior",
+      "not admitted"
+    ],
+    [
+      "earned-release",
+      "release refused"
+    ],
+    [
+      "blocked",
+      "settlement refused"
+    ],
+    [
+      "second-settlement",
+      "absent or final obligation"
+    ]
+  ],
+  "settlementCount": 2,
+  "checkedBoundaries": 10,
+  "final": {
+    "Owner": 52200000000000000,
+    "Buyer": 1300,
+    "Supplier": 1002699,
+    "Carrier": 1,
+    "Saver": 0
+  },
+  "source": "45c1b94fbccbff28c84912ec6b27a4403a244b2bae4c67255e7024c93df1bb37",
+  "history": "d63803a8d0520b970710ba1ae26082213215eb7382e3a3dce7cd8174e3350d7b"
+}
