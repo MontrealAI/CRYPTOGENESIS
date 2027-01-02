@@ -1,0 +1,100 @@
+name: Financial Genesis isolated TEST
+on:
+  push:
+    branches: [main, research/necessity-successor-test]
+    paths: ['.github/workflows/financial-potential-test.yml', 'research/financial_genesis_potential/**']
+  pull_request:
+    branches: [main]
+    paths: ['.github/workflows/financial-potential-test.yml', 'research/financial_genesis_potential/**']
+permissions:
+  contents: read
+jobs:
+  offline:
+    name: Bilingual offline controls
+    if: >-
+      github.repository == 'MontrealAI/CRYPTOGENESIS' && github.event.repository.private == false &&
+      (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          sparse-checkout: research/financial_genesis_potential
+      - name: Verify documents and exercise real keyboard navigation
+        working-directory: research/financial_genesis_potential
+        run: |
+          set -eu
+          sha256sum --check SHA256SUMS
+          (cd findings && sha256sum --check SHA256SUMS)
+          mkdir -p successor/base
+          cp Potential-Observatory-EN-FR.html successor/base/
+          python3 -B successor/ui/refresh.py
+          node successor/ui/logic.cjs
+          python3 -B successor/ui/browser.py
+  evidence:
+    name: Replay successor and produce disposable TEST records
+    if: >-
+      github.repository == 'MontrealAI/CRYPTOGENESIS' && github.event.repository.private == false &&
+      (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-24.04
+    container: python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
+    timeout-minutes: 18
+    outputs:
+      pin: ${{ steps.trial.outputs.pin }}
+    steps:
+      - run: apt-get update -qq && apt-get install -y --no-install-recommends openssl libsodium23 git
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            research/financial_genesis_potential
+            cryptogenesis
+      - name: Compare source and rerun prospective decisions
+        working-directory: research/financial_genesis_potential/successor
+        run: |
+          set -eu
+          python --version
+          openssl version
+          python -B bootstrap.py --tree
+          python -B finance/prove.py
+          python -B native/verify.py --fresh
+          python -B native/regression.py --fresh
+          python -B law/check.py --public
+      - id: trial
+        name: Generate and check two TEST histories without exporting any key
+        working-directory: research/financial_genesis_potential/successor
+        run: python -B relay.py produce receipt-public
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: financial-test-public-${{ github.run_attempt }}
+          path: research/financial_genesis_potential/successor/receipt-public/
+          retention-days: 1
+          if-no-files-found: error
+  readback:
+    name: Recover H4 receipt at H10 on Arm64
+    needs: evidence
+    runs-on: ubuntu-24.04-arm
+    container: python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
+    timeout-minutes: 8
+    steps:
+      - run: apt-get update -qq && apt-get install -y --no-install-recommends openssl libsodium23 git
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            research/financial_genesis_potential
+            cryptogenesis
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          name: financial-test-public-${{ github.run_attempt }}
+          path: research/financial_genesis_potential/successor/receipt-public
+      - name: Match the independently transferred pin and reconstruct both histories
+        working-directory: research/financial_genesis_potential/successor
+        env:
+          EXPECTED: ${{ needs.evidence.outputs.pin }}
+        run: |
+          set -eu
+          test "$(uname -m)" = aarch64
+          python -B bootstrap.py --tree
+          python -B relay.py receive receipt-public "$EXPECTED"

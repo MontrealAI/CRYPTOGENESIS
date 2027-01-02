@@ -1,0 +1,11 @@
+# Financial Genesis Ω · Decision evidence / Dossier de décision
+
+[English report](Genesis-Research-EN.pdf) · [Rapport français](Genesis-Research-FR.pdf) · [45 decisions / 45 décisions](Acceptance-EN-FR.csv) · [Source kit / Code](../Potential-Review.zip)
+
+**Financial Genesis remains on HOLD.** The 23 bounded passes transfer no authority. Four claims fail, 14 decisions require evidence and four scopes have no test. Full provenance paths in the register refer to the separate Founder recovery archive. The public kit regenerates new TEST specimens. No change to inherited acceptance.
+
+**Separate scarcity from prices.** In each of 320 books, remove up to two shared slots. With equal prices the two hybrids tie in every book and issue zero. With a lower assumed issuance cost, tightening the financing constraint reduces wins from 273 to 185. This additional comparison uses existing test books and is exploratory. Run it by copying `scarcity.py` and `scarcity.json` into the extracted kit's `economics` directory and running `python3 -B economics/scarcity.py` from its root. The model assigns zero routine security expense to unverified months in the inherited long simulation. A favorable total does not establish funded continuity.
+
+**La genèse financière reste en suspens.** Les 23 validations circonscrites ne confèrent aucun pouvoir. Quatre affirmations sont réfutées, 14 décisions restent en suspens et quatre volets n’ont pas été testés. Les chemins du registre renvoient à l’archive de reprise du fondateur. La trousse publique produit de nouveaux historiques TEST.
+
+**Distinguer la rareté du prix.** On retire jusqu’à deux places de financement communes à chaque marché. À prix égaux, les deux solutions hybrides font jeu égal dans les 320 cas, sans émission. Si l’on suppose l’émission moins coûteuse, le resserrement du financement ramène les gains de 273 à 185. Cette comparaison complémentaire réutilise les marchés existants. Copier les deux fichiers `scarcity` dans le sous-dossier `economics` de la trousse extraite, puis lancer la commande indiquée ci-dessus depuis la racine. Le modèle à long terme n’impute aucuns frais courants de sécurité aux mois sans vérification. Le financement continu reste à démontrer.

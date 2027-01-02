@@ -1,0 +1,214 @@
+[
+  {
+    "mode": "common",
+    "blocks": 20,
+    "refusals": 35,
+    "issued": {
+      "FRONTIER": 1000000,
+      "SECURITY": 4000,
+      "ECOSYSTEM": 0,
+      "TREASURY": 0
+    },
+    "available": {
+      "FRONTIER": 499999999999000000,
+      "SECURITY": 199999999999996000,
+      "ECOSYSTEM": 150000000000000000,
+      "TREASURY": 97800000000000000
+    },
+    "live": 52200000001003999,
+    "end": {
+      "Buyer": 1292,
+      "Carrier": 2,
+      "Owner": 52200000000000000,
+      "Saver": 7,
+      "Supplier": 1002698
+    },
+    "head": "0b77adec9fa3d7e7d9035917a638fb605f5c053a014aec446c2e74778bb0a48740a84762150c9b014ae61f15a7d1a989:1566a88d53b243042813816641fdaeacdd9bce4f11da83d330de62e81dd1f9631fc8767479bf7ffa315ef198a1f83c45",
+    "origin": "6e2a296a26e7c99b8ada3207adbd0b46350c52eb45356814bbf595f7b217c92101f4bcacb573e11bb76fa8b52f88c644:b196d0fc45f0c955dc2cb1ce76bf92178222b51e323be5b8c9eef2a30532d9c2536913acdc1ba6f532e3fa3f02c8b6ab",
+    "comparison": {
+      "lower": 58,
+      "outsideUpper": 55,
+      "margin": 3,
+      "new": 1000000,
+      "free": 139,
+      "outlay": 139,
+      "reason": "admit",
+      "offset": 3,
+      "compared": 9
+    },
+    "roots": 21,
+    "components": 452,
+    "refused": {
+      "arrears": "new authorization inapplicable",
+      "changed-terms": "new authorization inapplicable",
+      "double-pledge": "different source, rights, liquidity or common exposure",
+      "earned-release": "release refused",
+      "gap-debit": "permission no longer effective",
+      "incomplete-review": "quorum absent",
+      "incomplete-work": "performance unproved",
+      "independent-challenge": "different source, rights, liquidity or common exposure",
+      "lost-reply-retry": "block does not extend the current head",
+      "missing-alternative": "different source, rights, liquidity or common exposure",
+      "missing-record-19": "archive unavailable",
+      "missing-record-8": "archive unavailable",
+      "no-new-authority": "permission no longer effective",
+      "no-proof": "settlement refused",
+      "no-quorum": "quorum absent",
+      "optimism": "different source, rights, liquidity or common exposure",
+      "paper-cure": "coverage not restored",
+      "premature": "outside the published decision interval",
+      "recipient": "not in complete independent procurement register",
+      "repeat-order": "duplicate obligation",
+      "repeat-payment": "absent or final obligation",
+      "reprice": "unproved economic choice",
+      "retired-grant": "permission no longer effective",
+      "review-lost": "quorum absent",
+      "same-controller": "different source, rights, liquidity or common exposure",
+      "silent-party": "missing distinct approval",
+      "stale": "different source, rights, liquidity or common exposure",
+      "truncated-19": "last confirmed head unknown",
+      "truncated-8": "last confirmed head unknown",
+      "unbacked": "settlement refused",
+      "unrelated-exposure": "different source, rights, liquidity or common exposure",
+      "unsealed-offset": "unproved economic choice",
+      "wrong-holder": "alternate differs from precommitment",
+      "wrong-remedy": "discrepancy remains",
+      "wrong-unit": "different source, rights, liquidity or common exposure"
+    }
+  },
+  {
+    "mode": "unlinked",
+    "blocks": 5,
+    "refusals": 3,
+    "issued": {
+      "FRONTIER": 0,
+      "SECURITY": 4000,
+      "ECOSYSTEM": 0,
+      "TREASURY": 0
+    },
+    "available": {
+      "FRONTIER": 500000000000000000,
+      "SECURITY": 199999999999996000,
+      "ECOSYSTEM": 150000000000000000,
+      "TREASURY": 97800000000000000
+    },
+    "live": 52200000000004000,
+    "end": {
+      "Buyer": 2300,
+      "Carrier": 1,
+      "Owner": 52200000000000000,
+      "Saver": 0,
+      "Supplier": 1699
+    },
+    "head": "54fc2dc509cdedbc90b8fa00c63d70703cb851fc6dcc5fd4f1827f4f993a9299936d220557f6d11e9cb0cb43858af481:371c1e588a6b67e076fc085428b13455b08a04d36320d01c1410b52b7d48764db7800ef2afa7aa618e0b7c7938d90066",
+    "origin": "2ad920467b111b01f05aa99ca5ebfc35eaf9874736726cc7d4bbf98a4fa7abd407f62969b0fcd0a43c2456f37dee7e17:0669f0eaef1ac1642f8328114ac680ff4a29949dccea84a51d0a93b3da4ceccf792d7a217b54ebd7cdfaefaa1503d936",
+    "comparison": {
+      "lower": 58,
+      "outsideUpper": 58,
+      "margin": 0,
+      "new": 0,
+      "free": 139,
+      "outlay": 139,
+      "reason": "no-strict-advantage",
+      "offset": 0,
+      "compared": 9
+    },
+    "roots": 6,
+    "components": 146,
+    "refused": {
+      "ineligible": "necessity or coverage failed",
+      "repeat": "negative decision closed",
+      "swapped-basis": "different source, rights, liquidity or common exposure"
+    }
+  },
+  {
+    "mode": "equivalent",
+    "blocks": 5,
+    "refusals": 3,
+    "issued": {
+      "FRONTIER": 0,
+      "SECURITY": 4000,
+      "ECOSYSTEM": 0,
+      "TREASURY": 0
+    },
+    "available": {
+      "FRONTIER": 500000000000000000,
+      "SECURITY": 199999999999996000,
+      "ECOSYSTEM": 150000000000000000,
+      "TREASURY": 97800000000000000
+    },
+    "live": 52200000000004000,
+    "end": {
+      "Buyer": 2300,
+      "Carrier": 1,
+      "Owner": 52200000000000000,
+      "Saver": 0,
+      "Supplier": 1699
+    },
+    "head": "197dbeac75c57d691be5cc133d2d5c438393b39139c761068bd224ef59705ac1d8d030d84939a85e1001572f087b5a60:d2c5d73cae5ec6e70bfb191a6002786164e6abf2b00ec28c8d53980162fc6b0145441d767e73ac1e740d5c40dd2a7d90",
+    "origin": "9b76831f41229272a8110c9377d09bf167a7b6f623dcfd05906888c89cae5bea86540fd835292a8321999112a5f687b2:a3c4a17ac1849c02deb2ecb5119c897f8dfdd984c296999bbcff634ef6722fda58a66d3f6f52597f2782858a0abcff03",
+    "comparison": {
+      "lower": 58,
+      "outsideUpper": 71,
+      "margin": -13,
+      "new": 0,
+      "free": 139,
+      "outlay": 139,
+      "reason": "zero-cost-or-tie",
+      "offset": 3,
+      "compared": 12
+    },
+    "roots": 6,
+    "components": 146,
+    "refused": {
+      "ineligible": "necessity or coverage failed",
+      "repeat": "negative decision closed",
+      "swapped-basis": "different source, rights, liquidity or common exposure"
+    }
+  },
+  {
+    "mode": "shortfall",
+    "blocks": 5,
+    "refusals": 3,
+    "issued": {
+      "FRONTIER": 0,
+      "SECURITY": 4000,
+      "ECOSYSTEM": 0,
+      "TREASURY": 0
+    },
+    "available": {
+      "FRONTIER": 500000000000000000,
+      "SECURITY": 199999999999996000,
+      "ECOSYSTEM": 150000000000000000,
+      "TREASURY": 97800000000000000
+    },
+    "live": 52200000000004000,
+    "end": {
+      "Buyer": 2300,
+      "Carrier": 1,
+      "Owner": 52200000000000000,
+      "Saver": 0,
+      "Supplier": 1699
+    },
+    "head": "0d040aa9711fdd00c363140df6664d19701e82b727bcd744c593200aac18a97c118f5e940fe8400a72a8681152fd7323:79d91de3f588f40a07cce3139005c67a89cba0862b18ad14f9f568c339ff9213566be0822148ceb4a2f23835e11f6cf7",
+    "origin": "17cec28a368dd304b24e6c9281ce0c55fb149baabbed9bd0fabf988d8367f276f4ae4e525ff134f2cb9f5b72926a6a8f:efe945c3ebb63160f7c39f65a50a93df0fb02e3638c2befedde9db9a57249dbfb8d9771c868b100f15010fa54e83355b",
+    "comparison": {
+      "lower": 58,
+      "outsideUpper": 55,
+      "margin": 3,
+      "new": 0,
+      "free": 138,
+      "outlay": 139,
+      "reason": "insufficient-external-cover",
+      "offset": 3,
+      "compared": 9
+    },
+    "roots": 6,
+    "components": 146,
+    "refused": {
+      "ineligible": "necessity or coverage failed",
+      "repeat": "negative decision closed",
+      "swapped-basis": "different source, rights, liquidity or common exposure"
+    }
+  }
+]
