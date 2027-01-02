@@ -1,0 +1,26 @@
+--- a/contracts/AGIJobManager.sol
++++ b/contracts/AGIJobManager.sol
+@@ -406,9 +406,11 @@
+         bytes32[4] memory rootNodes,
+         bytes32[2] memory merkleRoots,
+         address[2] memory settlementWallets,
+-        address initialGovernor
++        address initialGovernor,
++        uint256 sovereignChainId
+     ) ERC721("AGIJobs", "Job") {
+         if (initialGovernor == address(0)) revert InvalidParameters();
++        if ((block.chainid == 1 || block.chainid == 11155111) && sovereignChainId != 0) revert InvalidParameters();
+         // Atomic initialization: the creator receives no usable runtime authority.
+         _transferOwnership(initialGovernor);
+         if (usdcTokenAddress.code.length == 0) revert InvalidParameters();
+@@ -417,7 +419,9 @@
+             if (usdcTokenAddress != 0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48) revert InvalidParameters();
+         } else if (block.chainid == 11155111) {
+             if (usdcTokenAddress != 0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238) revert InvalidParameters();
+-        } else if (block.chainid != 1337 && block.chainid != 31337) {
++        } else if (block.chainid == 1337 || block.chainid == 31337) {
++            if (sovereignChainId != 0) revert InvalidParameters();
++        } else if (sovereignChainId == 0 || block.chainid != sovereignChainId) {
+             revert InvalidParameters();
+         }
+         usdcToken = IERC20(usdcTokenAddress);

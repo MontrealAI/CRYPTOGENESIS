@@ -1,0 +1,43 @@
+name: SOVEREIGN CAPACITY Omega research policy
+on:
+  pull_request:
+    paths:
+      - 'research/capacity_omega/**'
+      - '.github/workflows/sovereign-capacity-omega-research.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'research/capacity_omega/**'
+      - '.github/workflows/sovereign-capacity-omega-research.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  deterministic-policy-and-lean:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deterministic capacity research controls
+        working-directory: research/capacity_omega
+        run: |
+          python3 -B test_sovereign_capacity_policy.py
+          python3 -B test_capacity_frontier.py
+      - name: Check exact Lean toolchain and formal model
+        shell: bash
+        run: |
+          set -euo pipefail
+          dir=$(mktemp -d)
+          curl -fL --retry 2 --connect-timeout 20 --max-time 480 \
+            https://github.com/leanprover/lean4/releases/download/v4.37.1/lean-4.37.1-linux.tar.zst -o "$dir/lean.tar.zst"
+          printf '%s  %s\n' 'dd354d8f12414de3ca9c53290c70c38f4272bd6d6c9b659da24fd3438873bea1' "$dir/lean.tar.zst" | sha256sum -c -
+          tar --use-compress-program=unzstd -xf "$dir/lean.tar.zst" -C "$dir"
+          lean="$dir/lean-4.37.1-linux/bin/lean"
+          "$lean" --version
+          cd research/capacity_omega
+          # Rebuild the axiom-inspection file from the exact theorem statements.
+          { cat SovereignCapacity.lean; sed -n 's/^theorem \([A-Za-z0-9_]*\).*/#print axioms SovereignCapacity.\1/p' SovereignCapacity.lean; } > "$dir/Checked.lean"
+          diff -u SovereignCapacityAxioms.lean "$dir/Checked.lean"
+          "$lean" SovereignCapacity.lean
+          "$lean" "$dir/Checked.lean" | tee "$dir/axioms.log"
+          test "$(grep -c "^'SovereignCapacity\." "$dir/axioms.log")" -eq 18
+          if grep -E 'sorryAx|declaration uses .sorry.|debug.skipKernelTC' "$dir/axioms.log"; then exit 1; fi
