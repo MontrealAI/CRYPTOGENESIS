@@ -1,0 +1,11 @@
+{
+  "README.fr.md": "9d8ece8e6b11aa41b1dc135aae3e49412de33dd8b0984e2934da638cb2ed24ca",
+  "README.md": "10c3fbb963e10f594adb09339369c4a6c570767a5ca716df0a37c04d5bee8bac",
+  "capacity-agi-materialize.cjs": "2257c5950734c6e5c37143de672ae80dd354aafa91b5cc3c780c13a2956ba53b",
+  "capacity-agi-public-source-manifest.json": "18809e7fb0e5ae7df2348566936d79b7aeb21788a249b286963eeea8a672f63e",
+  "capacity-agi-v7-public-runner.py": "340dfbd3ecdad4c474006efd87bc53042edb8dc072ee50963955af863b34a537",
+  "package-lock.json": "f7925f8651a9ae122581a655f672f547ff644311da2e2a46ac516a392d771415",
+  "package.json": "f4326be522704130999d6c4b3c4b3f18935e457bf023c9fda2ee5016d6154a09",
+  "summary.json": "0a3fb41a9f6383b512f421c03d2c0a2fc81a7c07e8a8b1ee0e0409005e638ef4",
+  "verify-per-height.py": "c05678e9beb17d19d136efd0f2032ad1d5af4677b9c0a038afaff475447fbd0d"
+}
