@@ -1,0 +1,644 @@
+[
+  {
+    "area": "identity",
+    "id": "ISO-1",
+    "grade": "ISOLATION",
+    "en": "The TEST-Y backup binds the chain and original Genesis. Mandate signatures also bind role and identity.",
+    "fr": "La sauvegarde TEST-Y lie la chaîne et la Genèse initiale. Les signatures du mandat précisent le rôle et l’identité.",
+    "effect_en": "Keep independent keys, domains and histories. Never infer a claim to SOV from TEST.",
+    "effect_fr": "Conserver des clés, des domaines et des historiques distincts. Les TEST ne confèrent aucun droit sur les SOV.",
+    "sources": [
+      {
+        "path": "docs/test-y/identity/source/identity.mjs",
+        "line": 13,
+        "anchor": "const header = encode"
+      },
+      {
+        "path": "research/genesis_test/constitutional_experiment/newnet/profile.py",
+        "line": 120,
+        "anchor": "return DOMAIN + canonical"
+      }
+    ]
+  },
+  {
+    "area": "activation",
+    "id": "ISO-2",
+    "grade": "ISOLATION",
+    "en": "First SOV startup requires its own financial approval and independently retained review.",
+    "fr": "Le démarrage initial de SOV exige une approbation financière propre et un examen conservé indépendamment.",
+    "effect_en": "Preserve this activation boundary. Engineering results confer no financial authority.",
+    "effect_fr": "Préserver cette condition d’activation. Les résultats techniques ne confèrent aucune autorité financière.",
+    "sources": [
+      {
+        "path": "cryptogenesis/financial_gate.py",
+        "line": 220,
+        "anchor": "first SOV startup requires"
+      },
+      {
+        "path": "cryptogenesis/financial_gate.py",
+        "line": 284,
+        "anchor": "founding authorization requires the separate"
+      }
+    ]
+  },
+  {
+    "area": "constitution",
+    "id": "REG-1",
+    "grade": "HOLD",
+    "en": "The RC9 NODE register covers 158 clauses and 10 schedules. It records zero full clause acceptances.",
+    "fr": "Le registre NODE RC9 couvre 158 clauses et 10 annexes. Aucune clause n’y est entièrement acceptée.",
+    "effect_en": "Its pinned digest cannot establish R3.11 coverage of 205 clauses and 30 schedules.",
+    "effect_fr": "Son empreinte ne démontre pas la couverture des 205 clauses et des 30 annexes de R3.11.",
+    "sources": [
+      {
+        "path": "research/genesis_test/constitutional_testnet/constitution-parity-register.json",
+        "line": 275,
+        "anchor": "\"clause_count\": 158"
+      },
+      {
+        "path": "research/genesis_test/constitutional_testnet/constitution-parity-register.json",
+        "line": 1871,
+        "anchor": "\"schedule_count\": 10"
+      },
+      {
+        "path": "research/genesis_test/constitutional_testnet/constitution-parity-register.json",
+        "line": 2,
+        "anchor": "\"accepted_full_clauses\": 0"
+      },
+      {
+        "path": "research/genesis_test/constitutional_testnet/native/constitutional_test.py",
+        "line": 10,
+        "anchor": "REGISTER = \"def740"
+      }
+    ]
+  },
+  {
+    "area": "node",
+    "id": "KIT-1",
+    "grade": "HOLD",
+    "en": "The RC9 builder applies TEST patches to ledger and authority logic. The experiment then rewrites that wheel’s extracted sources.",
+    "fr": "La compilation RC9 applique des correctifs TEST au registre et aux pouvoirs. L’expérience réécrit ensuite les sources extraites du paquet.",
+    "effect_en": "A common wheel digest in NODE and WALLET does not identify the derived TEST-Y rules or the stock runtime.",
+    "effect_fr": "Une même empreinte du paquet NODE et WALLET ne définit ni les règles dérivées de TEST-Y ni celles de la version de base.",
+    "sources": [
+      {
+        "path": "research/genesis_test/constitutional_testnet/build_installed.py",
+        "line": 45,
+        "anchor": "build(staging, installed=True)"
+      },
+      {
+        "path": "research/genesis_test/constitutional_testnet/native/authority.patch",
+        "line": 27,
+        "anchor": "+        if \"constitutional_test\" in genesis:"
+      },
+      {
+        "path": "research/genesis_test/constitutional_experiment/newnet/prepare.py",
+        "line": 39,
+        "anchor": "edit(core / \"ledger.py\""
+      },
+      {
+        "path": "research/genesis_test/constitutional_experiment/serve/stage.py",
+        "line": 63,
+        "anchor": "from newnet.continuity import check_shape"
+      }
+    ]
+  },
+  {
+    "area": "wallet",
+    "id": "KIT-2",
+    "grade": "HOLD",
+    "en": "The RC9 wallet adds a guarded outbox and patches its browser interface.",
+    "fr": "Le portefeuille RC9 ajoute une file d’envoi protégée et modifie son interface Web.",
+    "effect_en": "Repeat interrupted publication, stale receipt and restart checks on the exact proposed financial wallet.",
+    "effect_fr": "Reprendre les essais de publication interrompue, de reçu périmé et de redémarrage avec le portefeuille financier proposé.",
+    "sources": [
+      {
+        "path": "research/genesis_test/constitutional_testnet/build_installed.py",
+        "line": 52,
+        "anchor": "with (staging/\"cryptogenesis/wallet_outbox.py\""
+      },
+      {
+        "path": "research/genesis_test/rc5_outbox_review/wallet.patch",
+        "line": 12,
+        "anchor": "+from .wallet_outbox import GuardedOutbox"
+      },
+      {
+        "path": "research/genesis_test/rc5_outbox_review/guard.py",
+        "line": 142,
+        "anchor": "def inspect_original"
+      }
+    ]
+  },
+  {
+    "area": "governance",
+    "id": "GOV-1",
+    "grade": "HOLD",
+    "en": "Stock separate governance starts with four or seven identities. The RC9 rehearsal requires four. The experimental override starts at zero.",
+    "fr": "La gouvernance distincte de base exige quatre ou sept identités au départ. RC9 en exige quatre. La variante expérimentale commence à zéro.",
+    "effect_en": "Zero Governors and later quorum formation do not follow one shared admission rule.",
+    "effect_fr": "L’absence initiale de gouverneurs et la formation du quorum ne suivent pas une règle commune d’admission.",
+    "sources": [
+      {
+        "path": "cryptogenesis/ledger.py",
+        "line": 484,
+        "anchor": "if len(governors) not in (4, 7)"
+      },
+      {
+        "path": "research/genesis_test/constitutional_testnet/native/constitutional_test.py",
+        "line": 32,
+        "anchor": "len(_object(genesis[\"governors\"])) != 4"
+      },
+      {
+        "path": "research/genesis_test/constitutional_experiment/newnet/prepare.py",
+        "line": 43,
+        "anchor": "sizes = (0,)"
+      }
+    ]
+  },
+  {
+    "area": "reserves",
+    "id": "GOV-2",
+    "grade": "HOLD",
+    "en": "The experimental mandate is limited to review and has a zero budget. Its profile rejects ordinary institutional powers.",
+    "fr": "Le mandat expérimental se limite à l’examen et son budget est nul. Ce profil exclut les pouvoirs institutionnels ordinaires.",
+    "effect_en": "A review nomination cannot demonstrate a funded institutional debit. The stock reserve path requires Governor quorum.",
+    "effect_fr": "Une nomination à l’examen ne démontre pas un débit institutionnel financé. La voie de base exige le quorum des gouverneurs.",
+    "sources": [
+      {
+        "path": "research/genesis_test/constitutional_experiment/newnet/mandate.py",
+        "line": 18,
+        "anchor": "SCOPE = "
+      },
+      {
+        "path": "research/genesis_test/constitutional_experiment/newnet/mandate.py",
+        "line": 71,
+        "anchor": "\"budget_atoms\": 0"
+      },
+      {
+        "path": "research/genesis_test/constitutional_experiment/newnet/profile.py",
+        "line": 137,
+        "anchor": "legacy institutional powers"
+      },
+      {
+        "path": "cryptogenesis/founder_authority.py",
+        "line": 523,
+        "anchor": "reserve_mandates.charge(mandate, body, height)"
+      },
+      {
+        "path": "cryptogenesis/founder_authority.py",
+        "line": 522,
+        "anchor": "governance=True"
+      }
+    ]
+  },
+  {
+    "area": "governance",
+    "id": "GOV-3",
+    "grade": "HOLD",
+    "en": "A separate R3.7 TrialLedger admits a narrow service commitment under founding authority.",
+    "fr": "Un registre d’essai distinct de R3.7 admet un engagement de service limité au titre du mandat initial.",
+    "effect_en": "The test-specific commitment and quorum transition give no installed authority over any of the five allocations.",
+    "effect_fr": "L’engagement et la transition de quorum de cet essai ne confèrent aucun pouvoir dans le logiciel installé sur les cinq affectations.",
+    "sources": [
+      {
+        "path": "research/restoration_trial/founding37.py",
+        "line": 32,
+        "anchor": "class TrialLedger"
+      },
+      {
+        "path": "research/restoration_trial/founding37.py",
+        "line": 149,
+        "anchor": "elif action == \"commit\""
+      },
+      {
+        "path": "research/restoration_trial/founding37.py",
+        "line": 138,
+        "anchor": "elif action == \"constitute\""
+      }
+    ]
+  },
+  {
+    "area": "supply",
+    "id": "MON-1",
+    "grade": "HOLD",
+    "en": "The TEST constructor and stock SOV terms share 10¹⁸ atoms and five shares. The SOV verifier also checks the retained document and account separation.",
+    "fr": "Le constructeur TEST et les règles SOV de base partagent 10¹⁸ unités minimales et cinq parts. La vérification SOV contrôle aussi le texte conservé et la séparation des comptes.",
+    "effect_en": "Matching amounts alone leave title, distinct custody and the exact admission evidence unproven.",
+    "effect_fr": "Des montants égaux ne démontrent ni la propriété, ni la garde distincte, ni les preuves d’admission exigées.",
+    "sources": [
+      {
+        "path": "research/genesis_test/constitutional_experiment/newnet/profile.py",
+        "line": 65,
+        "anchor": "balances = {role: OPENING_ATOMS"
+      },
+      {
+        "path": "cryptogenesis/sov_constitution.py",
+        "line": 14,
+        "anchor": "OPENING_ATOMS = "
+      },
+      {
+        "path": "cryptogenesis/sov_constitution.py",
+        "line": 30,
+        "anchor": "retained constitution differs"
+      },
+      {
+        "path": "cryptogenesis/sov_constitution.py",
+        "line": 43,
+        "anchor": "payout accounts must be separate"
+      }
+    ]
+  },
+  {
+    "area": "transactions",
+    "id": "TX-1",
+    "grade": "HOLD",
+    "en": "After block 12 the native TEST-Y gate admits exactly one visitor payment to the builder, fee 9 atoms, exact height and nonce.",
+    "fr": "Après le bloc 12, TEST-Y n’admet qu’un paiement du visiteur au constructeur, avec des frais de 9 unités minimales, une hauteur et un nonce précis.",
+    "effect_en": "The installed route cannot certify enrollment, a replacement or a rule change. Preserve the original history and unresolved requests.",
+    "effect_fr": "Cette voie ne peut certifier ni inscription, ni remplacement, ni modification des règles. Préserver l’historique initial et les demandes non résolues.",
+    "sources": [
+      {
+        "path": "research/genesis_test/constitutional_experiment/serve/stage.py",
+        "line": 62,
+        "anchor": "and height > 12:"
+      },
+      {
+        "path": "research/genesis_test/constitutional_experiment/serve/continuity.py",
+        "line": 18,
+        "anchor": "FEE = 9"
+      },
+      {
+        "path": "research/genesis_test/constitutional_experiment/serve/continuity.py",
+        "line": 60,
+        "anchor": "body[\"kind\"] == \"transfer\" and body[\"actor\"] == \"visitor\""
+      },
+      {
+        "path": "research/genesis_test/constitutional_experiment/serve/continuity.py",
+        "line": 67,
+        "anchor": "payload[\"to\"] == \"builder\""
+      },
+      {
+        "path": "docs/test-y/observer/transition.py",
+        "line": 69,
+        "anchor": "require(len(kinds) == 37"
+      }
+    ]
+  },
+  {
+    "area": "consensus",
+    "id": "TX-2",
+    "grade": "HOLD",
+    "en": "The public verifier assumes 15 blocks, fixed seats, fixed actors and one transaction per block.",
+    "fr": "Le vérificateur public suppose 15 blocs, des sièges et des acteurs fixes et une opération par bloc.",
+    "effect_en": "It checks historical signatures. Freshness, dynamic membership and general state transitions require distinct evidence.",
+    "effect_fr": "Il vérifie les signatures historiques. L’actualité, la composition évolutive et les transitions générales exigent d’autres preuves.",
+    "sources": [
+      {
+        "path": "docs/test-y/source/proof.mjs",
+        "line": 11,
+        "anchor": "const lastHeight = 15"
+      },
+      {
+        "path": "docs/test-y/source/proof.mjs",
+        "line": 50,
+        "anchor": "const actor = height"
+      },
+      {
+        "path": "docs/test-y/source/proof.mjs",
+        "line": 78,
+        "anchor": "const validators = roster"
+      },
+      {
+        "path": "docs/test-y/source/proof.mjs",
+        "line": 95,
+        "anchor": "\"transaction count\""
+      }
+    ]
+  },
+  {
+    "area": "cryptography",
+    "id": "PQ-1",
+    "grade": "HOLD",
+    "en": "Dual-family checks exist in the native ledger and the TEST-Y reader. The latter fixes policy version 1 and threshold 2.",
+    "fr": "Le registre natif et le lecteur TEST-Y vérifient deux familles de signatures. Le lecteur impose la version 1 et un seuil de 2.",
+    "effect_en": "Check rotation, retired authority and policy changes on both exact runtimes. Retain both signature families.",
+    "effect_fr": "Vérifier la rotation, le retrait des pouvoirs et les changements de politique dans les deux versions exactes. Conserver les deux familles.",
+    "sources": [
+      {
+        "path": "cryptogenesis/ledger.py",
+        "line": 28,
+        "anchor": "PQ_ONLY_ALGORITHMS ="
+      },
+      {
+        "path": "cryptogenesis/ledger.py",
+        "line": 978,
+        "anchor": "if policy[\"threshold\"] < account[\"policy\"][\"threshold\"]:"
+      },
+      {
+        "path": "docs/test-y/source/proof.mjs",
+        "line": 18,
+        "anchor": "policy.version === 1n"
+      }
+    ]
+  },
+  {
+    "area": "execution",
+    "id": "VM-1",
+    "grade": "HOLD",
+    "en": "The experiment selects valueless Compute v4 and Osaka. Stock financial Genesis requires an admitted financial Compute profile.",
+    "fr": "L’expérience choisit Compute v4 sans valeur et Osaka. La Genèse financière de base impose un profil de calcul financier admis.",
+    "effect_en": "The historical EVM and Wasm examples cannot establish matched deployment, fees, storage or rollback.",
+    "effect_fr": "Les exemples EVM et Wasm historiques ne prouvent pas l’équivalence du déploiement, des frais, du stockage ou de l’annulation.",
+    "sources": [
+      {
+        "path": "research/genesis_test/constitutional_experiment/newnet/program.py",
+        "line": 18,
+        "anchor": "sovereign-native-compute-valueless-v4"
+      },
+      {
+        "path": "research/genesis_test/constitutional_experiment/newnet/prepare.py",
+        "line": 80,
+        "anchor": "installed[\"evm\"] = forks.OSAKA"
+      },
+      {
+        "path": "cryptogenesis/ledger.py",
+        "line": 378,
+        "anchor": "the valueless sustained native Compute profiles"
+      },
+      {
+        "path": "cryptogenesis/evolution_registry.py",
+        "line": 241,
+        "anchor": "execution fork restricted to TEST"
+      },
+      {
+        "path": "sovereign_compute/runtime.py",
+        "line": 227,
+        "anchor": "this execution profile is reserved for valueless qualification"
+      }
+    ]
+  },
+  {
+    "area": "evolution",
+    "id": "EVO-1",
+    "grade": "HOLD",
+    "en": "The financial validator excludes the experimental evolution registry. The RC9 patch adds a TEST capability permit and a separate Founder signature.",
+    "fr": "Le validateur financier exclut le registre expérimental d’évolution. Le correctif RC9 ajoute un permis TEST et une signature distincte du fondateur.",
+    "effect_en": "The systems lack a common demonstrated rule for admitting and retiring capabilities.",
+    "effect_fr": "Aucune règle commune d’admission et de retrait des capacités n’est démontrée.",
+    "sources": [
+      {
+        "path": "cryptogenesis/ledger.py",
+        "line": 359,
+        "anchor": "\"economic_delegation\", \"capital_reinvestment\", \"evolution_registry\""
+      },
+      {
+        "path": "cryptogenesis/evolution_registry.py",
+        "line": 99,
+        "anchor": "evolution requires explicit valueless"
+      },
+      {
+        "path": "research/genesis_test/constitutional_testnet/native/evolution.patch",
+        "line": 77,
+        "anchor": "TEST dual approval"
+      }
+    ]
+  },
+  {
+    "area": "recovery",
+    "id": "REC-1",
+    "grade": "HOLD",
+    "en": "Initial SOV startup requires enrolled Founder continuity. The TEST-Y descriptor uses the reserve-mandate schema instead.",
+    "fr": "Le démarrage initial de SOV exige une continuité du fondateur inscrite. TEST-Y utilise le schéma des mandats de réserve.",
+    "effect_en": "Same-holder restoration and simultaneous loss of credentials and authority remain unqualified.",
+    "effect_fr": "Le rétablissement du même titulaire et la perte simultanée des moyens d’authentification et des pouvoirs restent à qualifier.",
+    "sources": [
+      {
+        "path": "cryptogenesis/financial_gate.py",
+        "line": 214,
+        "anchor": "reserve mandates and authenticated Founder continuity"
+      },
+      {
+        "path": "research/genesis_test/constitutional_experiment/newnet/profile.py",
+        "line": 72,
+        "anchor": "\"schema\": reserve_mandates.SCHEMA"
+      },
+      {
+        "path": "cryptogenesis/founder_authority.py",
+        "line": 70,
+        "anchor": "state[FIELD][reserve_mandates.FIELD] ="
+      }
+    ]
+  },
+  {
+    "area": "recovery",
+    "id": "REC-2",
+    "grade": "HOLD",
+    "en": "One opening-continuity review branch binds v3.3.3. A TEST panel plan fixes four seats.",
+    "fr": "Une branche d’examen de la continuité initiale est liée à la version 3.3.3. Un plan de comité TEST impose quatre sièges.",
+    "effect_en": "The financial verifier explicitly refuses both opening review and continuity TEST profiles. Neither can qualify R3.11 restoration.",
+    "effect_fr": "La vérification financière refuse explicitement les profils d’examen initial et de continuité TEST. Aucun ne qualifie le rétablissement selon R3.11.",
+    "sources": [
+      {
+        "path": "cryptogenesis/chartered_test.py",
+        "line": 46,
+        "anchor": "cfg[\"candidate_text\"] != chartered_procedure.V333_CONSTITUTION"
+      },
+      {
+        "path": "cryptogenesis/panel_recovery_test.py",
+        "line": 49,
+        "anchor": "TEST panel plan requires four exact seats"
+      },
+      {
+        "path": "cryptogenesis/financial_gate.py",
+        "line": 238,
+        "anchor": "unqualified opening review cannot authorize"
+      },
+      {
+        "path": "cryptogenesis/financial_gate.py",
+        "line": 240,
+        "anchor": "continuity TEST cannot authorize"
+      }
+    ]
+  },
+  {
+    "area": "economics",
+    "id": "ECO-1",
+    "grade": "HOLD",
+    "en": "The experimental fee share is 3,333 basis points. The funded service successor explicitly requires TEST and excludes financial authority.",
+    "fr": "La part expérimentale des frais est de 3 333 points de base. Le mécanisme de services préfinancés exige TEST et exclut l’autorité financière.",
+    "effect_en": "Reconcile fee carry, consent and existing obligations under the same adopted compensation rule.",
+    "effect_fr": "Rapprocher les fractions de frais, les consentements et les obligations existantes selon la même règle de rémunération adoptée.",
+    "sources": [
+      {
+        "path": "research/genesis_test/constitutional_experiment/newnet/profile.py",
+        "line": 23,
+        "anchor": "\"share_bps\": 3333"
+      },
+      {
+        "path": "cryptogenesis/validator_compensation.py",
+        "line": 43,
+        "anchor": "compensation evolution requires enrolled"
+      },
+      {
+        "path": "cryptogenesis/validator_compensation.py",
+        "line": 57,
+        "anchor": "economic cutover requires"
+      }
+    ]
+  },
+  {
+    "area": "economics",
+    "id": "ECO-2",
+    "grade": "HOLD",
+    "en": "TOKENOGENESIS R6 retains a counterexample. Its revised fixed offer fails at an external payment of 153 credits.",
+    "fr": "TOKENOGENESIS R6 conserve un contre-exemple. Son offre fixe révisée échoue pour un paiement externe de 153 crédits.",
+    "effect_en": "Preserve that result. A simulated offer or a separate escrow exercise cannot certify production incentives.",
+    "effect_fr": "Conserver ce résultat. Une offre simulée ou un exercice distinct de séquestre ne certifie pas les incitations en production.",
+    "sources": [
+      {
+        "path": "docs/TOKENOGENESIS-R6.md",
+        "line": 84,
+        "anchor": "153-credit payment"
+      },
+      {
+        "path": "docs/TOKENOGENESIS-R6.md",
+        "line": 42,
+        "anchor": "does not enact the simulated optimizer"
+      }
+    ]
+  },
+  {
+    "area": "custody",
+    "id": "OPS-1",
+    "grade": "HOLD",
+    "en": "The experimental lock protects one local store. Validator and witness roles share administration.",
+    "fr": "Le verrou expérimental protège un seul stockage local. Les validateurs et les témoins partagent la même administration.",
+    "effect_en": "Same-host restart cannot prove exclusive signing after host replacement or independent custody.",
+    "effect_fr": "Le redémarrage sur le même hôte ne démontre ni l’exclusivité de signature après remplacement ni la garde indépendante.",
+    "sources": [
+      {
+        "path": "research/genesis_test/constitutional_experiment/newnet/custody.py",
+        "line": 67,
+        "anchor": "fcntl.flock"
+      },
+      {
+        "path": "research/genesis_test/constitutional_experiment/newnet/custody.py",
+        "line": 51,
+        "anchor": "names = (seat,)"
+      },
+      {
+        "path": "research/genesis_test/constitutional_experiment/README.md",
+        "line": 66,
+        "anchor": "common administration."
+      }
+    ]
+  },
+  {
+    "area": "validators",
+    "id": "OPS-2",
+    "grade": "HOLD",
+    "en": "Dynamic SOV membership and TEST committee rotation use different review profiles. TEST committee rotation requires zero decimal places.",
+    "fr": "La composition dynamique SOV et la rotation des comités TEST utilisent des examens différents. La rotation TEST exige zéro décimale.",
+    "effect_en": "The financial verifier blocks dynamic SOV startup. The 25- and 49-seat TEST profiles do not qualify nine-decimal validator replacement.",
+    "effect_fr": "La vérification financière bloque le démarrage dynamique SOV. Les profils TEST de 25 et 49 sièges ne qualifient pas le remplacement dans le réseau à neuf décimales.",
+    "sources": [
+      {
+        "path": "cryptogenesis/dynamic_sov_roster.py",
+        "line": 60,
+        "anchor": "separate chartered financial profile"
+      },
+      {
+        "path": "cryptogenesis/dynamic_sov_roster.py",
+        "line": 66,
+        "anchor": "{\"symbol\": \"TEST\", \"decimals\": 0}"
+      },
+      {
+        "path": "cryptogenesis/ledger.py",
+        "line": 36,
+        "anchor": "EXPANDED_TEST_LIMIT = 25"
+      },
+      {
+        "path": "cryptogenesis/ledger.py",
+        "line": 39,
+        "anchor": "COMPONENT_TEST_LIMIT = 49"
+      },
+      {
+        "path": "cryptogenesis/financial_gate.py",
+        "line": 242,
+        "anchor": "dynamic SOV startup requires"
+      }
+    ]
+  },
+  {
+    "area": "discovery",
+    "id": "OPS-3",
+    "grade": "HOLD",
+    "en": "The TEST-Y wallet creates only local identities. Sponsored TEST enrollment and admitted SOV browser enrollment use different policy branches.",
+    "fr": "Le portefeuille TEST-Y ne crée que des identités locales. L’inscription TEST parrainée et l’inscription SOV par navigateur suivent des branches différentes.",
+    "effect_en": "Live discovery, authorization, funding and independently verified settlement remain unqualified.",
+    "effect_fr": "La découverte en direct, l’autorisation, le financement et le règlement vérifié indépendamment restent à qualifier.",
+    "sources": [
+      {
+        "path": "docs/test-y/identity/README.md",
+        "line": 6,
+        "anchor": "It cannot open a prior wallet"
+      },
+      {
+        "path": "cryptogenesis/wallet_enrollment.py",
+        "line": 79,
+        "anchor": "automatic enrollment requires"
+      },
+      {
+        "path": "cryptogenesis/wallet_enrollment.py",
+        "line": 83,
+        "anchor": "browser enrollment requires an ordinary"
+      },
+      {
+        "path": "cryptogenesis/browser_access.py",
+        "line": 54,
+        "anchor": "browser admission requires the exact"
+      }
+    ]
+  },
+  {
+    "area": "participation",
+    "id": "AI-1",
+    "grade": "HOLD",
+    "en": "The Prague SDK uses a TEST-only Ethereum intent path. Escrow runs in the contract. The outer fee cap and lock reside in a local journal.",
+    "fr": "Le SDK Prague utilise une voie Ethereum réservée à TEST. Le contrat gère le séquestre. Le plafond des frais externes et le verrou résident dans un journal local.",
+    "effect_en": "The lab does not prove fee control across hosts or identical human and delegated execution on the intended release.",
+    "effect_fr": "Le laboratoire ne prouve ni le contrôle des frais entre hôtes ni l’équivalence entre exécution humaine et déléguée dans la version visée.",
+    "sources": [
+      {
+        "path": "qualification/prague/participants/README.md",
+        "line": 67,
+        "anchor": "The outer fee ceiling is local"
+      },
+      {
+        "path": "qualification/prague/participants/sdk.py",
+        "line": 127,
+        "anchor": "max_fee=self.fees-spent"
+      },
+      {
+        "path": "qualification/prague/participants/Mandate.sol",
+        "line": 81,
+        "anchor": "require(permits(version"
+      },
+      {
+        "path": "qualification/prague/participants/sdk.py",
+        "line": 10,
+        "anchor": "ethereum_intent as intent"
+      },
+      {
+        "path": "sovereign_compute/ethereum_intent.py",
+        "line": 16,
+        "anchor": "\"financial_authority\" not in chain.genesis"
+      },
+      {
+        "path": "sovereign_compute/agent.py",
+        "line": 77,
+        "anchor": "config[\"profile\"] != native.COMMERCE_PROFILE"
+      }
+    ]
+  }
+]

@@ -1,0 +1,57 @@
+{
+  "schema": "parity.monetary-continuity.private-trial.v1",
+  "candidate": 431,
+  "source": "9367f12cab4bc604fea3aec39d0fa348c45c740c",
+  "integration": "separate research candidate",
+  "scope": "Disposable single-host private TEST overlay, independent cold replay with the same native cryptographic implementation.",
+  "comparison": "PASS",
+  "production_parity": "HOLD",
+  "permissions": [],
+  "retry": false,
+  "edition": "R3.11",
+  "archive_sha256": "7b55d73ee082ad6fa95fc05280b81396d06e9c6b2e6a5b9045296488e3d788d9",
+  "base_wheel_sha256": "785925266c7e47f359e506531ecd0d9a6faed6cf8995e5cb2e149cbc4dd3ceaa",
+  "companion_wheel_sha256": "10fead5fb067548ef495c5041e7c2b41ce64d572beaade9f56c63d383cdcedb4",
+  "private_overlay_required": true,
+  "installed_host_verified": true,
+  "simulated_losses": {
+    "founder_office": 1,
+    "personal_account": 1,
+    "governors": 4,
+    "reviewers": 2,
+    "reserve_custodians": 4
+  },
+  "results": {
+    "initial_governors": 4,
+    "governor_appointments": 3,
+    "reviewer_appointments": 1,
+    "same_holder_restored": true,
+    "certificates": 52,
+    "dual_family_validator_votes": 156,
+    "rekeys": 5,
+    "renewed_recovery_policies": 5,
+    "retired_key_fingerprints": 18,
+    "producer_refusals": 146,
+    "funded_claims_paid_once": 4,
+    "outstanding_claims": 0,
+    "transfers": 6,
+    "fees_atoms": 54,
+    "collector_atoms": 37,
+    "validator_payee_atoms": 17,
+    "opening_and_closing_atoms": "1000000000000000000",
+    "terminal_stop": true,
+    "cold_readback_matched": true
+  },
+  "limits": [
+    "Four initial Governors, pre-authorized panels, surviving recovery policies and simulated notice periods.",
+    "Single administration. No field independence, zero-Governor recovery, live validator replacement or loss of every anchor.",
+    "The overlay changes native rules. No transfer of results to TEST-Y or a financial release."
+  ],
+  "reproduce": [
+    "Use the exact candidate in a clean private checkout with the RC9 build environment. Supply the absolute path to the verified R3.11 ZIP as $archive.",
+    "box=$(mktemp -d)",
+    "sh research/monetary_continuity/run.sh issue \"$box\" \"$archive\"",
+    "Retain and authenticate the head digest independently. Copy only the 54 history records to a clean reader directory $reader. Compare the digest first.",
+    "sh research/monetary_continuity/run.sh verify \"$reader\" \"$archive\""
+  ]
+}
