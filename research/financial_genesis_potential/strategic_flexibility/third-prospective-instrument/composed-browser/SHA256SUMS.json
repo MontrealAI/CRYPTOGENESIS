@@ -1,0 +1,9 @@
+{
+  "README.fr.md": "fff9f1afc6eeb65453b37ef01a9638688b60595d23860e2fd93754fab7e9723a",
+  "README.md": "9e637467e5fff71fe3482a367e83cdda0dac2e6cdd1f4dfa524659ae6dec4663",
+  "browser_extension.py": "28f2fa5f6deeb5266a470b0f96319e481f824c6a7adc5b7c921b2b5de0b7ce3a",
+  "run-composed-browser.py": "3bf1cc1f1216e7a79b356c7fb6d2c078e0b5321849f5d166d74b9aa1c448e26e",
+  "run-composed-v7-browser.py": "fc46ed5d4fd702843085694935ed684d0f62380c59da46b080ebfc7477072f22",
+  "summary-aggregate.json": "55e858fd661ebe4725cc6454309ed79268ca028f30caddf4bb8b2774a3523cea",
+  "verify_detached.py": "e425072f3e7bc065ad3debdcafd59ae30a2c824d1c8a4532b7b6dfea34d96f79"
+}
