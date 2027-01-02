@@ -1,0 +1,34 @@
+name: Financial Genesis isolated TEST
+on:
+  push:
+    branches: [main, research/necessity-successor-test]
+    paths: ['.github/workflows/financial-potential-test.yml', 'research/financial_genesis_potential/**']
+  pull_request:
+    branches: [main]
+    paths: ['.github/workflows/financial-potential-test.yml', 'research/financial_genesis_potential/**']
+permissions:
+  contents: read
+jobs:
+  offline:
+    name: Bilingual offline controls
+    if: >-
+      github.repository == 'MontrealAI/CRYPTOGENESIS' && github.event.repository.private == false &&
+      (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          sparse-checkout: research/financial_genesis_potential
+      - name: Verify documents and exercise real keyboard navigation
+        working-directory: research/financial_genesis_potential
+        run: |
+          set -eu
+          sha256sum --check SHA256SUMS
+          (cd findings && sha256sum --check SHA256SUMS)
+          mkdir -p successor/base
+          cp Potential-Observatory-EN-FR.html successor/base/
+          python3 -B successor/ui/refresh.py
+          node successor/ui/logic.cjs
+          python3 -B successor/ui/browser.py
