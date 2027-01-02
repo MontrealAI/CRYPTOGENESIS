@@ -1,4 +1,4 @@
-"""Build the separately named TEST distribution entirely offline from clean Git."""
+"""Reproduce the frozen RC9 TEST/stock artifacts from their exact Git source."""
 from argparse import ArgumentParser
 from hashlib import sha256
 from importlib.metadata import version
@@ -13,6 +13,17 @@ from tempfile import TemporaryDirectory, TemporaryFile
 from build_authority import build, checked
 from build_replay import OUTPUTS, PATCH, READER, HERE, REPO
 
+# Independently verified canonical integration #423, run 52475524652.
+# The installed RC9 distribution is historical, never a build of the current
+# research successor. Preserve its complete archived source, not individual
+# old files substituted into a newer package.
+RC9_SOURCE = "57f4ff29c9b96f35ace6738464b591ad2e8c3b7c"
+RC9_TREE = "d9d35a888a9ab0ca470a92eee74c771f6d75c256"
+WHEEL_PINS = {
+    False: "785925266c7e47f359e506531ecd0d9a6faed6cf8995e5cb2e149cbc4dd3ceaa",
+    True: "aaf5fb15362e7c1ef7ff0a4637cb7581a7639e736319f8e0d83846794ca1484c",
+}
+
 
 def wheel(destination, *, stock=False):
     def git(*args):
@@ -20,7 +31,13 @@ def wheel(destination, *, stock=False):
 
     if git("status", "--porcelain") or version("setuptools") != "84.2.1":
         raise ValueError("requires a clean checkout and setuptools 84.2.1")
-    commit = git("rev-parse", "HEAD")
+    checkout = git("rev-parse", "HEAD")
+    # Do not fetch during the builder. An offline caller must retain the
+    # specific historical commit and tree independently before invocation.
+    commit = RC9_SOURCE
+    if git("rev-parse", commit + "^{commit}") != commit or git("rev-parse", commit + "^{tree}") != RC9_TREE:
+        raise ValueError("frozen RC9 source/tree mismatch")
+    print(f"RC9 source {commit}; invoking checkout {checkout} (not qualified by RC9)", file=sys.stderr)
     destination = destination.absolute()
     destination.mkdir(mode=0o700)
     env = dict(os.environ, SOURCE_DATE_EPOCH="1704067200", PYTHONHASHSEED="0",
@@ -70,10 +87,13 @@ def wheel(destination, *, stock=False):
                        cwd=staging, check=True, env=env, umask=0o022 if os.name == "posix" else -1)
     artifact, = destination.glob("*.whl")
     artifact.chmod(0o600)
-    return dict(commit=commit, tree=git("rev-parse", commit+"^{tree}"),
+    wheel_hash = sha256(artifact.read_bytes()).hexdigest()
+    if wheel_hash != WHEEL_PINS[stock]:
+        raise ValueError("rebuilt RC9 wheel differs from the immutable qualification pin")
+    return dict(commit=commit, tree=RC9_TREE,
                 profile="ordinary" if stock else "constitutional-TEST-only", authority="NONE",
                 file=artifact.name, bytes=artifact.stat().st_size,
-                sha256=sha256(artifact.read_bytes()).hexdigest(), epoch=env["SOURCE_DATE_EPOCH"],
+                sha256=wheel_hash, epoch=env["SOURCE_DATE_EPOCH"],
                 python=sys.version, setuptools=version("setuptools"), pip=version("pip"))
 
 

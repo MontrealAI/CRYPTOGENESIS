@@ -69,6 +69,21 @@ Recompilez la version candidate et comparez son empreinte ci-dessous. La version
 
 ## 1 · Install / Installer
 
+**Immutable RC9 source / Source RC9 immuable:** `57f4ff29c9b96f35ace6738464b591ad2e8c3b7c`,
+tree `d9d35a888a9ab0ca470a92eee74c771f6d75c256`
+([verified canonical run](https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/52475524652)).
+The current builder archives that complete historical source, never an
+evolving checkout. In a shallow clone, retain the exact commit before the
+offline build (e.g. `git fetch --no-tags origin 57f4ff29c9b96f35ace6738464b591ad2e8c3b7c`).
+This does not qualify the invoking checkout or any capacity successor.
+For paired historical kits, use a separate checkout at the exact source.
+
+Le programme de compilation reconstruit exclusivement cette source
+historique complète. Une copie superficielle doit d’abord conserver le commit
+exact. Cette vérification ne qualifie ni la copie appelante ni un successeur
+de capacité. Pour les archives NODE et WALLET historiques, utiliser une copie
+distincte positionnée sur ce commit.
+
 Use a clean reviewed checkout, an isolated Linux amd64 environment, Python 3.12.16, setuptools 84.2.1 and pip 26.3. Check the commit against a separate trusted record. The wheel contains the three pinned TEST ledger modules. The stock rules and previously published artifacts remain separate. Do not install both distributions in the same environment. The reader reports its inherited core version 3.3.3. Check the distribution identity and digest separately.
 
 Partez d’une copie propre du commit examiné, vérifié auprès d’une source distincte. Utilisez Linux amd64, Python 3.12.16, setuptools 84.2.1 et pip 26.3. Les trois modules du registre TEST sont intégrés au paquet. Gardez un environnement distinct pour le logiciel d’origine. La version du cœur reste 3.3.3. Vérifiez aussi l’identité et l’empreinte du paquet.

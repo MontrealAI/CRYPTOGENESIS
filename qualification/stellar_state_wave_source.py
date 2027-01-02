@@ -391,6 +391,25 @@ EXTENDED_READER_PROFILES[FORK_STATE_PROFILE] = (
 )
 
 
+# f0c03c59ffdbf035a77a8e2568f9bf6b50535bf7: exact source tree and installed
+# wheel inventory agree on all 117 files. The original writer and all earlier
+# profiles remain immutable, and the 111-file prefix alone is not enrolled.
+V7_STATE_PROFILE = "5a6be1bc2c158f9af10d10340600a3fd002ea4c0708c7307edd93a02420f4bf3"
+V7_STATE_CLOSURE = "abdf5b912b86daaf18361d91a33c63b01003eb50fcdea8c9c10ac22680605aed"
+V7_STATE_READER_FILES = (
+    "cryptogenesis/certified_fees.py",
+    "sovereign_compute/capacity_policy_v6.py",
+    "sovereign_compute/capacity_v6_execution.py",
+    "sovereign_compute/capacity_v6_intent.py",
+    "sovereign_compute/capacity_v6_worker.py",
+    "sovereign_compute/capacity_v7_renewal.py",
+)
+EXTENDED_READER_PROFILES[V7_STATE_PROFILE] = (
+    {V7_STATE_CLOSURE},
+    EXTENDED_READER_PROFILES[FORK_STATE_PROFILE][1] + V7_STATE_READER_FILES,
+)
+
+
 def verify_source(source, recorded, names, installed_root):
     installed = {name: sha256((installed_root / name).read_bytes()).hexdigest() for name in names}
     if source == HISTORICAL_PRODUCER:

@@ -42,7 +42,12 @@ on:
 permissions:
   contents: read
 env:
-  SOURCE: ${{ github.event.pull_request.head.sha || github.sha }}
+  # This gate reproduces the explicitly frozen RC9 artifacts across the
+  # original platform matrix. The triggering candidate is qualified by its
+  # own native/Capacity workflows; never relabel historical bytes as its build.
+  CANDIDATE_SOURCE: ${{ github.event.pull_request.head.sha || github.sha }}
+  SOURCE: 57f4ff29c9b96f35ace6738464b591ad2e8c3b7c
+  SOURCE_TREE: d9d35a888a9ab0ca470a92eee74c771f6d75c256
   WHEEL: cryptogenesis_omega_constitutional_test-8.8.8rc9-py3-none-any.whl
   SHA256: 785925266c7e47f359e506531ecd0d9a6faed6cf8995e5cb2e149cbc4dd3ceaa
   Q: research/genesis_test/constitutional_testnet
@@ -77,6 +82,8 @@ jobs:
           set -euo pipefail
           umask 077
           test "$(git rev-parse HEAD)" = "$SOURCE"
+          test "$(git rev-parse 'HEAD^{tree}')" = "$SOURCE_TREE"
+          printf 'Frozen RC9 source: %s\nTriggering candidate: %s (not qualified by RC9)\n' "$SOURCE" "$CANDIDATE_SOURCE" >> "$GITHUB_STEP_SUMMARY"
           python -m pip install --disable-pip-version-check --force-reinstall --require-hashes --only-binary=:all: -r "$Q/requirements-build.txt"
           out="$RUNNER_TEMP/rc9"
           mkdir -m 700 "$out"
@@ -95,7 +102,7 @@ jobs:
       - id: upload
         uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
         with:
-          name: constitutional-TEST-rc9-candidate-${{ env.SOURCE }}-${{ github.run_attempt }}
+          name: constitutional-TEST-rc9-historical-${{ env.SOURCE }}-for-${{ env.CANDIDATE_SOURCE }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/rc9/
           if-no-files-found: error
           compression-level: 0
@@ -116,10 +123,27 @@ jobs:
       - id: kits
         uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
         with:
-          name: TEST-kits-${{ env.SOURCE }}-${{ github.run_attempt }}
+          name: TEST-kits-${{ env.SOURCE }}-for-${{ env.CANDIDATE_SOURCE }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/kits/
           if-no-files-found: error
           retention-days: 14
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          ref: ${{ env.CANDIDATE_SOURCE }}
+          path: candidate-review
+          persist-credentials: false
+      - name: Rebuild historical bytes with the triggering candidate's reproduction code
+        working-directory: candidate-review
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          test "$(git rev-parse HEAD)" = "$CANDIDATE_SOURCE"
+          git fetch --no-tags --depth=1 origin "$SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          python -B "$Q/build_installed.py" "$RUNNER_TEMP/candidate-rebuild"
+          cmp "$RUNNER_TEMP/rc9/$WHEEL" "$RUNNER_TEMP/candidate-rebuild/$WHEEL"
+          python -B "$Q/build_installed.py" "$RUNNER_TEMP/candidate-stock" --stock
   consume:
     needs: stage
     runs-on: ubuntu-24.04

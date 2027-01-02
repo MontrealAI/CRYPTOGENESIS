@@ -14,6 +14,15 @@ demande en attente.
 
 ## Verify first / Vérifier avant utilisation
 
+The frozen RC9 source is `57f4ff29c9b96f35ace6738464b591ad2e8c3b7c`,
+tree `d9d35a888a9ab0ca470a92eee74c771f6d75c256`. Use a separate clean
+checkout at that exact commit to reproduce the original kits. The evolving
+successor checkout is not the source of these immutable wheel bytes.
+
+La source RC9 figée est ce commit exact. Reconstituez les archives d’origine
+depuis une copie propre distincte positionnée sur lui, et non depuis la
+branche de développement d’un successeur.
+
 Obtain the trusted commit and kit digests independently. Compare the ZIPs
 before extracting. An enclosed checksum alone does not authenticate the
 publisher. On a clean authenticated checkout, install the locked browser
@@ -31,8 +40,10 @@ remplacez compare par build et choisissez un nouveau dossier.
 ```sh
 set -eu
 umask 077
-: "${SOURCE:?}" "${PAIR:?}"
+: "${PAIR:?}"
+SOURCE=57f4ff29c9b96f35ace6738464b591ad2e8c3b7c
 test "$(git rev-parse HEAD)" = "$SOURCE"
+test "$(git rev-parse 'HEAD^{tree}')" = d9d35a888a9ab0ca470a92eee74c771f6d75c256
 Q="$PWD/research/genesis_test/constitutional_testnet"
 work=$(mktemp -d)
 npm --prefix wallet-adapters/browser ci --ignore-scripts --no-fund --no-audit

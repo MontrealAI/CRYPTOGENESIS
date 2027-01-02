@@ -10,6 +10,8 @@ from tempfile import TemporaryDirectory
 import unittest
 from zipfile import ZipFile
 
+from build_installed import RC9_SOURCE, RC9_TREE
+
 
 @unittest.skipUnless(os.name == "posix", "POSIX file creation masks")
 class BuildPermissions(unittest.TestCase):
@@ -28,6 +30,7 @@ class BuildPermissions(unittest.TestCase):
                         self.assertEqual(S_IMODE(target.stat().st_mode), 0o700)
                         self.assertEqual(S_IMODE(wheel.stat().st_mode), 0o600)
                         self.assertEqual(info["authority"], "NONE")
+                        self.assertEqual((info["commit"], info["tree"]), (RC9_SOURCE, RC9_TREE))
                         data = wheel.read_bytes()
                         self.assertEqual(info["sha256"], sha256(data).hexdigest())
                         self.assertEqual(info["sha256"], {
@@ -36,7 +39,11 @@ class BuildPermissions(unittest.TestCase):
                         }[profile], "package inputs changed since the RC9 integration build")
                         with ZipFile(wheel) as package:
                             panel = "qualification/internet/panel.html"
-                            self.assertEqual(package.read(panel), (builder.parents[3] / panel).read_bytes())
+                            # Compare with the complete historical source, not the evolving checkout.
+                            frozen = subprocess.check_output(
+                                ["git", "--no-replace-objects", "show", RC9_SOURCE + ":" + panel],
+                                cwd=builder.parents[3])
+                            self.assertEqual(package.read(panel), frozen)
                             self.assertEqual(package.read(panel).count(b"REPORT_DATA"), 1)
                             for name, digest in pins.items():
                                 if name.endswith(".py"):

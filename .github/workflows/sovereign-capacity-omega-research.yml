@@ -92,6 +92,20 @@ jobs:
           PYTHONPATH="$PWD" python -B research/capacity_omega/native_capacity_v6_test.py "$RUNNER_TEMP/capacity-v6" --source "$SOURCE"
           PYTHONPATH="$PWD" python -B research/capacity_omega/native_capacity_v7_test.py "$RUNNER_TEMP/capacity-v7" --source "$SOURCE"
           python -B -m unittest -v tests.test_governed_forks tests.test_prague_resource_governance
+      - name: Qualify exact installed candidate wheel independently of source imports
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          python -m venv "$RUNNER_TEMP/capacity-installed"
+          py="$RUNNER_TEMP/capacity-installed/bin/python"
+          SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)" "$py" -I -m pip wheel --no-deps --wheel-dir "$RUNNER_TEMP/capacity-wheel" .
+          "$py" -I -m pip install --no-compile -r sovereign_compute/prague-requirements.txt "$RUNNER_TEMP"/capacity-wheel/*.whl
+          "$py" -I -m pip check
+          sha256sum "$RUNNER_TEMP"/capacity-wheel/*.whl | tee "$RUNNER_TEMP/capacity-wheel.sha256"
+          "$py" -I -B research/capacity_omega/verify_installed_candidate.py "$RUNNER_TEMP"/capacity-wheel/*.whl --source "$SOURCE" > "$RUNNER_TEMP/capacity-installed-source.json"
+          "$py" -I -c 'from pathlib import Path; import sys; from cryptogenesis import ledger; from sovereign_compute import capacity_v6_execution,capacity_v7_renewal; from qualification import native_history; assert all(Path(m.__file__).resolve().is_relative_to(Path(sys.prefix).resolve()) for m in (ledger,capacity_v6_execution,capacity_v7_renewal,native_history))'
+          "$py" -I -B research/capacity_omega/native_capacity_v6_test.py "$RUNNER_TEMP/capacity-installed-v6" --source "$SOURCE"
+          "$py" -I -B research/capacity_omega/native_capacity_v7_test.py "$RUNNER_TEMP/capacity-installed-v7" --source "$SOURCE"
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
         if: always()
         with:
@@ -99,4 +113,8 @@ jobs:
           path: |
             ${{ runner.temp }}/capacity-v6/summary.json
             ${{ runner.temp }}/capacity-v7/summary.json
+            ${{ runner.temp }}/capacity-installed-v6/summary.json
+            ${{ runner.temp }}/capacity-installed-v7/summary.json
+            ${{ runner.temp }}/capacity-wheel.sha256
+            ${{ runner.temp }}/capacity-installed-source.json
           if-no-files-found: ignore
