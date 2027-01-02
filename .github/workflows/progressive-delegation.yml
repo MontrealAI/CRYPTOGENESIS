@@ -1,0 +1,50 @@
+name: Founder delegation on disposable TEST
+on:
+  pull_request:
+    paths:
+      - 'research/progressive_delegation/**'
+      - '.github/workflows/progressive-delegation.yml'
+permissions:
+  contents: read
+jobs:
+  issue:
+    name: Certify paired disposable histories
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    outputs:
+      checkpoint: ${{ steps.pins.outputs.digest }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - id: pins
+        name: Exercise both authorization modes offline
+        run: |
+          mkdir "$RUNNER_TEMP/proofs"
+          sh research/progressive_delegation/host.sh run
+          echo "digest=$(sha256sum "$RUNNER_TEMP/proofs/out/results.json" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: delegation-test-${{ github.run_id }}
+          path: ${{ runner.temp }}/proofs/out
+          retention-days: 1
+          if-no-files-found: error
+  replay:
+    name: Replay without signers on a fresh host
+    needs: issue
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          name: delegation-test-${{ github.run_id }}
+          path: ${{ runner.temp }}/proofs/out
+      - name: Verify pinned histories, independent accounting and incorrect evidence refusals
+        env:
+          PIN: ${{ needs.issue.outputs.checkpoint }}
+        run: sh research/progressive_delegation/host.sh verify "$PIN"
