@@ -1,0 +1,58 @@
+{
+  "parity-base": {
+    "wins": 0,
+    "ties": 320,
+    "losses": 0,
+    "issues": 0,
+    "gain": 0
+  },
+  "parity-tight": {
+    "wins": 0,
+    "ties": 320,
+    "losses": 0,
+    "issues": 0,
+    "gain": 0
+  },
+  "native-base": {
+    "wins": 273,
+    "ties": 47,
+    "losses": 0,
+    "issues": 273,
+    "gain": 23246
+  },
+  "native-tight": {
+    "wins": 185,
+    "ties": 135,
+    "losses": 0,
+    "issues": 185,
+    "gain": 12321
+  },
+  "private-base": {
+    "wins": 0,
+    "ties": 320,
+    "losses": 0,
+    "issues": 0,
+    "gain": 0
+  },
+  "private-tight": {
+    "wins": 0,
+    "ties": 320,
+    "losses": 0,
+    "issues": 0,
+    "gain": 0
+  },
+  "dispersed-base": {
+    "wins": 55,
+    "ties": 221,
+    "losses": 44,
+    "issues": 65,
+    "gain": 213
+  },
+  "dispersed-tight": {
+    "wins": 30,
+    "ties": 269,
+    "losses": 21,
+    "issues": 34,
+    "gain": 235
+  }
+}
