@@ -1,0 +1,27 @@
+'SovereignConstitution.intersection_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SovereignConstitution.intersection_byzantine_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SovereignConstitution.no_conflicting_quorums' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SovereignConstitution.four_seat_safety' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SovereignConstitution.seven_seat_safety' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SovereignConstitution.vote_count_within_roster' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SovereignConstitution.no_fifth_old_vote' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SovereignConstitution.repair_is_minimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SovereignConstitution.no_extra_exceptional_appointments' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SovereignConstitution.no_repair_from_temporary_absence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SovereignConstitution.minimum_does_not_depend_on_exclusion' does not depend on any axioms
+'SovereignConstitution.repaired_but_still_no_decision' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SovereignConstitution.no_decision_without_fresh_votes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SovereignConstitution.r318_example' does not depend on any axioms
+'SovereignConstitution.allocation_exact' does not depend on any axioms
+'SovereignConstitution.founder_exact' does not depend on any axioms
+'SovereignConstitution.personal_not_institutional_issuance' depends on axioms: [propext]
+'SovereignConstitution.security_purpose_only' does not depend on any axioms
+'SovereignConstitution.purpose_budget_no_overspend' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SovereignConstitution.allocation_preservation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SovereignConstitution.retirement_issuance_conservation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SovereignConstitution.burn_never_reopens' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SovereignConstitution.full_lifetime_ceiling_no_reissue' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SovereignConstitution.paid_net_from_existing_money_first' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SovereignConstitution.earned_is_necessary' does not depend on any axioms
+'SovereignConstitution.no_repeat_earned_settlement' does not depend on any axioms
+'SovereignConstitution.no_settlement_with_hold' does not depend on any axioms

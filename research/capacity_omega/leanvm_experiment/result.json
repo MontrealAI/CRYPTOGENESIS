@@ -1,0 +1,87 @@
+{
+  "binding_version": "0.28.0",
+  "mode": "log inverse rate 1; upstream experimental leanXMSS+leanSPHINCS only",
+  "protocol": "26",
+  "scaling": [
+    {
+      "claims": 16,
+      "external_claim_bytes": 1280,
+      "keygen_and_sign_s": 0.7086548120000771,
+      "missing_claim": "REFUSED",
+      "pairs": 8,
+      "proof_bytes": 274880,
+      "proof_plus_claim_bytes": 276160,
+      "proof_sha256": "f9ca7cf00122c28c79cb25b3dccc6d263c9b0295af9449118442fcfc4cf7bf96",
+      "proof_verify_s": 0.36700886099993113,
+      "prove_s": 1.4949641989999236,
+      "ratio_proof_raw": 3.8025675077467906,
+      "raw_signature_bytes": 72288,
+      "raw_verify_s": 0.004624238999895169,
+      "scope": "upstream experimental leanXMSS + leanSPHINCS only; not native FIPS dual signatures"
+    },
+    {
+      "claims": 64,
+      "external_claim_bytes": 5120,
+      "keygen_and_sign_s": 2.295519317000071,
+      "missing_claim": "REFUSED",
+      "pairs": 32,
+      "proof_bytes": 296392,
+      "proof_plus_claim_bytes": 301512,
+      "proof_sha256": "a8e90153c0ef3cb2c70e72e7f9aab4df965405d13a5037f8c298c194dadae3fa",
+      "proof_verify_s": 0.038165853999998944,
+      "prove_s": 0.5959955289999925,
+      "ratio_proof_raw": 1.0250387339530767,
+      "raw_signature_bytes": 289152,
+      "raw_verify_s": 0.016593301999819232,
+      "scope": "upstream experimental leanXMSS + leanSPHINCS only; not native FIPS dual signatures"
+    },
+    {
+      "claims": 256,
+      "external_claim_bytes": 20480,
+      "keygen_and_sign_s": 9.222639066000056,
+      "missing_claim": "REFUSED",
+      "pairs": 128,
+      "proof_bytes": 315200,
+      "proof_plus_claim_bytes": 335680,
+      "proof_sha256": "009f44ea84261db5ea1aa9dce068ab46d2f55d11992fc48c54f6a0bc600e31df",
+      "proof_verify_s": 0.036819122999986575,
+      "prove_s": 2.0854396090001046,
+      "ratio_proof_raw": 0.2725210270030987,
+      "raw_signature_bytes": 1156608,
+      "raw_verify_s": 0.06551300599994647,
+      "scope": "upstream experimental leanXMSS + leanSPHINCS only; not native FIPS dual signatures"
+    }
+  ],
+  "scaling_fresh": [
+    "8 pairs independently verified; 2/2 missing-claim controls refused",
+    "32 pairs independently verified; 2/2 missing-claim controls refused",
+    "128 pairs independently verified; 2/2 missing-claim controls refused"
+  ],
+  "single": {
+    "claims_sha256": "7a0b9a687cc02817607632fdb6b21f5c8253ab34490f309fd63633fb30fe485d",
+    "keygen_s": 0.07134832400015512,
+    "negative_controls": {
+      "aggregate-bitflip": "LeanPqError",
+      "aggregate-extra-claim": "LeanPqError",
+      "aggregate-missing-family": "LeanPqError",
+      "aggregate-raw-invalid": "LeanPqError",
+      "aggregate-truncated": "LeanPqError",
+      "aggregate-wrong-message": "LeanPqError",
+      "raw-sphincs-wrong-message": "LeanPqError",
+      "raw-xmss-wrong-message": "LeanPqError"
+    },
+    "proof_bytes": 275152,
+    "proof_sha256": "f9d381c26cf006780c14eb3b5408326d1d600c090c8c8ff4f4ce41e2e2fb9d9b",
+    "proof_verify_s": 0.3266824849999921,
+    "protocol_release": 26,
+    "prove_s": 0.8391076590000921,
+    "raw_signature_bytes": 9036,
+    "raw_verify_s": 0.0005016559998693992,
+    "scope": "experimental upstream leanXMSS+leanSPHINCS ONLY, deterministic public TEST seeds; not native SOV or FIPS205/ML-DSA proof",
+    "sign_s": 0.01414310000018304,
+    "version": "0.28.0"
+  },
+  "single_fresh": "FRESH PROCESS PROOF VERIFICATION PASS; two upstream claims, no keys",
+  "source_commit": "6f978eeb398c1d540ea2c36b9c1f3140469c1efb",
+  "wheel_sha256": "757a9d988439471162b01d4a1c73f72286335ff3938d4ceae858556aa3452d7e"
+}

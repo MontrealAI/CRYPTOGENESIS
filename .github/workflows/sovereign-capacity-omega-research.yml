@@ -43,6 +43,7 @@ jobs:
           python3 -B test_sovereign_capacity_policy.py
           python3 -B test_capacity_frontier.py
           python3 -B v6_correspondence.py
+          python3 -B constitutional_correspondence.py ../..
       - name: Verify detached NODE provenance controls
         run: python3 -B research/launch_acceptance/independent_node_preflight.py --selftest
       - name: Check exact Lean toolchain and formal model
@@ -67,6 +68,8 @@ jobs:
           python3 -B verify_lean_axioms.py SovereignCapacity.lean "$dir/axioms.log"
           "$lean" SovereignV6.lean | tee "$dir/v6-axioms.log"
           python3 -B verify_lean_v6_axioms.py SovereignV6.lean "$dir/v6-axioms.log"
+          "$lean" SovereignConstitution.lean | tee "$dir/constitution-axioms.log"
+          python3 -B verify_lean_constitution_axioms.py SovereignConstitution.lean "$dir/constitution-axioms.log"
   native-capacity-v6-test:
     runs-on: ubuntu-24.04
     container: python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
