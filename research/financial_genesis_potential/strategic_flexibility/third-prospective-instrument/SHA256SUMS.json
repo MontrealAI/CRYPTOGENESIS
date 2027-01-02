@@ -1,0 +1,14 @@
+{
+  "README.md": "8fa028dc4cf480c6acdd362c7b5c2a4ddc2c0d598c1298aac359492154791b3d",
+  "independent-redline-verification.json": "ddf872ab36134f4346e12b51d9b8ac3e0fe12a222f47a3b2405f53d2646aab0a",
+  "make_proposal.py": "294eba8542a3acc306ec7424ae49b8f8cfb6c0ebd479d2c3434012d551c42273",
+  "map_third_cases.py": "5b0dccbc18338f796aa937498ef9e11fcb8ef7218b1eef53646308af551fc34e",
+  "proposal/THIRD-163-CASE-RECONCILIATION.csv": "fa15308b5515e6f0adec11cb1def243deae171f534bbd8798ee4939dee0823cb",
+  "proposal/THIRD-PROSPECTIVE-REDLINE-EN-FR.md": "4971f299cdda269d80f0875e014b050b2e49f46e631cad2c09d0d0ab9fc3afcf",
+  "proposal/THIRD-PROSPECTIVE-REPLACEMENTS-EN-FR.json": "5a138da0ebe04f3fec998a630eb03a57bf253a21e73ff2568b9af78dc8870a0d",
+  "proposal/proposal-verification.json": "80e0d4320dcf96f96b3928b99c36115cee26e5dc6c9bb074803531ddc20b8ffe",
+  "proposal/third-matrix-verification.json": "75f5f6e054ed5c89453b65fb5e1f2c3e3ce1f3d38b538d51c923ffbd2a42b7bc",
+  "replay_strategic_boundary.py": "bf2f1c1ac4a6a1eb03583e2d269d3067b0f447980212e27f81735759cc39f5b6",
+  "strategic-boundary-aggregate.json": "b757705c0980b0d98386c3eb07056f12de18c6f8aae396d0439f9c5fb4e9acd4",
+  "verify_redline.py": "1389a99d6da9a7428b0650f6766eacaa694ba5efef9e9e424b487d8cce9a5245"
+}

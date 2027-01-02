@@ -1,0 +1,43 @@
+--- run_composed_v7.py
++++ run_composed_role_loss.py
+@@ -102,9 +102,31 @@
+ act("constitute",dict(roster=CAND[:3]),[F,*CAND[:3],*REV[:3]])
+ check(set(f.ledger.state["governors"])==set(CAND[:3]),"actual native governors not established")
+ deny(packet("appoint",dict(candidate=CAND[3]),[F,CAND[3],*REV[:3]]),"retired-B-no-revival")
++# Loss/ambiguity controls without inventing authority: no native roster repair route
++# is pre-admitted, so verify safe refusal for apparent vacancy and role unavailability.
++# Simulate withheld signer sets, not permanent legal findings or independent custody.
++lost_approval=[F,PAYEE,PAYER,*REV[:3],*CAND[:2]]
++deny(packet("optional-reapproval",dict(order=optional,basis="ordinary-procurement-fallback-TEST-only"),lost_approval),"missing-G-withheld-approval")
++deny(packet("appoint",dict(candidate=CAND[3]),[F,CAND[3],*REV[:3]]),"no-B-restoration-after-retirement")
++deny(packet("restore",dict(candidate=CAND[3]),[F,CAND[3],*REV[:3]]),"no-pre-admitted-restoration-route")
++claim=f.ledger.state[S.FIELD]["claims"]["fixture-benchmark"]
++hold=digest("synthetic-contested-claim",ev)
++before=sdk.native_supply(f.ledger)
++act("hold",dict(lot="fixture-benchmark",proof=hold),REV[:3])
++check(before==sdk.native_supply(f.ledger),"hold changed supply")
++check(f.ledger.state[S.FIELD]["claims"]["fixture-benchmark"]["status"]=="earned","hold destroyed earned claim")
++deny(packet("settle",dict(lot="fixture-benchmark",proof=claim["instruction"])),"held-earned-settlement-refused")
++deny(packet("resolve",dict(lot="fixture-benchmark",proof=hold),REV[:2]),"insufficient-reviewers-refuse-resolution")
++deny(packet("resolve",dict(lot="fixture-benchmark",proof=digest("wrong-dispute",ev)),REV[:3]),"wrong-hold-evidence-refused")
++# Unaffected native work continues without missing governance/reviewer signatures.
++include(ordinary("transfer",USER,dict(to=OTHER,amount=10)),"unaffected owner transfer during held decision")
++check(f.ledger.state[S.FIELD]["claims"]["fixture-benchmark"]["hold"]==hold,"unaffected work silently resolved hold")
++act("resolve",dict(lot="fixture-benchmark",proof=hold),REV[:3])
++check(before==sdk.native_supply(f.ledger),"resolution altered monetary supply")
+ # Earned claim retains exact pre-existing permission across B retirement.
+ claim=f.ledger.state[S.FIELD]["claims"]["fixture-benchmark"]
+ act("settle",dict(lot="fixture-benchmark",proof=claim["instruction"]))
++deny(packet("settle",dict(lot="fixture-benchmark",proof=claim["instruction"])),"once-only-earned-settlement")
+ g1=[*g0,*CAND[:3]]
+ deny(packet("optional-reapproval",dict(order=optional,basis="ordinary-procurement-fallback-TEST-only"),g0),"founder-alone-no-approval")
+ before=sdk.native_supply(f.ledger)
+@@ -186,7 +208,7 @@
+ r,_=h.advance(head["height"],head["block_id"],checkpoint=head)
+ check(r.state_commitment()==l.state_commitment(),"detached replay differs")
+ result=dict(profile=S.PROFILE,source_pins=S.pins(),height=l.height,events=events,negative_controls=failures,detached_replay=True,ordinary_participation=True,actual_state_governors=True,
+- capacity_meter_present=True,renewed_v7=True,old_receipt_exact=True,all_positive_native_circulation_reconciled=True,
++ capacity_meter_present=True,renewed_v7=True,old_receipt_exact=True,held_claim_role_failure_controls=True,all_positive_native_circulation_reconciled=True,
+  scope="Bounded same-origin synthetic TEST, no adoption, no actual independent operators or real evidence; measured policy synthetic, ordinary participation native not public browser.")
+ wallet.write_json(out/"summary-aggregate.json",result)
+ print(json.dumps(result,indent=2,sort_keys=True))

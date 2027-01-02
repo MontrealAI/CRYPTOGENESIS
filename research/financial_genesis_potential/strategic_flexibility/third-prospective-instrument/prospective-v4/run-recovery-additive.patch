@@ -1,0 +1,121 @@
+--- run_composed_role_loss.py
++++ run_recovery.py
+@@ -16,14 +16,15 @@
+ F="strategy";PERSONAL="personal";OP="executor";PAYER="fixture-payer";PAYEE="fixture-recipient";USER="fixture-wallet";FEES="fee-collector";OTHER="fixture-counterparty"
+ REV=[f"review-{i}" for i in range(4)]
+ CAND=[f"candidate-{i}" for i in range(4)]
++PA=[f"panel-a-{i}" for i in range(4)];PB=[f"panel-b-{i}" for i in range(4)];RESERVE="prior-reserve";NEXT="same-holder-next"
+ VAL=tuple(f"validator-{i}" for i in range(4));CAPREV={k:"capreview-"+k for k in R.BASE}
+ ANCHOR=1800000000
+ c=StandardCrypto(memory_library="/lib/x86_64-linux-gnu/libcrypto.so.3")
+-names=[F,PERSONAL,OP,PAYER,PAYEE,USER,FEES,OTHER,*REV,*CAND,*VAL,*CAPREV.values()]
++names=[F,PERSONAL,OP,PAYER,PAYEE,USER,FEES,OTHER,*REV,*CAND,*VAL,*CAPREV.values(),*PA,*PB,RESERVE,NEXT]
+ keys={n:wallet.new_keys(c,L.PQ_ONLY_ALGORITHMS) for n in names}
+ policy=lambda n:L.make_policy(keys[n].values())
+ def signs(n,msg):return {k:wallet.sign_message(c,keys[k],msg) for k in n}
+-accounts={n:dict(balance=0,policy=policy(n)) for n in [F,PERSONAL,OP,PAYER,PAYEE,FEES,OTHER,*REV]}
++accounts={n:dict(balance=0,policy=policy(n)) for n in [F,PERSONAL,OP,PAYER,PAYEE,FEES,OTHER,*REV,*PA,*PB]}
+ accounts[PERSONAL]["balance"]=S.OPEN
+ # Generic TEST fixtures only, no address or real plan disclosed.
+ accounts[PAYER]["balance"]=10**8
+@@ -38,8 +39,8 @@
+ opening=[dict(lot="fixture-opening",purpose="ECOSYSTEM",recipient=PAYER,atoms=10**8,
+  justification="reviewed-opening-TEST-only",evidence=digest("fixture-opening-qualification",ev))]
+ inst=S.opening_record(g,founder=F,personal=PERSONAL,operator=OP,reviewers=REV,candidates=CAND,
+-    candidate_policies={n:policy(n) for n in CAND},through=60,opening=opening)
+-g[S.FIELD]={"instrument":inst,"signatures":signs([F,PERSONAL,OP,PAYER,*REV[:3],*VAL],S.prior_message(inst))}
++    candidate_policies={n:policy(n) for n in CAND},through=60,opening=opening,recovery_book=dict(panel_a=PA,panel_b=PB,reserve=dict(identity=RESERVE,policy=policy(RESERVE)),next_founder=dict(identity=NEXT,policy=L.make_policy(keys[NEXT].values(),version=2)),expiry=200))
++g[S.FIELD]={"instrument":inst,"signatures":signs([F,PERSONAL,OP,PAYER,*REV[:3],*VAL,*PA,*PB,RESERVE,NEXT],S.prior_message(inst))}
+ failures=[];events=[]
+ def check(v,m):
+  if not v:raise AssertionError(m)
+@@ -96,6 +97,16 @@
+ # Voluntary optional request above cap refused absent separate ordinary reapproval.
+ optional=terms("fixture-optional",64)
+ deny(packet("reserve",optional,g0),"optional-standdown","prospective optional ceiling")
++# Prior dual-panel same-holder recovery before first G; no old Founder signature.
++recovery=dict(evidence=digest("synthetic-loss-evidence",ev),basis="synthetic-confirmed-same-holder-loss")
++deny(packet("recover-founder",recovery,[NEXT,*PA[:3],*PB[:2]]),"one-panel-quorum-insufficient")
++deny(packet("recover-founder",dict(recovery,basis="synthetic-different-holder"),[NEXT,*PA[:3],*PB[:3]]),"wrong-holder-refused")
++old_founder=keys[F]
++act("recover-founder",recovery,[NEXT,*PA[:3],*PB[:3]])
++check(f.ledger.state["accounts"][F]["policy"]["version"]==2,"same-holder generation not advanced")
++deny(packet("recover-founder",recovery,[NEXT,*PA[:3],*PB[:3]]),"no-repeat-prior-recovery")
++deny(packet("appoint",dict(candidate=CAND[0]),[F,CAND[0],*REV[:3]]),"retired-founder-key-refused")
++keys[F]=keys[NEXT]
+ # Actual first G constituting three of declared four with full threshold of three.
+ for x in CAND[:3]:act("appoint",dict(candidate=x),[F,x,*REV[:3]])
+ deny(packet("constitute",dict(roster=CAND[:3]),[F,*CAND[:2],*REV[:3]]),"missing-first-G-quorum")
+@@ -120,14 +131,40 @@
+ deny(packet("resolve",dict(lot="fixture-benchmark",proof=digest("wrong-dispute",ev)),REV[:3]),"wrong-hold-evidence-refused")
+ # Unaffected native work continues without missing governance/reviewer signatures.
+ include(ordinary("transfer",USER,dict(to=OTHER,amount=10)),"unaffected owner transfer during held decision")
+-check(f.ledger.state[S.FIELD]["claims"]["fixture-benchmark"]["hold"]==hold,"unaffected work silently resolved hold")
++check(f.ledger.state[S.FIELD]["claims"]["fixture-benchmark"]["hold"]==[hold],"unaffected work silently resolved hold")
++# Two independent authenticated grounds survive separate resolution.
++hold2=digest("synthetic-independent-second-ground",ev)
++act("hold",dict(lot="fixture-benchmark",proof=hold2),REV[:3])
++deny(packet("hold",dict(lot="fixture-benchmark",proof=hold2),REV[:3]),"duplicate-protective-ground")
+ act("resolve",dict(lot="fixture-benchmark",proof=hold),REV[:3])
++check(f.ledger.state[S.FIELD]["claims"]["fixture-benchmark"]["hold"]==[hold2],"second ground vanished")
++deny(packet("settle",dict(lot="fixture-benchmark",proof=claim["instruction"])),"unresolved-second-ground-refuses-payment")
++act("resolve",dict(lot="fixture-benchmark",proof=hold2),REV[:3])
+ check(before==sdk.native_supply(f.ledger),"resolution altered monetary supply")
++# Actual fourth eligible Governor additive appointment without incumbent votes, current threshold 3.
++act("add-governor",dict(candidate=CAND[3]),[F,CAND[3],*REV[:3]])
++check(len(f.ledger.state["governors"])==4,"additive roster not active")
++notice=dict(losses=CAND[:2],temporary=[CAND[2]],evidence=digest("synthetic-permanent-vacancies",ev),event="synthetic-permanent-incapacity")
++deny(packet("restoration-notice",dict(notice,event="synthetic-temporary-absence"),[F,*PA[:3],*PB[:3]]),"temporary-absence-not-permanent")
++deny(packet("restoration-notice",dict(notice,losses=CAND[:1],temporary=CAND[1:3]),[F,*PA[:3],*PB[:3]]),"temporary-absence-cannot-increase-replacement")
++deny(packet("restoration-notice",notice,[F,*PA[:3],*PB[:2]]),"missing-confirmation-quorum")
++deny(packet("restore-governors",dict(notice=digest("premature",ev)),[F,RESERVE,*PA[:3],*PB[:3]]),"premature-replacement")
++act("restoration-notice",notice,[F,*PA[:3],*PB[:3]])
++actual=f.ledger.state[S.FIELD]["continuity_notice"]
++act("restore-governors",dict(notice=digest("v4-repair-notice",actual)),[F,RESERVE,*PA[:3],*PB[:3]])
++G=[*CAND[2:],RESERVE]
++check(set(f.ledger.state["governors"])==set(G) and S.quorum(G)==3,"minimal structural repair incorrect")
++# Two returning/available signers cannot take decision, even though structural roster repaired.
++deny(packet("optional-reapproval",dict(order=optional,basis="ordinary-procurement-fallback-TEST-only"),[F,PAYEE,PAYER,*REV[:3],CAND[3],RESERVE]),"partial-repair-not-operative-quorum")
++deny(packet("optional-reapproval",dict(order=optional,basis="ordinary-procurement-fallback-TEST-only"),[F,PAYEE,PAYER,*REV[:3],CAND[0],CAND[3],RESERVE]),"retired-governor-cannot-vote")
++deny(packet("restore-governors",dict(notice=digest("v4-repair-notice",actual)),[F,RESERVE,*PA[:3],*PB[:3]]),"no-repeat-restoration")
++
+ # Earned claim retains exact pre-existing permission across B retirement.
+ claim=f.ledger.state[S.FIELD]["claims"]["fixture-benchmark"]
+ act("settle",dict(lot="fixture-benchmark",proof=claim["instruction"]))
+ deny(packet("settle",dict(lot="fixture-benchmark",proof=claim["instruction"])),"once-only-earned-settlement")
+-g1=[*g0,*CAND[:3]]
++g0=[F,PAYEE,PAYER,*REV[:3]]
++g1=[*g0,*G]
+ deny(packet("optional-reapproval",dict(order=optional,basis="ordinary-procurement-fallback-TEST-only"),g0),"founder-alone-no-approval")
+ before=sdk.native_supply(f.ledger)
+ act("optional-reapproval",dict(order=optional,basis="ordinary-procurement-fallback-TEST-only"),g1)
+@@ -137,7 +174,7 @@
+ # Direct award under existing-resource precedence, not service fiction.
+ amount=16
+ award=dict(lot="fixture-strategic",purpose="ECOSYSTEM",recipient=OTHER,payer=PAYEE,gross=amount,max_residual=0,evidence=digest("fictional-strategic-evidence",ev),basis="independently-justified-discretionary-TEST-award",necessity=digest("fictional-necessity",ev))
+-act("award",award,[F,OTHER,PAYEE,*REV[:3],*CAND[:3]])
++act("award",award,[F,OTHER,PAYEE,*REV[:3],*G])
+ check(f.ledger.state[S.FIELD]["awards"]["fixture-strategic"]["net"]==0,"existing resources must precede issuance")
+ # One actual capability transition requires exact prior Founder+G review AND
+ # fresh ordinary native G+different component reviewer; no generic fallback.
+@@ -146,9 +183,9 @@
+  terms={"component":"evm","successor":desc,"previous":digest("evolution-capability-v1",prior),"constitution":C.pin()}
+  def tx():
+     l=f.ledger;b=l.transaction(R.KIND,"governance",dict(terms,parent=l.tip,state_root=l.state_commitment(),height=l.height+1),valid_for=1)
+-    return L.envelope(b,approvals=signs(CAND[:3],L.tx_message(b)),proof=signs([CAPREV["evm"]],L.proof_message(b))[CAPREV["evm"]])
++    return L.envelope(b,approvals=signs(G,L.tx_message(b)),proof=signs([CAPREV["evm"]],L.proof_message(b))[CAPREV["evm"]])
+  deny(tx(),"no-F-capability-review","missing exact current Founder capability review")
+- act("capability-review",dict(terms=terms),[F,*REV[:3],*CAND[:3]])
++ act("capability-review",dict(terms=terms),[F,*REV[:3],*G])
+  pkt=tx();bad=dict(pkt,approvals=signs(VAL[:3],L.tx_message(pkt["body"])))
+  deny(bad,"validator-not-governor")
+  include(pkt,"native capability activation "+desc["implementation"])
+@@ -208,7 +245,7 @@
+ r,_=h.advance(head["height"],head["block_id"],checkpoint=head)
+ check(r.state_commitment()==l.state_commitment(),"detached replay differs")
+ result=dict(profile=S.PROFILE,source_pins=S.pins(),height=l.height,events=events,negative_controls=failures,detached_replay=True,ordinary_participation=True,actual_state_governors=True,
+- capacity_meter_present=True,renewed_v7=True,old_receipt_exact=True,held_claim_role_failure_controls=True,all_positive_native_circulation_reconciled=True,
++ capacity_meter_present=True,renewed_v7=True,old_receipt_exact=True,held_claim_role_failure_controls=True,pre_enrolled_recovery=True,multi_ground_hold=True,actual_roster_repair=True,all_positive_native_circulation_reconciled=True,
+  scope="Bounded same-origin synthetic TEST, no adoption, no actual independent operators or real evidence; measured policy synthetic, ordinary participation native not public browser.")
+ wallet.write_json(out/"summary-aggregate.json",result)
+ print(json.dumps(result,indent=2,sort_keys=True))

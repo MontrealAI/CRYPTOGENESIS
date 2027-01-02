@@ -1,0 +1,35 @@
+schedule,title,source_row_sha256,alternate_change,operational_disposition
+A1,Decisions at adoption,72c429890d3e5922a550e4c7ba336052e408bc941568aeb91a29afde53b45d33,explicit proposal change,HOLD
+A2,Who must agree,eceed274b0d4e59070951bc839bb966f723bcecc9ca0efaa671e26fe5beeaa52,explicit proposal change,HOLD
+A3,The founding sequence,1cf3ef370952a73863aa1b3004b8ccdd71af18f2f43de60c3926fa14fa5018b0,not directly changed,HOLD
+A4,What the evidence supports,5fbca1b5dd8e831d88d6fbb59e7f5d423400f3fe29c0d065db475bed3aab8351,not directly changed,HOLD
+A5,Proving the same economy,e163b8deb2f1c1270c5996e1b7d0dfc445a4162780aa95fc82646a7ece7e5918,explicit proposal change,HOLD
+A6,From discovery to surplus,caf36325f50d4848e82a61be3925d16f3ddfd52ef82e77cce4a13d227a35536d,not directly changed,HOLD
+A7,The protected record,c3456e10b3f9b1b688eb0ada1235570352056374dbb359654597705dc1ee038d,explicit proposal change,HOLD
+A8,Sources and limits,7c21998040b740ee65bdb09ae49c28285230228f0349f5e3f084dd54c41e4664,not directly changed,HOLD
+A9,Edition 2.3 closure register,89e988d61394ea21ade5cb2752b16c95dae9948708f1419e5f6d5a5eb4ab2c16,not directly changed,HOLD
+A10,Final convergence review · Edition 2.4,d535aa10d7fb3c8c4a1da8f6a87a87ccfeaa1105c91a8472c70bb1cd5ed95a43,not directly changed,HOLD
+A11,R3.1 implementation and qualification record (retained proposal),0cf425ff0a03b5f86a04bbf26c2798390f0a194373ffd7fc8dd17ac21fcc576e,not directly changed,HOLD
+A12,SOVEREIGN DEFENSE Ω · Continuous security assurance,cb1e22829f074fc4b4c05b60fa06472062408a78c769467b425b0b56cfb70e48,not directly changed,HOLD
+A13,SOVEREIGN ANTICAPTURE Ω · Control and conflicts,4ded3ac3bb5bbc84ee2a0c59eb471b75af858ecab5233b4d43d10816f5507f47,not directly changed,HOLD
+A14,SOVEREIGN ECONOMIC RESILIENCE Ω · Solvency and orderly exit,d34f47415ae4dceed5c7a4fda4a55e5b6f051d3ae0ced53d427c1f55d5bd1117,explicit proposal change,HOLD
+A15,SOVEREIGN INTELLIGENCE Ω · Accountable autonomy,9dc898b1fc190aed3a152e482b45ea60ba947ec5194e938469088235f8a26a4e,not directly changed,HOLD
+A16,"SOVEREIGN MEMORY Ω · Intelligible, recoverable history",95edd84f0dc60a15d0ead0d5e57afb8e3abfb99ec69ac7b71df972e182f48bb1,not directly changed,HOLD
+A17,Consolidated qualification and comparative references,ff27bf04e0e54d9d1468103c09f0099be3783ee3f8b0e1d58f77a1061e7cf0e5,not directly changed,HOLD
+A18,STRATEGIC SOVEREIGNTY Ω · Autonomous execution and exceptional decisions,3aa5b4718d6109c552089ef3a4ecbebf1de1a52521e2f1502fe66458ad039194,not directly changed,HOLD
+A19,FAIR EXECUTION Ω · Verifiable market integrity,1d7d94fd48ed0ce9f0e11140e6c56115ac763a9bbdeb808b937f0995e16f3c4b,not directly changed,HOLD
+A20,UNIVERSAL INTEROPERABILITY Ω · Portable applications with native guarantees,2448fd7e2cdbace785cede34e46116aa55834ba5ce814febcb35948c0c2280d8,explicit proposal change,HOLD
+A21,AUTONOMOUS INSTITUTION Ω · Funded execution under standing authority,f12767d48112fb43ec4b791180728f1ebb211c7e7b9383d01800ec6d92080d4b,not directly changed,HOLD
+A22,FRONTIER SAFETY Ω · Risk-based capability lifecycle,9ac39677103db4a0df9656b273f5186edb90b5ffa08832cd3d8aafafe89e311b,not directly changed,HOLD
+A23,CONTINUITY Ω · Compound failure and conditional recovery,988f1bdc61f0d823cd0b76cf8aa0c36283e6ab0a5196f15ab5626aff4e8057f7,not directly changed,HOLD
+A24,BLOCKCHAIN TRANSCENDENCE Ω · Comparative engineering and continuous improvement,dde7f9b2989c98a27438128c618dac30adbb28ad2791f1b166c2157d809e63c5,not directly changed,HOLD
+A25,"SCALABLE VERIFICATION Ω · Capacity, diversity and continuity",5a4ffd34fb4298a29dbaf6cd62d9c2f3da76fadb879cf534ca418e479b8f2b80,not directly changed,HOLD
+A26,PRODUCTIVE SOVEREIGNTY Ω · Prevent unnecessary obligations,f502991475ef37691c6dd1191b6696c36bfd2e96cd3075ec8ae44164ef924c2e,not directly changed,HOLD
+A27,FOUNDING GOVERNANCE Ω · Progressive constitution and growth,68d88d43dd3883601d40b5cc4e079db91250527a40810f441bdb1d38c62500d7,not directly changed,HOLD
+A28,EVOLUTIONARY GOVERNANCE Ω · One Constitution. Infinite Evolution.,89ba003cff495cbcfc1e448becb13ae30dfa3a97b1c50e084b08e3be625ef03b,not directly changed,HOLD
+A29,AURARCHY Ω · The Eight Great Offices of Evolution,8c4b037a1097f9f587d98ca64d29262324fde99f129f036d30f57df17a14285f,not directly changed,HOLD
+A30,AURARCHY Ω · The Perpetual Ascent,7a5a4e208353d0a56a7a548b0a32ee3da409f310d096ed7e88c9ae9a6d73b790,not directly changed,HOLD
+A31,FOUNDER SOVEREIGNTY Ω · Production parity and perpetual monetary continuity,4debd2cad3ac6b3b5b721562f5362e1c273c6df5cd788b1e7a01cf7aa0ada173,explicit proposal change,HOLD
+A32,GENESIS CONTROL Ω · Operating the Constitution,1e648b6f08e47107d0fa1d31eb2136ae23d90730dd6c0b898586799ee7593662,not directly changed,HOLD
+A33,OPERATIONAL SOVEREIGNTY Ω · Standing authority and deliberate founding evolution,e4eabc7edf5be44eb7b706884e53ceeaebe17551fcb57f1a29be7323b2d3afdf,not directly changed,HOLD
+A34,One decision record for everyone,f4d2dd3b01433a46424e80932f6acc5e9fbf83a7ab22a5d8ab3e6bd3423b3e8e,explicit proposal change,HOLD

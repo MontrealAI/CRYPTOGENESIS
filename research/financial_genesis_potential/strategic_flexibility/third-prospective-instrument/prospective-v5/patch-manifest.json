@@ -1,0 +1,18 @@
+{
+  "cryptogenesis/prospective_continuity_v5.py": {
+    "base_sha256": null,
+    "new_sha256": "18bc53f6e2cbf0c7f5a67c3470cee9ffda67d11ccdb8f7802902da108dd79d1c"
+  },
+  "cryptogenesis/strategic_composed_research.py": {
+    "base_sha256": "4d80551fbc503f38bfb7bbda51c30259db2e509f38d28953e1442f2c856b53ea",
+    "new_sha256": "0dc74b56b19e8ce066ff5b69da21a4aa7813a9ea07d7181340644c047589e5a2"
+  },
+  "cryptogenesis/ledger.py": {
+    "base_sha256": "91852f94faf1bdef29f94042fb8b56afbbe902fb3a02db96030c71141cda118e",
+    "new_sha256": "78fe2f20fef14b7df4904cf347d5d5a805adaa02c12b47fa73d08e5f32075489"
+  },
+  "qualification/live_admission.py": {
+    "base_sha256": "1c05d99aa9139ab318598c79d4cb1769220ad1318c239e0ff6fc43cc4d6f3768",
+    "new_sha256": "c01cde84b1604b622a11d51eafbccc1b44f8477ab6342b62278cfeeee58514eb"
+  }
+}

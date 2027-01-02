@@ -1,0 +1,370 @@
+--- /dev/null
++++ b/cryptogenesis/prospective_continuity_v5.py
+@@ -0,0 +1,178 @@
++"""Unadopted valueless TEST only: native seat denominator, ordered recovery and synthetic disputes.
++No real event, independence, legal authority or elapsed wall time is certified by this fixture.
++"""
++from copy import deepcopy
++from .codec import digest
++from . import ledger as L
++DAY=86400
++ACTIONS={"record-vacancies","seat-ordinary-alternate","restoration-notice","restoration-challenge",
++         "challenge-status","hearing-disposition","appeal-request","appeal-disposition","restore-governors","renew-coverage"}
++EVENTS={"synthetic-death","synthetic-permanent-incapacity","synthetic-irrevocable-resignation"}
++def need(x,m):
++    if not x:raise L.LedgerError(m)
++def q(seats):return 2*len(seats)//3+1
++def time(state):
++    t=state.get("certified_time",{})
++    need(t.get("activation_height") is not None and type(t.get("timestamp")) is int,"no certified UTC time yet")
++    return t["timestamp"]
++def due(t):return (t//DAY+15)*DAY # first midnight after notice plus fourteen full calendar days
++def core(m):return m["continuity_v5"]
++def book(inst):return inst["recovery_book"]["supplement"]
++def aliases(inst):
++    s=book(inst);return {x["identity"]:x["policy"] for x in [*s["alternates"].values(),*s["reserves"]]}
++def validate_book(ledger,genesis,state,inst,seen,excluded):
++    s=L._object(book(inst),{"hearing","appeal","alternates","reserves","expiry_utc","appeal_days"},"exact supplementary continuity book")
++    h,a=s["hearing"],s["appeal"]
++    need(type(h) is list and type(a) is list and len(h)>=1 and len(a)>=1 and len(set(h+a))==len(h+a),"independent enrolled court rosters")
++    need(not set(h+a)&excluded and set(h+a)<=state["accounts"].keys(),"separate court authority")
++    alt=L._object(s["alternates"],label="ordered already qualified alternates")
++    need(set(alt)<=set(inst["candidates"]),"alternate assigned to exact full seat")
++    need(type(s["reserves"]) is list and s["reserves"],"supplemental ordered reserves")
++    names=set()
++    for x in [*alt.values(),*s["reserves"]]:
++        L._object(x,{"identity","policy"},"prior candidate")
++        k=L._identifier(x["identity"])
++        need(k not in excluded|set(h+a)|names|set(state["accounts"]),"independent candidate identity")
++        ledger._policy(x["policy"],state["retired_families"],expected_version=1,admitted=L.PQ_ONLY_ALGORITHMS)
++        ks=set(x["policy"]["keys"].values());need(not ks&seen,"reused candidate key")
++        seen.update(ks);names.add(k)
++    L._integer(s["expiry_utc"],genesis["certified_time"]["anchor"]+15*DAY,label="book UTC expiry")
++    L._integer(s["appeal_days"],1,label="selected synthetic appeal window")
++    return set(h+a)|names
++def initial(inst):
++    b=inst["recovery_book"]
++    return dict(seats={s:None for s in inst["candidates"]},vacancies={},used=[],generation=1,
++        pool=[b["reserve"]["identity"]],expiry=b["expiry"],expiry_utc=book(inst)["expiry_utc"],notice=None,history=[])
++def active(core):return {v for v in core["seats"].values() if v is not None}
++def validate_state(m,state):
++    c=core(m);need(len(c["seats"])>=1 and set(c["vacancies"])<=set(c["seats"]),"invalid full seat record")
++    need(all(c["seats"][k] is None for k in c["vacancies"]),"vacancy cannot retain occupant")
++    if m["retired_at"] is not None:
++        need(active(c)==set(state["governors"])==set(m["appointed"]),"native active roster differs from full seats")
++    else:need(not state.get("governors"),"unconstituted body cannot vote")
++def _live(c,height,t):
++    need(height<=c["expiry"] and t<=c["expiry_utc"],"continuity coverage expired")
++def _quorum_set(names,roles):
++    return len(names&roles)>=q(roles)
++def apply(S,ledger,state,m,inst,item,height,action,d,message):
++    if action not in ACTIONS:return False
++    c=core(m);sb=book(inst);b=inst["recovery_book"];pa,pb=set(b["panel_a"]),set(b["panel_b"])
++    R=set(inst["reviewers"]);H,A=set(sb["hearing"]),set(sb["appeal"])
++    approvals=item["approvals"];names=set(approvals);F=inst["founder"];t=time(state);_live(c,height,t)
++    need(m["retired_at"] is not None,"no constituted Governor body")
++    def dual(required):
++        need(_quorum_set(names,pa) and _quorum_set(names,pb),"separate certification and confirmation quorums")
++        S._verify(ledger,ledger._genesis,state,approvals,message,set(required),pa|pb,q(pa)+q(pb))
++    def court(roster):
++        S._verify(ledger,ledger._genesis,state,approvals,message,(),roster,q(roster))
++    def exact(fields):
++        L._object(d,set(fields),action)
++    def evidence(k):return S._commit(d[k])
++    def retire(holder):
++        old=state["governors"].pop(holder)
++        state["retired_governors"]=sorted(set(state["retired_governors"])|{holder})
++        revoked={digest("revoked-governor-key",k) for k in old["keys"].values()}
++        state["revoked_governor_keys"]=sorted(set(state["revoked_governor_keys"])|revoked)
++    def sync():
++        m["appointed"]=sorted(state["governors"])
++        state["governance_nonce"]+=1;state["epoch"]+=1
++    def candidate(identity):
++        if identity==b["reserve"]["identity"]:return b["reserve"]["policy"]
++        return aliases(inst)[identity]
++    def place(seat,identity):
++        need(c["seats"][seat] is None and seat in c["vacancies"],"cannot displace incumbent")
++        need(identity not in c["used"] and identity not in state["governors"] and identity not in state["retired_governors"],"candidate not eligible or already used")
++        policy=candidate(identity);ledger._ensure_distinct_keys(state,policy)
++        state["governors"][identity]=deepcopy(policy);c["seats"][seat]=identity;c["vacancies"].pop(seat)
++        c["used"].append(identity);sync()
++    def eligible_alt():
++        return [(s,sb["alternates"][s]["identity"]) for s in sorted(c["vacancies"]) if s in sb["alternates"] and sb["alternates"][s]["identity"] not in c["used"]]
++    def computed():
++        # Full legal seats never shrink, only permanent vacancies count.
++        need(not eligible_alt(),"exhaust qualified ordinary alternates first")
++        seats=sorted(c["seats"]);count=len(seats)-len(c["vacancies"])
++        short=max(0,q(seats)-count)
++        need(short>0,"permanent vacancies do not make full threshold unreachable")
++        pool=[x for x in c["pool"] if x not in c["used"]]
++        need(len(pool)>=short,"admitted reserve pool exhausted; hold")
++        return [[seat,person] for seat,person in zip(sorted(c["vacancies"])[:short],pool[:short])]
++    if action=="record-vacancies":
++        exact(("events",))
++        need(c["notice"] is None,"material change while notice pending requires separate reviewed disposition")
++        need(type(d["events"]) is list and d["events"],"event list")
++        dual({F});seen=set()
++        for row in d["events"]:
++            L._object(row,{"seat","holder","event","evidence"},"permanent vacancy")
++            seat=row["seat"];holder=row["holder"]
++            need(seat not in seen and seat in c["seats"] and c["seats"][seat]==holder and holder in state["governors"],"wrong current seat")
++            need(row["event"] in EVENTS,"nonpermanent event excluded")
++            S._commit(row["evidence"]);seen.add(seat)
++            retire(holder);c["seats"][seat]=None;c["vacancies"][seat]=deepcopy(row)
++        sync()
++    elif action=="seat-ordinary-alternate":
++        exact(("seat","candidate"))
++        choices=eligible_alt();need(choices and [d["seat"],d["candidate"]]==list(choices[0]),"not next qualified ordinary alternate")
++        dual({F,d["candidate"]});place(d["seat"],d["candidate"])
++    elif action=="restoration-notice":
++        exact(("notification","publication","transition","temporary"))
++        evidence("notification");evidence("publication");need(c["notice"] is None,"prior notice still pending")
++        need(type(d["temporary"]) is list and len(set(d["temporary"]))==len(d["temporary"]) and set(d["temporary"])<=active(c),"temporary status distinct from vacant seats")
++        need(d["transition"]==computed(),"nonminimal or wrong-order replacement")
++        dual({F})
++        c["notice"]=dict(terms=deepcopy(d),at=t,deadline=due(t),epoch=state["epoch"],generation=c["generation"],
++            challenge=None,hearing=None,appeal=None,appeal_result=None,status_at=t)
++    elif action=="restoration-challenge":
++        exact(("evidence",));evidence("evidence")
++        n=c["notice"];need(not approvals and n and t<n["deadline"] and n["challenge"] is None,"no open unchallenged notice")
++        # Operator intake records/assigns a protected case without pretending claimant attestation.
++        n["challenge"]={"evidence":d["evidence"],"received":t,"assigned":t}
++        n["status_at"]=t
++    elif action=="challenge-status":
++        exact(("evidence",));evidence("evidence")
++        n=c["notice"];need(n and n["challenge"] and n["appeal_result"] is None,"no pending review")
++        court(A if n["appeal"] else H)
++        need(t<n["challenge"]["received"]+30*DAY,"reason or escalation required")
++        n["status_at"]=t
++    elif action=="hearing-disposition":
++        exact(("evidence","decision"))
++        evidence("evidence");n=c["notice"];need(n and n["challenge"] and n["hearing"] is None,"no hearing")
++        need(t<=n["challenge"]["received"]+30*DAY and t<=n["status_at"]+7*DAY,"missed hearing deadline/status; hold and escalate")
++        need(d["decision"] in ("dismiss","sustain"),"unsupported reasoned disposition")
++        court(H);n["hearing"]=dict(d,at=t);n["status_at"]=t
++    elif action=="appeal-request":
++        exact(("evidence",));evidence("evidence")
++        n=c["notice"];need(not approvals and n and n["hearing"] and n["appeal"] is None,
++            "no decided hearing open to separate appeal")
++        need(t<=n["hearing"]["at"]+sb["appeal_days"]*DAY,"selected appeal window expired")
++        n["appeal"]=dict(d,at=t);n["status_at"]=t
++    elif action=="appeal-disposition":
++        exact(("evidence","decision"));evidence("evidence")
++        n=c["notice"];need(n and n["appeal"] and n["appeal_result"] is None,"no pending appeal")
++        need(t<=n["appeal"]["at"]+30*DAY and t<=n["status_at"]+7*DAY,"missed appeal deadline/status; hold")
++        need(d["decision"] in ("dismiss","sustain"),"unsupported appeal result")
++        court(A);n["appeal_result"]=dict(d,at=t);n["status_at"]=t
++    elif action=="restore-governors":
++        exact(("notice",))
++        n=c["notice"];need(n and d["notice"]==digest("v5-restore-notice",n),"wrong current notice")
++        need(t>=n["deadline"],"fourteen full UTC calendar days not elapsed")
++        need(n["epoch"]==state["epoch"] and n["generation"]==c["generation"] and n["terms"]["transition"]==computed(),"material roster or coverage changed")
++        if n["challenge"]:
++            need(n["hearing"] is not None,"unresolved challenge")
++            if n["appeal"]:
++                need(n["appeal_result"] and n["appeal_result"]["decision"]=="dismiss","unresolved or sustained appeal")
++            else:
++                need(n["hearing"]["decision"]=="dismiss" and t>n["hearing"]["at"]+sb["appeal_days"]*DAY,"unresolved or sustained hearing / appeal still available")
++        selection=n["terms"]["transition"];dual({F,*[x[1] for x in selection]})
++        for seat,identity in selection:place(seat,identity)
++        c["notice"]=None;m["restored"]=True
++    elif action=="renew-coverage":
++        exact(("pool","expiry","expiry_utc","evidence"));evidence("evidence")
++        need(not c["notice"],"pending restoration cannot rewrite plan")
++        eligible=[x["identity"] for x in sb["reserves"] if x["identity"] not in c["used"]]
++        need(type(d["pool"]) is list and d["pool"] and d["pool"]==eligible[:len(d["pool"])],"reserve order or eligibility changed")
++        L._integer(d["expiry"],height,label="new height expiry");L._integer(d["expiry_utc"],t+15*DAY,label="new UTC expiry")
++        S._authority(ledger,state,m,inst,height,approvals,message,{F,*d["pool"]})
++        c.update(pool=deepcopy(d["pool"]),expiry=d["expiry"],expiry_utc=d["expiry_utc"],generation=c["generation"]+1)
++    c["history"].append(dict(height=height,time=t,action=action,commitment=digest("v5-continuity-case",d)))
++    validate_state(m,state)
++    return True
+--- a/cryptogenesis/strategic_composed_research.py
++++ b/cryptogenesis/strategic_composed_research.py
+@@ -12,10 +12,11 @@
+ from .codec import canonical,digest
+ FIELD="strategic_allocation_research"
+ KIND="strategic_test_action"
+-PROFILE="strategic-composed-recovery-valueless-research-v4"
++PROFILE="strategic-composed-continuity-valueless-research-v5"
+ BASE="28dfd9c3105380e664f02aea4174e08075b7a060"
+ THIRD="5a138da0ebe04f3fec998a630eb03a57bf253a21e73ff2568b9af78dc8870a0d"
+ from . import potential_research as N
++from . import prospective_continuity_v5 as CV
+ from .necessity_decay_policy import atom_floor,verified_progress
+ OPTION={"optional_lot":"fixture-optional","benchmark_lot":"fixture-benchmark","base_atoms":64,"half_life":1}
+ LOTS={"fixture-benchmark","fixture-optional","fixture-strategic"}
+@@ -32,9 +33,9 @@
+        "expiry":"explicit prior mandate expiration or first operative governor quorum, never revived",
+        "rights":"earned obligations and matched escrow survive founding mandate retirement",
+        "scope":"generic fictional TEST beneficiaries; no external right or promise",
+-       "continuity":"pre-enrolled distinct dual-panel synthetic notice/recovery and additive independent founding appointments; only exact scoped routes, no actual adoption"}
++       "continuity":"pre-enrolled independent synthetic ordered alternate/reserve recovery, full seat denominator, protected notice, distinct hearing/appeal, renewed prior coverage; no actual adoption"}
+ DOMAIN=b"SOVEREIGN/strategic-TEST-prior/v1\0"
+-FILES=("cryptogenesis/strategic_composed_research.py","cryptogenesis/strategic_allocation_research.py","cryptogenesis/potential_research.py","cryptogenesis/necessity_decay_policy.py","cryptogenesis/evolution_registry.py","sovereign_compute/native.py","cryptogenesis/ledger.py","cryptogenesis/sdk.py",
++FILES=("cryptogenesis/prospective_continuity_v5.py","cryptogenesis/strategic_composed_research.py","cryptogenesis/strategic_allocation_research.py","cryptogenesis/potential_research.py","cryptogenesis/necessity_decay_policy.py","cryptogenesis/evolution_registry.py","sovereign_compute/native.py","cryptogenesis/ledger.py","cryptogenesis/sdk.py",
+        "qualification/unified_rules.py","qualification/checkpoint_sync.py","qualification/live_admission.py")
+ 
+ def require(x,m):
+@@ -67,6 +68,7 @@
+ def _role_policy(genesis,state,role):
+     inst=genesis[FIELD]["instrument"]
+     book=inst["recovery_book"]
++    if role in CV.aliases(inst):return CV.aliases(inst)[role]
+     if role==book["reserve"]["identity"]:return book["reserve"]["policy"]
+     if role==book["next_founder"]["identity"]:return book["next_founder"]["policy"]
+     cp=inst["candidate_policies"]
+@@ -122,7 +124,7 @@
+     for pol in cp.values():
+         ledger._policy(pol,state["retired_families"],expected_version=1,admitted=L.PQ_ONLY_ALGORITHMS)
+         keys=set(pol["keys"].values());require(not keys&seen,"candidate reused credential");seen.update(keys)
+-    book=L._object(inst["recovery_book"],{"panel_a","panel_b","reserve","next_founder","expiry"},"pre-enrolled continuity book")
++    book=L._object(inst["recovery_book"],{"panel_a","panel_b","reserve","next_founder","expiry","supplement"},"pre-enrolled continuity book")
+     pa,pb=book["panel_a"],book["panel_b"]
+     require(type(pa) is list and type(pb) is list and len(pa)==4 and len(pb)==4 and len(set(pa+pb))==8,"exact distinct enrolled panel rosters")
+     require(not set(pa+pb)&(set(names)|set(state["validators"])) and set(pa+pb)<=state["accounts"].keys(),"independent prior panel identities")
+@@ -134,6 +136,8 @@
+         rk=set(entry["policy"]["keys"].values());require(not rk&seen,"recovery credential reused");seen.update(rk)
+     require(book["reserve"]["identity"]!=book["next_founder"]["identity"],"distinct continuity recipients")
+     L._integer(book["expiry"],inst["through"],label="prior recovery expiry")
++    excluded=set(names)|set(pa+pb)|set(state["validators"])|{book["reserve"]["identity"],book["next_founder"]["identity"]}
++    additional=CV.validate_book(ledger,genesis,state,inst,seen,excluded)
+     personal=inst["personal"]
+     funded={personal:OPEN};issued=dict.fromkeys(CAP,0);lots=set();recipients=set()
+     require(type(inst["opening"]) is list,"opening table")
+@@ -152,15 +156,16 @@
+     # Prior instrument signed by Founder strategy and personal owner distinct,
+     # all opening recipients, independent reviewers and all actual validators.
+     _verify(ledger,genesis,state,g["signatures"],prior_message(inst),
+-            {inst["founder"],personal,inst["operator"],*recipients,*state["validators"],*pa,*pb,book["reserve"]["identity"],book["next_founder"]["identity"]},reviewers,quorum(reviewers))
++            {inst["founder"],personal,inst["operator"],*recipients,*state["validators"],*pa,*pb,book["reserve"]["identity"],book["next_founder"]["identity"],*additional},reviewers,quorum(reviewers))
+     state[FIELD]=dict(opening=deepcopy(inst["opening"]),issued=issued,reserved=dict.fromkeys(CAP,0),
+         exposure=deepcopy(issued),escrow={},claims={},awards={},appointed=[],retired_at=None,
+-        founder_mandate=digest("strategic-TEST-prior-instrument",inst),protected_roles=sorted({inst["founder"],inst["operator"],*reviewers,*candidates,*pa,*pb,book["reserve"]["identity"],book["next_founder"]["identity"]}),progress=None,optional_reapproval=None,capability_review=None,founder_recovered=False,continuity_notice=None,restored=False)
++        founder_mandate=digest("strategic-TEST-prior-instrument",inst),protected_roles=sorted({inst["founder"],inst["operator"],*reviewers,*candidates,*pa,*pb,book["reserve"]["identity"],book["next_founder"]["identity"],*additional}),progress=None,optional_reapproval=None,capability_review=None,founder_recovered=False,continuity_notice=None,restored=False,continuity_v5=CV.initial(inst))
+     expected_supply(state)
+ 
+ def expected_supply(state):
+     m=state[FIELD]
+-    L._object(m,{"opening","issued","reserved","exposure","escrow","claims","awards","appointed","retired_at","founder_mandate","protected_roles","progress","optional_reapproval","capability_review","founder_recovered","continuity_notice","restored"})
++    L._object(m,{"opening","issued","reserved","exposure","escrow","claims","awards","appointed","retired_at","founder_mandate","protected_roles","progress","optional_reapproval","capability_review","founder_recovered","continuity_notice","restored","continuity_v5"})
++    CV.validate_state(m,state)
+     issued=dict.fromkeys(CAP,0);reserved=dict.fromkeys(CAP,0);exp=dict.fromkeys(CAP,0);esc={};lots=set()
+     require(all(state["accounts"].get(n,{}).get("balance",0)==0 for n in m["protected_roles"]),"governing roles cannot hold ordinary funds in this fixture")
+     for row in m["opening"]:
+@@ -253,7 +258,7 @@
+     if m["retired_at"] is None:
+         require(height<=inst["through"] and len(g)<quorum(inst["candidates"]),"founding mandate ended")
+     else:
+-        require(len(g)>=quorum(inst["candidates"]) and len(names&g)>=max(quorum(g),quorum(inst["candidates"])),"operative governor quorum required")
++        require(len(g)>=CV.q(CV.core(m)["seats"]) and len(names&g)>=CV.q(CV.core(m)["seats"]),"operative governor quorum required")
+         optional|=g
+     _verify(ledger,ledger._genesis,state,approvals,message,required,optional,quorum(reviewers))
+ 
+@@ -272,6 +277,10 @@
+     def dual(required):
+         require(len(names&pa)>=quorum(pa) and len(names&pb)>=quorum(pb),"two independent panel quorums required")
+         _verify(ledger,ledger._genesis,state,approvals,message,required,pa|pb,quorum(pa)+quorum(pb))
++    if CV.apply(__import__(__name__,fromlist=["dummy"]),ledger,state,m,inst,item,height,action,d,message):
++        a["nonce"]+=1
++        expected_supply(state)
++        return
+     if action=="recover-founder":
+         L._object(d,{"evidence","basis"},"same-holder recovery")
+         _commit(d["evidence"]);require(d["basis"]=="synthetic-confirmed-same-holder-loss","exact same-holder event")
+@@ -289,32 +298,9 @@
+         _verify(ledger,ledger._genesis,state,approvals,message,{inst["founder"],candidate},reviewers,quorum(reviewers))
+         old=quorum(state["governors"]);state["governors"][candidate]=deepcopy(inst["candidate_policies"][candidate])
+         m["appointed"]=sorted([*m["appointed"],candidate])
+-        require(quorum(state["governors"])>=old,"no denominator shrink")
++        CV.core(m)["seats"][candidate]=candidate
++        require(CV.q(CV.core(m)["seats"])>=old,"no denominator shrink")
+         state["governance_nonce"]+=1;state["epoch"]+=1
+-    elif action=="restoration-notice":
+-        L._object(d,{"losses","temporary","evidence","event"},"restoration notice")
+-        _commit(d["evidence"]);require(m["retired_at"] is not None and not m["restored"] and height<=book["expiry"],"no enrolled live restoration plan")
+-        g=set(state["governors"]);lost=set(d["losses"]);temp=set(d["temporary"])
+-        require(type(d["losses"]) is list and type(d["temporary"]) is list and len(lost)==len(d["losses"]) and len(temp)==len(d["temporary"]) and lost<=g and temp<=g-lost,"disjoint distinct eligible losses")
+-        require(d["event"] in ("synthetic-death","synthetic-permanent-incapacity","synthetic-irrevocable-resignation"),"nonpermanent vacancy cannot trigger repair")
+-        threshold=quorum(g);needed=max(0,threshold-(len(g)-len(lost)))
+-        require(needed==1 and threshold==quorum(inst["candidates"]),"only exact minimal pre-enrolled reserve scope")
+-        dual({inst["founder"]})
+-        m["continuity_notice"]={"terms":deepcopy(d),"height":height,"threshold":threshold}
+-    elif action=="restore-governors":
+-        L._object(d,{"notice"},"separate restoration execution")
+-        notice=m["continuity_notice"];require(not m["restored"] and notice and notice["height"]==height-1 and d["notice"]==digest("v4-repair-notice",notice),"missing exact prior restoration notice")
+-        require(height<=book["expiry"],"expired restoration plan")
+-        reserve=book["reserve"]["identity"];dual({inst["founder"],reserve})
+-        g=state["governors"];lost=set(notice["terms"]["losses"])
+-        require(lost<=set(g) and reserve not in g and reserve not in state["retired_governors"],"restoration roster changed")
+-        for role in sorted(lost):
+-            old=g.pop(role);state["retired_governors"]=sorted([*state["retired_governors"],role])
+-            revoked={digest("revoked-governor-key",k) for k in old["keys"].values()}
+-            state["revoked_governor_keys"]=sorted(set(state["revoked_governor_keys"])|revoked)
+-        g[reserve]=deepcopy(book["reserve"]["policy"]);m["appointed"]=sorted(g)
+-        require(quorum(g)==notice["threshold"],"structural repair cannot lower threshold")
+-        m["restored"]=True;m["continuity_notice"]=None;state["governance_nonce"]+=1;state["epoch"]+=1
+     elif action=="appoint":
+         L._object(d,{"candidate"},"Governor appointment");candidate=d["candidate"]
+         require(m["retired_at"] is None and height<=inst["through"] and candidate in inst["candidates"] and candidate not in m["appointed"],
+@@ -335,6 +321,7 @@
+         require(quorum(g)==quorum(inst["candidates"]),"native quorum would reduce full declared threshold")
+         state["governors"]={name:deepcopy(inst["candidate_policies"][name]) for name in sorted(g)}
+         state["retired_governors"]=[];state["revoked_governor_keys"]=[]
++        for holder in g:CV.core(m)["seats"][holder]=holder
+     elif action=="reserve":
+         menu=_terms(d);lot=d["lot"];p=d["purpose"];gross=d["gross"]
+         require(lot in LOTS,"outside fixed qualified fixture scope")
+@@ -458,6 +445,7 @@
+             pending={key for pol in inst["candidate_policies"].values() for key in pol["keys"].values()}
+             book=inst["recovery_book"]
+             pending.update(k for label in ("reserve","next_founder") for k in book[label]["policy"]["keys"].values())
++            pending.update(k for p in CV.aliases(inst).values() for k in p["keys"].values())
+             pending.update(ledger._genesis["accounts"][inst["founder"]]["policy"]["keys"].values())
+             require(not pending&set(payload.get("policy",{}).get("keys",{}).values()),"pending or retired role key cannot become spending key")
+     if kind=="compute":
+--- a/cryptogenesis/ledger.py
++++ b/cryptogenesis/ledger.py
+@@ -860,6 +860,9 @@
+         role = "governor" if separate else "validator"
+         members = state["governors"] if separate else state["validators"]
+         threshold = (2 * len(members)) // 3 + 1
++        if separate and self._genesis.get("strategic_allocation_research",{}).get("instrument",{}).get("profile")=="strategic-composed-continuity-valueless-research-v5":
++            from . import prospective_continuity_v5 as cv
++            threshold=cv.q(cv.core(state["strategic_allocation_research"])["seats"])
+         _object(approvals, label=f"{role} approvals")
+         if (not separate and (self.expandable_validator_roster or "test_federation" in self._genesis)
+                 and len(approvals) > threshold):
+@@ -1430,7 +1433,7 @@
+             from . import potential_research
+             potential_research.apply(self, state, item, height)
+             return
+-        composed = self._genesis.get("strategic_allocation_research",{}).get("instrument",{}).get("profile")=="strategic-composed-recovery-valueless-research-v4"
++        composed = self._genesis.get("strategic_allocation_research",{}).get("instrument",{}).get("profile")=="strategic-composed-continuity-valueless-research-v5"
+         if composed:
+             from . import strategic_composed_research
+             strategic_composed_research.guard(self,state,item,height)
+@@ -1773,6 +1776,12 @@
+                 raise LedgerError("continuity TEST requires certified time")
+             candidate["certified_time"] = block_time
+             chartered_test.advance(authority, height, block_time["timestamp"])
++        if self._genesis.get("strategic_allocation_research",{}).get("instrument",{}).get("profile")=="strategic-composed-continuity-valueless-research-v5" and block_time is not None:
++            from . import prospective_continuity_v5 as cv
++            if any(item.get("body",{}).get("kind")=="strategic_test_action" and item["body"].get("payload",{}).get("action") in cv.ACTIONS for item in transactions):
++                if len(transactions)!=1:raise LedgerError("continuity case requires one exact certified action")
++                # Current certified consensus timestamp in disposable TEST replay.
++                candidate["certified_time"]=block_time
+         for item in transactions:
+             previous = {name: candidate["accounts"][name]["balance"] for name in treasuries}
+             protected_balances = {name: candidate["accounts"][name]["balance"]
+--- a/qualification/live_admission.py
++++ b/qualification/live_admission.py
+@@ -263,7 +263,7 @@
+             _wire_intent(transaction, governed=self.governed, standard=self.standard,
+                          committee_test=self.standard and self.ledger.committee_test,
+                          potential=self.standard and "potential_research" in self.ledger.genesis,
+-                         strategic=self.standard and self.ledger.genesis.get("strategic_allocation_research",{}).get("instrument",{}).get("profile") in ("strategic-allocation-valueless-research-v2","strategic-composed-recovery-valueless-research-v4"))
++                         strategic=self.standard and self.ledger.genesis.get("strategic_allocation_research",{}).get("instrument",{}).get("profile") in ("strategic-allocation-valueless-research-v2","strategic-composed-continuity-valueless-research-v5"))
+             if self.validate_intent is not None:
+                 self.validate_intent(self.ledger, transaction)
+         return transactions[0]["body"]

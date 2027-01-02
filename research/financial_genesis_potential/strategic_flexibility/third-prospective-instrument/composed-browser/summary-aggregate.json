@@ -1,0 +1,124 @@
+{
+  "v6": {
+    "browser": {
+      "balance_atoms": 68,
+      "detached_native_replay": true,
+      "first_height": 28,
+      "governors_and_capacity_unchanged": true,
+      "height": 30,
+      "issuer_per_request_signing": 0,
+      "native_supply": {
+        "accounts": "52200000100000576",
+        "contracts": "0",
+        "evm_contracts": "0",
+        "job_escrow": "0",
+        "strategic_escrow": "0",
+        "total": "52200000100000576"
+      },
+      "participant_nonce": 1,
+      "payment_height": 30,
+      "payment_posts": 1,
+      "registration_height": 29,
+      "relay_sha256": "792d3c3a3438718ab34a08477229f8f123b90bd3c0d8e7a854030e129e445858",
+      "signer_http_requests": 0,
+      "source_pins": {
+        "cryptogenesis/evolution_registry.py": "99b0393f82198749ffdfd652a168e0227db6a946748014de96150a0c8e732bc2",
+        "cryptogenesis/ledger.py": "eb5a5d5442b35cca02e0069a0fb51a1aec41bb249d0effddbbb96dcd27515155",
+        "cryptogenesis/necessity_decay_policy.py": "4e2a74fc414ec1ad0fdbbf17cc918f2e1590851f817d199d9211fe47038fb5ee",
+        "cryptogenesis/potential_research.py": "434cc0229d95a3e4c01427100d8f3fdefcac79b809a1696bcd6b1fe6ff74b42c",
+        "cryptogenesis/sdk.py": "6b27abe72f36605b65f0642e0acf03ea30378cbbb1b3c8d4e23b4409d9df4b9a",
+        "cryptogenesis/strategic_allocation_research.py": "cd34c194571f69aabc06e05dbd70c0effe5506a7d963478f564830d2c5500a3f",
+        "cryptogenesis/strategic_composed_research.py": "bef9d04f0a1038bcc884eb22c2caebb543ac5dd2b0e071dcf6434b81103aa2f5",
+        "qualification/checkpoint_sync.py": "60cc75c977d89540988fe17b9d45df8903ced396cf3c28be98a8d43b52f4b2c3",
+        "qualification/live_admission.py": "d0415d934553cfc037223f00fbe5554a64d8bbb2078f3a2a306591d531896269",
+        "qualification/unified_rules.py": "39bde3b1b880cd8dc4659873f9885bc04d4741f4753082dfa42729f2fa114ce7",
+        "sovereign_compute/native.py": "524dea7264e507c2384e5073ecf453fed81bda61ba0cb645874a45c37643c412"
+      },
+      "source_profile": "strategic-composed-valueless-research-v3",
+      "source_scope": "Prospective local synthetic TEST; actual native dual-PQ certified rounds constructed by one in-process fixture, real Chromium direct loopback TLS; no public ingress, no adopted instrument, no external operator or elapsed next day.",
+      "sponsor_signer_invocations": 1,
+      "wallet_sha256": "bcdbe74bbef0678402886e3968d6428cd9da7b5a5f099b2f71ad42a1f2bfc4b3"
+    },
+    "independent_detached": {
+      "amount_atoms": 31,
+      "archive_sha256": "edd9c4ffa099207fc4b02bc4d9facb8169e9df43e2182b67927ff4f6318ead44",
+      "balance_atoms": 68,
+      "detached_native_and_witnessed_replay": true,
+      "fee_atoms": 1,
+      "height": 30,
+      "native_rounds": 30,
+      "nonce": 1,
+      "payment_exactly_once": 1,
+      "supply": {
+        "accounts": "52200000100000576",
+        "contracts": "0",
+        "evm_contracts": "0",
+        "job_escrow": "0",
+        "strategic_escrow": "0",
+        "total": "52200000100000576"
+      },
+      "v7": false
+    }
+  },
+  "v7": {
+    "browser": {
+      "balance_atoms": 68,
+      "detached_native_replay": true,
+      "first_height": 31,
+      "governors_and_capacity_unchanged": true,
+      "height": 33,
+      "issuer_per_request_signing": 0,
+      "native_supply": {
+        "accounts": "52200000100000576",
+        "contracts": "0",
+        "evm_contracts": "0",
+        "job_escrow": "0",
+        "strategic_escrow": "0",
+        "total": "52200000100000576"
+      },
+      "participant_nonce": 1,
+      "payment_height": 33,
+      "payment_posts": 1,
+      "registration_height": 32,
+      "relay_sha256": "1b1feafaabcb78748ebf39a0e19dc018a0523af5ec4ff601ffde360ed08353f9",
+      "signer_http_requests": 0,
+      "source_pins": {
+        "cryptogenesis/evolution_registry.py": "99b0393f82198749ffdfd652a168e0227db6a946748014de96150a0c8e732bc2",
+        "cryptogenesis/ledger.py": "eb5a5d5442b35cca02e0069a0fb51a1aec41bb249d0effddbbb96dcd27515155",
+        "cryptogenesis/necessity_decay_policy.py": "4e2a74fc414ec1ad0fdbbf17cc918f2e1590851f817d199d9211fe47038fb5ee",
+        "cryptogenesis/potential_research.py": "434cc0229d95a3e4c01427100d8f3fdefcac79b809a1696bcd6b1fe6ff74b42c",
+        "cryptogenesis/sdk.py": "6b27abe72f36605b65f0642e0acf03ea30378cbbb1b3c8d4e23b4409d9df4b9a",
+        "cryptogenesis/strategic_allocation_research.py": "cd34c194571f69aabc06e05dbd70c0effe5506a7d963478f564830d2c5500a3f",
+        "cryptogenesis/strategic_composed_research.py": "bef9d04f0a1038bcc884eb22c2caebb543ac5dd2b0e071dcf6434b81103aa2f5",
+        "qualification/checkpoint_sync.py": "60cc75c977d89540988fe17b9d45df8903ced396cf3c28be98a8d43b52f4b2c3",
+        "qualification/live_admission.py": "d0415d934553cfc037223f00fbe5554a64d8bbb2078f3a2a306591d531896269",
+        "qualification/unified_rules.py": "39bde3b1b880cd8dc4659873f9885bc04d4741f4753082dfa42729f2fa114ce7",
+        "sovereign_compute/native.py": "524dea7264e507c2384e5073ecf453fed81bda61ba0cb645874a45c37643c412"
+      },
+      "source_profile": "strategic-composed-valueless-research-v3",
+      "source_scope": "Prospective local synthetic TEST; actual native dual-PQ certified rounds constructed by one in-process fixture, real Chromium direct loopback TLS; no public ingress, no adopted instrument, no external operator or elapsed next day.",
+      "sponsor_signer_invocations": 1,
+      "wallet_sha256": "e86772e39ba36b5b49a5fc059f48f80500353e4c807e5e648212442a1dd15f6d"
+    },
+    "independent_detached": {
+      "amount_atoms": 31,
+      "archive_sha256": "6f4e5ebf1b2ec280f88b2bde6c209c62e461154c8c2a53b8365bd98940db772a",
+      "balance_atoms": 68,
+      "detached_native_and_witnessed_replay": true,
+      "fee_atoms": 1,
+      "height": 33,
+      "native_rounds": 33,
+      "nonce": 1,
+      "payment_exactly_once": 1,
+      "supply": {
+        "accounts": "52200000100000576",
+        "contracts": "0",
+        "evm_contracts": "0",
+        "job_escrow": "0",
+        "strategic_escrow": "0",
+        "total": "52200000100000576"
+      },
+      "v7": true
+    }
+  }
+}

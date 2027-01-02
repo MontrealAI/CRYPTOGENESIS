@@ -1,0 +1,154 @@
+{
+  "configure_refusals": [
+    {
+      "field": "financial_authority",
+      "reason": "incompatible monetary authority"
+    },
+    {
+      "field": "test_federation",
+      "reason": "incompatible monetary authority"
+    },
+    {
+      "field": "omega_reserve",
+      "reason": "incompatible monetary authority"
+    },
+    {
+      "field": "omega_treasury",
+      "reason": "incompatible monetary authority"
+    },
+    {
+      "field": "monetary_constitution",
+      "reason": "incompatible monetary authority"
+    },
+    {
+      "field": "founder_authority",
+      "reason": "incompatible monetary authority"
+    },
+    {
+      "field": "contribution_pool",
+      "reason": "incompatible monetary authority"
+    },
+    {
+      "field": "valueless_profile_progression",
+      "reason": "incompatible monetary authority"
+    },
+    {
+      "field": "no-governors",
+      "reason": "necessity TEST requires sustained valueless native rounds"
+    }
+  ],
+  "fixture_height_limit": 13,
+  "histories": [
+    {
+      "founder_atoms": 52200000000000000,
+      "frozen_conservation": "INCOMPATIBLE: certified creation after opening rather than zero",
+      "frozen_opening": "INCOMPATIBLE: one opening account, 52.2M TEST rather than five accounts / 1B",
+      "height": 12,
+      "issued_after_open": 10007000,
+      "mode": "early",
+      "monetary": {
+        "accounts": "52200000010007000",
+        "contracts": "0",
+        "job_escrow": "0",
+        "necessity_escrow": "0",
+        "total": "52200000010007000"
+      },
+      "origin": "8b31cd70b5774ac9b10a997a65a395eb1369a166d4a267c359ec973bff5bf54c1962e101c43c8c3592e0432de6a0c5f2:b9f30c4a647427433d4ffd0e31f97eabce37cc5a06a7815a3ed215ab4ffbe2cfb369629bf2a7f058016798bb5e321882",
+      "profile_hashes": {
+        "cryptogenesis/ledger.py": "18fc20f5d8bef8d86bacf23589f229ed2b2fd2839e2c4e51a6b0b3148829777c",
+        "cryptogenesis/necessity_decay_policy.py": "4e2a74fc414ec1ad0fdbbf17cc918f2e1590851f817d199d9211fe47038fb5ee",
+        "cryptogenesis/potential_research.py": "434cc0229d95a3e4c01427100d8f3fdefcac79b809a1696bcd6b1fe6ff74b42c",
+        "cryptogenesis/sdk.py": "c6c299e4db014265bc4680e2185279c6776df45fee20fbd060b8dea3779de9c4",
+        "qualification/checkpoint_sync.py": "1d9c9b34ee6b906da5c7e712e3952318186310cbc2e2c3b4f806f72f35646051",
+        "qualification/live_admission.py": "c69fb7943dd1287364b36a3e241e1d360673c6af1913d4a760aa6b63d513a097",
+        "qualification/unified_rules.py": "dc7bd31341e215333339c6aae0233f12ab7327275ec5dc79c0f3c5fb9cb9f17d"
+      },
+      "reserved": 0,
+      "root": "55e237fce7a5306dfc5377d6f27516f5c45232f4d87a6b382970c53d838571086f1dc3431a00eb5fcad436347ccf21a0:fa8d618bc466b23c2ba17fd80b79e88d30a113399113eb8f7b4aa945bfc12349b281d6b9cbd2725dd158512643020517"
+    },
+    {
+      "founder_atoms": 52200000000000000,
+      "frozen_conservation": "INCOMPATIBLE: certified creation after opening rather than zero",
+      "frozen_opening": "INCOMPATIBLE: one opening account, 52.2M TEST rather than five accounts / 1B",
+      "height": 9,
+      "issued_after_open": 10004000,
+      "mode": "standdown",
+      "monetary": {
+        "accounts": "52200000010004000",
+        "contracts": "0",
+        "job_escrow": "0",
+        "necessity_escrow": "0",
+        "total": "52200000010004000"
+      },
+      "origin": "c5878e88315d1fe2027c31365f01979230030314bf99545f54db32f68afa7bce659daba96e1c3bf36815b388b91fe3cf:c07d16356f421b96c58978ad9c3054b786392dab06a59896cf0e0805b06e1577a16083032388a643f777ecb1a24b27ec",
+      "profile_hashes": {
+        "cryptogenesis/ledger.py": "18fc20f5d8bef8d86bacf23589f229ed2b2fd2839e2c4e51a6b0b3148829777c",
+        "cryptogenesis/necessity_decay_policy.py": "4e2a74fc414ec1ad0fdbbf17cc918f2e1590851f817d199d9211fe47038fb5ee",
+        "cryptogenesis/potential_research.py": "434cc0229d95a3e4c01427100d8f3fdefcac79b809a1696bcd6b1fe6ff74b42c",
+        "cryptogenesis/sdk.py": "c6c299e4db014265bc4680e2185279c6776df45fee20fbd060b8dea3779de9c4",
+        "qualification/checkpoint_sync.py": "1d9c9b34ee6b906da5c7e712e3952318186310cbc2e2c3b4f806f72f35646051",
+        "qualification/live_admission.py": "c69fb7943dd1287364b36a3e241e1d360673c6af1913d4a760aa6b63d513a097",
+        "qualification/unified_rules.py": "dc7bd31341e215333339c6aae0233f12ab7327275ec5dc79c0f3c5fb9cb9f17d"
+      },
+      "reserved": 0,
+      "root": "23a0f774ee2e8165ed93f2b70df6b4db1992f4761bd2c68bc8d02e2cbc1c4c490241e47955525abdc54468463bd43980:880326af7aaabeaeaee9528136a7ffae198228afdf4c901249397d78b4c00aa35aa12635f5d17afe29d3560623753483"
+    },
+    {
+      "founder_atoms": 52200000000000000,
+      "frozen_conservation": "INCOMPATIBLE: certified creation after opening rather than zero",
+      "frozen_opening": "INCOMPATIBLE: one opening account, 52.2M TEST rather than five accounts / 1B",
+      "height": 13,
+      "issued_after_open": 10007000,
+      "mode": "fallback",
+      "monetary": {
+        "accounts": "52200000010007000",
+        "contracts": "0",
+        "job_escrow": "0",
+        "necessity_escrow": "0",
+        "total": "52200000010007000"
+      },
+      "origin": "71787f9ccf6ee12b52a05a56eb7b6a55425a4dadda557ffccd025c5bde1dc9ab3712dafe19978b210b96b322d03102f5:83557794f908037a66e6dc34699af00fe8bf103a4cc5c889a98bdb3bd6b7c71d7f4f86cb8c31004b9e996fe15f1334c5",
+      "profile_hashes": {
+        "cryptogenesis/ledger.py": "18fc20f5d8bef8d86bacf23589f229ed2b2fd2839e2c4e51a6b0b3148829777c",
+        "cryptogenesis/necessity_decay_policy.py": "4e2a74fc414ec1ad0fdbbf17cc918f2e1590851f817d199d9211fe47038fb5ee",
+        "cryptogenesis/potential_research.py": "434cc0229d95a3e4c01427100d8f3fdefcac79b809a1696bcd6b1fe6ff74b42c",
+        "cryptogenesis/sdk.py": "c6c299e4db014265bc4680e2185279c6776df45fee20fbd060b8dea3779de9c4",
+        "qualification/checkpoint_sync.py": "1d9c9b34ee6b906da5c7e712e3952318186310cbc2e2c3b4f806f72f35646051",
+        "qualification/live_admission.py": "c69fb7943dd1287364b36a3e241e1d360673c6af1913d4a760aa6b63d513a097",
+        "qualification/unified_rules.py": "dc7bd31341e215333339c6aae0233f12ab7327275ec5dc79c0f3c5fb9cb9f17d"
+      },
+      "reserved": 0,
+      "root": "97d0b6d3a78e836597591d9cfcd9f15e13dbeb1611b8c7d58b911b4aa320547561c0dbcbe90979bd06fc63b2683db563:ec41cfb6387b31c1257a880fba6496b7c4c93b86bfe630c2031936e77a44b82b6b8d64ab106c0179bee0eefe0f3ebc37"
+    },
+    {
+      "founder_atoms": 52200000000000000,
+      "frozen_conservation": "INCOMPATIBLE: certified creation after opening rather than zero",
+      "frozen_opening": "INCOMPATIBLE: one opening account, 52.2M TEST rather than five accounts / 1B",
+      "height": 12,
+      "issued_after_open": 10004000,
+      "mode": "stale",
+      "monetary": {
+        "accounts": "52200000010004000",
+        "contracts": "0",
+        "job_escrow": "0",
+        "necessity_escrow": "0",
+        "total": "52200000010004000"
+      },
+      "origin": "ea300d12e488f14e6adaa2d30ea90e1ef07e898e927af82cd5e8111b78f519297e7b23dd2c747c23ad455566a7f9571d:c0d94b3ff33a3f1b28019cc5b1f1043a0ff82768670232035d4039608b21ba8c5fc726f459cb4f5b75ddc8c375330f55",
+      "profile_hashes": {
+        "cryptogenesis/ledger.py": "18fc20f5d8bef8d86bacf23589f229ed2b2fd2839e2c4e51a6b0b3148829777c",
+        "cryptogenesis/necessity_decay_policy.py": "4e2a74fc414ec1ad0fdbbf17cc918f2e1590851f817d199d9211fe47038fb5ee",
+        "cryptogenesis/potential_research.py": "434cc0229d95a3e4c01427100d8f3fdefcac79b809a1696bcd6b1fe6ff74b42c",
+        "cryptogenesis/sdk.py": "c6c299e4db014265bc4680e2185279c6776df45fee20fbd060b8dea3779de9c4",
+        "qualification/checkpoint_sync.py": "1d9c9b34ee6b906da5c7e712e3952318186310cbc2e2c3b4f806f72f35646051",
+        "qualification/live_admission.py": "c69fb7943dd1287364b36a3e241e1d360673c6af1913d4a760aa6b63d513a097",
+        "qualification/unified_rules.py": "dc7bd31341e215333339c6aae0233f12ab7327275ec5dc79c0f3c5fb9cb9f17d"
+      },
+      "reserved": 0,
+      "root": "0cf6be67f2674b3439dc1ea6635995adf7b45c0ac30fc3ae73f4a22df4cfa8a2a05f591e0784c7beed20fc989e55c583:eb3e3b7ec54023eab076551ed4e7c5ab4919336961bc097d7b9fd5b08fe9f367a42508dacc1140f661492dfe6c57de06"
+    }
+  ],
+  "installed_source": "61f5555982ca5a80fe82355aba8fd3e69d2cb8d6",
+  "installed_wheel_sha256": "71bd55d72511082cbedd95f265ce2b99f263f56dade7359fbcbb5b9bff591abb",
+  "scope": "keyless detached replays; separate native TEST profiles; no authority/adoption, no physical operators, no AWS mutation"
+}

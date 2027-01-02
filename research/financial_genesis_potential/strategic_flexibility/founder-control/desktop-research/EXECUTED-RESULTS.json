@@ -1,0 +1,24 @@
+{
+  "schema": "strategic-local-test-desktop-qualification.v1",
+  "native_candidate": "5c0edbde6f0cecd8ee92a0dc1947d61b896349bb",
+  "baseline": "28dfd9c3105380e664f02aea4174e08075b7a060",
+  "scope": "disposable synthetic valueless TEST only; no real plans or authority",
+  "browser": "Google Chrome for Testing 151.0.7922.34",
+  "browser_checks": "PASS: EN/FR graphical opening review and independent local readback receipt, 390px width, zero nonlocal requests, no forms/scripts/buttons",
+  "protected_signer": "PASS: actual local pseudo-TTY native signer with disposable encrypted TEST vault, no passphrase echo, detached response independently verified",
+  "assembly": "PASS: actual native opening and post-Genesis award assembly and byte-exact independent readback; exact output certified and independently replayed to H1",
+  "readback_only": "PASS: existing local assembled output re-verified with no custody prompt or re-signing",
+  "extra_refusals": 8,
+  "native_preserved_refusals": 12,
+  "native_gui": "HOLD: cloud X socket denied; actual no-display protected TTY launch refused safely without vault prompt, output, or signature",
+  "production": "HOLD: no adopted authority, real custody, independent physical devices/operators or financial activation",
+  "submission": false,
+  "source_sha256": {
+    "README.md": "d6568b6de0584579e72ca431863954b61cdcb45d233cbd2e3c10093adee4c687",
+    "qualification/strategic_control_desktop.py": "6810b7ac1eebf20410d712a8175ae35752bbc692d22b50a4278b2d792c99b31d",
+    "qualification/strategic_control_review.py": "9329b73a4f40ebbb82444b88605f00b77f8239b2a5651e4e0ff4e8f960dac4bb",
+    "qualification/strategic_control_sign.py": "c6d45fec7f753419c18a2555615aa6d95c5f2c47b4fa06a8f38dc71497d29b91",
+    "test-desktop.py": "f834b518f0596d7ef7cd52285557e974121912f8852b59039d33bf312af6777c",
+    "test-gui-failclosed.py": "d458a9e0581c5ee9448d85c613f4d75bd26522d051fa21df8bef9c92554eb4a4"
+  }
+}

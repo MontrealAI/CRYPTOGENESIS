@@ -1,0 +1,14 @@
+{
+  "cryptogenesis/strategic_composed_research.py": {
+    "base_sha256": "bef9d04f0a1038bcc884eb22c2caebb543ac5dd2b0e071dcf6434b81103aa2f5",
+    "new_sha256": "4d80551fbc503f38bfb7bbda51c30259db2e509f38d28953e1442f2c856b53ea"
+  },
+  "cryptogenesis/ledger.py": {
+    "base_sha256": "eb5a5d5442b35cca02e0069a0fb51a1aec41bb249d0effddbbb96dcd27515155",
+    "new_sha256": "91852f94faf1bdef29f94042fb8b56afbbe902fb3a02db96030c71141cda118e"
+  },
+  "qualification/live_admission.py": {
+    "base_sha256": "d0415d934553cfc037223f00fbe5554a64d8bbb2078f3a2a306591d531896269",
+    "new_sha256": "1c05d99aa9139ab318598c79d4cb1769220ad1318c239e0ff6fc43cc4d6f3768"
+  }
+}
