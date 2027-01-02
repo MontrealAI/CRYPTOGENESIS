@@ -1,0 +1,119 @@
+name: Monetary continuity on disposable TEST
+on:
+  push:
+    branches: ['test/monetary-continuity-r311']
+  pull_request:
+    paths:
+      - 'research/monetary_continuity/**'
+      - '.github/workflows/monetary-continuity.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  issue:
+    name: Certify one disposable history
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    outputs:
+      pin: ${{ steps.certify.outputs.pin }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Certify through H27 and wait offline
+        run: |
+          export box="$RUNNER_TEMP/public"
+          mkdir "$box"
+          sh research/monetary_continuity/host.sh split
+          until test -e "$box/waiting"; do
+            if [ "$(docker inspect -f '{{.State.Running}}' recovery-producer)" != true ]; then exit 1; fi
+            sleep 2
+          done
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: prefix-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/public/prefix/*.json
+          retention-days: 1
+          if-no-files-found: error
+      - name: Wait for five public response packets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: sh research/monetary_continuity/wait.sh packet-frontier-reserve packet-ecosystem packet-network-security packet-treasury packet-founder
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          pattern: packet-*-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/public/responses
+          merge-multiple: true
+      - id: certify
+        name: Complete and replay the exact continuation
+        run: |
+          touch "$RUNNER_TEMP/public/received"
+          test "$(docker wait recovery-producer)" = 0
+          box="$RUNNER_TEMP/public/final"
+          echo "pin=$(sha256sum "$box/head.json" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - name: Preserve observations and stop the disposable process
+        if: always()
+        run: |
+          docker logs recovery-producer || true
+          docker rm -f recovery-producer || true
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: certified-test-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/public/final/*.json
+          retention-days: 7
+          if-no-files-found: error
+  recipient:
+    name: Replacement custody (${{ matrix.role }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        role: [frontier-reserve, network-security, ecosystem, treasury, founder]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Wait for certified office restoration
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: sh research/monetary_continuity/wait.sh prefix
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          name: prefix-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/public/prefix
+      - name: Recover on a clean host and supply only public signatures
+        env:
+          ROLE: ${{ matrix.role }}
+        run: |
+          export box="$RUNNER_TEMP/public"
+          sh research/monetary_continuity/host.sh answer
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: packet-${{ matrix.role }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/public/${{ matrix.role }}.json
+          retention-days: 1
+          if-no-files-found: error
+  replace:
+    name: Rebuild and recover on a fresh host
+    needs: issue
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          name: certified-test-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/public
+      - name: Check detached checkpoint, replay and reconcile
+        env:
+          PIN: ${{ needs.issue.outputs.pin }}
+        run: |
+          export box="$RUNNER_TEMP/public"
+          printf '%s  %s\n' "$PIN" "$box/head.json" | sha256sum -c -
+          sh research/monetary_continuity/host.sh verify
