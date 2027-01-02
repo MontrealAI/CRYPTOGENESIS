@@ -77,6 +77,15 @@ def restore_ledger(genesis, expected_chain_id, policy, policy_pin, bundle, manif
 
 def _validate_state(ledger, state, height):
     from cryptogenesis import omega_reserve
+    if "potential_research" in ledger.genesis:
+        # Research profile accepts only the pre-issuance activation snapshot.
+        # Later checkpoints require the predecessor and actual native seal history.
+        from copy import deepcopy
+        initial = deepcopy(ledger.state)
+        initial["potential_research"]["activated"] = 1
+        initial["accounts"]["Operator"]["nonce"] = 1
+        if height != 1 or state != initial:
+            raise LedgerError("necessity research snapshot requires exact H1 pre-issuance state and full suffix replay")
     expected = set(ledger.state)
     from cryptogenesis import evolution_registry
     evolution_registry.validate_snapshot(ledger.genesis, state, height)

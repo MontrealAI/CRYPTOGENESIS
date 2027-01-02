@@ -72,7 +72,7 @@ FOUNDER_DECISION = "founder_decision"
 _CAPACITY_BATCH = "sponsor_accounts"
 FEDERATION_KINDS = frozenset({"domain_reserve", "domain_claim", "domain_cancel", "domain_settle", "domain_refund"})
 FEDERATION_BODY_BYTES = 320 * 1024
-_KINDS = _PAYMENTS | {FOUNDER_DECISION, _CAPACITY_BATCH, "fund_contributions", "refund_sponsored_work", "attest_monetary_time", "reward_contribution", "compute", "register", "rotate", "set_recovery", "recover", "clear_recovery"} | _GOVERNANCE | FEDERATION_KINDS
+_KINDS = _PAYMENTS | {FOUNDER_DECISION, _CAPACITY_BATCH, "fund_contributions", "refund_sponsored_work", "attest_monetary_time", "reward_contribution", "compute", "register", "rotate", "set_recovery", "recover", "clear_recovery"} | _GOVERNANCE | FEDERATION_KINDS | {"potential_test_action"}
 
 
 class LedgerError(ValueError):
@@ -270,6 +270,8 @@ class Ledger:
         _wire(genesis)
         _object(genesis, label="genesis")
         fields = {"protocol", "name", "accounts", "validators"}
+        if "potential_research" in genesis:
+            fields.add("potential_research")
         if "test_federation" in genesis:
             fields.add("test_federation")
         if "retirement_rule" in genesis:
@@ -543,6 +545,9 @@ class Ledger:
             from .dynamic_sov_roster import configure_committee_test
 
             configure_committee_test(self, genesis, state, seen_keys, admitted)
+        if "potential_research" in genesis:
+            from . import potential_research
+            potential_research.configure(genesis, state, total)
         self._genesis = deepcopy(genesis)
         self._state = state
         self._account_page_cache = []
@@ -1000,6 +1005,8 @@ class Ledger:
 
     def transaction(self, kind: str, actor: str, payload: dict, valid_for: int = 100) -> dict:
         """Build an unsigned body from the current head; signing is external."""
+        if kind == "potential_test_action" and "potential_research" not in self._genesis:
+            raise LedgerError("unknown transaction kind")
         if type(kind) is not str or kind not in _KINDS:
             raise LedgerError("unknown transaction kind")
         self._check_federation_kind(kind)
@@ -1410,6 +1417,10 @@ class Ledger:
         message = tx_message(body)
         retired = state["retired_families"]
 
+        if kind == "potential_test_action":
+            from . import potential_research
+            potential_research.apply(self, state, item, height)
+            return
         institutional = False
         if kind == FOUNDER_DECISION:
             if "founder_authority" not in state:
@@ -1797,6 +1808,9 @@ class Ledger:
 
             supply += native.locked_supply(candidate)
         expected_supply = self._supply
+        if "potential_research" in self._genesis:
+            from . import potential_research
+            expected_supply = potential_research.expected_supply(candidate)
         if "test_federation" in candidate:
             from . import native_federation
 

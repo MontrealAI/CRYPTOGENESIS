@@ -1,0 +1,10 @@
+test_authority_budget_restart_possession (test_open_authority.OpenAuthority.test_authority_budget_restart_possession) ... ok
+test_baseline_repeated_signing_replaced (test_open_authority.OpenAuthority.test_baseline_repeated_signing_replaced) ... ok
+test_invalid_signature_and_real_asset (test_open_authority.OpenAuthority.test_invalid_signature_and_real_asset) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 6.631s
+
+OK
+MEASURE old eight public requests issuer calls=8; new 32 public requests issuer calls=0; one offline authority setup.
+MEASURE old median ms 181.62 new median ms 26.7 offline authority ms 177.84

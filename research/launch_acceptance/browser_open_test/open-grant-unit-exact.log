@@ -1,0 +1,7 @@
+test_open_budget_and_recovery (test_open_test_grant.OpenTestGrant.test_open_budget_and_recovery) ... ok
+test_open_never_sov (test_open_test_grant.OpenTestGrant.test_open_never_sov) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 1.859s
+
+OK

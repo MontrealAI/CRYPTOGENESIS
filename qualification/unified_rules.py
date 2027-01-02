@@ -34,6 +34,8 @@ def live_intents(ledger, proposal, *, standard, governed, certified_readback=Fal
         raise LedgerError("live finality requires one or more authenticated intents")
     ledger.validate_native_batch(transactions)
     kinds = STANDARD_LIVE_KINDS if standard else LIVE_MIGRATION_KINDS if governed else {"transfer"}
+    if standard and "potential_research" in ledger.genesis:
+        kinds = kinds | {"potential_test_action"}
     # Dynamic financial rosters remain readback-only. The explicitly enrolled
     # TEST committee uses live intake with pinned component transport.
     if standard and (ledger.committee_test or certified_readback and ledger.dynamic_sov_roster):

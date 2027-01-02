@@ -99,6 +99,12 @@ def validate_anchor(genesis, checkpoint, height):
                 ev._validate_approved_code(name, successor)
         else:
             role = ev.authority(name)
+            from sovereign_compute import erc1820_predeploy
+            if name == erc1820_predeploy.COMPONENT:
+                if role!="evm" or "financial_authority" in genesis or "certified_time" not in genesis:
+                    raise LedgerError("unsupported archived ERC1820 compatibility slot")
+                erc1820_predeploy.validate_edge(installed[role],successor)
+                continue
             if role not in ("wasm", "storage") or role == name:
                 raise LedgerError("unknown archived capability slot")
             ev._edge(name, installed[role], successor)

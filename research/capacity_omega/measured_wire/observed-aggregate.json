@@ -1,0 +1,61 @@
+{
+  "controls": [
+    "measured-stale-predecessor",
+    "measured-missing-quorum",
+    "measured-gas-one-over",
+    "measured-signed-wire-underdeclared"
+  ],
+  "height": 28,
+  "measurement_sha256": "7afa534da3ba4937b0f47f5f81346dd3fcb90385b16d8b8edf35ed04f95c9a23",
+  "measurements": {
+    "call": {
+      "actual": {
+        "account_reads": 2,
+        "account_writes": 1,
+        "calldata_bytes": 0,
+        "gas": 2210600,
+        "log_bytes": 2,
+        "return_bytes": 0,
+        "runtime_code_bytes": 0,
+        "slot_reads": 100,
+        "slot_writes": 100,
+        "state_reply_bytes": 2501,
+        "storage_growth_bytes": 76800,
+        "wire_bytes": 32768
+      },
+      "certificate_json_bytes": 81751,
+      "certificate_raw_signatures": 61191,
+      "height": 28,
+      "local_frame_bytes": 332185,
+      "retained_overhead_bytes": 303873,
+      "retained_seal_bytes": 332181,
+      "signed_tx_bytes": 28312
+    },
+    "creation": {
+      "actual": {
+        "account_reads": 2,
+        "account_writes": 1,
+        "calldata_bytes": 515,
+        "gas": 100314,
+        "log_bytes": 2,
+        "return_bytes": 0,
+        "runtime_code_bytes": 501,
+        "slot_reads": 0,
+        "slot_writes": 0,
+        "state_reply_bytes": 52,
+        "storage_growth_bytes": 65536,
+        "wire_bytes": 32768
+      },
+      "certificate_json_bytes": 81751,
+      "certificate_raw_signatures": 61191,
+      "height": 27,
+      "local_frame_bytes": 333741,
+      "retained_overhead_bytes": 304651,
+      "retained_seal_bytes": 333737,
+      "signed_tx_bytes": 29090
+    }
+  },
+  "scope": "post-certificate retained local frame accounting, not consensus enforcement or TLS production capacity",
+  "source": "43df207c62995d425a8c4234cb5db8ed96df7896",
+  "supply": "100260000"
+}

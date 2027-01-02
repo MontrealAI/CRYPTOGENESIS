@@ -1,0 +1,26 @@
+{
+  "source": "183bab74d125c7ec1d520e78363c01b29b3cd19d",
+  "open_test_grant": true,
+  "public_invite_file_required": false,
+  "offline_issuer_authority_signatures": 1,
+  "per_request_issuer_signatures": 0,
+  "open_grant_budget_refusal": true,
+  "fresh_relay_and_wallet_context_recovery": true,
+  "height": 15,
+  "local_signer_http_requests": 0,
+  "certificate_fixture": false,
+  "languages": [
+    "en-CA",
+    "fr-CA"
+  ],
+  "enrollment_transport": "direct Chromium fetch to actual loopback HTTPS gateway (disposable self-signed local test certificate)",
+  "native_rounds": 15,
+  "native_copies_of_payment": 1,
+  "through_height": 15,
+  "paid": 31,
+  "fee": 9,
+  "payer_remaining": 60,
+  "supply_after": 9007199254840993,
+  "payment_posts": 1,
+  "native_registration_height": 2
+}

@@ -76,7 +76,10 @@ def active(state, component):
 
 def authority(component):
     from sovereign_compute.portable_runtime import PREFIX
+    from sovereign_compute import erc1820_predeploy
 
+    if component == erc1820_predeploy.COMPONENT:
+        return "evm"
     if component == native_accounts.COMPONENT:
         return "storage"
     return "wasm" if component.startswith(PREFIX) else component
@@ -135,6 +138,12 @@ def configure(ledger, genesis, state, seen_keys, admitted):
 
 
 def _edge(component, previous, successor):
+    from sovereign_compute import erc1820_predeploy
+    if component == erc1820_predeploy.COMPONENT:
+        erc1820_predeploy.validate_edge(previous,successor)
+        return
+    if successor.get("implementation")==erc1820_predeploy.IMPLEMENTATION:
+        raise LedgerError("canonical ERC1820 descriptor belongs only to its exact execution slot")
     if component == upgrade_review.COMPONENT:
         upgrade_review.validate(previous, upgrade_review.ORIGINAL)
         upgrade_review.validate(successor, upgrade_review.BOUND)
@@ -247,6 +256,9 @@ def requirements(ledger, state, payload):
     constitution.review(ledger._genesis[FIELD]["constitution"], payload["constitution"],
                         changes=[DOMAINS[role]], action="ordinary")
     _edge(component, previous, validate_descriptor(payload["successor"]))
+    from sovereign_compute import erc1820_predeploy
+    if component == erc1820_predeploy.COMPONENT:
+        erc1820_predeploy.requirements(ledger,state)
     if component == validator_compensation.COMPONENT:
         validator_compensation.require_activation(state, payload)
     if component == "evm":
@@ -282,6 +294,10 @@ def requirements(ledger, state, payload):
 
 
 def _validate_approved_code(component, successor):
+    from sovereign_compute import erc1820_predeploy
+    if component == erc1820_predeploy.COMPONENT:
+        erc1820_predeploy.validate_descriptor(successor)
+        return
     if component != native_accounts.COMPONENT and authority(component) != component:
         from sovereign_compute.portable_runtime import validate_code
         validate_code(successor)
@@ -291,6 +307,9 @@ def activate(ledger, state, payload):
     # The ledger has authenticated the governor quorum and domain reviewer before compilation.
     _validate_approved_code(payload["component"], payload["successor"])
     record = state[FIELD]
+    from sovereign_compute import erc1820_predeploy
+    if payload["component"] == erc1820_predeploy.COMPONENT:
+        erc1820_predeploy.activate(ledger,state)
     if payload["component"] == validator_compensation.COMPONENT:
         validator_compensation.authorize_activation(ledger, state, payload)
     if payload["component"] == application_storage.COMPONENT:
@@ -372,6 +391,8 @@ def validate_snapshot(genesis, state, height):
         raise LedgerError("active capability slot budget is exhausted")
     if record["active"] != expected:
         raise LedgerError("active registry differs from its lineage")
+    from sovereign_compute import erc1820_predeploy
+    erc1820_predeploy.validate_snapshot(genesis,state)
     if validator_compensation.implementation(state) == validator_compensation.SUCCESSOR and state["fee_fraction"]:
         raise LedgerError("the certified compensation cutover cannot retain unpaid legacy fee carry")
     from sovereign_compute import prague_state_intent, prague_temporal_intent

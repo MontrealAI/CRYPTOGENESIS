@@ -16,6 +16,7 @@ from qualification.stellar_domain_escrow import C, QUEUE_LIMIT, pin, verify_inte
 from qualification.stellar_domain_reader import (
     MACHINE_READER_FILES,
     AUTHENTICATED_STORAGE_REPLAY_EXTRA_FILES, FORK_REPLAY_FILES, V6_REPLAY_FILES, V7_REPLAY_FILES,
+    COMBINED_REPLAY_FILES, COMBINED_WALLET_PROFILE, WIDE_WALLET_REPLAY_PROFILES,
     BROWSER_ACCESS_SOURCE,
     REPOSITORY_ADMISSION_REPLAY_FILES,
     SUCCESSOR_QUALIFICATION_REPLAY_FILES,
@@ -42,6 +43,12 @@ SUCCESSOR = "fa59052194132d47290bc587a0adcbc917cdd053"
 
 
 class DomainAccounting(TestCase):
+    def test_combined_domain_enrollment_preserves_both_exact_closures(self):
+        self.assertEqual(WIDE_WALLET_REPLAY_PROFILES[COMBINED_WALLET_PROFILE], {
+            "974b84d478f187555fe168e575c9c8db9004fd43f4835649c802bdc12d915eca",
+            "ac2f542b8f13497d8cfc79118f2fd695e117d3c31b1aec2389357f79fefad925",
+        })
+
     def test_only_an_exclusive_held_decision_can_be_closed(self):
         for wrong in ("pay", "refund", "grant"):
             with self.assertRaises(ValueError):
@@ -164,7 +171,8 @@ class PublicDomainEvidence(TestCase):
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
             closure = FILES + READER_EXTRA_FILES + RESOURCE_REPLAY_EXTRA_FILES + TEMPORAL_REPLAY_EXTRA_FILES
-            successor = (FORK_REPLAY_FILES + V6_REPLAY_FILES + V7_REPLAY_FILES + DESKTOP_WALLET_EXTRA_FILES + WIDE_WALLET_EXTRA_FILES
+            successor = (FORK_REPLAY_FILES + V6_REPLAY_FILES + V7_REPLAY_FILES + COMBINED_REPLAY_FILES
+                         + DESKTOP_WALLET_EXTRA_FILES + WIDE_WALLET_EXTRA_FILES
                          + (BROWSER_SUBMISSION_SOURCE, BROWSER_ACCESS_SOURCE)
                          + DYNASTY_REPLAY_EXTRA_FILES + REPOSITORY_ADMISSION_REPLAY_FILES
                          + EXPANDED_TEST_REPLAY_EXTRA_FILES + FEDERATION_REPLAY_EXTRA_FILES
@@ -182,14 +190,14 @@ class PublicDomainEvidence(TestCase):
             current = {n: sha256((root / n).read_bytes()).hexdigest() for n in FILES}
             verify_source_files(PRODUCER, historical, root)
             verify_source_files(SUCCESSOR, current, root)
-            # Every member of the exact 127-file enrolled v7 closure must remain
+            # Every member of the exact 134-file enrolled combined closure must remain
             # necessary. No checksum from the received archive grants a waiver.
             complete = tuple(dict.fromkeys(
                 closure + DIRECT_TIMED_REPLAY_EXTRA_FILES + AUTHENTICATED_STORAGE_REPLAY_EXTRA_FILES
                 + (WALLET_HANDOFF_CODEC, COMPENSATION_SOURCE) + PAYMENT_WALLET_EXTRA_FILES
                 + successor
             ))
-            self.assertEqual(len(complete), 127)
+            self.assertEqual(len(complete), 134)
             for name in complete:
                 with self.subTest(closure_member=name):
                     member = root / name

@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'research/capacity_omega/**'
+      - 'research/financial_genesis_potential/exponential_necessity/**'
       - 'sovereign_compute/capacity_v6_*.py'
       - 'sovereign_compute/capacity_policy_v6.py'
       - 'cryptogenesis/evolution_registry.py'
@@ -16,6 +17,7 @@ on:
     branches: [main]
     paths:
       - 'research/capacity_omega/**'
+      - 'research/financial_genesis_potential/exponential_necessity/**'
       - 'sovereign_compute/capacity_v6_*.py'
       - 'sovereign_compute/capacity_policy_v6.py'
       - 'cryptogenesis/evolution_registry.py'
@@ -82,6 +84,9 @@ jobs:
         with:
           ref: ${{ env.SOURCE }}
           persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24.24.0
       - name: Independently certify signed v5-to-v6 TEST and archived lineage
         run: |
           set -eu
@@ -106,6 +111,18 @@ jobs:
           "$py" -I -c 'from pathlib import Path; import sys; from cryptogenesis import ledger; from sovereign_compute import capacity_v6_execution,capacity_v7_renewal; from qualification import native_history; assert all(Path(m.__file__).resolve().is_relative_to(Path(sys.prefix).resolve()) for m in (ledger,capacity_v6_execution,capacity_v7_renewal,native_history))'
           "$py" -I -B research/capacity_omega/native_capacity_v6_test.py "$RUNNER_TEMP/capacity-installed-v6" --source "$SOURCE"
           "$py" -I -B research/capacity_omega/native_capacity_v7_test.py "$RUNNER_TEMP/capacity-installed-v7" --source "$SOURCE"
+          python -B research/capacity_omega/materialize_oz.py "$RUNNER_TEMP/oz-rebuilt"
+          run_fixture() {
+            "$py" -I -B -c 'import sys,runpy,pathlib; p=pathlib.Path(sys.argv[1]).resolve(); sys.path.insert(0,str(p.parent)); sys.argv=[str(p),*sys.argv[2:]]; runpy.run_path(str(p),run_name="__main__")' "$@"
+          }
+          run_fixture research/capacity_omega/erc1820_reference_test.py "$RUNNER_TEMP/oz-rebuilt/oz-standard-input.json" "$RUNNER_TEMP/oz-rebuilt/oz-standard-output.json"
+          run_fixture research/capacity_omega/native_erc1820_erc777_test.py "$RUNNER_TEMP/installed-erc777" --source "$SOURCE" --oz-input "$RUNNER_TEMP/oz-rebuilt/oz-standard-input.json" --oz-output "$RUNNER_TEMP/oz-rebuilt/oz-standard-output.json"
+          for trial in early standdown fallback stale; do
+            "$py" -I -B research/financial_genesis_potential/native_decay/qualify.py "$RUNNER_TEMP/necessity-$trial" "$trial"
+          done
+          "$py" -I -B research/financial_genesis_potential/native_decay/sourcebound_audit.py "$RUNNER_TEMP/necessity-early" "$RUNNER_TEMP/necessity-standdown" "$RUNNER_TEMP/necessity-fallback" "$RUNNER_TEMP/necessity-stale" > "$RUNNER_TEMP/native-decay-audit.json"
+          "$py" -I -m unittest discover -s tests -p test_open_authority.py -v
+          "$py" -I -B research/launch_acceptance/test_finite_decisions.py
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
         if: always()
         with:
@@ -117,4 +134,32 @@ jobs:
             ${{ runner.temp }}/capacity-installed-v7/summary.json
             ${{ runner.temp }}/capacity-wheel.sha256
             ${{ runner.temp }}/capacity-installed-source.json
+            ${{ runner.temp }}/installed-erc777/summary.json
+            ${{ runner.temp }}/native-decay-audit.json
           if-no-files-found: ignore
+
+  exponential-necessity-test:
+    runs-on: ubuntu-24.04
+    container: python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+    timeout-minutes: 20
+    env:
+      SOURCE: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - run: apt-get update && apt-get install -y --no-install-recommends git ca-certificates libsodium23 openssl
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ env.SOURCE }}
+          persist-credentials: false
+      - name: Regenerate exact financial TEST derivatives and independent readers
+        run: |
+          set -eu
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          cd research/financial_genesis_potential/exponential_necessity
+          python -B reproduce.py .. > "$RUNNER_TEMP/exponential-necessity-fresh.json"
+          cmp "$RUNNER_TEMP/exponential-necessity-fresh.json" fresh-reproduction.json
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        if: always()
+        with:
+          name: exponential-necessity-fresh
+          path: ${{ runner.temp }}/exponential-necessity-fresh.json

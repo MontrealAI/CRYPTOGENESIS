@@ -10,7 +10,7 @@ const words = {
   en: { ...en, title: "Public relay", gatewayTitle: "Select an HTTPS gateway", gateway: "Gateway address",
     intro: "Enroll a {asset} wallet, download public proofs or submit a signed {asset} payment.",
     accounts: "Account IDs separated by spaces", fetchProof: "Verify and download proofs",
-    enrollmentTitle: "Enroll a {asset} wallet", enrollmentGrant: "Signed funding grant",
+    enrollmentTitle: "Enroll a {asset} wallet", enrollmentGrant: "Signed funding grant (optional on authorized TEST)", openTest: "Get TEST",
     enrollmentProof: "Signed proof from your local wallet", getEnrollment: "Download enrollment offer",
     finishEnrollment: "Submit registration", enrollmentSaved: "Open the offer in your local wallet to authorize registration.",
     enrollmentSending: "Submitting registration. Keep the original card and signed funding grant.",
@@ -29,7 +29,7 @@ const words = {
   fr: { ...fr, title: "Relais public", gatewayTitle: "Choisir une passerelle HTTPS", gateway: "Adresse de la passerelle",
     intro: "Inscrivez un portefeuille {asset}, téléchargez des preuves publiques ou soumettez un paiement {asset} signé.",
     accounts: "Identifiants des comptes séparés par des espaces", fetchProof: "Vérifier et télécharger les preuves",
-    enrollmentTitle: "Inscrire un portefeuille {asset}", enrollmentGrant: "Autorisation de financement signée",
+    enrollmentTitle: "Inscrire un portefeuille {asset}", enrollmentGrant: "Autorisation de financement signée (facultative sur TEST autorisé)", openTest: "Recevoir des TEST",
     enrollmentProof: "Preuve signée par votre portefeuille local", getEnrollment: "Télécharger l’offre d’inscription",
     finishEnrollment: "Soumettre l’inscription", enrollmentSaved: "Ouvrez l’offre dans votre portefeuille local pour autoriser l’inscription.",
     enrollmentSending: "Envoi de l’inscription. Conservez la fiche d’origine et l’autorisation de financement signée.",
@@ -150,6 +150,9 @@ function render() {
     element.textContent = phrase(copy, element.dataset.t, network);
   });
   get("status").textContent = phrase(copy, statusKey, network);
+  const auto = network?.symbol === "TEST" && !get("enrollment-grant").files.length;
+  get("enrollment-grant").required = network?.symbol !== "TEST";
+  get("get-enrollment").textContent = phrase(copy, auto ? "openTest" : "getEnrollment", network);
   if (!reviewed) return;
   const payload = reviewed.item.body.payload;
   const unit = (amount) => {
@@ -199,6 +202,7 @@ if (window.top === window.self) {
     operation++;
     clearEnrollment();
     get("receipt-id").hidden = true;
+    render();
   });
   const bundled = get("bundled-network");
   if (bundled) {
@@ -251,10 +255,22 @@ if (window.top === window.self) {
     get("receipt-id").hidden = true;
     const host = gateway();
     const card = await inputFile("enrollment-card", 128 * 1024);
-    const grant = await inputFile("enrollment-grant", 128 * 1024);
+    const supplied = get("enrollment-grant").files.length > 0;
+    let grant, offered;
     if (selected !== operation) return;
     check(card.schema === "cryptogenesis.wallet.receive.v1" && card.chain_id === network.chain, "network");
-    const offered = await request(host + "/v1/enrollment/offer", canonical({ card, grant }));
+    if (supplied) {
+      grant = await inputFile("enrollment-grant", 128 * 1024);
+      if (selected !== operation) return;
+      offered = await request(host + "/v1/enrollment/offer", canonical({ card, grant }));
+    } else {
+      check(network.symbol === "TEST", "network");
+      const opened = await request(host + "/v1/enrollment/open-offer", canonical({ card }));
+      fields(opened, ["schema", "grant", "offer"]);
+      check(opened.schema === "cryptogenesis.wallet.open-test-enrollment.v1", "relay");
+      grant = opened.grant;
+      offered = opened.offer;
+    }
     if (selected !== operation) return;
     if (offered.schema === "cryptogenesis.wallet.enrollment-receipt.v1") {
       showEnrollmentReceipt(offered);

@@ -410,6 +410,83 @@ EXTENDED_READER_PROFILES[V7_STATE_PROFILE] = (
 )
 
 
+# Combined reviewed TEST source ccaa0adb8ca5d40050af13ebc69a16a5f92a074b,
+# tree 2d7a2b426e684434ed3f2e9af8c86a3d30909faf; exact 177-member closure.
+# Additional package imports and runtime data bind the open TEST grant path;
+# the immutable historical writer and all earlier profiles remain unchanged.
+COMBINED_STATE_PROFILE = "ecf02d242d9d244649f3a01c4d7728917c2f2797d0711d3e8e489f5515db25d0"
+COMBINED_STATE_CLOSURE = "a8c7ff30d7f571665142852babecf8c7167d3689f0b518a94aec527be1d79058"
+# Exact finite decision scan successor; only distributed_peer.py changed,
+# SHA-256 deed4cdeee4e1e843b30cdc7f77a51d81b81cf0e1324533823ed87da4e775b56.
+FINITE_DECISION_STATE_CLOSURE = "97e4a20159699b78c10a81b904bc22377f8e7023667c304997d48759995d18f8"
+COMBINED_STATE_READER_FILES = (
+    "cryptogenesis/_wallet_qrcode.py",
+    "cryptogenesis/_winfile.py",
+    "cryptogenesis/active_commissions.py",
+    "cryptogenesis/archive.py",
+    "cryptogenesis/backup.py",
+    "cryptogenesis/commission_archive.py",
+    "cryptogenesis/commission_index.py",
+    "cryptogenesis/contribution_pool.py",
+    "cryptogenesis/detached_signer.py",
+    "cryptogenesis/enrollment_gateway.py",
+    "cryptogenesis/extensions.py",
+    "cryptogenesis/frontier_institution.py",
+    "cryptogenesis/history_renewal.py",
+    "cryptogenesis/ledger_adapter.py",
+    "cryptogenesis/monetary_constitution.py",
+    "cryptogenesis/necessity_decay_policy.py",
+    "cryptogenesis/omega_reserve.py",
+    "cryptogenesis/potential_research.py",
+    "cryptogenesis/profile_progression.py",
+    "cryptogenesis/sparse_store.py",
+    "cryptogenesis/wallet_app.py",
+    "cryptogenesis/wallet_enrollment.py",
+    "cryptogenesis/wallet_evm_address.py",
+    "cryptogenesis/wallet_local.py",
+    "cryptogenesis/wallet_network.py",
+    "cryptogenesis/wallet_sdk.py",
+    "cryptogenesis/wallet_storage.py",
+    "cryptogenesis/wallet_update.py",
+    "cryptogenesis/wallet_web/index.html",
+    "cryptogenesis/wallet_web/scan-qr.js",
+    "cryptogenesis/wallet_web/wallet.css",
+    "cryptogenesis/wallet_web/wallet.js",
+    "qualification/observation_frontier/index.py",
+    "qualification/observation_frontier/review.py",
+    "qualification/verification_lab/aggregate.py",
+    "qualification/verification_lab/disclosure.py",
+    "qualification/verification_lab/group.py",
+    "qualification/verification_lab/jobs.py",
+    "sovereign_compute/agent.py",
+    "sovereign_compute/assets.py",
+    "sovereign_compute/contracts/multi_asset.wat",
+    "sovereign_compute/contracts/omega_asset.wat",
+    "sovereign_compute/contracts/open_collection.wat",
+    "sovereign_compute/economic_delegation.py",
+    "sovereign_compute/erc1820_predeploy.py",
+    "sovereign_compute/frontier.py",
+    "sovereign_compute/handoff.py",
+    "sovereign_compute/job_workspace.py",
+    "sovereign_compute/mission_tree.py",
+    "sovereign_compute/native_frontier.py",
+    "sovereign_compute/omega_arrangements.py",
+    "sovereign_compute/omega_assets.py",
+    "sovereign_compute/omega_capital.py",
+    "sovereign_compute/omega_commerce.py",
+    "sovereign_compute/omega_meter.py",
+    "sovereign_compute/omega_protocol.py",
+    "sovereign_compute/open_collections.py",
+    "sovereign_compute/ordinary_job_archive.py",
+    "sovereign_compute/service_order.py",
+    "sovereign_compute/workflow.py",
+)
+EXTENDED_READER_PROFILES[COMBINED_STATE_PROFILE] = (
+    {COMBINED_STATE_CLOSURE, FINITE_DECISION_STATE_CLOSURE},
+    EXTENDED_READER_PROFILES[V7_STATE_PROFILE][1] + COMBINED_STATE_READER_FILES,
+)
+
+
 def verify_source(source, recorded, names, installed_root):
     installed = {name: sha256((installed_root / name).read_bytes()).hexdigest() for name in names}
     if source == HISTORICAL_PRODUCER:

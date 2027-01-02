@@ -316,8 +316,17 @@ class Peer:
         self.started = time.monotonic()
 
     def _decision_positions(self):
-        return ((number, commitment) for number in range(self.round_limit + 1)
-                for commitment in self.rules.proposals)
+        # A proof can exist only where at least one authenticated precommit
+        # packet was retained.  Sustained rounds can reach MAX_INT-1, so
+        # scanning every possible round prevents ordinary finality at round 0.
+        # Preserve the former round-major/candidate-minor order, including
+        # stale retained rounds, to keep conflicting-proof selection identical.
+        order = {commitment: index for index, commitment in enumerate(self.rules.proposals)}
+        observed = {(number, commitment) for kind, number, commitment, validator in self.inbox
+                    if (kind == "precommit" and type(number) is int
+                        and 0 <= number <= self.round_limit and commitment in order
+                        and validator in self.rules.state["validators"])}
+        return iter(sorted(observed, key=lambda item: (item[0], order[item[1]])))
 
     def _remember_finality(self, proof):
         self.rules.verify(proof)
