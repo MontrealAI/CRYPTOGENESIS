@@ -3,11 +3,13 @@ on:
   pull_request:
     paths:
       - 'research/capacity_omega/**'
+      - 'research/launch_acceptance/**'
       - '.github/workflows/sovereign-capacity-omega-research.yml'
   push:
     branches: [main]
     paths:
       - 'research/capacity_omega/**'
+      - 'research/launch_acceptance/**'
       - '.github/workflows/sovereign-capacity-omega-research.yml'
   workflow_dispatch:
 permissions:
@@ -41,3 +43,4 @@ jobs:
           "$lean" "$dir/Checked.lean" | tee "$dir/axioms.log"
           test "$(grep -c "^'SovereignCapacity\." "$dir/axioms.log")" -eq 18
           if grep -E 'sorryAx|declaration uses .sorry.|debug.skipKernelTC' "$dir/axioms.log"; then exit 1; fi
+          python3 -B verify_lean_axioms.py SovereignCapacity.lean "$dir/axioms.log"
