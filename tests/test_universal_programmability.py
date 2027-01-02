@@ -60,7 +60,10 @@ class UniversalProgrammabilityTests(unittest.TestCase):
     def test_prague_call_accepts_only_matching_foundry_metadata(self):
         view = CheckpointView.__new__(CheckpointView)
         actor, target = "1" * 40, "2" * 40
-        view.chain = SimpleNamespace(height=12)
+        # The historical checkpoint fixture explicitly selects the pre-v6 profile.
+        # Actual ledger views always expose compute_config; do not bypass the
+        # authenticated capacity check in production for incomplete fixtures.
+        view.chain = SimpleNamespace(height=12, compute_config=lambda: {})
         view.chain_id = 42
         view.accounts = {actor: "alice"}
         view.records = {target: {"code": "00"}}
