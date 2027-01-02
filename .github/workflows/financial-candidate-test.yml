@@ -1,0 +1,77 @@
+name: Financial candidate C1 TEST
+on:
+  push:
+    branches: [main, research/financial-candidate-one]
+    paths: ['.github/workflows/financial-candidate-test.yml', 'research/financial_genesis_potential/candidate/**']
+  pull_request:
+    branches: [main]
+    paths: ['.github/workflows/financial-candidate-test.yml', 'research/financial_genesis_potential/candidate/**']
+permissions:
+  contents: read
+jobs:
+  evidence:
+    name: Rebuild C1 and reconcile five synthetic orders
+    if: >-
+      github.repository == 'MontrealAI/CRYPTOGENESIS' && github.event.repository.private == false &&
+      (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-24.04
+    container: python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
+    timeout-minutes: 18
+    outputs:
+      pin: ${{ steps.trial.outputs.pin }}
+    steps:
+      - run: apt-get update -qq && apt-get install -y --no-install-recommends openssl libsodium23 git
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          sparse-checkout: |
+            research/financial_genesis_potential
+            cryptogenesis
+      - id: trial
+        name: Reconstruct TEST supply, mandates and paired quorum proofs
+        working-directory: research/financial_genesis_potential
+        run: |
+          set -eu
+          python -B successor/bootstrap.py --tree
+          python -B candidate/build.py candidate.zip
+          python -m zipfile -e candidate.zip app
+          python -IB app/assurance.py
+          python -IB app/run.py new records
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: financial-c1-test-${{ github.run_attempt }}
+          path: research/financial_genesis_potential/records/
+          retention-days: 1
+          if-no-files-found: error
+  readback:
+    name: Rebuild C1 on Arm64 and recover H4 at H30
+    needs: evidence
+    runs-on: ubuntu-24.04-arm
+    container: python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
+    timeout-minutes: 8
+    steps:
+      - run: apt-get update -qq && apt-get install -y --no-install-recommends openssl libsodium23 git
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          sparse-checkout: |
+            research/financial_genesis_potential
+            cryptogenesis
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          name: financial-c1-test-${{ github.run_attempt }}
+          path: research/financial_genesis_potential/records
+      - name: Match the independently transferred pin and reconstruct all 31 states
+        working-directory: research/financial_genesis_potential
+        env:
+          EXPECTED: ${{ needs.evidence.outputs.pin }}
+        run: |
+          set -eu
+          test "$(uname -m)" = aarch64
+          python -B successor/bootstrap.py --tree
+          python -B candidate/build.py candidate.zip
+          python -m zipfile -e candidate.zip app
+          python -IB app/assurance.py
+          python -IB app/run.py read records "$EXPECTED"
