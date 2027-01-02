@@ -1,0 +1,53 @@
+const { chromium }=require("playwright");
+const assert=require("node:assert/strict"),http=require("node:http"),fs=require("node:fs"),path=require("node:path");
+const base=path.join(__dirname,"qualification/genesis_web"), files={"/strategic":"strategic.html","/strategic.css":"strategic.css","/strategic.js":"strategic.js"};
+const mime={"js":"application/javascript","css":"text/css","html":"text/html"};
+const server=http.createServer((req,res)=>{const file=files[req.url];if(!file){res.writeHead(404);res.end();return}res.setHeader("Content-Type",mime[file.split(".").at(-1)]);res.end(fs.readFileSync(path.join(base,file)))});
+(async()=>{
+ await new Promise(r=>server.listen(0,"127.0.0.1",r));let b;
+ try{
+  const executablePath=process.env.CHROMIUM_BIN;
+  b=await chromium.launch({headless:true,...(executablePath?{executablePath}:{}),args:["--no-sandbox","--mute-audio"]});
+  const page=await b.newPage({viewport:{width:390,height:844},acceptDownloads:true});
+  let requests=[],errors=[];
+  page.on("request",r=>requests.push(r.url()));page.on("pageerror",e=>errors.push(e.message));
+  const origin="http://127.0.0.1:"+server.address().port;
+  await page.goto(origin+"/strategic");
+  const $=id=>page.locator("#"+id);
+  assert.equal(await $("export").isDisabled(),true);
+  assert.equal(await $("amount").isDisabled(),true);
+  assert.match(await $("profileNote").innerText(),/one-billion/);
+  await $("profile").selectOption("c1");assert.equal(await $("export").isDisabled(),true);assert.match(await $("profileNote").innerText(),/different proposal/);
+  await $("profile").selectOption("research");
+  assert.equal(await $("amount").inputValue(),"0");assert.equal(await $("export").isDisabled(),true);
+  await $("purpose").fill("synthetic");await $("scope").fill("fixture");await $("evidence").fill("0".repeat(96)+":"+"1".repeat(96));
+  await $("amount").fill("947800000.000000001");assert.equal(await $("export").isDisabled(),true);assert.match(await $("status").innerText(),/exceeds/);
+  await $("amount").fill("1e3");assert.equal(await $("export").isDisabled(),true);
+  await $("amount").fill("1.000000001");assert.equal(await $("export").isEnabled(),true);
+  await $("fr").click();assert.equal(await $("amount").inputValue(),"1,000000001");assert.match(await $("authority").innerText(),/Aucune autorisation établie/);
+  const downloaded=page.waitForEvent("download");await $("export").click();const d=await downloaded,doc=JSON.parse(fs.readFileSync(await d.path(),"utf8"));
+  assert.equal(doc.optional_atoms,"1000000001");assert.equal(doc.fixed_personal_atoms,"52200000000000000");assert.equal(doc.lifetime_ceiling_atoms,"1000000000000000000");assert.equal(doc.authority,"none");assert.equal(doc.native_request,false);assert.equal(doc.production_activation,false);
+  await $("timing").selectOption("award");assert.equal(await $("laterTerms").isHidden(),true);assert.equal(await $("export").isDisabled(),true);
+  await $("timing").selectOption("service");assert.equal(await $("amount").inputValue(),"0");assert.equal(await $("export").isDisabled(),true);
+  await $("purpose").fill("synthetic");await $("scope").fill("fixture");await $("evidence").fill("0".repeat(96)+":"+"1".repeat(96));
+  await $("source").fill("source-test");await $("amount").fill("10");await $("matched").fill("11");assert.equal(await $("export").isDisabled(),true);
+  await $("matched").fill("3");assert.equal(await $("residual").innerText(),"7");assert.equal(await $("export").isEnabled(),true);
+  await $("en").click();assert.equal(await $("residual").innerText(),"7");assert.match(await $("status").innerText(),/remain unverified/);
+  const mobile=await page.evaluate(()=>({width:document.documentElement.scrollWidth,viewport:innerWidth,storage:localStorage.length}));
+  assert.equal(mobile.width<=mobile.viewport,true);assert.equal(mobile.storage,0);
+  await $("reset").click();assert.equal(await $("amount").inputValue(),"0");assert.equal(await $("purpose").inputValue(),"");assert.equal(await $("export").isDisabled(),true);
+  await page.locator("summary").click();
+  const raw='{"schema":"sovereign.private-strategic-native-review.v1","authority":"none","native_wallet_signing":false,"production_activation":false,"native_transcript_sha256":"'+"a".repeat(64)+'","body":{"atoms":1000000000000000000,"note":"<script>not executed</script>"}}';
+  await $("packet").setInputFiles({name:"fixture.json",mimeType:"application/json",buffer:Buffer.from(raw)});
+  await $("packetText").waitFor({state:"visible"});
+  assert.equal(await $("packetText").textContent(),raw);
+  assert.equal(await $("packetText").locator("script").count(),0);
+  assert.match(await $("packetStatus").innerText(),/Independent native verification/);
+  await $("packetClear").click();assert.equal(await $("packetText").isHidden(),true);
+  await $("packet").setInputFiles({name:"invalid.json",mimeType:"application/json",buffer:Buffer.from('{"authority":"yes"}')});
+  await page.getByText("Not a bounded known unsigned TEST review packet.").waitFor();assert.equal(await $("packetText").isHidden(),true);
+  assert.deepEqual(errors,[]);assert.ok(requests.every(u=>u.startsWith(origin+"/strategic")));
+  await page.screenshot({path:path.join(__dirname,"mobile.png")});
+  console.log(JSON.stringify({verdict:"PASS",browser:b.version(),assertions:38,network:"local static assets only",live_authority:false,activation:false}));
+ }finally{if(b)await b.close();server.close()}
+})().catch(e=>{console.error(e);process.exit(1)})

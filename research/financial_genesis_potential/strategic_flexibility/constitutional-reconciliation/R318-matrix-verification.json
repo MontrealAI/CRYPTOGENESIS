@@ -1,0 +1,61 @@
+{
+  "alternate_relationships": {
+    "frozen-case wording differs in alternate": 6,
+    "linked changed provision; independent semantic reassessment required": 108,
+    "no direct change link; still independently qualify": 49
+  },
+  "alternative": "d14aac0d63b1e433f9ec092c896ceff8cc8c532ef7ede26dac8b35bb29b004e9",
+  "cases": 163,
+  "changed_clauses": [
+    "11.1",
+    "12.1",
+    "12.2",
+    "12.4",
+    "12.5",
+    "12.7",
+    "21.3",
+    "21.6",
+    "3.1",
+    "4.1",
+    "4.2",
+    "4.3",
+    "4.4",
+    "9.15",
+    "9.18"
+  ],
+  "changed_schedules": [
+    "A1",
+    "A14",
+    "A2",
+    "A20",
+    "A31",
+    "A34",
+    "A5",
+    "A7"
+  ],
+  "clause_links": 2994,
+  "clauses": 210,
+  "direct_case_definitions": [
+    "Q10/01",
+    "Q10/02",
+    "R312-01",
+    "R312-03",
+    "R312-07",
+    "R316-01"
+  ],
+  "full_operational_dispositions": {
+    "HOLD": 163
+  },
+  "mapped_browser": 8,
+  "mapped_capacity": 6,
+  "mapped_native_v2": 25,
+  "previous_technical": {
+    "HOLD": 151,
+    "PASS": 12
+  },
+  "prior": "7d2488b283bbb9ad91500e04cb7a2e26f4383e0b25b9a84340d560b96e1ffb1b",
+  "profile": "separate frozen and experimental origins; no legal/financial adoption",
+  "review": "45ea0d04b54b3d5b508b0ac07260f0b73d0cc93fd9afdf2530a89aad5738810d",
+  "schedule_links": 464,
+  "schedules": 34
+}

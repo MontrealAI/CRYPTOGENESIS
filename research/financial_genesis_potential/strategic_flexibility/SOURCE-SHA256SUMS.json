@@ -1,0 +1,22 @@
+{
+  "EXECUTED-RESULTS.json": "c1a8be7901526022fc2cab3dfd9b0dc9524bcec8a9c6c035d95ff9923fcd866c",
+  "README.fr.md": "56266f9e62cd6e02d878e733036b228e263751e50c8e04cbf44aa56eafce5ab7",
+  "README.md": "7e07350c7577c7441a7377d42f97d709915aea173ab6539e026cfa8374f803c0",
+  "constitutional-reconciliation/R318-Clause-Reconciliation.csv": "505079126fdd008f65bd93a5ad36a39df1b90cac94f658177a410a2cfacb997b",
+  "constitutional-reconciliation/R318-Constitutional-Case-Reconciliation.csv": "f3a9357e755798662eb0951d0bea4f5178c73b31ecbaa344cbddf523070c0ca7",
+  "constitutional-reconciliation/R318-Schedule-Reconciliation.csv": "efbc63cddd6e2e3afdc6a030e3eebff4b41ac5f65f6855265168d48914c42e2f",
+  "constitutional-reconciliation/R318-matrix-verification.json": "65643157b3b7e466e4f56d4b94bf31c5d6bd68c6a717ef30fcdedc3bcf5aac19",
+  "constitutional-reconciliation/README.md": "d224aeb52f38eb71ea4dcfc37ba770c572b5b6018a3f2e2f146b591ebbf8d383",
+  "constitutional-reconciliation/bind_cases.py": "04b243b9ec7e447d95e94418e1a4fe80be73d8fa2ea85521977e748da328ec87",
+  "constitutional-reconciliation/candidate-review-source-hashes.json": "0b8e7fb057e9c8e89463f4b94a0d9968a262763c38a116241fa1d030be1b082e",
+  "constitutional-reconciliation/inherited_perpetual_register.py": "3d61d058515da4da5139512386b99da6936274255557d2c495ef1bfddb76f2b8",
+  "constitutional-reconciliation/profile-boundary-results.json": "fa7ae6e71f67344097b309a0e1b60d3ea4a65e9b905bd64dfde7237aea92d0ef",
+  "constitutional-reconciliation/verify_profile_boundary.py": "3a7a7aecfdd6468515435802a88216c22dc2b3ddcc09f997b42f5b5a7a314821",
+  "founder-control/README.md": "a1f6ef1c94f3cd03988524a65283a334d98d4d54f352a004a5e7371a32cb0f56",
+  "founder-control/browser-test.cjs": "7020bf773bde4fac51d5b93c8595957453275fc589c70a97423dd48f8497786e",
+  "founder-control/strategic-ui-and-protected-test.patch": "d31668404ebc424571aef27bc0e4d08603c13ac9e14d39a4ad47969ab92523d8",
+  "founder-control/test-native-review.py": "4738da619154564b158497ddc7e01c1098030e6cad8f865a855bb05dcb583478",
+  "founder-control/test-native-sign.py": "755cda46f6ecc9b9e42cc0195bea089c9c4e1811820111e13d1a75e008c985e9",
+  "preaward-v1.patch": "809ace1819c6f209c562ddde1a940ff02227ea4189922218767ef20e973024c3",
+  "strategic-v2.patch": "d657d392dc483afb07b77fbb721fdb72a6378a5c707d9a23666f9c332ca03d15"
+}

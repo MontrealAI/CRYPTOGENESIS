@@ -1,0 +1,720 @@
+--- a/qualification/founding_web.py
++++ b/qualification/founding_web.py
+@@ -22,6 +22,9 @@
+     "/genesis.css": ("control.css", "text/css; charset=utf-8"),
+     "/genesis.js": ("control.js", "text/javascript; charset=utf-8"),
+     "/dawn.webp": ("dawn.webp", "image/webp"),
++    "/strategic": ("strategic.html", "text/html; charset=utf-8"),
++    "/strategic.css": ("strategic.css", "text/css; charset=utf-8"),
++    "/strategic.js": ("strategic.js", "text/javascript; charset=utf-8"),
+ }
+ 
+ 
+--- a/qualification/genesis_web/index.html
++++ b/qualification/genesis_web/index.html
+@@ -22,6 +22,7 @@
+         <p class="tagline" data-copy="tagline">The birth of a sovereign economy</p>
+       </div>
+     </section>
++    <p class="research-link"><a href="/strategic" target="_blank" rel="noopener noreferrer" data-copy="strategicResearch">Strategic decisions Ω · Private TEST research only</a></p>
+     <div class="notice" role="status" aria-live="polite">
+       <p id="status" class="notice-title" data-copy="checking">Verifying the enrolled founding package</p>
+       <p id="status-detail"></p>
+--- a/qualification/genesis_web/control.js
++++ b/qualification/genesis_web/control.js
+@@ -2,6 +2,7 @@
+ 
+ const copy = {
+   en: {
++    strategicResearch: 'Strategic decisions Ω · Private TEST research only',
+     skip: 'Skip to the ceremony', switch: 'Afficher en français', checking: 'Verifying the enrolled founding package',
+     tagline: 'The birth of a sovereign economy', footer: 'Protected founding session', decisions: 'Founding decisions',
+     record: 'Founding record', opening: 'Native SOV opening state', allocation: 'Allocation', constitution: 'Constitution',
+@@ -74,6 +75,7 @@
+     },
+   },
+   fr: {
++    strategicResearch: 'Décisions stratégiques Ω · Recherche TEST privée seulement',
+     skip: 'Aller à la cérémonie', switch: 'Switch to English', checking: 'Vérification du dossier de fondation authentifié',
+     tagline: 'La naissance d’une économie souveraine', footer: 'Séance de fondation protégée', decisions: 'Décisions de fondation',
+     record: 'Dossier de fondation', opening: 'État initial du SOV natif', allocation: 'Dotation', constitution: 'Constitution',
+--- a/qualification/genesis_web/control.css
++++ b/qualification/genesis_web/control.css
+@@ -101,3 +101,6 @@
+   h1 { font-size: 2.72rem; }
+   footer { align-items: flex-start; justify-content: center; flex-direction: column; gap: .35rem; }
+ }
++
++/* Separate local dry-run research editor; no ceremony state change. */
++.research-link a { color: var(--gold); font-weight: 650; text-underline-offset: .2em; }
+--- /dev/null
++++ b/qualification/genesis_web/strategic.html
+@@ -0,0 +1,47 @@
++<!doctype html>
++<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'"><title>GENESIS CONTROL Ω · Strategic decision research</title><link rel="stylesheet" href="strategic.css"><script defer src="strategic.js"></script></head>
++<body><a class="skip" href="#main" data-t="skip">Skip to decision</a>
++<header><span class="brand">Ω &nbsp; GENESIS CONTROL</span><div role="group" aria-label="Language / Langue"><button id="en" aria-pressed="true" type="button" lang="en">EN</button><button id="fr" aria-pressed="false" type="button" lang="fr">FR</button></div></header>
++<main id="main">
++<section class="hero" aria-labelledby="title"><div class="kicker" data-t="kicker">PRIVATE · TEST RESEARCH · NO AUTHORITY</div><h1 id="title" data-t="title">Strategic decisions Ω</h1><p class="tagline" data-t="tagline">Decide the purpose. The institution handles implementation only after lawful authorization.</p></section>
++<p class="notice" id="authority" role="status"><strong data-t="held">HOLD · No authorization established.</strong> <span data-t="heldDetail">This editor is local, unsigned research. It cannot issue, reserve, transfer, sign, activate or prove legal authority.</span></p>
++<div class="grid">
++<section class="panel" aria-labelledby="decisionTitle">
++<h2 id="decisionTitle" data-t="decisionTitle">1 · Choose a decision</h2>
++<label for="profile" data-t="profile">Constitutional basis</label>
++<select id="profile"><option value="r318" data-t="r318">R3.18 fixed opening model</option><option value="c1" data-t="c1">C1 earned-residual alternative</option><option value="research" data-t="research">Separate strategic research proposal</option></select>
++<p id="profileNote" class="muted" role="status"></p>
++<label for="timing" data-t="timing">Decision timing</label>
++<select id="timing"><option value="opening" data-t="opening">Proposed opening allocation</option><option value="award" data-t="award">Post-Genesis strategic award proposal</option><option value="service" data-t="service">Post-Genesis earned-service proposal</option></select>
++<fieldset id="editor" disabled>
++<legend data-t="terms">Draft terms · optional</legend>
++<p class="muted" data-t="privateNoSecrets">Use only non-secret, disposable TEST references. No credentials, recovery codes, actual plans or recipient categories.</p>
++<label for="purpose" data-t="purpose">Purpose reference (from reviewed terms)</label><input id="purpose" maxlength="64" autocomplete="off" spellcheck="false">
++<label for="scope" data-t="scope">Scope reference</label><input id="scope" maxlength="64" autocomplete="off" spellcheck="false">
++<label for="evidence" data-t="evidence">Evidence reference (dual commitment)</label><input id="evidence" maxlength="193" autocomplete="off" spellcheck="false" placeholder="SHA-384 : SHA-384">
++<label for="amount" data-t="amount">Optional TEST quantity</label><input id="amount" inputmode="decimal" maxlength="20" autocomplete="off" value="0" spellcheck="false">
++<div id="laterTerms" hidden><label for="source" data-t="source">Funding-source reference</label><input id="source" maxlength="64" autocomplete="off" spellcheck="false"><label for="matched" data-t="matched">Productive funding already matched (illustrative TEST)</label><input id="matched" inputmode="decimal" maxlength="20" autocomplete="off" value="0" spellcheck="false"></div>
++<p class="muted" data-t="draftNote">This quantity is a proposal only. Native constitutional purpose ceilings, existing obligations, rights, current state and authorization remain to be verified.</p>
++</fieldset>
++</section>
++<section class="panel" aria-labelledby="previewTitle">
++<h2 id="previewTitle" data-t="previewTitle">2 · Review the proposal</h2>
++<dl>
++<div><dt data-t="fixed">Fixed personal Genesis allocation</dt><dd id="personal">52,200,000</dd></div>
++<div><dt data-t="lifetime">Lifetime ceiling</dt><dd id="cap">1,000,000,000</dd></div>
++<div><dt data-t="optional">Optional proposed TEST amount</dt><dd id="optional">0</dd></div>
++<div><dt data-t="headroom">Ceiling less fixed amount and this proposal (illustrative)</dt><dd id="headroom">947,800,000</dd></div>
++<div id="residualRow" hidden><dt data-t="residual">Unmatched maximum (illustrative, not issuance)</dt><dd id="residual">0</dd></div>
++<div><dt data-t="rights">Rights and source</dt><dd data-t="notEstablished">Not established</dd></div>
++<div><dt data-t="constitutional">Constitutional authority and exact current state</dt><dd data-t="notEstablished">Not established</dd></div>
++</dl>
++<p id="status" class="notice small" aria-live="polite"></p>
++<button id="export" type="button" class="primary" disabled data-t="export">Save unsigned research draft</button>
++<button id="reset" type="button" data-t="reset">Clear draft</button>
++</section>
++</div>
++<section class="panel" aria-labelledby="handoffTitle"><h2 id="handoffTitle" data-t="handoffTitle">3 · Independent authority review</h2>
++<ol><li data-t="step1">An authorized local reviewer must bind the exact constitutional instrument, current certified state, bounds, rights and funding source to the draft.</li><li data-t="step2">Only the native tool may produce the exact protected signature request. Inspect it in GENESIS CONTROL or the native wallet; never enter secrets here.</li><li data-t="step3">Separate independent verification is required before any legally authorized decision. An exported draft grants no entitlement, creates no reservation, and performs no transfer.</li></ol>
++<p class="notice small" data-t="noSigning">No signing in this editor. The separate local TEST signer independently reconstructs exact review bytes and requires the enrolled role and explicit commitment. Production activation is prohibited.</p>
++<details><summary data-t="packetTitle">Inspect a prepared local native review packet</summary><p class="muted" data-t="packetHelp">Select only an independently prepared unsigned TEST review packet. Exact text is displayed without converting integers; no signature or authority is verified here.</p><label for="packet" data-t="packetLabel">Local unsigned native review (.json)</label><input type="file" id="packet" accept=".json,application/json"><p id="packetStatus" role="status"></p><pre id="packetText" class="packet" hidden tabindex="0"></pre><button type="button" id="packetClear" data-t="packetClear">Clear packet</button></details></section>
++</main><footer><span>Ω &nbsp; SOVEREIGN</span><span data-t="footer">Private draft · no data sent or retained</span></footer></body></html>
+--- /dev/null
++++ b/qualification/genesis_web/strategic.css
+@@ -0,0 +1,22 @@
++:root{color-scheme:dark;--gold:#f1cc9a;--muted:#c6becb;--ink:#f6eee6;--rule:#514058;--panel:#1a1426;font:16px/1.55 system-ui,sans-serif;color:var(--ink);background:#100d18}
++*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:radial-gradient(at 50% 0,#38204b 0,#110d19 65%)}
++header,main,footer{width:min(100% - 2rem,75rem);margin-inline:auto}
++header,footer{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:1rem 0}
++.brand,footer,.kicker{letter-spacing:.13em;font-weight:720;font-size:.76rem;color:var(--gold)}
++.hero,.panel{background:linear-gradient(145deg,#2b1b3d,#1b1329);border:1px solid var(--rule);border-radius:.8rem;padding:clamp(1rem,3vw,2rem);min-width:0}
++.hero{padding:clamp(1.35rem,4vw,3rem)}
++h1,h2{font:400 clamp(1.6rem,4vw,2.6rem)/1.1 Georgia,serif;color:var(--gold);margin:0 0 1rem}h1{font-size:clamp(2.3rem,6vw,4.8rem);margin-top:.5rem;letter-spacing:-.045em}
++.tagline,p{margin:.5rem 0}.muted{font-size:.9rem;color:var(--muted)}
++.notice{background:#261b2e;border:1px solid var(--rule);border-left:3px solid var(--gold);padding:1rem;overflow-wrap:anywhere;border-radius:.4rem;margin:1rem 0}.small{font-size:.88rem}
++.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin-bottom:1rem}
++label{display:block;margin:.75rem 0 .3rem;color:var(--muted);font-size:.88rem}
++input,select,button{font:inherit;max-width:100%;min-height:44px;border:1px solid #8e7b9a;border-radius:.45rem;padding:.65rem .8rem;background:#130e20;color:var(--ink)}
++input,select{width:100%}button{cursor:pointer;margin:.3rem .3rem .3rem 0;font-weight:620}button:disabled,fieldset:disabled{opacity:.65;cursor:default}button[aria-pressed=true],.primary{background:var(--gold);color:#120b20;border-color:var(--gold)}
++fieldset{margin:1rem 0 0;border:1px solid var(--rule);border-radius:.45rem;padding:.9rem;min-width:0}legend{padding:0 .3rem;color:var(--gold)}
++dl>div{padding:.72rem 0;border-bottom:1px solid var(--rule)}dt{font-size:.87rem;color:var(--muted)}dd{margin:.15rem 0 0;font-size:1.25rem;overflow-wrap:anywhere;color:var(--gold)}
++ol{padding-left:1.5rem}li{margin:.65rem 0}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
++.skip{position:absolute;left:-9999px}.skip:focus{position:fixed;left:1rem;top:1rem;background:var(--gold);color:#160d23;padding:.7rem}
++@media(max-width:700px){header,main,footer{width:calc(100% - 1.25rem)}.grid{grid-template-columns:1fr}section button{width:100%}footer{font-size:.7rem;flex-wrap:wrap}}
++
++.packet{white-space:pre-wrap;overflow-wrap:anywhere;max-height:24rem;overflow:auto;background:#130e20;color:var(--ink);padding:1rem;border:1px solid var(--rule);font-size:.78rem}
++summary{cursor:pointer;color:var(--gold);font-weight:700}
+--- /dev/null
++++ b/qualification/genesis_web/strategic.js
+@@ -0,0 +1,131 @@
++'use strict';
++(() => {
++const translations={
++en:{
++skip:"Skip to decision",kicker:"PRIVATE · TEST RESEARCH · NO AUTHORITY",title:"Strategic decisions Ω",tagline:"Decide the purpose. The institution handles implementation only after lawful authorization.",
++held:"HOLD · No authorization established.",heldDetail:"This editor is local, unsigned research. It cannot issue, reserve, transfer, sign, activate or prove legal authority.",
++decisionTitle:"1 · Choose a decision",profile:"Constitutional basis",r318:"R3.18 fixed opening model",c1:"C1 earned-residual alternative",research:"Separate strategic research proposal",
++r318Note:"Frozen R3.18 proposes the entire one-billion opening supply with fixed allocations; it does not establish optional later issuance. This editor cannot modify its terms.",
++c1Note:"C1 is a different proposal: fixed personal opening allocation and earned residual issuance subject to its own rules. It does not establish optional discretionary opening allocations.",
++researchNote:"Separate proposed alternative. No adopted authority or entitlement. This is a private TEST draft for independent review, not a change to either existing instrument.",
++timing:"Decision timing",opening:"Proposed opening allocation",award:"Post-Genesis strategic award proposal",service:"Post-Genesis earned-service proposal",terms:"Draft terms · optional",
++privateNoSecrets:"Use only non-secret, disposable TEST references. No credentials, recovery codes, actual plans or recipient categories.",
++purpose:"Purpose reference (from reviewed terms)",scope:"Scope reference",evidence:"Evidence reference (dual commitment)",amount:"Optional TEST quantity",source:"Funding-source reference",matched:"Productive funding already matched (illustrative TEST)",
++draftNote:"This quantity is a proposal only. Native constitutional purpose ceilings, existing obligations, rights, current state and authorization remain to be verified.",
++previewTitle:"2 · Review the proposal",fixed:"Fixed personal Genesis allocation",lifetime:"Lifetime ceiling",optional:"Optional proposed TEST amount",headroom:"Ceiling less fixed amount and this proposal (illustrative)",residual:"Unmatched maximum (illustrative, not issuance)",rights:"Rights and source",constitutional:"Constitutional authority and exact current state",notEstablished:"Not established",
++export:"Save unsigned research draft",reset:"Clear draft",handoffTitle:"3 · Independent authority review",
++step1:"An authorized local reviewer must bind the exact constitutional instrument, current certified state, bounds, rights and funding source to the draft.",
++step2:"Only the native tool may produce the exact protected signature request. Inspect it in GENESIS CONTROL or the native wallet; never enter secrets here.",
++step3:"Separate independent verification is required before any legally authorized decision. An exported draft grants no entitlement, creates no reservation, and performs no transfer.",
++noSigning:"No signing in this editor. The separate local TEST signer independently reconstructs exact review bytes and requires the enrolled role and explicit commitment. Production activation is prohibited.",
++packetTitle:"Inspect a prepared local native review packet",packetHelp:"Select only an independently prepared unsigned TEST review packet. Exact text is displayed without converting integers; no signature or authority is verified here.",
++packetLabel:"Local unsigned native review (.json)",packetClear:"Clear packet",packetFail:"Not a bounded known unsigned TEST review packet.",packetRead:"Local text only. Independent native verification and role approval remain required.",
++footer:"Private draft · no data sent or retained",blocked:"No editable discretionary proposal in this model.",invalid:"Enter valid non-secret references and exact TEST quantities. No exponent or excess decimal places.",
++exceeds:"Proposed amount exceeds this illustrative ceiling. No draft exported.",matchedExceeds:"Matched funding cannot exceed the proposed gross quantity.",ready:"Unsigned draft only. Exact native scope, caps, rights, funding and authority remain unverified."},
++fr:{
++skip:"Aller à la décision",kicker:"PRIVÉ · RECHERCHE TEST · AUCUNE AUTORITÉ",title:"Décisions stratégiques Ω",tagline:"Décidez de la finalité. L’institution assure l’exécution seulement après une autorisation légitime.",
++held:"SUSPENDU · Aucune autorisation établie.",heldDetail:"Cet éditeur local traite une recherche non signée. Il ne peut ni émettre, réserver, transférer, signer, activer, ni prouver une autorité légitime.",
++decisionTitle:"1 · Choisir une décision",profile:"Fondement constitutionnel",r318:"Modèle R3.18 à dotation initiale fixe",c1:"Alternative C1 au résiduel acquis",research:"Proposition de recherche stratégique distincte",
++r318Note:"R3.18 propose le milliard entier à l’ouverture selon une répartition fixe; il n’établit pas d’émission facultative ultérieure. Cet éditeur ne peut modifier ses modalités.",
++c1Note:"C1 est une proposition distincte : dotation personnelle fixe à l’ouverture et émission résiduelle acquise selon ses propres règles. Cela n’établit pas de dotations discrétionnaires facultatives à l’ouverture.",
++researchNote:"Alternative proposée distincte. Aucune autorité adoptée ni aucun droit acquis. Il s’agit d’un brouillon TEST privé pour un examen indépendant, sans modification des instruments existants.",
++timing:"Moment de la décision",opening:"Dotation proposée à l’ouverture",award:"Proposition d’attribution stratégique après la Genèse",service:"Proposition de service acquis après la Genèse",terms:"Modalités du brouillon · facultatives",
++privateNoSecrets:"Utilisez uniquement des références TEST jetables et non secrètes. Aucun identifiant, code de récupération, plan réel ou catégorie de destinataires.",
++purpose:"Référence de finalité (modalités examinées)",scope:"Référence de portée",evidence:"Référence de preuve (double engagement)",amount:"Quantité TEST facultative",source:"Référence de la source de financement",matched:"Financement productif déjà apparié (TEST illustratif)",
++draftNote:"Cette quantité est une proposition seulement. Les plafonds constitutionnels natifs, obligations, droits, état courant et autorisation doivent encore être vérifiés.",
++previewTitle:"2 · Examiner la proposition",fixed:"Dotation personnelle fixe à la Genèse",lifetime:"Plafond à vie",optional:"Quantité TEST facultative proposée",headroom:"Plafond moins la dotation fixe et cette proposition (illustratif)",residual:"Maximum non apparié (illustratif, sans émission)",rights:"Droits et source",constitutional:"Autorité constitutionnelle et état courant exact",notEstablished:"Non établi",
++export:"Enregistrer le brouillon de recherche non signé",reset:"Effacer le brouillon",handoffTitle:"3 · Examen indépendant de l’autorité",
++step1:"Un vérificateur local habilité doit lier l’instrument constitutionnel exact, l’état certifié courant, les plafonds, les droits et la source de financement au brouillon.",
++step2:"Seul l’outil natif peut produire la demande de signature protégée exacte. Examinez-la dans GENESIS CONTROL ou le portefeuille natif; ne saisissez jamais de secrets ici.",
++step3:"Une vérification indépendante distincte est nécessaire avant toute décision légitimement autorisée. Le brouillon n’accorde aucun droit, ne crée aucune réserve et n’effectue aucun transfert.",
++noSigning:"Aucune signature dans cet éditeur. Le signataire TEST local distinct reconstruit indépendamment les octets exacts de l’examen et exige le rôle inscrit et l’engagement explicite. L’activation en production est interdite.",
++packetTitle:"Consulter un dossier d’examen natif local préparé",packetHelp:"Sélectionnez uniquement un dossier d’examen TEST non signé préparé indépendamment. Le texte exact est affiché sans conversion des entiers; aucune signature ni autorité n’est vérifiée ici.",
++packetLabel:"Dossier d’examen natif local non signé (.json)",packetClear:"Effacer le dossier",packetFail:"Dossier d’examen TEST non signé inconnu ou hors limites.",packetRead:"Texte local seulement. La vérification native indépendante et l’autorisation du rôle restent requises.",
++footer:"Brouillon privé · aucune donnée transmise ou conservée",blocked:"Aucune proposition discrétionnaire modifiable dans ce modèle.",invalid:"Saisissez des références non secrètes valides et des quantités TEST exactes. Aucun exposant ni décimale excédentaire.",
++exceeds:"La quantité proposée dépasse ce plafond illustratif. Aucun brouillon exporté.",matchedExceeds:"Le financement apparié ne peut excéder la quantité brute proposée.",ready:"Brouillon non signé uniquement. La portée native, les plafonds, les droits, le financement et l’autorité restent à vérifier."}
++};
++const get=id=>document.getElementById(id),rows=["purpose","scope","evidence","amount","source","matched"];
++const ATOMS=1000000000n,PERSONAL=52200000n*ATOMS,CAP=1000000000n*ATOMS;
++const id=/^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$/,commit=/^[a-f0-9]{96}:[a-f0-9]{96}$/;
++let lang="en",validDraft=null;
++const t=k=>translations[lang][k];
++function atoms(s){
++ if(!/^(?:0|[1-9][0-9]{0,9})(?:[.,][0-9]{1,9})?$/.test(s))return null;
++ if(lang==="en"&&s.includes(","))return null;
++ const [whole,fraction=""]=s.replace(",",".").split(".");
++ return BigInt(whole)*ATOMS+BigInt((fraction+"000000000").slice(0,9));
++}
++function format(value){
++ const whole=(value/ATOMS).toString(), fraction=(value%ATOMS).toString().padStart(9,"0").replace(/0+$/,"");
++ const grouped=whole.replace(/\B(?=(\d{3})+(?!\d))/g,lang==="fr"?"\u202f":",");
++ return grouped+(fraction?(lang==="fr"?",":".")+fraction:"");
++}
++function clear(){
++ for(const k of rows)get(k).value=k==="amount"||k==="matched"?"0":"";
++ validDraft=null;
++}
++function render(){
++ const profile=get("profile").value,research=profile==="research",mode=get("timing").value,later=mode==="service";
++ const amount=research?atoms(get("amount").value):0n,matched=research&&later?atoms(get("matched").value):0n;
++ get("profileNote").textContent=t({r318:"r318Note",c1:"c1Note",research:"researchNote"}[profile]);
++ get("editor").disabled=!research; get("timing").disabled=!research;
++ get("laterTerms").hidden=!later;
++ get("residualRow").hidden=!research||!later;
++ get("personal").textContent=format(PERSONAL);get("cap").textContent=format(CAP);
++ get("optional").textContent=amount===null?"—":format(amount);
++ get("headroom").textContent=research&&amount!==null&&amount<=CAP-PERSONAL?format(CAP-PERSONAL-amount):"—";
++ get("residual").textContent=amount!==null&&matched!==null&&matched<=amount?format(amount-matched):"—";
++ validDraft=null;
++ let msg=research?"invalid":"blocked";
++ if(research&&amount!==null&&amount>CAP-PERSONAL)msg="exceeds";
++ else if(research&&amount!==null&&matched!==null&&matched>amount)msg="matchedExceeds";
++ else if(research&&amount!==null&&matched!==null&&id.test(get("purpose").value)&&id.test(get("scope").value)&&commit.test(get("evidence").value)&&(!later||id.test(get("source").value))){
++   validDraft={schema:"sovereign.private-strategic-research-draft.v1",authority:"none",network:"synthetic-TEST-only",editor_source_revision:"28dfd9c3105380e664f02aea4174e08075b7a060",constitutional_basis:"separate-unadopted-research-alternative",timing:mode,purpose_reference:get("purpose").value,scope_reference:get("scope").value,evidence_reference:get("evidence").value,optional_atoms:amount.toString(),fixed_personal_atoms:PERSONAL.toString(),lifetime_ceiling_atoms:CAP.toString(),rights:"unverified",funding:later?{source_reference:get("source").value,illustrative_matched_atoms:matched.toString(),illustrative_unmatched_max_atoms:(amount-matched).toString()}:{status:"unverified",no_service_or_procurement_promised:mode==="award"},native_request:false,production_activation:false};
++   msg="ready";
++ }
++ get("status").textContent=t(msg);
++ get("export").disabled=validDraft===null;
++}
++function language(next){
++ // Preserve exact amounts across switch; only the decimal separator is localized.
++ const entered=rows.filter(k=>k==="amount"||k==="matched").map(k=>[k,atoms(get(k).value)]);
++ lang=next;document.documentElement.lang=lang;
++ document.title="GENESIS CONTROL Ω · "+t("title");
++ for(const e of document.querySelectorAll("[data-t]"))e.textContent=t(e.dataset.t);
++ for(const [k,value] of entered)if(value!==null){const whole=(value/ATOMS).toString(),fract=(value%ATOMS).toString().padStart(9,"0").replace(/0+$/,"");get(k).value=whole+(fract?(lang==="fr"?",":".")+fract:"")}
++ for(const l of ["en","fr"])get(l).setAttribute("aria-pressed",String(lang===l));
++ render();
++}
++for(const l of ["en","fr"])get(l).addEventListener("click",()=>language(l));
++get("profile").addEventListener("change",()=>{clear();get("timing").value="opening";render()});
++get("timing").addEventListener("change",()=>{clear();render()});
++for(const k of rows)get(k).addEventListener("input",render);
++get("reset").addEventListener("click",()=>{clear();get("profile").value="r318";get("timing").value="opening";render()});
++get("export").addEventListener("click",()=>{
++ render();if(!validDraft)return;
++ const url=URL.createObjectURL(new Blob([JSON.stringify(validDraft,null,2)+"\n"],{type:"application/json"}));
++ const a=document.createElement("a");a.href=url;a.download="unsigned-private-strategic-research-draft.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
++});
++let packetGeneration=0;
++function clearPacket(){
++ packetGeneration++;get("packet").value="";get("packetText").textContent="";get("packetText").hidden=true;get("packetStatus").textContent="";
++}
++get("packetClear").addEventListener("click",clearPacket);
++get("packet").addEventListener("change",async()=>{
++ const mark=++packetGeneration,file=get("packet").files[0];
++ get("packetText").textContent="";get("packetText").hidden=true;get("packetStatus").textContent="";
++ try{
++  if(!file||file.size>2*1024*1024||file.size<1)throw Error("packet");
++  const text=new TextDecoder("utf-8",{fatal:true,ignoreBOM:true}).decode(await file.arrayBuffer()),obj=JSON.parse(text);
++  if(mark!==packetGeneration)return;
++  if(!obj||obj.schema!=="sovereign.private-strategic-native-review.v1"||obj.authority!=="none"||
++     obj.native_wallet_signing!==false||obj.production_activation!==false||
++     typeof obj.native_transcript_sha256!=="string"||!(/^[a-f0-9]{64}$/.test(obj.native_transcript_sha256)))throw Error("packet");
++  // Do not display parsed numbers or infer authority from browser JSON. Display original bytes as text.
++  get("packetText").textContent=text;get("packetText").hidden=false;
++  get("packetStatus").textContent=t("packetRead");
++ }catch(_){if(mark===packetGeneration)get("packetStatus").textContent=t("packetFail")}
++});
++window.addEventListener("pagehide",()=>{clear();clearPacket()});
++render();
++})();
+--- /dev/null
++++ b/qualification/strategic_control_review.py
+@@ -0,0 +1,220 @@
++"""Private unsigned TEST native review adapter; never signs or submits.
++
++Input state and source must be independently pinned. The generated packet is
++not a native wallet signing request or an authorization. No proof of legal
++authority or production activation is represented.
++"""
++from hashlib import sha256
++from copy import deepcopy
++from cryptogenesis.codec import canonical, digest
++from cryptogenesis import ledger as L
++from cryptogenesis import strategic_allocation_research as S
++
++DRAFT="sovereign.private-strategic-research-draft.v1"
++REVIEW="sovereign.private-strategic-native-review.v1"
++BASE="28dfd9c3105380e664f02aea4174e08075b7a060"
++
++def require(value,message):
++    if not value:
++        raise ValueError(message)
++
++def exact(draft):
++    L._object(draft,{"schema","authority","network","editor_source_revision","constitutional_basis",
++        "timing","purpose_reference","scope_reference","evidence_reference","optional_atoms",
++        "fixed_personal_atoms","lifetime_ceiling_atoms","rights","funding","native_request","production_activation"},
++        "private unsigned research draft")
++    require(draft["schema"]==DRAFT and draft["authority"]=="none" and draft["network"]=="synthetic-TEST-only"
++        and draft["editor_source_revision"]==BASE and draft["constitutional_basis"]=="separate-unadopted-research-alternative"
++        and draft["rights"]=="unverified" and draft["native_request"] is False and draft["production_activation"] is False,
++        "draft is outside the unadopted TEST profile")
++    require(draft["fixed_personal_atoms"]==str(S.OPEN) and draft["lifetime_ceiling_atoms"]==str(S.LIMIT),
++        "protected numerical invariant differs")
++    require(type(draft["optional_atoms"]) is str and draft["optional_atoms"].isascii()
++        and draft["optional_atoms"].isdecimal() and len(draft["optional_atoms"])<=19,
++        "invalid exact atoms")
++    amount=int(draft["optional_atoms"])
++    require(str(amount)==draft["optional_atoms"] and 0<=amount<=S.LIMIT-S.OPEN,"illustrative ceiling exceeded")
++    L._identifier(draft["purpose_reference"],"eligible purpose")
++    L._identifier(draft["scope_reference"],"exact lot")
++    S._commit(draft["evidence_reference"])
++    require(draft["timing"] in ("opening","service","award"),"unknown draft timing")
++    require(draft["purpose_reference"] in S.CAP,"purpose not in candidate instrument")
++    return amount
++
++def pinned_sources(source_pins):
++    require(type(source_pins) is dict and source_pins==S.pins(),"candidate source is not independently pinned")
++
++def packet(draft,body,transcript,source_pins,context):
++    return {"schema":REVIEW,"authority":"none","status":"unsigned-body-reviewed-not-authorized",
++        "native_wallet_signing":False,"production_activation":False,"draft_commitment":digest("private-strategic-draft",draft),
++        "source_pins":source_pins,"context":context,"body":body,
++        "native_transcript_sha256":sha256(transcript).hexdigest()}
++
++def opening(draft,genesis,roles,rows,*,expected_genesis_sha256,source_pins):
++    """Prepare exact native prior instrument only, with no signatures or state writes."""
++    amount=exact(draft);pinned_sources(source_pins)
++    require(draft["timing"]=="opening" and S.FIELD not in genesis,"new unsigned TEST opening candidate required")
++    require(sha256(canonical(genesis)).hexdigest()==expected_genesis_sha256,"independent base Genesis pin mismatch")
++    require(genesis.get("native_asset")=={"symbol":"TEST","decimals":9}
++        and genesis.get("round_protocol")==L.SUSTAINED_ROUND_PROFILE
++        and genesis.get("launch_profile")==L.PQ_ONLY_LAUNCH_PROFILE,
++        "native sustained dual-PQ valueless TEST required")
++    require(not {"financial_authority","founder_authority","potential_research","test_federation","omega_reserve",
++        "omega_treasury","monetary_constitution","governors","native_compute","valueless_profile_progression",
++        "continuity_test","opening_continuity"}.intersection(genesis),"conflicting opening profile")
++    L._object(roles,{"founder","personal","operator","reviewers","candidates","through"},"separately supplied role inputs")
++    L._integer(roles["through"],1,label="proposed prior mandate expiry")
++    names=[roles["founder"],roles["personal"],roles["operator"],*roles["reviewers"],*roles["candidates"]]
++    require(len(roles["reviewers"]) in (4,7) and len(roles["candidates"]) in (4,7)
++        and len(set(names))==len(names) and set(names)<=genesis["accounts"].keys()
++        and not set(names)&genesis["validators"].keys(),"distinct qualified role shape")
++    require(type(rows) is list and len(rows)==(1 if amount else 0),"draft only represents one optional opening line")
++    funded={roles["personal"]:S.OPEN}
++    for row in rows:
++        L._object(row,{"lot","purpose","recipient","atoms","justification","evidence"},"exact opening row")
++        require(row["lot"]==draft["scope_reference"] and row["purpose"]==draft["purpose_reference"]
++            and row["evidence"]==draft["evidence_reference"] and row["atoms"]==amount
++            and row["justification"]=="reviewed-opening-TEST-only","native row differs from reviewed draft")
++        require(row["recipient"] in genesis["accounts"] and row["recipient"] not in names
++            and row["recipient"] not in genesis["validators"],"ineligible opening role")
++        require(amount<=S.CAP[row["purpose"]],"purpose ceiling exceeded")
++        funded[row["recipient"]]=amount
++    require({k:v["balance"] for k,v in genesis["accounts"].items() if v["balance"]}==funded,
++        "actual proposed balances differ from exact reviewed amount")
++    inst=S.opening_record(genesis,opening=rows,**roles)
++    return packet(draft,inst,S.prior_message(inst),source_pins,
++        {"kind":"proposed-opening","genesis_sha256":expected_genesis_sha256,"prior_signed":False,
++         "opening_rows":len(rows),"native_validation":"unsigned prior instrument; native consensus approvals not supplied"})
++
++def later(draft,ledger,terms,*,expected_head,source_pins):
++    """Review service or award against already independently replayed TEST state."""
++    amount=exact(draft);pinned_sources(source_pins)
++    from qualification.checkpoint_sync import state_head
++    require(state_head(ledger)==expected_head,"independent certified head mismatch")
++    require(ledger.genesis.get("native_asset")=={"symbol":"TEST","decimals":9}
++        and S.FIELD in ledger.genesis and ledger.genesis[S.FIELD]["instrument"]["source_sha256"]==source_pins,
++        "verified strategic TEST instrument required")
++    inst=ledger.genesis[S.FIELD]["instrument"];m=ledger.state[S.FIELD]
++    action={"service":"reserve","award":"award"}.get(draft["timing"]);require(action is not None,"not a post-Genesis draft")
++    fields={"lot","purpose","recipient","payer","gross","max_residual","evidence"}
++    fields|={"menu"} if action=="reserve" else {"basis","necessity"}
++    L._object(terms,fields,"exact native proposal terms")
++    require(type(terms["gross"]) is int and terms["gross"]>0 and terms["gross"]==amount
++        and terms["lot"]==draft["scope_reference"] and terms["purpose"]==draft["purpose_reference"]
++        and terms["evidence"]==draft["evidence_reference"],"native terms differ from reviewed draft")
++    if action=="reserve":
++        L._object(draft["funding"],{"source_reference","illustrative_matched_atoms","illustrative_unmatched_max_atoms"},
++            "service funding preview")
++        menu=S._terms(terms)
++    else:
++        require(terms["basis"]=="independently-justified-discretionary-TEST-award","not exact award basis")
++        S._commit(terms["necessity"])
++        # A source without native award transition must fail closed.
++        require(callable(getattr(S,"_award_terms",None)),"native award profile not implemented")
++        S._award_terms(terms)
++    require(terms["lot"] not in m["claims"] and terms["lot"] not in m.get("awards",{}) and terms["lot"] not in {x["lot"] for x in m["opening"]},"lot already used")
++    payee,payer=terms["recipient"],terms["payer"]
++    restricted={inst["founder"],inst["personal"],inst["operator"],*inst["reviewers"],*inst["candidates"]}
++    require(payee in ledger.state["accounts"] and payer in ledger.state["accounts"] and payee!=payer
++        and not {payer,payee}&restricted,"recipient or source role is ineligible")
++    gross=terms["gross"];matched=min(gross,ledger.state["accounts"][payer]["balance"]);net=gross-matched
++    L._integer(terms["max_residual"],0,gross,"maximum residual")
++    require(net<=terms["max_residual"],"residual exceeds proposed maximum")
++    if action=="reserve":
++        require(draft["funding"]["source_reference"]==payer and draft["funding"]["illustrative_matched_atoms"]==str(matched)
++            and draft["funding"]["illustrative_unmatched_max_atoms"]==str(net),"illustrative funding differs from actual pinned state")
++        best=min(menu.values(),key=lambda x:(-x["lower"],x["atoms"],x["id"]))
++        require(best["atoms"]==net and (not net or best["lower"]>max(x["upper"] for x in menu.values() if not x["atoms"])),
++            "native service necessity comparison not established")
++    p=terms["purpose"]
++    require(m["issued"][p]+m["reserved"][p]+net<=S.CAP[p] and m["exposure"][p]+gross<=S.CAP[p]
++        and S.OPEN+sum(m["issued"].values())+sum(m["reserved"].values())+net<=S.LIMIT,"purpose or lifetime ceiling")
++    height=ledger.height+1
++    if m["retired_at"] is None:
++        require(height<=inst["through"] and len(m["appointed"])<S.quorum(inst["candidates"]),"founding mandate ended")
++        authority_stage="prior-mandate-boundary-only"
++    else:
++        require(len(m["appointed"])>=S.quorum(inst["candidates"]),"operative Governor quorum absent")
++        authority_stage="ordinary-quorum-required"
++    body=ledger.transaction(S.KIND,inst["operator"],{"action":action,"parent":ledger.tip,"height":height,"input":deepcopy(terms)},valid_for=1)
++    return packet(draft,body,L.tx_message(body),source_pins,
++        {"kind":action,"head":expected_head,"matched_atoms":str(matched),"residual_atoms":str(net),
++         "authority_stage":authority_stage,"approvals_verified":False,
++         "native_validation":"exact unsigned body; all native approval signatures and independent verification remain required"})
++
++def verify_exact(expected,reproduced):
++    """Compare two independently reproduced local review packets; no signature check."""
++    require(canonical(expected)==canonical(reproduced),"review packet or exact unsigned transcript differs")
++    return {"match":True,"authority":"none","signed":False,"activation":False}
++
++def main(argv=None):
++    """Operator-side local readback; never prompts the Founder for keys."""
++    import argparse
++    import os
++    import stat
++    from pathlib import Path
++    from cryptogenesis.codec import loads, MAX_BYTES
++    from qualification.native_history import NativeHistory
++
++    def read(path):
++        path=Path(path)
++        # Do not follow symlinks or accept devices/pipes. Only exact bounded source bytes.
++        with os.fdopen(os.open(path,os.O_RDONLY|getattr(os,"O_NOFOLLOW",0)|getattr(os,"O_NONBLOCK",0)),"rb") as handle:
++            info=os.fstat(handle.fileno())
++            require(stat.S_ISREG(info.st_mode) and not path.is_symlink() and info.st_size<=MAX_BYTES,
++                    "invalid bounded public-evidence input")
++            return loads(handle.read(MAX_BYTES+1))
++    def write(path,record):
++        path=Path(path);parent=path.parent
++        info=parent.stat()
++        require(parent.resolve()==parent.absolute() and stat.S_ISDIR(info.st_mode)
++            and info.st_uid==os.getuid() and not info.st_mode&0o077,"use an owner-only output directory")
++        flags=os.O_WRONLY|os.O_CREAT|os.O_EXCL|getattr(os,"O_NOFOLLOW",0)
++        fd=os.open(path,flags,0o600)
++        try:
++            with os.fdopen(fd,"wb") as handle:
++                handle.write(canonical(record)+b"\n")
++                handle.flush();os.fsync(handle.fileno())
++        except BaseException:
++            try:path.unlink()
++            except OSError:pass
++            raise
++
++    parser=argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("mode",choices=("opening","later"))
++    for name in ("draft","source-pins","genesis","terms"):
++        parser.add_argument("--"+name,type=Path,required=True)
++    parser.add_argument("--roles",type=Path)
++    parser.add_argument("--genesis-sha256")
++    parser.add_argument("--head",type=Path,help="independently retained certified head")
++    parser.add_argument("--seals",type=Path,help="directory of exact seal-HEIGHT.json records")
++    result=parser.add_mutually_exclusive_group(required=True)
++    result.add_argument("--output",type=Path)
++    result.add_argument("--verify-expected",type=Path)
++    a=parser.parse_args(argv)
++    try:
++        draft,pins,genesis,terms=map(read,(a.draft,a.source_pins,a.genesis,a.terms))
++        if a.mode=="opening":
++            require(a.roles and a.genesis_sha256 and not a.head and not a.seals,"opening requires exact base pin and roles")
++            record=opening(draft,genesis,read(a.roles),terms,expected_genesis_sha256=a.genesis_sha256,source_pins=pins)
++        else:
++            require(a.head and a.seals and not a.roles and not a.genesis_sha256,"later requires exact certified head and sealed history")
++            head=read(a.head)
++            history=NativeHistory(genesis,head["chain_id"],lambda h:read(a.seals/f"seal-{h}.json"))
++            try:
++                l,_=history.advance(head["height"],head["block_id"])
++                record=later(draft,l,terms,expected_head=head,source_pins=pins)
++            finally:history.close()
++        if a.verify_expected:
++            verify_exact(read(a.verify_expected),record)
++            print("MATCH | unsigned native review only | no authorization")
++        else:
++            write(a.output,record)
++            print("REVIEW | unsigned native body only | no authorization")
++        return 0
++    except (ValueError,OSError,KeyError,TypeError):
++        # Avoid echoing private proposal fields or user paths into console logs.
++        parser.exit(2,"HOLD | review inputs, independent pins, or source rejected\n")
++
++if __name__=="__main__":
++    main()
+--- /dev/null
++++ b/qualification/strategic_control_sign.py
+@@ -0,0 +1,236 @@
++"""Separate protected local TEST-only strategic approval path.
++
++No browser exposure, arbitrary message signing, production authority or network
++submission. Every detached role response is bound to a separately reproduced
++unsigned review packet. The ordinary native account wallet remains unchanged.
++"""
++from copy import deepcopy
++from cryptogenesis import strategic_allocation_research as S,ledger as L,wallet
++from cryptogenesis.codec import canonical,digest
++from qualification import strategic_control_review as R
++
++RECEIPT="sovereign.private-strategic-test-role-approval.v1"
++
++def confirmation(packet):
++    return digest("private-strategic-protected-review",packet)
++
++def check_review(reviewed,reproduced,approved):
++    R.verify_exact(reviewed,reproduced)
++    R.require(approved==confirmation(reproduced),"explicit independently reproduced review commitment required")
++    return approved
++
++def prior_roles(genesis,inst):
++    roles={inst["founder"]:"founder-strategic-assent",inst["personal"]:"personal-opening-consent",
++           inst["operator"]:"executor-opening-consent"}
++    for names,purpose in ((inst["reviewers"],"independent-review"),(genesis["validators"],"validator-opening-consent"),
++                          ({row["recipient"] for row in inst["opening"]},"opening-recipient-consent")):
++        for name in names:
++            R.require(name not in roles,"distinct prior role identities")
++            roles[name]=purpose
++    return roles
++
++def later_roles(ledger,body):
++    inst=ledger.genesis[S.FIELD]["instrument"];m=ledger.state[S.FIELD]
++    d=body["payload"]["input"]
++    roles={inst["operator"]:"operator-execution",inst["founder"]:"founder-strategic-assent",
++           d["recipient"]:"recipient-assent",d["payer"]:"funding-assent"}
++    for names,purpose in ((inst["reviewers"],"independent-review"),
++                          (m["appointed"] if m["retired_at"] is not None else [],"governor-approval")):
++        for name in names:
++            R.require(name not in roles,"distinct native role identities")
++            roles[name]=purpose
++    return roles
++
++def _response(*,ledger,roles,role,purpose,review_id,transcript,vault,name,passphrase):
++    R.require(roles.get(role)==purpose,"role and purpose not enrolled for this exact TEST decision")
++    policy=S._role_policy(ledger.genesis,ledger.state,role)
++    keys=vault._unlock(name,passphrase)  # an existing local encrypted vault, never a browser input
++    try:
++        R.require({k:v.public_key for k,v in keys.items()}==policy["keys"],"vault is not the enrolled role policy")
++        signatures=wallet.sign_message(ledger.crypto,keys,transcript,
++            retired=ledger.state["retired_families"],policy=policy)
++        ledger._authorize(policy,signatures,transcript,ledger.state["retired_families"],all_keys=True)
++    finally:
++        keys.clear()
++    return {"schema":RECEIPT,"review":review_id,"role":role,"purpose":purpose,"signatures":signatures}
++
++def _responses(*,ledger,roles,review_id,transcript,responses):
++    R.require(type(responses) is list,"bounded detached responses required")
++    records={}
++    for r in responses:
++        L._object(r,{"schema","review","role","purpose","signatures"},"detached TEST role approval")
++        role=r["role"]
++        R.require(r["schema"]==RECEIPT and r["review"]==review_id and roles.get(role)==r["purpose"]
++            and role not in records,"unexpected, conflicting or duplicate role response")
++        policy=S._role_policy(ledger.genesis,ledger.state,role)
++        ledger._authorize(policy,r["signatures"],transcript,ledger.state["retired_families"],all_keys=True)
++        records[role]=r["signatures"]
++    return records
++
++def _prior_policy(genesis,role,crypto):
++    policy=(genesis["validators"].get(role) if role in genesis["validators"] else genesis["accounts"].get(role,{}).get("policy"))
++    L._object(policy,{"version","threshold","keys"},"prior role policy")
++    R.require(policy["version"]==1 and policy["threshold"]==2 and set(policy["keys"])==set(L.PQ_ONLY_ALGORITHMS)
++        and all(crypto.validate_public_key(k,v) for k,v in policy["keys"].items()),"invalid prior dual-PQ role policy")
++    return policy
++
++def _verify_prior(genesis,role,signatures,transcript,crypto):
++    policy=_prior_policy(genesis,role,crypto)
++    R.require(type(signatures) is dict and set(signatures)==set(policy["keys"]) and
++        all(crypto.verify(k,policy["keys"][k],sig,transcript) for k,sig in signatures.items()),"invalid exact prior signatures")
++
++def sign_opening(reviewed,draft,genesis,roles,rows,*,expected_genesis_sha256,source_pins,
++                 approved,role,purpose,vault,name,passphrase,crypto):
++    fresh=R.opening(draft,genesis,roles,rows,expected_genesis_sha256=expected_genesis_sha256,source_pins=source_pins)
++    review_id=check_review(reviewed,fresh,approved)
++    inst=fresh["body"]
++    R.require(prior_roles(genesis,inst).get(role)==purpose,"role and purpose not enrolled in prior proposal")
++    policy=_prior_policy(genesis,role,crypto)
++    all_keys=[(k,v) for who in prior_roles(genesis,inst) for k,v in _prior_policy(genesis,who,crypto)["keys"].items()]
++    R.require(len(all_keys)==len(set(all_keys)),"prior role public keys are not distinct")
++    keys=vault._unlock(name,passphrase)
++    try:
++        R.require({k:v.public_key for k,v in keys.items()}==policy["keys"],"vault is not the proposed role policy")
++        signatures=wallet.sign_message(crypto,keys,S.prior_message(inst),policy=policy)
++        _verify_prior(genesis,role,signatures,S.prior_message(inst),crypto)
++    finally:
++        keys.clear()
++    return {"schema":RECEIPT,"review":review_id,"role":role,"purpose":purpose,"signatures":signatures}
++
++def assemble_opening(reviewed,draft,genesis,roles,rows,*,expected_genesis_sha256,source_pins,approved,responses,crypto):
++    from qualification.unified_rules import StandardNativeLedger
++    fresh=R.opening(draft,genesis,roles,rows,expected_genesis_sha256=expected_genesis_sha256,source_pins=source_pins)
++    review_id=check_review(reviewed,fresh,approved)
++    inst=fresh["body"];expected=prior_roles(genesis,inst);signatures={}
++    R.require(type(responses) is list,"detached TEST role responses required")
++    for r in responses:
++        L._object(r,{"schema","review","role","purpose","signatures"},"prior detached TEST role approval")
++        role=r["role"]
++        R.require(r["schema"]==RECEIPT and r["review"]==review_id and expected.get(role)==r["purpose"]
++            and role not in signatures,"unexpected, conflicting or duplicate role response")
++        _verify_prior(genesis,role,r["signatures"],S.prior_message(inst),crypto)
++        signatures[role]=r["signatures"]
++    result=deepcopy(genesis);result[S.FIELD]={"instrument":inst,"signatures":signatures}
++    # Do not construct a fake unsigned Ledger: native admission is performed
++    # only on this exact complete signed prior instrument.
++    StandardNativeLedger(result,crypto)
++    return result
++
++def sign_later(reviewed,draft,ledger,terms,*,expected_head,source_pins,approved,
++               role,purpose,vault,name,passphrase):
++    fresh=R.later(draft,ledger,terms,expected_head=expected_head,source_pins=source_pins)
++    review_id=check_review(reviewed,fresh,approved)
++    body=fresh["body"]
++    return _response(ledger=ledger,roles=later_roles(ledger,body),role=role,purpose=purpose,
++        review_id=review_id,transcript=L.tx_message(body),vault=vault,name=name,passphrase=passphrase)
++
++def assemble_later(reviewed,draft,ledger,terms,*,expected_head,source_pins,approved,responses):
++    fresh=R.later(draft,ledger,terms,expected_head=expected_head,source_pins=source_pins)
++    review_id=check_review(reviewed,fresh,approved);body=fresh["body"]
++    signatures=_responses(ledger=ledger,roles=later_roles(ledger,body),review_id=review_id,
++        transcript=L.tx_message(body),responses=responses)
++    R.require(body["actor"] in signatures,"executor response missing")
++    envelope=L.envelope(body,signatures.pop(body["actor"]),approvals=signatures)
++    # No submission: native block preparation independently checks approval quorum,
++    # canonical request, expiry, exact current tip and policy and all monetary rules.
++    before=ledger.state_commitment()
++    ledger.prepare_block([envelope])
++    R.require(ledger.state_commitment()==before,"native preview mutated state")
++    return envelope
++
++def main(argv=None):
++    """Local sealed TEST workflow entry point. Passphrase is never accepted as an argument."""
++    from argparse import ArgumentParser
++    from getpass import getpass
++    from pathlib import Path
++    import os,stat,sys
++    from cryptogenesis.codec import loads,MAX_BYTES
++    from cryptogenesis.wallet_sdk import Vault
++    from qualification.native_history import NativeHistory
++    from qualification.unified_network import StandardCrypto
++
++    def read(path):
++        p=Path(path)
++        R.require(not p.is_symlink(),"symlink input refused")
++        with os.fdopen(os.open(p,os.O_RDONLY|getattr(os,"O_NOFOLLOW",0)|getattr(os,"O_NONBLOCK",0)),"rb") as f:
++            info=os.fstat(f.fileno())
++            R.require(stat.S_ISREG(info.st_mode) and info.st_size<=MAX_BYTES,"invalid bounded local input")
++            return loads(f.read(MAX_BYTES+1))
++    def write(path,record):
++        p=Path(path);parent=p.parent
++        info=parent.stat()
++        R.require(parent.resolve()==parent.absolute() and stat.S_ISDIR(info.st_mode) and info.st_uid==os.getuid()
++            and not info.st_mode&0o077,"owner-only output directory required")
++        # Never overwrite a previous detached role response or native package.
++        fd=os.open(p,os.O_WRONLY|os.O_CREAT|os.O_EXCL|getattr(os,"O_NOFOLLOW",0),0o600)
++        try:
++            with os.fdopen(fd,"wb") as f:
++                f.write(canonical(record)+b"\n");f.flush();os.fsync(f.fileno())
++        except BaseException:
++            try:p.unlink()
++            except OSError:pass
++            raise
++
++    parser=ArgumentParser(description=__doc__)
++    parser.add_argument("operation",choices=("inspect","sign","assemble"))
++    parser.add_argument("mode",choices=("opening","later"))
++    for flag in ("review","draft","genesis","source-pins","terms"):
++        parser.add_argument("--"+flag,type=Path,required=True)
++    parser.add_argument("--roles",type=Path);parser.add_argument("--genesis-sha256")
++    parser.add_argument("--head",type=Path);parser.add_argument("--seals",type=Path)
++    parser.add_argument("--role");parser.add_argument("--purpose");parser.add_argument("--vault",type=Path)
++    parser.add_argument("--name");parser.add_argument("--approved");parser.add_argument("--output",type=Path)
++    parser.add_argument("--responses",type=Path)
++    args=parser.parse_args(argv);history=None
++    try:
++        reviewed,draft,genesis,pins,terms=map(read,(args.review,args.draft,args.genesis,args.source_pins,args.terms))
++        crypto=StandardCrypto()
++        if args.mode=="opening":
++            R.require(args.roles and args.genesis_sha256 and not args.head and not args.seals,"opening context incomplete")
++            roles=read(args.roles)
++            kwargs=dict(expected_genesis_sha256=args.genesis_sha256,source_pins=pins)
++            reproduced=R.opening(draft,genesis,roles,terms,**kwargs)
++            approved_roles=prior_roles(genesis,reproduced["body"])
++            context=[reviewed,draft,genesis,roles,terms]
++            sign_fn=sign_opening;assemble_fn=assemble_opening
++            kwargs["crypto"]=crypto
++        else:
++            R.require(args.head and args.seals and not args.roles and not args.genesis_sha256,"certified head context incomplete")
++            head=read(args.head)
++            history=NativeHistory(genesis,head["chain_id"],lambda h:read(args.seals/f"seal-{h}.json"),backend=crypto)
++            ledger,_=history.advance(head["height"],head["block_id"])
++            kwargs=dict(expected_head=head,source_pins=pins)
++            reproduced=R.later(draft,ledger,terms,**kwargs)
++            approved_roles=later_roles(ledger,reproduced["body"])
++            context=[reviewed,draft,ledger,terms];sign_fn=sign_later;assemble_fn=assemble_later
++        R.verify_exact(reviewed,reproduced)
++        identifier=confirmation(reproduced)
++        if args.operation=="inspect":
++            # The exact review remains in the local review file. Print only the confirmation commitment.
++            print("EXACT TEST REVIEW | unsigned | confirmation "+identifier)
++            return 0
++        R.require(args.approved==identifier and args.output,"explicit approved exact review and new private output required")
++        if args.operation=="sign":
++            R.require(args.role and approved_roles.get(args.role)==args.purpose and args.vault and args.name,
++                "unqualified local signer role")
++            R.require(sys.stdin.isatty() and sys.stderr.isatty(),"protected local interactive terminal required")
++            password=getpass("Local encrypted TEST vault passphrase (not recorded): ")
++            try:
++                receipt=sign_fn(*context,**kwargs,approved=args.approved,role=args.role,purpose=args.purpose,
++                    vault=Vault(args.vault,crypto),name=args.name,passphrase=password)
++            finally:password=None
++            write(args.output,receipt)
++            print("TEST ROLE RESPONSE | local detached receipt saved | no submission")
++        else:
++            R.require(args.responses,"detached responses file required")
++            signed=assemble_fn(*context,**kwargs,approved=args.approved,responses=read(args.responses))
++            write(args.output,signed)
++            print("TEST ASSEMBLY VERIFIED | local exact native package saved | no submission")
++        return 0
++    except (ValueError,OSError,KeyError,TypeError):
++        parser.exit(2,"HOLD | exact review, role, source, authority or local custody rejected\n")
++    finally:
++        if history is not None:history.close()
++
++if __name__=="__main__":
++    main()

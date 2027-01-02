@@ -1,0 +1,268 @@
+{
+  "base_public_commit": "bb48e212029ce777af026a820ac0fa921c943238",
+  "base_public_tree": "0dd75ad5771ae8d9d950d652e1750b9100213ed8",
+  "v1_baseline": [
+    {
+      "all_awards_fictional": true,
+      "award_count": 0,
+      "height": 5,
+      "lifetime_ceiling": 1000000000000000000,
+      "mode": "expiry",
+      "personal_preserved": true,
+      "refusals": [
+        "missing-personal-opening-consent",
+        "altered-opening-personal",
+        "insufficient-independent-review",
+        "wrong-predecessor",
+        "unearned-settlement",
+        "held-earned-settlement",
+        "expired-founding-mandate",
+        "expired-mandate-no-revival",
+        "duplicate-earned-settlement"
+      ],
+      "scope": "generic fictional TEST; third unadopted founding alternative; no legal entitlement",
+      "settled_claim_count": 0,
+      "source_sha256": {
+        "cryptogenesis/ledger.py": "5fff81b098e2e81be61d6d6cfee8e7c6b17a9e828dc066277e75ada636c2785c",
+        "cryptogenesis/sdk.py": "cc97594fdd8afd5363e63b595cd3e5f35a17407ec8bf57223d57d106b40ea96f",
+        "cryptogenesis/strategic_allocation_research.py": "cc3b00a459de265deebac8d1cd91569a68e9373392701f83aa1031ebc557923e",
+        "qualification/checkpoint_sync.py": "60cc75c977d89540988fe17b9d45df8903ced396cf3c28be98a8d43b52f4b2c3",
+        "qualification/live_admission.py": "5706e379fb549d1e0a49baca2f878355a2376604455a139e55e1553eb4c215d6",
+        "qualification/unified_rules.py": "39bde3b1b880cd8dc4659873f9885bc04d4741f4753082dfa42729f2fa114ce7"
+      },
+      "supply": {
+        "accounts": "52200000000001500",
+        "contracts": "0",
+        "job_escrow": "0",
+        "strategic_escrow": "0",
+        "total": "52200000000001500"
+      }
+    },
+    {
+      "all_awards_fictional": true,
+      "award_count": 0,
+      "height": 10,
+      "lifetime_ceiling": 1000000000000000000,
+      "mode": "strategic",
+      "personal_preserved": true,
+      "refusals": [
+        "missing-personal-opening-consent",
+        "altered-opening-personal",
+        "insufficient-independent-review",
+        "wrong-predecessor",
+        "unearned-settlement",
+        "no-fresh-governor-quorum",
+        "founder-alone-after-B-retirement",
+        "retired-B-no-revival",
+        "duplicate-earned-settlement"
+      ],
+      "scope": "generic fictional TEST; third unadopted founding alternative; no legal entitlement",
+      "settled_claim_count": 0,
+      "source_sha256": {
+        "cryptogenesis/ledger.py": "5fff81b098e2e81be61d6d6cfee8e7c6b17a9e828dc066277e75ada636c2785c",
+        "cryptogenesis/sdk.py": "cc97594fdd8afd5363e63b595cd3e5f35a17407ec8bf57223d57d106b40ea96f",
+        "cryptogenesis/strategic_allocation_research.py": "cc3b00a459de265deebac8d1cd91569a68e9373392701f83aa1031ebc557923e",
+        "qualification/checkpoint_sync.py": "60cc75c977d89540988fe17b9d45df8903ced396cf3c28be98a8d43b52f4b2c3",
+        "qualification/live_admission.py": "5706e379fb549d1e0a49baca2f878355a2376604455a139e55e1553eb4c215d6",
+        "qualification/unified_rules.py": "39bde3b1b880cd8dc4659873f9885bc04d4741f4753082dfa42729f2fa114ce7"
+      },
+      "supply": {
+        "accounts": "52200000000001530",
+        "contracts": "0",
+        "job_escrow": "0",
+        "strategic_escrow": "0",
+        "total": "52200000000001530"
+      }
+    }
+  ],
+  "v2_baseline": [
+    {
+      "all_awards_fictional": true,
+      "award_count": 0,
+      "height": 5,
+      "lifetime_ceiling": 1000000000000000000,
+      "mode": "expiry",
+      "personal_preserved": true,
+      "refusals": [
+        "ordinary-zero-governor-still-refused",
+        "untrusted-profile-marker-refused",
+        "unsupported-frozen-r318-assertion-refused",
+        "missing-personal-opening-consent",
+        "altered-opening-personal",
+        "ordinary-wire-selector-refused",
+        "missing-founder-strategy",
+        "purpose-cap-excess",
+        "unproven-residual-necessity",
+        "insufficient-independent-review",
+        "wrong-predecessor",
+        "unearned-settlement",
+        "held-earned-settlement",
+        "expired-founding-mandate",
+        "expired-mandate-no-revival",
+        "expired-award-refused",
+        "duplicate-earned-settlement"
+      ],
+      "scope": "generic fictional TEST; third unadopted founding alternative; no legal entitlement",
+      "settled_claim_count": 0,
+      "source_sha256": {
+        "cryptogenesis/ledger.py": "5fff81b098e2e81be61d6d6cfee8e7c6b17a9e828dc066277e75ada636c2785c",
+        "cryptogenesis/sdk.py": "cc97594fdd8afd5363e63b595cd3e5f35a17407ec8bf57223d57d106b40ea96f",
+        "cryptogenesis/strategic_allocation_research.py": "cd34c194571f69aabc06e05dbd70c0effe5506a7d963478f564830d2c5500a3f",
+        "qualification/checkpoint_sync.py": "60cc75c977d89540988fe17b9d45df8903ced396cf3c28be98a8d43b52f4b2c3",
+        "qualification/live_admission.py": "0333d5f98d85644ebed84e1e75933ae2506c499dcd3681b885b4def5bca29c86",
+        "qualification/unified_rules.py": "39bde3b1b880cd8dc4659873f9885bc04d4741f4753082dfa42729f2fa114ce7"
+      },
+      "supply": {
+        "accounts": "52200000000001500",
+        "contracts": "0",
+        "job_escrow": "0",
+        "strategic_escrow": "0",
+        "total": "52200000000001500"
+      }
+    },
+    {
+      "all_awards_fictional": true,
+      "award_count": 2,
+      "height": 12,
+      "lifetime_ceiling": 1000000000000000000,
+      "mode": "strategic",
+      "personal_preserved": true,
+      "refusals": [
+        "ordinary-zero-governor-still-refused",
+        "untrusted-profile-marker-refused",
+        "unsupported-frozen-r318-assertion-refused",
+        "missing-personal-opening-consent",
+        "altered-opening-personal",
+        "ordinary-wire-selector-refused",
+        "missing-founder-strategy",
+        "purpose-cap-excess",
+        "unproven-residual-necessity",
+        "insufficient-independent-review",
+        "wrong-predecessor",
+        "unearned-settlement",
+        "award-review-insufficient",
+        "award-no-deemed-earned-service",
+        "award-exceeds-residual-authorization",
+        "duplicate-award",
+        "no-fresh-governor-quorum",
+        "founder-alone-after-B-retirement",
+        "retired-B-no-revival",
+        "award-founder-alone-after-B",
+        "award-lot-cannot-become-earned-claim",
+        "duplicate-earned-settlement"
+      ],
+      "scope": "generic fictional TEST; third unadopted founding alternative; no legal entitlement",
+      "settled_claim_count": 0,
+      "source_sha256": {
+        "cryptogenesis/ledger.py": "5fff81b098e2e81be61d6d6cfee8e7c6b17a9e828dc066277e75ada636c2785c",
+        "cryptogenesis/sdk.py": "cc97594fdd8afd5363e63b595cd3e5f35a17407ec8bf57223d57d106b40ea96f",
+        "cryptogenesis/strategic_allocation_research.py": "cd34c194571f69aabc06e05dbd70c0effe5506a7d963478f564830d2c5500a3f",
+        "qualification/checkpoint_sync.py": "60cc75c977d89540988fe17b9d45df8903ced396cf3c28be98a8d43b52f4b2c3",
+        "qualification/live_admission.py": "0333d5f98d85644ebed84e1e75933ae2506c499dcd3681b885b4def5bca29c86",
+        "qualification/unified_rules.py": "39bde3b1b880cd8dc4659873f9885bc04d4741f4753082dfa42729f2fa114ce7"
+      },
+      "supply": {
+        "accounts": "52200000000001547",
+        "contracts": "0",
+        "job_escrow": "0",
+        "strategic_escrow": "0",
+        "total": "52200000000001547"
+      }
+    }
+  ],
+  "v2_public_base_fresh": [
+    {
+      "all_awards_fictional": true,
+      "award_count": 0,
+      "height": 5,
+      "lifetime_ceiling": 1000000000000000000,
+      "mode": "expiry",
+      "personal_preserved": true,
+      "refusals": [
+        "ordinary-zero-governor-still-refused",
+        "untrusted-profile-marker-refused",
+        "unsupported-frozen-r318-assertion-refused",
+        "missing-personal-opening-consent",
+        "altered-opening-personal",
+        "ordinary-wire-selector-refused",
+        "missing-founder-strategy",
+        "purpose-cap-excess",
+        "unproven-residual-necessity",
+        "insufficient-independent-review",
+        "wrong-predecessor",
+        "unearned-settlement",
+        "held-earned-settlement",
+        "expired-founding-mandate",
+        "expired-mandate-no-revival",
+        "expired-award-refused",
+        "duplicate-earned-settlement"
+      ],
+      "scope": "generic fictional TEST; third unadopted founding alternative; no legal entitlement",
+      "settled_claim_count": 0,
+      "source_sha256": {
+        "cryptogenesis/ledger.py": "5fff81b098e2e81be61d6d6cfee8e7c6b17a9e828dc066277e75ada636c2785c",
+        "cryptogenesis/sdk.py": "cc97594fdd8afd5363e63b595cd3e5f35a17407ec8bf57223d57d106b40ea96f",
+        "cryptogenesis/strategic_allocation_research.py": "cd34c194571f69aabc06e05dbd70c0effe5506a7d963478f564830d2c5500a3f",
+        "qualification/checkpoint_sync.py": "60cc75c977d89540988fe17b9d45df8903ced396cf3c28be98a8d43b52f4b2c3",
+        "qualification/live_admission.py": "0333d5f98d85644ebed84e1e75933ae2506c499dcd3681b885b4def5bca29c86",
+        "qualification/unified_rules.py": "39bde3b1b880cd8dc4659873f9885bc04d4741f4753082dfa42729f2fa114ce7"
+      },
+      "supply": {
+        "accounts": "52200000000001500",
+        "contracts": "0",
+        "job_escrow": "0",
+        "strategic_escrow": "0",
+        "total": "52200000000001500"
+      }
+    },
+    {
+      "all_awards_fictional": true,
+      "award_count": 2,
+      "height": 12,
+      "lifetime_ceiling": 1000000000000000000,
+      "mode": "strategic",
+      "personal_preserved": true,
+      "refusals": [
+        "ordinary-zero-governor-still-refused",
+        "untrusted-profile-marker-refused",
+        "unsupported-frozen-r318-assertion-refused",
+        "missing-personal-opening-consent",
+        "altered-opening-personal",
+        "ordinary-wire-selector-refused",
+        "missing-founder-strategy",
+        "purpose-cap-excess",
+        "unproven-residual-necessity",
+        "insufficient-independent-review",
+        "wrong-predecessor",
+        "unearned-settlement",
+        "award-review-insufficient",
+        "award-no-deemed-earned-service",
+        "award-exceeds-residual-authorization",
+        "duplicate-award",
+        "no-fresh-governor-quorum",
+        "founder-alone-after-B-retirement",
+        "retired-B-no-revival",
+        "award-founder-alone-after-B",
+        "award-lot-cannot-become-earned-claim",
+        "duplicate-earned-settlement"
+      ],
+      "scope": "generic fictional TEST; third unadopted founding alternative; no legal entitlement",
+      "settled_claim_count": 0,
+      "source_sha256": {
+        "cryptogenesis/ledger.py": "5fff81b098e2e81be61d6d6cfee8e7c6b17a9e828dc066277e75ada636c2785c",
+        "cryptogenesis/sdk.py": "cc97594fdd8afd5363e63b595cd3e5f35a17407ec8bf57223d57d106b40ea96f",
+        "cryptogenesis/strategic_allocation_research.py": "cd34c194571f69aabc06e05dbd70c0effe5506a7d963478f564830d2c5500a3f",
+        "qualification/checkpoint_sync.py": "60cc75c977d89540988fe17b9d45df8903ced396cf3c28be98a8d43b52f4b2c3",
+        "qualification/live_admission.py": "0333d5f98d85644ebed84e1e75933ae2506c499dcd3681b885b4def5bca29c86",
+        "qualification/unified_rules.py": "39bde3b1b880cd8dc4659873f9885bc04d4741f4753082dfa42729f2fa114ce7"
+      },
+      "supply": {
+        "accounts": "52200000000001547",
+        "contracts": "0",
+        "job_escrow": "0",
+        "strategic_escrow": "0",
+        "total": "52200000000001547"
+      }
+    }
+  ]
+}

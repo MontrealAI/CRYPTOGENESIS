@@ -1,0 +1,653 @@
+diff --git a/cryptogenesis/ledger.py b/cryptogenesis/ledger.py
+index 5bc9f481..665469cc 100644
+--- a/cryptogenesis/ledger.py
++++ b/cryptogenesis/ledger.py
+@@ -72,7 +72,7 @@ FOUNDER_DECISION = "founder_decision"
+ _CAPACITY_BATCH = "sponsor_accounts"
+ FEDERATION_KINDS = frozenset({"domain_reserve", "domain_claim", "domain_cancel", "domain_settle", "domain_refund"})
+ FEDERATION_BODY_BYTES = 320 * 1024
+-_KINDS = _PAYMENTS | {FOUNDER_DECISION, _CAPACITY_BATCH, "fund_contributions", "refund_sponsored_work", "attest_monetary_time", "reward_contribution", "compute", "register", "rotate", "set_recovery", "recover", "clear_recovery"} | _GOVERNANCE | FEDERATION_KINDS | {"potential_test_action"}
++_KINDS = _PAYMENTS | {FOUNDER_DECISION, _CAPACITY_BATCH, "fund_contributions", "refund_sponsored_work", "attest_monetary_time", "reward_contribution", "compute", "register", "rotate", "set_recovery", "recover", "clear_recovery"} | _GOVERNANCE | FEDERATION_KINDS | {"potential_test_action", "strategic_test_action"}
+ 
+ 
+ class LedgerError(ValueError):
+@@ -272,6 +272,8 @@ class Ledger:
+         fields = {"protocol", "name", "accounts", "validators"}
+         if "potential_research" in genesis:
+             fields.add("potential_research")
++        if "strategic_allocation_research" in genesis:
++            fields.add("strategic_allocation_research")
+         if "test_federation" in genesis:
+             fields.add("test_federation")
+         if "retirement_rule" in genesis:
+@@ -321,7 +323,8 @@ class Ledger:
+         if "round_protocol" in genesis:
+             fields.add("round_protocol")
+             if (genesis["round_protocol"] not in NATIVE_ROUND_PROFILES or not membership
+-                    or genesis.get("launch_profile") != PQ_ONLY_LAUNCH_PROFILE or "governors" not in genesis):
++                    or genesis.get("launch_profile") != PQ_ONLY_LAUNCH_PROFILE
++                    or ("governors" not in genesis and "strategic_allocation_research" not in genesis)):
+                 raise LedgerError("native rounds require the standard PQ-only profile, separate governors and membership")
+         if "validator_capacity" in genesis:
+             fields.add("validator_capacity")
+@@ -548,6 +551,9 @@ class Ledger:
+         if "potential_research" in genesis:
+             from . import potential_research
+             potential_research.configure(genesis, state, total)
++        if "strategic_allocation_research" in genesis:
++            from . import strategic_allocation_research
++            strategic_allocation_research.configure(self, genesis, state, total)
+         self._genesis = deepcopy(genesis)
+         self._state = state
+         self._account_page_cache = []
+@@ -1007,6 +1013,8 @@ class Ledger:
+         """Build an unsigned body from the current head; signing is external."""
+         if kind == "potential_test_action" and "potential_research" not in self._genesis:
+             raise LedgerError("unknown transaction kind")
++        if kind == "strategic_test_action" and "strategic_allocation_research" not in self._genesis:
++            raise LedgerError("unknown transaction kind")
+         if type(kind) is not str or kind not in _KINDS:
+             raise LedgerError("unknown transaction kind")
+         self._check_federation_kind(kind)
+@@ -1421,6 +1429,10 @@ class Ledger:
+             from . import potential_research
+             potential_research.apply(self, state, item, height)
+             return
++        if kind == "strategic_test_action":
++            from . import strategic_allocation_research
++            strategic_allocation_research.apply(self,state,item,height)
++            return
+         institutional = False
+         if kind == FOUNDER_DECISION:
+             if "founder_authority" not in state:
+@@ -1684,7 +1696,7 @@ class Ledger:
+         if type(transactions) is not list or len(transactions) > MAX_TRANSACTIONS:
+             raise LedgerError("invalid transaction list")
+         if len(transactions) > 1 and any(isinstance(item, dict) and isinstance(item.get("body"), dict)
+-                                         and item["body"].get("kind") in ("advance_profile", "admit_capability", _CAPACITY_BATCH) for item in transactions):
++                                         and item["body"].get("kind") in ("advance_profile", "admit_capability", _CAPACITY_BATCH, "strategic_test_action") for item in transactions):
+             raise LedgerError("profile or batch admission must be certified in its own block")
+         if len(transactions) > 1 and "test_federation" in self._genesis and any(
+                 type(item) is dict and type(item.get("body")) is dict
+@@ -1811,6 +1823,9 @@ class Ledger:
+         if "potential_research" in self._genesis:
+             from . import potential_research
+             expected_supply = potential_research.expected_supply(candidate)
++        if "strategic_allocation_research" in self._genesis:
++            from . import strategic_allocation_research
++            expected_supply = strategic_allocation_research.expected_supply(candidate)
+         if "test_federation" in candidate:
+             from . import native_federation
+ 
+diff --git a/cryptogenesis/sdk.py b/cryptogenesis/sdk.py
+index 8c1f0cbc..9b4987f9 100644
+--- a/cryptogenesis/sdk.py
++++ b/cryptogenesis/sdk.py
+@@ -55,6 +55,10 @@ def native_supply(ledger):
+         from .potential_research import expected_supply
+         if total != expected_supply(state):
+             raise ValueError("native custody differs from research monetary reconciliation")
++    elif "strategic_allocation_research" in genesis:
++        from .strategic_allocation_research import expected_supply
++        if total != expected_supply(state):
++            raise ValueError("native custody differs from strategic research reconciliation")
+     elif total != sum(item["balance"] for item in genesis["accounts"].values()):
+         raise ValueError("native custody buckets differ from the genesis allocation")
+     buckets = {"accounts": str(accounts), "contracts": str(contracts), "job_escrow": str(escrow), "total": str(total)}
+@@ -64,6 +68,10 @@ def native_supply(ledger):
+         held = sum(state["potential_research"]["escrow"].values())
+         buckets["necessity_escrow"] = str(held)
+         buckets["total"] = str(total + held)
++    if "strategic_allocation_research" in genesis:
++        held=sum(state["strategic_allocation_research"]["escrow"].values())
++        buckets["strategic_escrow"]=str(held)
++        buckets["total"]=str(total+held)
+     return buckets
+ 
+ 
+diff --git a/cryptogenesis/strategic_allocation_research.py b/cryptogenesis/strategic_allocation_research.py
+new file mode 100644
+index 00000000..6ad1903c
+--- /dev/null
++++ b/cryptogenesis/strategic_allocation_research.py
+@@ -0,0 +1,301 @@
++"""Third, unadopted strategic allocation option: isolated valueless TEST only.
++
++Frozen R3.18 fixes full issuance; C1 proposes personal-only opening. This
++candidate is neither. It operates only on fresh source-bound origins with
++explicit signed prior instruments. No real recipient categories, rights,
++entitlements, operating authority or financial activation are represented.
++"""
++from copy import deepcopy
++from hashlib import sha256
++from pathlib import Path
++from . import ledger as L
++from .codec import canonical,digest
++FIELD="strategic_allocation_research"
++KIND="strategic_test_action"
++PROFILE="strategic-allocation-valueless-research-v2"
++BASE="61f5555982ca5a80fe82355aba8fd3e69d2cb8d6"
++R318="45ea0d04b54b3d5b508b0ac07260f0b73d0cc93fd9afdf2530a89aad5738810d"
++OPEN=52_200_000*10**9
++LIMIT=10**18
++CAP=dict(FRONTIER=500_000_000*10**9,SECURITY=200_000_000*10**9,
++         ECOSYSTEM=150_000_000*10**9,TREASURY=97_800_000*10**9)
++TERMS={"status":"unadopted-third-proposed-founding-alternative",
++       "personal_opening":OPEN,"lifetime_ceiling":LIMIT,"purpose_caps":CAP,
++       "opening":"optional independently reviewed predetermined recipient allocations",
++       "later":"lawfully scoped earned-service reserve and independently justified discretionary awards; existing funded matched payment first; only necessary residual created",
++       "expiry":"explicit prior mandate expiration or first operative governor quorum, never revived",
++       "rights":"earned obligations and matched escrow survive founding mandate retirement",
++       "scope":"generic fictional TEST beneficiaries; no external right or promise"}
++DOMAIN=b"SOVEREIGN/strategic-TEST-prior/v1\0"
++FILES=("cryptogenesis/strategic_allocation_research.py","cryptogenesis/ledger.py","cryptogenesis/sdk.py",
++       "qualification/unified_rules.py","qualification/checkpoint_sync.py","qualification/live_admission.py")
++
++def require(x,m):
++    if not x:raise L.LedgerError(m)
++
++def pins():
++    root=Path(__file__).resolve().parent.parent
++    return {n:sha256((root/n).read_bytes()).hexdigest() for n in FILES}
++
++def unsigned(genesis):
++    return {k:v for k,v in genesis.items() if k!=FIELD}
++
++def prior_message(instrument):
++    return DOMAIN+canonical(instrument)
++
++def _key(x,label):
++    return L._identifier(x,label)
++def _positive(x,label):return L._integer(x,1,LIMIT,label)
++def _commit(x):
++    require(type(x) is str and len(x)==193 and x[96]==":" and all(c in "0123456789abcdef" for c in x.replace(":","")),"exact native evidence commitment")
++    return x
++def quorum(roles):return (2*len(roles))//3+1
++
++def opening_record(genesis,*,founder,personal,operator,reviewers,candidates,through,opening):
++    return dict(profile=PROFILE,base=BASE,r318=R318,source_sha256=pins(),terms=deepcopy(TERMS),
++                prior=digest("strategic-TEST-genesis-predecessor",unsigned(genesis)),
++                founder=founder,personal=personal,operator=operator,reviewers=sorted(reviewers),
++                candidates=sorted(candidates),through=through,opening=deepcopy(opening))
++
++def _role_policy(genesis,state,role):
++    if role in state["validators"]:
++        p=genesis["validators"].get(role);current=state["validators"][role]
++    else:
++        p=genesis["accounts"].get(role,{}).get("policy")
++        current=state["accounts"].get(role,{}).get("policy")
++    require(p is not None and p==current,"unqualified or changed role policy")
++    return current
++
++def _verify(ledger,genesis,state,signatures,message,required,optional=(),minimum=0):
++    L._object(signatures,label="distinct approvals")
++    names=set(signatures);required=set(required);optional=set(optional)
++    require(required<=names<=required|optional and len(names&optional)>=minimum,"missing or unexpected independent authority")
++    for role,sig in signatures.items():
++        ledger._authorize(_role_policy(genesis,state,role),sig,message,state["retired_families"],all_keys=True)
++
++def configure(ledger,genesis,state,total):
++    g=genesis[FIELD];L._object(g,{"instrument","signatures"},"strategic opening")
++    inst=L._object(g["instrument"],{"profile","base","r318","source_sha256","terms","prior",
++                 "founder","personal","operator","reviewers","candidates","through","opening"},"prior instrument")
++    require(genesis.get("native_asset")=={"symbol":"TEST","decimals":9}
++       and genesis.get("round_protocol")==L.SUSTAINED_ROUND_PROFILE
++       and genesis.get("launch_profile")==L.PQ_ONLY_LAUNCH_PROFILE,
++       "strategic alternative requires explicit sustained valueless TEST")
++    require(not {"financial_authority","founder_authority","potential_research","test_federation",
++         "omega_reserve","omega_treasury","monetary_constitution","governors","native_compute",
++         "valueless_profile_progression","continuity_test","opening_continuity"}.intersection(genesis),
++         "separate unadopted strategic origin only")
++    expected=opening_record(genesis,founder=inst["founder"],personal=inst["personal"],operator=inst["operator"],
++                  reviewers=inst["reviewers"],candidates=inst["candidates"],through=inst["through"],opening=inst["opening"])
++    require(inst==expected,"source/alternative/prior instrument differs")
++    L._integer(inst["through"],1,label="independently admitted founding mandate expiration")
++    reviewers=inst["reviewers"];candidates=inst["candidates"]
++    require(type(reviewers) is list and type(candidates) is list
++            and len(reviewers) in (4,7) and len(candidates) in (4,7),"existing native quorum-sized research bodies")
++    names=[inst["founder"],inst["personal"],inst["operator"],*reviewers,*candidates]
++    require(len(set(names))==len(names) and set(names)<=state["accounts"].keys(),"distinct role identities")
++    require(not set(names)&state["validators"].keys(),"separate native validator roles")
++    personal=inst["personal"]
++    funded={personal:OPEN};issued=dict.fromkeys(CAP,0);lots=set();recipients=set()
++    require(type(inst["opening"]) is list,"opening table")
++    for row in inst["opening"]:
++        L._object(row,{"lot","purpose","recipient","atoms","justification","evidence"},"strategic opening row")
++        lot=_key(row["lot"],"opening economic lot");recipient=_key(row["recipient"],"opening recipient")
++        require(lot not in lots and recipient in state["accounts"] and recipient not in names
++                and recipient not in state["validators"],"distinct eligible opening beneficiary")
++        require(row["purpose"] in CAP and row["justification"]=="reviewed-opening-TEST-only","reviewed strategic purpose")
++        _commit(row["evidence"]); amount=_positive(row["atoms"],"opening atoms")
++        lots.add(lot);recipients.add(recipient);funded[recipient]=funded.get(recipient,0)+amount
++        issued[row["purpose"]]+=amount
++    require(all(issued[p]<=CAP[p] for p in CAP) and OPEN+sum(issued.values())<=LIMIT,"immutable allocation ceilings")
++    require({k:v["balance"] for k,v in state["accounts"].items() if v["balance"]}==funded
++            and total==sum(funded.values()),"exact predetermined opening balances")
++    # Prior instrument signed by Founder strategy and personal owner distinct,
++    # all opening recipients, independent reviewers and all actual validators.
++    _verify(ledger,genesis,state,g["signatures"],prior_message(inst),
++            {inst["founder"],personal,inst["operator"],*recipients,*state["validators"]},reviewers,quorum(reviewers))
++    state[FIELD]=dict(opening=deepcopy(inst["opening"]),issued=issued,reserved=dict.fromkeys(CAP,0),
++        exposure=deepcopy(issued),escrow={},claims={},awards={},appointed=[],retired_at=None,
++        founder_mandate=digest("strategic-TEST-prior-instrument",inst))
++    expected_supply(state)
++
++def expected_supply(state):
++    m=state[FIELD]
++    L._object(m,{"opening","issued","reserved","exposure","escrow","claims","awards","appointed","retired_at","founder_mandate"})
++    issued=dict.fromkeys(CAP,0);reserved=dict.fromkeys(CAP,0);exp=dict.fromkeys(CAP,0);esc={};lots=set()
++    for row in m["opening"]:
++        p=row["purpose"];a=row["atoms"];issued[p]+=a;exp[p]+=a;lots.add(row["lot"])
++    require(len(lots)==len(m["opening"]),"duplicate opening lot")
++    for lot,c in m["claims"].items():
++        require(lot not in lots,"duplicate economic lot");lots.add(lot)
++        L._object(c,{"terms","matched","net","opened","earned","paid","status","instruction","delivery","hold"},"strategic claim")
++        t=c["terms"];p=t["purpose"];gross=t["gross"]
++        require(t["lot"]==lot and p in CAP and c["matched"]+c["net"]==gross,"claim purpose and funding composition")
++        L._integer(c["matched"],0,gross,"matched existing atoms");L._integer(c["net"],0,gross,"residual atoms")
++        L._integer(c["opened"],1,label="opening boundary");exp[p]+=gross
++        require(c["status"] in ("reserved","earned","paid"),"claim state")
++        if c["status"]=="paid":
++            L._integer(c["earned"],c["opened"]+1,label="earned boundary")
++            L._integer(c["paid"],c["earned"]+1,label="paid boundary")
++            require(c["hold"] is None and c["delivery"] is not None,"settled claim conditions")
++            issued[p]+=c["net"]
++        else:
++            require(c["paid"] is None,"premature settlement")
++            if c["status"]=="earned":
++                L._integer(c["earned"],c["opened"]+1,label="earned boundary");_commit(c["delivery"])
++            else:require(c["earned"] is None and c["delivery"] is None,"unearned claim")
++            reserved[p]+=c["net"]
++            if c["matched"]:esc[lot]=c["matched"]
++    for lot,a in m["awards"].items():
++        require(lot not in lots,"duplicate economic lot");lots.add(lot)
++        L._object(a,{"terms","matched","net","height","instruction"},"executed discretionary award")
++        t=a["terms"];_award_terms(t);p=t["purpose"];gross=t["gross"]
++        require(t["lot"]==lot and a["matched"]+a["net"]==gross,"award funding composition")
++        L._integer(a["matched"],0,gross,"award existing matched atoms")
++        L._integer(a["net"],0,gross,"award residual atoms")
++        L._integer(a["height"],1,label="award finalized boundary");_commit(a["instruction"])
++        issued[p]+=a["net"];exp[p]+=gross
++    require((issued,reserved,exp,esc)==(m["issued"],m["reserved"],m["exposure"],m["escrow"]),"strategic monetary reconciliation")
++    require(all(0<=issued[k]+reserved[k]<=CAP[k] and 0<=exp[k]<=CAP[k] for k in CAP),"purpose/all-in exposure ceiling")
++    require(OPEN+sum(issued.values())+sum(reserved.values())<=LIMIT,"lifetime ceiling")
++    return OPEN+sum(issued.values())-sum(esc.values())
++
++def _terms(data):
++    L._object(data,{"lot","purpose","recipient","payer","gross","max_residual","evidence","menu"},"strategic order")
++    _key(data["lot"],"economic lot");_key(data["recipient"],"recipient");_key(data["payer"],"payer")
++    require(data["purpose"] in CAP,"eligible purpose")
++    g=_positive(data["gross"],"gross atoms");L._integer(data["max_residual"],0,g,"maximum residual")
++    _commit(data["evidence"]);require(type(data["menu"]) is list and data["menu"],"competitive alternatives")
++    menu={}
++    for row in data["menu"]:
++        L._object(row,{"id","atoms","lower","upper"},"qualified alternative")
++        name=_key(row["id"],"alternative")
++        require(name not in menu,"duplicate alternative")
++        L._integer(row["atoms"],0,g,"alternative atoms")
++        L._integer(row["lower"],0,label="lower reviewed benefit")
++        L._integer(row["upper"],row["lower"],label="upper reviewed benefit")
++        menu[name]=row
++    require(any(not x["atoms"] for x in menu.values()),"zero-creation comparison required")
++    return menu
++
++def _award_terms(data):
++    L._object(data,{"lot","purpose","recipient","payer","gross","max_residual","evidence","basis",
++                    "necessity"},"discretionary strategic award")
++    _key(data["lot"],"economic lot");_key(data["recipient"],"recipient");_key(data["payer"],"payer")
++    require(data["purpose"] in CAP,"eligible lawful purpose")
++    require(data["basis"]=="independently-justified-discretionary-TEST-award",
++            "separate discretionary award basis; not a purported service payment")
++    g=_positive(data["gross"],"award gross atoms")
++    L._integer(data["max_residual"],0,g,"award maximum residual")
++    _commit(data["evidence"]);_commit(data["necessity"])
++    return data
++
++def _authority(ledger,state,m,inst,height,approvals,message,roles):
++    # Strategy and institutional authority are separately identified. The
++    # prior signed B scope covers this research only; first G quorum retires B.
++    require(inst["founder"] in roles,"Founder strategic assent required")
++    reviewers=set(inst["reviewers"]);g=set(m["appointed"]);names=set(approvals)
++    required=set(roles);optional=reviewers.copy()
++    require(len(names&reviewers)>=quorum(reviewers),"review quorum absent")
++    if m["retired_at"] is None:
++        require(height<=inst["through"] and len(g)<quorum(inst["candidates"]),"founding mandate ended")
++    else:
++        require(len(g)>=quorum(inst["candidates"]) and len(names&g)>=quorum(inst["candidates"]),"operative governor quorum required")
++        optional|=g
++    _verify(ledger,ledger._genesis,state,approvals,message,required,optional,quorum(reviewers))
++
++def apply(ledger,state,item,height):
++    require(FIELD in ledger._genesis,"strategic profile not enrolled")
++    m=state[FIELD];inst=ledger._genesis[FIELD]["instrument"]
++    body=item["body"];p=body["payload"];L._object(p,{"action","parent","height","input"},"strategic native intent")
++    require(p["parent"]==ledger.tip and type(p["height"]) is int and p["height"]==height,"wrong certified predecessor")
++    actor=inst["operator"];a=state["accounts"][actor]
++    require(body["actor"]==actor and body["nonce"]==a["nonce"] and body["policy_version"]==a["policy"]["version"] and not item["proof"],
++            "stale or unqualified executor")
++    message=L.tx_message(body);ledger._authorize(_role_policy(ledger._genesis,state,actor),item["signatures"],message,state["retired_families"],all_keys=True)
++    action=p["action"];d=p["input"];approvals=item["approvals"]
++    reviewers=set(inst["reviewers"]);names=set(approvals)
++    if action=="appoint":
++        L._object(d,{"candidate"},"Governor appointment");candidate=d["candidate"]
++        require(m["retired_at"] is None and height<=inst["through"] and candidate in inst["candidates"] and candidate not in m["appointed"],
++                "no lawful founding appointment")
++        _verify(ledger,ledger._genesis,state,approvals,message,{inst["founder"],candidate},reviewers,quorum(reviewers))
++        m["appointed"]=sorted([*m["appointed"],candidate])
++    elif action=="constitute":
++        L._object(d,{"roster"},"first actual Governor quorum")
++        g=set(m["appointed"])
++        require(m["retired_at"] is None and height<=inst["through"] and d["roster"]==m["appointed"]
++                and len(g)>=quorum(inst["candidates"]),"no lawfully constituted fresh quorum")
++        require(len(names&g)>=quorum(inst["candidates"]) and len(names&reviewers)>=quorum(reviewers),
++                "fresh affirmative Governor and reviewer quorums required")
++        _verify(ledger,ledger._genesis,state,approvals,message,{inst["founder"]},g|reviewers,quorum(inst["candidates"])+quorum(reviewers))
++        m["retired_at"]=height
++    elif action=="reserve":
++        menu=_terms(d);lot=d["lot"];p=d["purpose"];gross=d["gross"]
++        require(lot not in m["claims"] and lot not in m["awards"] and lot not in {x["lot"] for x in m["opening"]},"economic lot already used")
++        payee=d["recipient"];payer=d["payer"]
++        restricted={inst["founder"],inst["personal"],inst["operator"],*inst["reviewers"],*inst["candidates"]}
++        require(payee in state["accounts"] and payer in state["accounts"] and payee!=payer
++                and not {payer,payee}&restricted,"separate eligible recipient/payer")
++        _authority(ledger,state,m,inst,height,approvals,message,{inst["founder"],payee,payer})
++        # Existing dedicated matched funding has priority; no assumed external revenue.
++        matched=min(gross,state["accounts"][payer]["balance"]);net=gross-matched
++        require(net<=d["max_residual"],"residual exceeds authorized maximum")
++        best=min(menu.values(),key=lambda x:(-x["lower"],x["atoms"],x["id"]))
++        require(best["atoms"]==net,"winner differs from exact residual")
++        if net:require(best["lower"]>max(x["upper"] for x in menu.values() if not x["atoms"]),"no demonstrated necessity over existing alternatives")
++        require(m["issued"][p]+m["reserved"][p]+net<=CAP[p] and m["exposure"][p]+gross<=CAP[p],"purpose ceiling")
++        require(OPEN+sum(m["issued"].values())+sum(m["reserved"].values())+net<=LIMIT,"lifetime ceiling")
++        if matched:
++            state["accounts"][payer]["balance"]-=matched
++            state["accounts"][payer]["nonce"]+=1
++            m["escrow"][lot]=matched
++        m["reserved"][p]+=net;m["exposure"][p]+=gross
++        instruction=digest("strategic-TEST-once",{"origin":ledger.chain_id,"parent":ledger.tip,"terms":d,"matched":matched,"net":net})
++        m["claims"][lot]=dict(terms=deepcopy(d),matched=matched,net=net,opened=height,earned=None,paid=None,
++             status="reserved",instruction=instruction,delivery=None,hold=None)
++    elif action=="award":
++        _award_terms(d);lot=d["lot"];p=d["purpose"];gross=d["gross"]
++        require(lot not in m["claims"] and lot not in m["awards"] and lot not in {x["lot"] for x in m["opening"]},
++                "economic lot already used")
++        recipient=d["recipient"];payer=d["payer"]
++        restricted={inst["founder"],inst["personal"],inst["operator"],*inst["reviewers"],*inst["candidates"]}
++        require(recipient in state["accounts"] and payer in state["accounts"] and recipient!=payer
++                and not {payer,recipient}&restricted,"separate eligible award recipient/payer")
++        _authority(ledger,state,m,inst,height,approvals,message,{inst["founder"],recipient,payer})
++        matched=min(gross,state["accounts"][payer]["balance"]);net=gross-matched
++        require(net<=d["max_residual"],"award residual exceeds authorized necessity ceiling")
++        require(m["issued"][p]+m["reserved"][p]+net<=CAP[p] and m["exposure"][p]+gross<=CAP[p],
++                "award purpose ceiling")
++        require(OPEN+sum(m["issued"].values())+sum(m["reserved"].values())+net<=LIMIT,"lifetime ceiling")
++        if matched:
++            state["accounts"][payer]["balance"]-=matched
++            state["accounts"][payer]["nonce"]+=1
++        state["accounts"][recipient]["balance"]+=gross
++        m["issued"][p]+=net;m["exposure"][p]+=gross
++        instruction=digest("strategic-TEST-discretionary-award-once",
++             {"origin":ledger.chain_id,"parent":ledger.tip,"terms":d,"matched":matched,"net":net})
++        m["awards"][lot]=dict(terms=deepcopy(d),matched=matched,net=net,height=height,instruction=instruction)
++    elif action in ("earn","hold","resolve","settle"):
++        L._object(d,{"lot","proof"},"claim action")
++        c=m["claims"].get(d["lot"]);require(c is not None and c["status"]!="paid","no outstanding claim")
++        t=c["terms"];p=t["purpose"];proof=_commit(d["proof"])
++        if action=="earn":
++            require(c["status"]=="reserved" and c["hold"] is None,"claim cannot be earned twice or while held")
++            _verify(ledger,ledger._genesis,state,approvals,message,{t["recipient"]},reviewers,quorum(reviewers))
++            c.update(status="earned",earned=height,delivery=proof)
++        elif action in ("hold","resolve"):
++            _verify(ledger,ledger._genesis,state,approvals,message,(),reviewers,quorum(reviewers))
++            if action=="hold":
++                require(c["hold"] is None,"already held");c["hold"]=proof
++            else:
++                require(c["hold"]==proof,"wrong protective hold");c["hold"]=None
++        else:
++            require(c["status"]=="earned" and c["hold"] is None and proof==c["instruction"] and not approvals,
++                    "earned exact once-only automatic settlement requires no fresh Founder/G permission")
++            payee=t["recipient"];state["accounts"][payee]["balance"]+=t["gross"]
++            m["issued"][p]+=c["net"];m["reserved"][p]-=c["net"];m["escrow"].pop(d["lot"],None)
++            c.update(status="paid",paid=height)
++    else:raise L.LedgerError("unsupported strategic research action")
++    a["nonce"]+=1
++    expected_supply(state)
+diff --git a/qualification/checkpoint_sync.py b/qualification/checkpoint_sync.py
+index c3d52d7f..4af892f2 100644
+--- a/qualification/checkpoint_sync.py
++++ b/qualification/checkpoint_sync.py
+@@ -77,6 +77,8 @@ def restore_ledger(genesis, expected_chain_id, policy, policy_pin, bundle, manif
+ 
+ def _validate_state(ledger, state, height):
+     from cryptogenesis import omega_reserve
++    if "strategic_allocation_research" in ledger.genesis:
++        raise LedgerError("unadopted strategic TEST requires exact Genesis and complete certified suffix replay")
+     if "potential_research" in ledger.genesis:
+         # Research profile accepts only the pre-issuance activation snapshot.
+         # Later checkpoints require the predecessor and actual native seal history.
+diff --git a/qualification/live_admission.py b/qualification/live_admission.py
+index 30fcb6d0..f030c0eb 100644
+--- a/qualification/live_admission.py
++++ b/qualification/live_admission.py
+@@ -38,7 +38,7 @@ SUBMISSION_RECEIPT = "intake-receipt.json"
+ SUBMISSION_WAIT = 12
+ 
+ 
+-def _wire_intent(item, *, governed, standard=False, committee_test=False, potential=False):
++def _wire_intent(item, *, governed, standard=False, committee_test=False, potential=False, strategic=False):
+     _object(item, {"body", "signatures", "proof", "approvals"}, "live intent envelope")
+     kind = _object(item["body"], label="live intent body").get("kind")
+     committee_transfer = standard and kind == "transfer" and bool(item["approvals"])
+@@ -50,7 +50,8 @@ def _wire_intent(item, *, governed, standard=False, committee_test=False, potent
+     elif standard:
+         if (type(kind) is not str or kind not in STANDARD_LIVE_KINDS
+                 and not (committee_test and kind == SOV_DYNAMIC_ROSTER_OPERATION)
+-                and not (potential and kind == "potential_test_action")):
++                and not (potential and kind == "potential_test_action")
++                and not (strategic and kind == "strategic_test_action")):
+             raise LedgerError("intent is outside standard live admission")
+     elif not governed:
+         raise LedgerError("ordinary intake accepts owner-signed transfers only")
+@@ -62,7 +63,8 @@ def _wire_intent(item, *, governed, standard=False, committee_test=False, potent
+     transfer_limit = MAX_MIGRATION_BYTES if committee_transfer else MAX_TRANSFER_BYTES
+     maximum = {"transfer": transfer_limit, "sponsor_accounts": MAX_NATIVE_BATCH_BYTES}
+     limit = maximum.get(kind, MAX_MIGRATION_BYTES)
+-    if standard and potential and kind == "potential_test_action":
++    if standard and ((potential and kind == "potential_test_action") or
++                     (strategic and kind == "strategic_test_action")):
+         # Exact inherited governed-roster wire budget leaves room for the
+         # repeated proposal and signed round transcript.
+         limit = SOV_DYNAMIC_ROSTER_BODY_BYTES - 4096
+@@ -260,7 +262,8 @@ class LiveRoutes(Routes):
+         for transaction in transactions:
+             _wire_intent(transaction, governed=self.governed, standard=self.standard,
+                          committee_test=self.standard and self.ledger.committee_test,
+-                         potential=self.standard and "potential_research" in self.ledger.genesis)
++                         potential=self.standard and "potential_research" in self.ledger.genesis,
++                         strategic=self.standard and self.ledger.genesis.get("strategic_allocation_research",{}).get("instrument",{}).get("profile")=="strategic-allocation-valueless-research-v2")
+             if self.validate_intent is not None:
+                 self.validate_intent(self.ledger, transaction)
+         return transactions[0]["body"]
+diff --git a/qualification/unified_rules.py b/qualification/unified_rules.py
+index a7a2388a..e0901980 100644
+--- a/qualification/unified_rules.py
++++ b/qualification/unified_rules.py
+@@ -36,6 +36,8 @@ def live_intents(ledger, proposal, *, standard, governed, certified_readback=Fal
+     kinds = STANDARD_LIVE_KINDS if standard else LIVE_MIGRATION_KINDS if governed else {"transfer"}
+     if standard and "potential_research" in ledger.genesis:
+         kinds = kinds | {"potential_test_action"}
++    if standard and "strategic_allocation_research" in ledger.genesis:
++        kinds = kinds | {"strategic_test_action"}
+     # Dynamic financial rosters remain readback-only. The explicitly enrolled
+     # TEST committee uses live intake with pinned component transport.
+     if standard and (ledger.committee_test or certified_readback and ledger.dynamic_sov_roster):
+diff --git a/research/financial_genesis_potential/strategic_allocation/qualify.py b/research/financial_genesis_potential/strategic_allocation/qualify.py
+new file mode 100644
+index 00000000..91b1e828
+--- /dev/null
++++ b/research/financial_genesis_potential/strategic_allocation/qualify.py
+@@ -0,0 +1,164 @@
++"""Signed native TEST alternative; generic fictional beneficiaries only."""
++import argparse,json
++from copy import deepcopy
++from pathlib import Path
++import subprocess
++from cryptogenesis import ledger as L,wallet,sdk,strategic_allocation_research as S
++from cryptogenesis.codec import canonical,digest
++from qualification.unified_network import StandardCrypto
++from qualification.unified_rules import StandardNativeLedger
++from qualification.wallet_journey import SealingFixture
++from qualification.native_history import NativeHistory
++from qualification.checkpoint_sync import state_head
++
++FOUNDER="strategy";PERSONAL="personal";OP="executor";PAYER="fictional-payer";PAYEE="fictional-beneficiary"
++PAYEE2="fictional-beneficiary-two"
++REVIEW=[f"review-{i}" for i in range(4)];CANDIDATES=[f"candidate-{i}" for i in range(4)]
++VALIDATORS=tuple(f"validator-{i}" for i in range(4))
++def require(x,m):
++    if not x:raise AssertionError(m)
++def refuse(f,label,log):
++    try:f()
++    except L.LedgerError:log.append(label);return
++    raise AssertionError("unexpected acceptance "+label)
++def run(out,mode):
++    crypto=StandardCrypto(memory_library="/lib/x86_64-linux-gnu/libcrypto.so.3")
++    names=[FOUNDER,PERSONAL,OP,PAYER,PAYEE,PAYEE2,*REVIEW,*CANDIDATES,*VALIDATORS]
++    keys={n:wallet.new_keys(crypto,L.PQ_ONLY_ALGORITHMS) for n in names}
++    policy=lambda n:L.make_policy(keys[n].values())
++    balances={n:0 for n in names if n not in VALIDATORS};balances[PERSONAL]=S.OPEN
++    opening=[]
++    if mode=="strategic":
++        # Purely fictional TEST amount; neither a real plan nor a promise.
++        balances[PAYER]=700
++        opening=[dict(lot="opening-fiction",purpose="ECOSYSTEM",recipient=PAYER,atoms=700,
++                      justification="reviewed-opening-TEST-only",evidence=digest("fictional-opening-evidence",mode))]
++    genesis=L.make_genesis({n:{"balance":b,"policy":policy(n)} for n,b in balances.items()},
++        {n:policy(n) for n in VALIDATORS},"Strategic alternative "+mode,pq_only=True,
++        validator_replacement=True,native_rounds=True,sustained_rounds=True,
++        native_asset={"symbol":"TEST","decimals":9})
++    through=3 if mode=="expiry" else 30
++    inst=S.opening_record(genesis,founder=FOUNDER,personal=PERSONAL,operator=OP,reviewers=REVIEW,
++                          candidates=CANDIDATES,through=through,opening=opening)
++    def signs(roles,message):return {n:wallet.sign_message(crypto,keys[n],message) for n in roles}
++    prior_roles=[FOUNDER,PERSONAL,OP,*REVIEW[:3],*VALIDATORS,*([PAYER] if opening else [])]
++    genesis[S.FIELD]={"instrument":inst,"signatures":signs(prior_roles,S.prior_message(inst))}
++    failures=[]
++    bad=deepcopy(genesis);bad.pop(S.FIELD)
++    refuse(lambda:StandardNativeLedger(bad,crypto),"ordinary-zero-governor-still-refused",failures)
++    bad=deepcopy(genesis);bad[S.FIELD]={}
++    refuse(lambda:StandardNativeLedger(bad,crypto),"untrusted-profile-marker-refused",failures)
++    bad=deepcopy(genesis);bad[S.FIELD]["instrument"]["terms"]["status"]="adopted-r318"
++    refuse(lambda:StandardNativeLedger(bad,crypto),"unsupported-frozen-r318-assertion-refused",failures)
++    bad=deepcopy(genesis);bad[S.FIELD]["signatures"].pop(PERSONAL)
++    refuse(lambda:StandardNativeLedger(bad,crypto),"missing-personal-opening-consent",failures)
++    bad=deepcopy(genesis);bad["accounts"][PERSONAL]["balance"]+=1
++    refuse(lambda:StandardNativeLedger(bad,crypto),"altered-opening-personal",failures)
++    f=SealingFixture(StandardNativeLedger(genesis,crypto),VALIDATORS,keys)
++    def packet(action,data,approvals=(),parent=None):
++        l=f.ledger;b=l.transaction(S.KIND,OP,dict(action=action,parent=parent or l.tip,height=l.height+1,input=data),valid_for=1)
++        msg=L.tx_message(b)
++        return L.envelope(b,signs([OP],msg)[OP],approvals=signs(approvals,msg))
++    def include(action,data,approvals=()):
++        f.include(packet(action,data,approvals))
++        m=f.ledger.state[S.FIELD]
++        total=int(sdk.native_supply(f.ledger)["total"])
++        require(total==S.OPEN+sum(m["issued"].values()),"circulation/escrow mismatch")
++        require(f.ledger.state["accounts"][PERSONAL]["balance"]==S.OPEN,"personal opening altered by institutional action")
++        return m
++    def terms(lot,recipient=PAYEE,gross=1500):
++        available=f.ledger.state["accounts"][PAYER]["balance"];net=gross-min(gross,available)
++        return dict(lot=lot,purpose="FRONTIER",recipient=recipient,payer=PAYER,gross=gross,max_residual=net,
++                    evidence=digest("fictional-economic-evidence",lot),menu=[
++                    dict(id="zero-option",atoms=0,lower=1,upper=2),
++                    dict(id="reviewed-option",atoms=net,lower=3,upper=4)])
++    def order(lot,recipient=PAYEE,gross=1500,g=()):
++        return include("reserve",terms(lot,recipient,gross),[FOUNDER,recipient,PAYER,*REVIEW[:3],*g])
++    def action(name,lot,proof,roles=()):
++        return include(name,dict(lot=lot,proof=proof),roles)
++    def earn(lot,recipient=PAYEE):
++        return action("earn",lot,digest("fictional-delivery",lot),[recipient,*REVIEW[:3]])
++    def settle(lot):
++        return action("settle",lot,f.ledger.state[S.FIELD]["claims"][lot]["instruction"])
++    def denied(action_name,data,roles,label,parent=None):
++        item=packet(action_name,data,roles,parent)
++        before=f.ledger.state_commitment()
++        refuse(lambda:f.ledger.prepare_block([item]),label,failures)
++        require(f.ledger.state_commitment()==before,"refusal altered state")
++    def award_terms(lot,recipient,payer,gross):
++        net=max(0,gross-f.ledger.state["accounts"][payer]["balance"])
++        return dict(lot=lot,purpose="ECOSYSTEM",recipient=recipient,payer=payer,gross=gross,max_residual=net,
++                    evidence=digest("fictional-award",lot),basis="independently-justified-discretionary-TEST-award",
++                    necessity=digest("fictional-award-necessity",lot))
++    t=terms("first-order")
++    from qualification.live_admission import _wire_intent
++    refuse(lambda:_wire_intent(packet("reserve",t,[FOUNDER,PAYEE,PAYER,*REVIEW[:3]]),
++                    governed=True,standard=True),"ordinary-wire-selector-refused",failures)
++    denied("reserve",t,[PAYEE,PAYER,*REVIEW[:3]],"missing-founder-strategy")
++    oversized=terms("over-purpose",gross=S.CAP["FRONTIER"]+1)
++    denied("reserve",oversized,[FOUNDER,PAYEE,PAYER,*REVIEW[:3]],"purpose-cap-excess")
++    badmenu=deepcopy(t);badmenu["menu"][0]["upper"]=10
++    denied("reserve",badmenu,[FOUNDER,PAYEE,PAYER,*REVIEW[:3]],"unproven-residual-necessity")
++    denied("reserve",t,[FOUNDER,PAYEE,PAYER,*REVIEW[:2]],"insufficient-independent-review")
++    denied("reserve",t,[FOUNDER,PAYEE,PAYER,*REVIEW[:3]],"wrong-predecessor","0"*96+":"+"0"*96)
++    m=order("first-order");c=m["claims"]["first-order"]
++    require(c["matched"]==(700 if opening else 0),"existing cofunding not first")
++    denied("settle",dict(lot="first-order",proof=c["instruction"]),[],"unearned-settlement")
++    earn("first-order")
++    if mode=="strategic":
++        # Discretionary award distinct from procurement, existing source is empty.
++        direct=award_terms("early-fiction",PAYEE2,PAYER,17)
++        signed=[FOUNDER,PAYEE2,PAYER,*REVIEW[:3]]
++        denied("award",direct,[FOUNDER,PAYEE2,PAYER,*REVIEW[:2]],"award-review-insufficient")
++        wrong=deepcopy(direct);wrong["basis"]="new-services-deemed-earned"
++        denied("award",wrong,signed,"award-no-deemed-earned-service")
++        unfunded=deepcopy(direct);unfunded["max_residual"]=0
++        denied("award",unfunded,signed,"award-exceeds-residual-authorization")
++        m=include("award",direct,signed)
++        require(m["awards"]["early-fiction"]["net"]==17 and "early-fiction" not in m["claims"],
++                "award is direct ownership without invented service claim")
++        denied("award",direct,signed,"duplicate-award")
++    if mode=="expiry":
++        hold=digest("fictional-protective-ground","first-order")
++        action("hold","first-order",hold,REVIEW[:3]);denied("settle",dict(lot="first-order",proof=c["instruction"]),[],"held-earned-settlement")
++        action("resolve","first-order",hold,REVIEW[:3])
++        m=settle("first-order");require(f.ledger.height>through,"earned claim must survive actual explicit expiry")
++        denied("reserve",terms("expired-order",PAYEE2,10),[FOUNDER,PAYEE2,PAYER,*REVIEW[:3]],"expired-founding-mandate")
++        denied("appoint",dict(candidate=CANDIDATES[0]),[FOUNDER,CANDIDATES[0],*REVIEW[:3]],"expired-mandate-no-revival")
++        denied("award",award_terms("expired-award",PAYEE2,PAYER,12),[FOUNDER,PAYEE2,PAYER,*REVIEW[:3]],"expired-award-refused")
++    else:
++        for cnd in CANDIDATES[:3]:include("appoint",dict(candidate=cnd),[FOUNDER,cnd,*REVIEW[:3]])
++        require(f.ledger.state[S.FIELD]["retired_at"] is None,"roster not yet operative quorum")
++        denied("constitute",dict(roster=CANDIDATES[:3]),[FOUNDER,*CANDIDATES[:2],*REVIEW[:3]],"no-fresh-governor-quorum")
++        include("constitute",dict(roster=CANDIDATES[:3]),[FOUNDER,*CANDIDATES[:3],*REVIEW[:3]])
++        require(f.ledger.state[S.FIELD]["retired_at"]==f.ledger.height,"first operative quorum must retire B")
++        settle("first-order")
++        denied("reserve",terms("ordinary-order",PAYEE2,30),[FOUNDER,PAYEE2,PAYER,*REVIEW[:3]],"founder-alone-after-B-retirement")
++        denied("appoint",dict(candidate=CANDIDATES[3]),[FOUNDER,CANDIDATES[3],*REVIEW[:3]],"retired-B-no-revival")
++        order("ordinary-order",PAYEE2,30,CANDIDATES[:3]);earn("ordinary-order",PAYEE2);m=settle("ordinary-order")
++        direct=award_terms("funded-fiction",PAYEE2,PAYEE,19)
++        signed=[FOUNDER,PAYEE2,PAYEE,*REVIEW[:3],*CANDIDATES[:3]]
++        denied("award",direct,[FOUNDER,PAYEE2,PAYEE,*REVIEW[:3]],"award-founder-alone-after-B")
++        m=include("award",direct,signed)
++        require(m["awards"]["funded-fiction"]["net"]==0 and m["awards"]["funded-fiction"]["matched"]==19,
++                "existing revenue-first award requires no creation")
++        denied("reserve",terms("funded-fiction",PAYEE2,12),[FOUNDER,PAYEE2,PAYER,*REVIEW[:3],*CANDIDATES[:3]],
++                "award-lot-cannot-become-earned-claim")
++    denied("settle",dict(lot="first-order",proof=f.ledger.state[S.FIELD]["claims"]["first-order"]["instruction"]),[],"duplicate-earned-settlement")
++    head=state_head(f.ledger);history=NativeHistory(genesis,head["chain_id"],lambda h:f.seals[h-1])
++    try:
++        replay,_=history.advance(head["height"],head["block_id"])
++        require(state_head(replay)==head and replay.state[S.FIELD]==f.ledger.state[S.FIELD],"detached native replay")
++    finally:history.close()
++    result=dict(mode=mode,head=head,source_sha256=S.pins(),state=f.ledger.state[S.FIELD],
++      circulation=sdk.native_supply(f.ledger),personal=f.ledger.state["accounts"][PERSONAL]["balance"],
++      refusals=failures,scope="generic fictional TEST; third unadopted founding alternative; no legal entitlement")
++    out.mkdir()
++    (out/"genesis.json").write_bytes(canonical(genesis))
++    for h,seal in enumerate(f.seals,1):(out/f"seal-{h}.json").write_bytes(canonical(seal))
++    (out/"summary.json").write_text(json.dumps(result,indent=2,sort_keys=True)+"\n")
++    return result
++if __name__=="__main__":
++    p=argparse.ArgumentParser(description=__doc__);p.add_argument("output",type=Path)
++    p.add_argument("mode",choices=("expiry","strategic"))
++    a=p.parse_args();print(json.dumps(run(a.output,a.mode),sort_keys=True,indent=2))
