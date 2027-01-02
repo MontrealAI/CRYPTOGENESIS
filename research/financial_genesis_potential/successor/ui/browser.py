@@ -35,7 +35,7 @@ def test():
     assert all(x[1]>=43.9 and x[2]>=0 for x in report['controls']),(n,report)
     ax=cdp('Accessibility.getFullAXTree')['nodes']
     actionable=[a for a in ax if a.get('role',{}).get('value') in ('button','slider','combobox') and not a['ignored']]
-    assert len(actionable)>=len(report['controls']) and all(a.get('name',{}).get('value','').strip() for a in actionable),(n,len(actionable),report)
+    assert len(actionable)>=len(report['controls']) and all(a.get('name',{}).get('value','').strip() for a in actionable),(n,[(a['role']['value'],a.get('name',{}).get('value','')) for a in actionable],report)
     tot+=1
    js("document.querySelector('[data-key=saving]').focus()")
    key('\ue010')

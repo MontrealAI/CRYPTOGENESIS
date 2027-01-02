@@ -19,7 +19,8 @@ button,select{max-width:100%}table{font-variant-numeric:tabular-nums}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
 </style>""")
 change("function render(){","function render(){\n document.title=T('Sovereign Ω · Financial choices · TEST','Sovereign Ω · Choix financiers · TEST');")
-change('<nav></nav>','<nav></nav>')
+change('<input data-key=',"""<input aria-label="'+title+'" data-key=""")
+change('<select data-key=',"""<select aria-label="'+title+'" data-key=""")
 change("$('#out').innerHTML=a;", """$('#out').innerHTML=a;
  if(typeof document.querySelectorAll==='function'){
   $('nav').setAttribute('aria-label',T('Experiments','Expériences'));
