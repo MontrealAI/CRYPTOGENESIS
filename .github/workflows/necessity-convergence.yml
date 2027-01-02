@@ -1,0 +1,77 @@
+name: Necessity convergence TEST
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/necessity-convergence.yml', 'research/financial_genesis_potential/convergence/**']
+  pull_request:
+    branches: [main]
+    paths: ['.github/workflows/necessity-convergence.yml', 'research/financial_genesis_potential/convergence/**']
+permissions:
+  contents: read
+jobs:
+  evidence:
+    name: Rebuild C1 and qualify the seven-seat TEST derivative
+    if: >-
+      github.repository == 'MontrealAI/CRYPTOGENESIS' && github.event.repository.private == false &&
+      (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-24.04
+    container: python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
+    timeout-minutes: 28
+    outputs:
+      pin: ${{ steps.trial.outputs.pin }}
+    steps:
+      - run: apt-get update -qq && apt-get install -y --no-install-recommends openssl libsodium23 git
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          sparse-checkout: |
+            research/financial_genesis_potential
+            cryptogenesis
+      - id: trial
+        name: Reconstruct TEST supply, mandates and paired quorum proofs
+        working-directory: research/financial_genesis_potential
+        run: |
+          set -eu
+          python -B successor/bootstrap.py --tree
+          python -B candidate/build.py candidate.zip
+          python -IB convergence/assemble.py candidate.zip app
+          python -IB convergence/audit.py
+          python -IB app/run.py new records
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: necessity-convergence-test-${{ github.run_attempt }}
+          path: research/financial_genesis_potential/records/
+          retention-days: 1
+          if-no-files-found: error
+  readback:
+    name: Recover five TEST grants and the H4 receipt on Arm64
+    needs: evidence
+    runs-on: ubuntu-24.04-arm
+    container: python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
+    timeout-minutes: 18
+    steps:
+      - run: apt-get update -qq && apt-get install -y --no-install-recommends openssl libsodium23 git
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          sparse-checkout: |
+            research/financial_genesis_potential
+            cryptogenesis
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          name: necessity-convergence-test-${{ github.run_attempt }}
+          path: research/financial_genesis_potential/records
+      - name: Match the independently transferred pin and reconstruct all 31 states
+        working-directory: research/financial_genesis_potential
+        env:
+          EXPECTED: ${{ needs.evidence.outputs.pin }}
+        run: |
+          set -eu
+          test "$(uname -m)" = aarch64
+          python -B successor/bootstrap.py --tree
+          python -B candidate/build.py candidate.zip
+          python -IB convergence/assemble.py candidate.zip app
+          python -IB app/run.py read records "$EXPECTED"
+          python -IB convergence/recover.py app records "$EXPECTED"
