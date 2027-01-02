@@ -70,3 +70,5 @@ The [first adversarial completeness results](ADVERSARIAL-RESULTS.md) record actu
 ### Native capacity integration milestone
 
 [Governed v6 TEST implementation and evidence](../capacity_omega/NATIVE-V6-RESULT.md): actual source-bound 21-block isolated TEST executes 2,210,600 message gas, 100 authenticated slots, preserves v5 receipts and folds 16 governance transitions with independently replayed same-Genesis history. Synthetic resource declaration is not field capacity. Draft code and exact-head CI, historical-reader compatibility, policy renewal lineage, inherited limits, full signed Ethereum transaction semantics and distributed proof remain outstanding.
+
+**Exact public-head milestone:** a93b2992 independently reran H21 and keyless replay. The 16 additional Lean v6 propositions and 14,500 finite Python correspondence controls passed; historical reader wallet/v6 exact source closures and signed receipt readback are qualified locally, with installed CI still pending. Formal consensus, remaining constitutional propositions and proof aggregation are distinct work under the same existing gates.

@@ -15,7 +15,7 @@ from qualification.stellar_domain_campaign import FILES, next_phase, reconcile
 from qualification.stellar_domain_escrow import C, QUEUE_LIMIT, pin, verify_intent
 from qualification.stellar_domain_reader import (
     MACHINE_READER_FILES,
-    AUTHENTICATED_STORAGE_REPLAY_EXTRA_FILES, FORK_REPLAY_FILES,
+    AUTHENTICATED_STORAGE_REPLAY_EXTRA_FILES, FORK_REPLAY_FILES, V6_REPLAY_FILES,
     BROWSER_ACCESS_SOURCE,
     REPOSITORY_ADMISSION_REPLAY_FILES,
     SUCCESSOR_QUALIFICATION_REPLAY_FILES,
@@ -164,7 +164,7 @@ class PublicDomainEvidence(TestCase):
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
             closure = FILES + READER_EXTRA_FILES + RESOURCE_REPLAY_EXTRA_FILES + TEMPORAL_REPLAY_EXTRA_FILES
-            successor = (FORK_REPLAY_FILES + DESKTOP_WALLET_EXTRA_FILES + WIDE_WALLET_EXTRA_FILES
+            successor = (FORK_REPLAY_FILES + V6_REPLAY_FILES + DESKTOP_WALLET_EXTRA_FILES + WIDE_WALLET_EXTRA_FILES
                          + (BROWSER_SUBMISSION_SOURCE, BROWSER_ACCESS_SOURCE)
                          + DYNASTY_REPLAY_EXTRA_FILES + REPOSITORY_ADMISSION_REPLAY_FILES
                          + EXPANDED_TEST_REPLAY_EXTRA_FILES + FEDERATION_REPLAY_EXTRA_FILES
@@ -182,7 +182,29 @@ class PublicDomainEvidence(TestCase):
             current = {n: sha256((root / n).read_bytes()).hexdigest() for n in FILES}
             verify_source_files(PRODUCER, historical, root)
             verify_source_files(SUCCESSOR, current, root)
-            for name in ("qualification/versioned_seals.py",
+            # Every member of the exact 126-file enrolled v6 closure must remain
+            # necessary. No checksum from the received archive grants a waiver.
+            complete = tuple(dict.fromkeys(
+                closure + DIRECT_TIMED_REPLAY_EXTRA_FILES + AUTHENTICATED_STORAGE_REPLAY_EXTRA_FILES
+                + (WALLET_HANDOFF_CODEC, COMPENSATION_SOURCE) + PAYMENT_WALLET_EXTRA_FILES
+                + successor
+            ))
+            self.assertEqual(len(complete), 126)
+            for name in complete:
+                with self.subTest(closure_member=name):
+                    member = root / name
+                    original = member.read_bytes()
+                    try:
+                        member.write_bytes(original + b"\n")
+                        with self.assertRaises(ValueError):
+                            verify_source_files(PRODUCER, historical, root)
+                        member.unlink()
+                        with self.assertRaises((ValueError, FileNotFoundError)):
+                            verify_source_files(PRODUCER, historical, root)
+                    finally:
+                        member.write_bytes(original)
+            verify_source_files(PRODUCER, historical, root)
+            for name in (*V6_REPLAY_FILES, "qualification/versioned_seals.py",
                          "qualification/repository_distribution.py", *SUCCESSOR_QUALIFICATION_REPLAY_FILES,
                          *SUCCESSOR_ROSTER_REPLAY_FILES, *SUCCESSION_REPLAY_FILES, "cryptogenesis/atomic_continuity.py",
                          "cryptogenesis/chartered_test.py", "cryptogenesis/panel_recovery_test.py",
