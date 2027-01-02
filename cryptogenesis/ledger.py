@@ -633,8 +633,13 @@ class Ledger:
             if "reservation" in storage:
                 config["storage"] = deepcopy(storage["reservation"])
             if config["profile"] == native.STRICT_PROFILE:
-                from sovereign_compute import capacity_v6_intent
-                if capacity_v6_intent.active(state):
+                from sovereign_compute import capacity_v6_intent, capacity_v7_renewal
+                if capacity_v7_renewal.active(state):
+                    # Same byte-identical native execution ABI; only admission lineage changes.
+                    profile = capacity_v6_intent.PROFILE
+                    config["capacity_v6"] = deepcopy(capacity_v7_renewal.execution_reservation(
+                        state["evolution_registry"]["active"]["evm"]))
+                elif capacity_v6_intent.active(state):
                     profile = capacity_v6_intent.PROFILE
                     config["capacity_v6"] = deepcopy(state["evolution_registry"]["active"]["evm"]["reservation"])
                 elif prague_state_intent.active(state):

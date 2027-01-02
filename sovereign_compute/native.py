@@ -707,6 +707,8 @@ def apply(ledger, state, item, height, *, charge=True):
             oldest = min(receipts, key=lambda key: (receipts[key]["height"], key))
             del receipts[oldest]
         receipts[sha256(canonical(item)).hexdigest()] = receipt
+        from . import capacity_v7_renewal
+        capacity_v7_renewal.prune(state)
     return receipt
 
 
@@ -735,7 +737,12 @@ def validate_snapshot(ledger, state, height):
     from . import capacity_v6_intent
     resource_profiles = (prague_resources.PROFILE, prague_temporal_intent.PROFILE, prague_state_intent.PROFILE, capacity_v6_intent.PROFILE)
     resource_activation = temporal_activation = storage_activation = None
+    from . import capacity_v7_renewal
+    renewal=capacity_v7_renewal.active(state)
     capacity_activation=(config["capacity_v6"]["policy"]["activation_height"] if profile==capacity_v6_intent.PROFILE else None)
+    if renewal:
+        capacity_activation=capacity_v7_renewal.first_activation(state["evolution_registry"]["active"]["evm"])
+        capacity_v7_renewal.validate_history(state,height)
     if profile in resource_profiles:
         resource_activation = next((entry["height"] for entry in state["evolution_registry"]["transitions"]
                                     if entry["component"] == "evm"
@@ -757,7 +764,7 @@ def validate_snapshot(ledger, state, height):
                 or (archive.get("active", {}).get("evm") != registry["active"]["evm"]
                     if profile==prague_state_intent.PROFILE else
                     archive.get("active",{}).get("evm",{}).get("implementation") not in
-                    (prague_state_intent.PROFILE,capacity_v6_intent.PROFILE)))):
+                    (prague_state_intent.PROFILE,*capacity_v7_renewal.PROFILES)))):
             raise LedgerError("storage activation differs from its governed lineage")
         if "evm" not in state["compute"]:
             raise LedgerError("authenticated-storage snapshot omits its contract store")
@@ -870,7 +877,9 @@ def validate_snapshot(ledger, state, height):
             fields.update({"capacity_meter","evm_profile"})
             if receipt.get("evm_profile")!=capacity_v6_intent.PROFILE:
                 raise LedgerError("receipt lacks its admitted capacity profile")
-            capacity_v6_intent.validate_meter(receipt,config["capacity_v6"])
+            reservation=(capacity_v7_renewal.historical_reservation(state,receipt)
+                         if renewal else config["capacity_v6"])
+            capacity_v6_intent.validate_meter(receipt,reservation)
         slot_receipt = (storage_activation is not None and receipt_height > storage_activation
                         and receipt.get("action") in evm.ACTIONS and not capacity_receipt)
         if slot_receipt:

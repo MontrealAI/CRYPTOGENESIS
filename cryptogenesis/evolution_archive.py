@@ -34,12 +34,12 @@ def _validate_archived_evm(genesis, previous, successor):
     from sovereign_compute import prague, prague_resource_execution, prague_resources
     from sovereign_compute import prague_state_intent, prague_temporal_intent
 
-    from sovereign_compute import forks, capacity_v6_intent
+    from sovereign_compute import forks, capacity_v7_renewal
 
     implementation = successor["implementation"]
-    if implementation == capacity_v6_intent.PROFILE:
+    if implementation in capacity_v7_renewal.PROFILES:
         if ("financial_authority" in genesis or "certified_time" not in genesis
-                or not capacity_v6_intent.descriptor_matches(successor)):
+                or not capacity_v7_renewal.matched(successor)):
             raise LedgerError("unsupported archived TEST capacity")
         return
     if implementation in forks.PROFILES:
@@ -88,8 +88,8 @@ def validate_anchor(genesis, checkpoint, height):
             if successor != baseline[name]:
                 if name == "evm":
                     _validate_archived_evm(genesis, baseline[name], successor)
-                    from sovereign_compute import capacity_v6_intent
-                    if (successor["implementation"] == capacity_v6_intent.PROFILE
+                    from sovereign_compute import capacity_v7_renewal
+                    if (successor["implementation"] in capacity_v7_renewal.PROFILES
                             and successor["reservation"]["policy"]["activation_height"] > checkpoint["height"]):
                         raise LedgerError("archived capacity activation is outside the authenticated segment")
                 else:

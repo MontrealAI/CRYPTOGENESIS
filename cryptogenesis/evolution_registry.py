@@ -49,10 +49,11 @@ def descriptor(implementation, source, dependencies, specification, evidence, in
         _decode_base64(interpreter, MAX_MODULE_BYTES)
         result["interpreter"] = interpreter
     if reservation is not None:
-        from sovereign_compute import capacity_v6_intent
+        from sovereign_compute import capacity_v6_intent, capacity_v7_renewal
         specs = {application_storage.GOVERNED: application_storage.specification,
                  native_accounts.IMPLEMENTATION: native_accounts.specification,
-                 capacity_v6_intent.PROFILE: capacity_v6_intent.specification}
+                 capacity_v6_intent.PROFILE: capacity_v6_intent.specification,
+                 capacity_v7_renewal.PROFILE: capacity_v7_renewal.specification}
         if interpreter is not None or implementation not in specs or specification != specs[implementation](reservation):
             raise LedgerError("invalid resource descriptor for qualified storage")
         result["reservation"] = deepcopy(reservation)
@@ -145,12 +146,12 @@ def _edge(component, previous, successor):
         native_accounts.validate_edge(previous, successor)
         return
     if "reservation" in successor:
-        from sovereign_compute import capacity_v6_intent
+        from sovereign_compute import capacity_v7_renewal
 
         # The new EVM-native capacity reservation is a distinct, exact EVM
         # descriptor bound by the execution-domain governor/reviewer edge below.
         # It cannot be used to authorize application storage or other domains.
-        if component != "evm" or successor["implementation"] != capacity_v6_intent.PROFILE:
+        if component != "evm" or successor["implementation"] not in capacity_v7_renewal.PROFILES:
             raise LedgerError("only an authorized resource-bearing domain may change its reservation")
     if authority(component) != component:
         from sovereign_compute import portable_runtime
@@ -178,8 +179,11 @@ def _edge(component, previous, successor):
     if component == "evm":
         from sovereign_compute import evm, forks, prague, prague_resources, prague_state_intent, prague_temporal_intent
 
-        from sovereign_compute import capacity_v6_intent
+        from sovereign_compute import capacity_v6_intent, capacity_v7_renewal
         edge = (previous["implementation"], successor["implementation"])
+        if successor["implementation"] == capacity_v7_renewal.PROFILE:
+            capacity_v7_renewal.validate_edge(previous,successor)
+            return
         if successor["implementation"] == capacity_v6_intent.PROFILE:
             capacity_v6_intent.validate_edge(previous,successor)
             return
@@ -248,9 +252,9 @@ def requirements(ledger, state, payload):
     if component == "evm":
         from sovereign_compute import forks, prague_state_intent, prague_temporal_intent
 
-        from sovereign_compute import capacity_v6_intent
+        from sovereign_compute import capacity_v7_renewal
         implementation = payload["successor"]["implementation"]
-        if implementation == capacity_v6_intent.PROFILE:
+        if implementation in capacity_v7_renewal.PROFILES:
             if ("financial_authority" in ledger._genesis or not ledger.requires_certified_time
                     or payload["height"] != payload["successor"]["reservation"]["policy"]["activation_height"]):
                 raise LedgerError("capacity v6 requires exact prospective valueless certified-time authority")
@@ -294,7 +298,10 @@ def activate(ledger, state, payload):
     if payload["component"] == "evm":
         from sovereign_compute import prague_state_intent, prague_temporal_intent
 
+        from sovereign_compute import capacity_v7_renewal
         implementation = payload["successor"]["implementation"]
+        if implementation == capacity_v7_renewal.PROFILE:
+            capacity_v7_renewal.remember(state,record["active"]["evm"],payload["successor"],payload["height"])
         if implementation == prague_temporal_intent.PROFILE:
             state["certified_time"]["activation_height"] = payload["height"]
         elif implementation == prague_state_intent.PROFILE:
@@ -314,6 +321,9 @@ def validate_snapshot(genesis, state, height):
             raise LedgerError("unapproved evolution state")
         return
     fields = {"active", "transitions"} | ({"archive"} if archive.enrollment(genesis) else set())
+    from sovereign_compute import capacity_v7_renewal
+    if state.get(FIELD,{}).get("active",{}).get("evm",{}).get("implementation")==capacity_v7_renewal.PROFILE:
+        fields.add(capacity_v7_renewal.HISTORY)
     record = _object(state.get(FIELD), fields, "capability snapshot")
     journal = record["transitions"]
     if type(journal) is not list or len(journal) > (archive.WINDOW if "archive" in record else MAX_TRANSITIONS):
@@ -349,8 +359,7 @@ def validate_snapshot(genesis, state, height):
         previous_height = _integer(row["height"], previous_height+1, height, "transition height")
         successor = validate_descriptor(row["successor"])
         _edge(key, prior, successor)
-        from sovereign_compute import capacity_v6_intent
-        if (key == "evm" and successor["implementation"] == capacity_v6_intent.PROFILE
+        if (key == "evm" and successor["implementation"] in capacity_v7_renewal.PROFILES
                 and ("financial_authority" in genesis or "certified_time" not in genesis
                      or successor["reservation"]["policy"]["activation_height"] != row["height"])):
             raise LedgerError("snapshot capacity activation differs from prospective TEST authority")
@@ -367,7 +376,8 @@ def validate_snapshot(genesis, state, height):
         raise LedgerError("the certified compensation cutover cannot retain unpaid legacy fee carry")
     from sovereign_compute import prague_state_intent, prague_temporal_intent
 
-    from sovereign_compute import capacity_v6_intent
-    if (expected["evm"]["implementation"] in (prague_temporal_intent.PROFILE, prague_state_intent.PROFILE, capacity_v6_intent.PROFILE)
+    if expected["evm"]["implementation"]==capacity_v7_renewal.PROFILE:
+        capacity_v7_renewal.validate_history(state,height)
+    if (expected["evm"]["implementation"] in (prague_temporal_intent.PROFILE, prague_state_intent.PROFILE, *capacity_v7_renewal.PROFILES)
             and "certified_time" not in genesis):
         raise LedgerError("certified-time execution requires its immutable genesis policy")

@@ -90,10 +90,13 @@ jobs:
           python -m pip install --no-compile -r sovereign_compute/prague-requirements.txt
           python -m pip check
           PYTHONPATH="$PWD" python -B research/capacity_omega/native_capacity_v6_test.py "$RUNNER_TEMP/capacity-v6" --source "$SOURCE"
+          PYTHONPATH="$PWD" python -B research/capacity_omega/native_capacity_v7_test.py "$RUNNER_TEMP/capacity-v7" --source "$SOURCE"
           python -B -m unittest -v tests.test_governed_forks tests.test_prague_resource_governance
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
         if: always()
         with:
           name: capacity-v6-test-summary
-          path: ${{ runner.temp }}/capacity-v6/summary.json
+          path: |
+            ${{ runner.temp }}/capacity-v6/summary.json
+            ${{ runner.temp }}/capacity-v7/summary.json
           if-no-files-found: ignore
